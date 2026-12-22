@@ -1,0 +1,4223 @@
+{
+  "quota": {
+    "vehicles": [
+      {
+        "cat": "C1",
+        "name": "正常光照、正面",
+        "target": 50,
+        "dev": 35,
+        "test": 15,
+        "actual": 50,
+        "ok": true,
+        "ok_split": true
+      },
+      {
+        "cat": "C2",
+        "name": "不同角度、倾斜",
+        "target": 50,
+        "dev": 35,
+        "test": 15,
+        "actual": 50,
+        "ok": true,
+        "ok_split": true
+      },
+      {
+        "cat": "C3",
+        "name": "夜间、暗光",
+        "target": 40,
+        "dev": 28,
+        "test": 12,
+        "actual": 40,
+        "ok": true,
+        "ok_split": true
+      },
+      {
+        "cat": "C4",
+        "name": "雨天、雾天",
+        "target": 40,
+        "dev": 28,
+        "test": 12,
+        "actual": 40,
+        "ok": true,
+        "ok_split": true
+      },
+      {
+        "cat": "C5",
+        "name": "模糊、远距离",
+        "target": 40,
+        "dev": 28,
+        "test": 12,
+        "actual": 40,
+        "ok": true,
+        "ok_split": true
+      },
+      {
+        "cat": "C6",
+        "name": "遮挡、反光",
+        "target": 30,
+        "dev": 21,
+        "test": 9,
+        "actual": 30,
+        "ok": true,
+        "ok_split": true
+      },
+      {
+        "cat": "C7",
+        "name": "粤港澳及外国车辆",
+        "target": 50,
+        "dev": 35,
+        "test": 15,
+        "actual": 50,
+        "ok": true,
+        "ok_split": true
+      }
+    ],
+    "plates": [
+      {
+        "cat": "P1",
+        "name": "大陆蓝牌",
+        "target": 30,
+        "dev": 21,
+        "test": 9,
+        "actual": 30,
+        "ok": true,
+        "ok_split": true
+      },
+      {
+        "cat": "P2",
+        "name": "大陆绿牌",
+        "target": 20,
+        "dev": 14,
+        "test": 6,
+        "actual": 20,
+        "ok": true,
+        "ok_split": true
+      },
+      {
+        "cat": "P3",
+        "name": "香港、澳门车牌",
+        "target": 20,
+        "dev": 14,
+        "test": 6,
+        "actual": 20,
+        "ok": true,
+        "ok_split": true
+      },
+      {
+        "cat": "P4",
+        "name": "外国车牌",
+        "target": 20,
+        "dev": 14,
+        "test": 6,
+        "actual": 20,
+        "ok": true,
+        "ok_split": true
+      },
+      {
+        "cat": "P5",
+        "name": "模糊、反光、特殊角度",
+        "target": 10,
+        "dev": 7,
+        "test": 3,
+        "actual": 10,
+        "ok": true,
+        "ok_split": true
+      }
+    ]
+  },
+  "crosstab": {
+    "vehicles": [
+      {
+        "cat": "C1",
+        "cat_name": "正常光照、正面",
+        "sub_name": "CCPD-Base 正常光照正面",
+        "source": "CCPD",
+        "dev": 35,
+        "test": 15,
+        "total": 50
+      },
+      {
+        "cat": "C2",
+        "cat_name": "不同角度、倾斜",
+        "sub_name": "CCPD-Rotate 旋转",
+        "source": "CCPD",
+        "dev": 21,
+        "test": 4,
+        "total": 25
+      },
+      {
+        "cat": "C2",
+        "cat_name": "不同角度、倾斜",
+        "sub_name": "CCPD-Tilt 倾斜",
+        "source": "CCPD",
+        "dev": 14,
+        "test": 11,
+        "total": 25
+      },
+      {
+        "cat": "C3",
+        "cat_name": "夜间、暗光",
+        "sub_name": "CCPD-DB 极暗光",
+        "source": "CCPD",
+        "dev": 14,
+        "test": 6,
+        "total": 20
+      },
+      {
+        "cat": "C3",
+        "cat_name": "夜间、暗光",
+        "sub_name": "adverse_lpr Night 夜间",
+        "source": "adverse",
+        "dev": 12,
+        "test": 5,
+        "total": 17
+      },
+      {
+        "cat": "C3",
+        "cat_name": "夜间、暗光",
+        "sub_name": "澳门夜间雨街（行车记录仪）",
+        "source": "Macau",
+        "dev": 2,
+        "test": 1,
+        "total": 3
+      },
+      {
+        "cat": "C4",
+        "cat_name": "雨天、雾天",
+        "sub_name": "DAWN 雨天",
+        "source": "DAWN",
+        "dev": 9,
+        "test": 3,
+        "total": 12
+      },
+      {
+        "cat": "C4",
+        "cat_name": "雨天、雾天",
+        "sub_name": "DAWN 雾天",
+        "source": "DAWN",
+        "dev": 4,
+        "test": 2,
+        "total": 6
+      },
+      {
+        "cat": "C4",
+        "cat_name": "雨天、雾天",
+        "sub_name": "adverse_lpr Foggy 雾天",
+        "source": "adverse",
+        "dev": 15,
+        "test": 7,
+        "total": 22
+      },
+      {
+        "cat": "C5",
+        "cat_name": "模糊、远距离",
+        "sub_name": "CCPD-Blur 模糊",
+        "source": "CCPD",
+        "dev": 14,
+        "test": 6,
+        "total": 20
+      },
+      {
+        "cat": "C5",
+        "cat_name": "模糊、远距离",
+        "sub_name": "CCPD-FN 远距离小牌",
+        "source": "CCPD",
+        "dev": 14,
+        "test": 6,
+        "total": 20
+      },
+      {
+        "cat": "C6",
+        "cat_name": "遮挡、反光",
+        "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+        "source": "CCPD",
+        "dev": 21,
+        "test": 9,
+        "total": 30
+      },
+      {
+        "cat": "C7",
+        "cat_name": "粤港澳及外国车辆",
+        "sub_name": "外国车辆照片",
+        "source": "AMVD",
+        "dev": 21,
+        "test": 10,
+        "total": 31
+      },
+      {
+        "cat": "C7",
+        "cat_name": "粤港澳及外国车辆",
+        "sub_name": "澳门车辆照片",
+        "source": "Macau",
+        "dev": 6,
+        "test": 5,
+        "total": 11
+      },
+      {
+        "cat": "C7",
+        "cat_name": "粤港澳及外国车辆",
+        "sub_name": "香港街景视频帧",
+        "source": "HK",
+        "dev": 8,
+        "test": 0,
+        "total": 8
+      }
+    ],
+    "plates": [
+      {
+        "cat": "P1",
+        "cat_name": "大陆蓝牌",
+        "sub_name": "CCPD-Base 蓝牌",
+        "source": "CCPD",
+        "dev": 21,
+        "test": 9,
+        "total": 30
+      },
+      {
+        "cat": "P2",
+        "cat_name": "大陆绿牌",
+        "sub_name": "CCPD-Green 绿牌",
+        "source": "CCPD",
+        "dev": 14,
+        "test": 6,
+        "total": 20
+      },
+      {
+        "cat": "P3",
+        "cat_name": "香港、澳门车牌",
+        "sub_name": "澳门车牌（原图裁剪）",
+        "source": "Macau",
+        "dev": 6,
+        "test": 6,
+        "total": 12
+      },
+      {
+        "cat": "P3",
+        "cat_name": "香港、澳门车牌",
+        "sub_name": "香港车牌（视频帧裁剪）",
+        "source": "HK",
+        "dev": 8,
+        "test": 0,
+        "total": 8
+      },
+      {
+        "cat": "P4",
+        "cat_name": "外国车牌",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "source": "AMVD",
+        "dev": 14,
+        "test": 6,
+        "total": 20
+      },
+      {
+        "cat": "P5",
+        "cat_name": "模糊、反光、特殊角度",
+        "sub_name": "CCPD-Blur 模糊",
+        "source": "CCPD",
+        "dev": 2,
+        "test": 2,
+        "total": 4
+      },
+      {
+        "cat": "P5",
+        "cat_name": "模糊、反光、特殊角度",
+        "sub_name": "CCPD-Challenge 反光/遮挡",
+        "source": "CCPD",
+        "dev": 2,
+        "test": 1,
+        "total": 3
+      },
+      {
+        "cat": "P5",
+        "cat_name": "模糊、反光、特殊角度",
+        "sub_name": "CCPD-Rotate 特殊角度",
+        "source": "CCPD",
+        "dev": 3,
+        "test": 0,
+        "total": 3
+      }
+    ]
+  },
+  "sources": {
+    "CCPD": {
+      "total": 250,
+      "vehicles": 190,
+      "plates": 60,
+      "dev": 175,
+      "test": 75,
+      "name": "CCPD (Kaggle zenitsu09/ccpd-subset-30k，CCPD 官方 MIT)"
+    },
+    "adverse": {
+      "total": 39,
+      "vehicles": 39,
+      "plates": 0,
+      "dev": 27,
+      "test": 12,
+      "name": "adverse_lpr (Kaggle yusufmorsi/adverse-condition-image-restoration-for-lpr, MIT)"
+    },
+    "DAWN": {
+      "total": 18,
+      "vehicles": 18,
+      "plates": 0,
+      "dev": 13,
+      "test": 5,
+      "name": "DAWN (Kaggle shuvoalok/dawn-dataset, CC BY-NC-SA 4.0)"
+    },
+    "HK": {
+      "total": 16,
+      "vehicles": 8,
+      "plates": 8,
+      "dev": 16,
+      "test": 0,
+      "name": "Hong Kong Cars License Plates 视频 (Kaggle muhammadomairphd/..., CC0)"
+    },
+    "Macau": {
+      "total": 26,
+      "vehicles": 14,
+      "plates": 12,
+      "dev": 14,
+      "test": 12,
+      "name": "Roboflow 澳门车牌项目 (macau_license_plate_allimages / 0731macaucarplates, CC BY 4.0)"
+    },
+    "AMVD": {
+      "total": 51,
+      "vehicles": 31,
+      "plates": 20,
+      "dev": 35,
+      "test": 16,
+      "name": "andrewmvd/car-plate-detection (Kaggle, CC0)"
+    }
+  },
+  "split_side": {
+    "vehicles/dev": {
+      "split": "开发测试",
+      "side": "dev",
+      "n": 210
+    },
+    "vehicles/test": {
+      "split": "独立测试",
+      "side": "test",
+      "n": 90
+    },
+    "plates/dev": {
+      "split": "开发测试",
+      "side": "dev",
+      "n": 70
+    },
+    "plates/test": {
+      "split": "最终盲测",
+      "side": "test",
+      "n": 30
+    }
+  },
+  "labels": {
+    "by_level": {
+      "none": 67,
+      "reliable": 282,
+      "weak": 51
+    },
+    "by_scope": {
+      "foreign_reference": 51,
+      "hk_macau_truth": 32,
+      "mainland_truth": 250,
+      "none": 67
+    },
+    "by_basis": {
+      "ccpd_filename_decode": 250,
+      "manual_reading_hk": 7,
+      "manual_reading_hk_lowres": 1,
+      "manual_reading_macau": 20,
+      "manual_reading_macau_night": 4,
+      "no_text": 67,
+      "reference_text_amvd": 51
+    },
+    "by_level_type": {
+      "车辆照片": {
+        "none": 67,
+        "reliable": 202,
+        "weak": 31
+      },
+      "车牌照片": {
+        "reliable": 80,
+        "weak": 20
+      }
+    },
+    "by_scope_type": {
+      "车辆照片": {
+        "foreign_reference": 31,
+        "hk_macau_truth": 12,
+        "mainland_truth": 190,
+        "none": 67
+      },
+      "车牌照片": {
+        "foreign_reference": 20,
+        "hk_macau_truth": 20,
+        "mainland_truth": 60
+      }
+    },
+    "by_type_eval_split": {
+      "vehicles": {
+        "dev": {
+          "n": 210,
+          "reliable": 139,
+          "weak": 21,
+          "none": 50,
+          "mainland_truth": 133,
+          "hk_macau_truth": 6,
+          "foreign_reference": 21,
+          "strict_reliable": 138
+        },
+        "test": {
+          "n": 90,
+          "reliable": 63,
+          "weak": 10,
+          "none": 17,
+          "mainland_truth": 57,
+          "hk_macau_truth": 6,
+          "foreign_reference": 10,
+          "strict_reliable": 62
+        }
+      },
+      "plates": {
+        "dev": {
+          "n": 70,
+          "reliable": 56,
+          "weak": 14,
+          "none": 0,
+          "mainland_truth": 42,
+          "hk_macau_truth": 14,
+          "foreign_reference": 14,
+          "strict_reliable": 54
+        },
+        "blind": {
+          "n": 30,
+          "reliable": 24,
+          "weak": 6,
+          "none": 0,
+          "mainland_truth": 18,
+          "hk_macau_truth": 6,
+          "foreign_reference": 6,
+          "strict_reliable": 23
+        }
+      }
+    },
+    "caveats": [
+      {
+        "id": "v138",
+        "type": "车辆照片",
+        "cat": "C3",
+        "source": "Macau",
+        "label_level": "reliable",
+        "plate_text_raw": "MP-26-22",
+        "plate_text_norm": "MP2622",
+        "gt_caveat": "night_dashcam;low_confidence_manual;paired_plate=p061"
+      },
+      {
+        "id": "v140",
+        "type": "车辆照片",
+        "cat": "C3",
+        "source": "Macau",
+        "label_level": "reliable",
+        "plate_text_raw": "MP-86-57",
+        "plate_text_norm": "MP8657",
+        "gt_caveat": "night_dashcam;low_confidence_manual;paired_plate=p062"
+      },
+      {
+        "id": "p061",
+        "type": "车牌照片",
+        "cat": "P3",
+        "source": "Macau",
+        "label_level": "reliable",
+        "plate_text_raw": "MP-26-22",
+        "plate_text_norm": "MP2622",
+        "gt_caveat": "night_blur_overlay;low_confidence_manual;paired_vehicle=v138"
+      },
+      {
+        "id": "p062",
+        "type": "车牌照片",
+        "cat": "P3",
+        "source": "Macau",
+        "label_level": "reliable",
+        "plate_text_raw": "MP-86-57 (ZM 6134)",
+        "plate_text_norm": "MP8657",
+        "gt_caveat": "night_dashcam;low_confidence_manual;dual_plate_secondary=ZM6134;paired_vehicle=v140"
+      },
+      {
+        "id": "p068",
+        "type": "车牌照片",
+        "cat": "P3",
+        "source": "HK",
+        "label_level": "reliable",
+        "plate_text_raw": "GIBEON",
+        "plate_text_norm": "GIBEON",
+        "gt_caveat": "low_res_75x23;self_defined_plate"
+      }
+    ],
+    "strict_reliable": {
+      "mainland_truth/vehicles": {
+        "n": 190,
+        "strict": 190,
+        "chars": 1330,
+        "strict_chars": 1330,
+        "dev": 133,
+        "test": 57,
+        "blind": 0,
+        "dev_chars": 931,
+        "test_chars": 399,
+        "blind_chars": 0
+      },
+      "mainland_truth/plates": {
+        "n": 60,
+        "strict": 60,
+        "chars": 440,
+        "strict_chars": 440,
+        "dev": 42,
+        "test": 0,
+        "blind": 18,
+        "dev_chars": 308,
+        "test_chars": 0,
+        "blind_chars": 132
+      },
+      "hk_macau_truth/vehicles": {
+        "n": 12,
+        "strict": 10,
+        "chars": 72,
+        "strict_chars": 60,
+        "dev": 6,
+        "test": 6,
+        "blind": 0,
+        "dev_chars": 36,
+        "test_chars": 36,
+        "blind_chars": 0
+      },
+      "hk_macau_truth/plates": {
+        "n": 20,
+        "strict": 17,
+        "chars": 118,
+        "strict_chars": 100,
+        "dev": 14,
+        "test": 0,
+        "blind": 6,
+        "dev_chars": 82,
+        "test_chars": 0,
+        "blind_chars": 36
+      },
+      "foreign_reference/vehicles": {
+        "n": 31,
+        "strict": 31,
+        "chars": 251,
+        "strict_chars": 251,
+        "dev": 21,
+        "test": 10,
+        "blind": 0,
+        "dev_chars": 165,
+        "test_chars": 86,
+        "blind_chars": 0
+      },
+      "foreign_reference/plates": {
+        "n": 20,
+        "strict": 20,
+        "chars": 152,
+        "strict_chars": 152,
+        "dev": 14,
+        "test": 0,
+        "blind": 6,
+        "dev_chars": 105,
+        "test_chars": 0,
+        "blind_chars": 47
+      }
+    },
+    "char_totals": {
+      "mainland_truth": 1770,
+      "hk_macau_truth": 190,
+      "foreign_reference": 403
+    }
+  },
+  "text": {
+    "ccpd_province": {
+      "皖": 224,
+      "浙": 6,
+      "鲁": 3,
+      "闽": 3,
+      "苏": 3,
+      "沪": 2,
+      "陕": 1,
+      "渝": 1,
+      "晋": 1,
+      "川": 1,
+      "粤": 1,
+      "津": 1,
+      "冀": 1,
+      "豫": 1,
+      "黑": 1
+    },
+    "ccpd_norm_len": {
+      "7": 230,
+      "8": 20
+    },
+    "green": {
+      "total": 20,
+      "vehicles": 0,
+      "plates": 20,
+      "rows": [
+        {
+          "id": "p031",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖AF07376"
+        },
+        {
+          "id": "p032",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖AD16688"
+        },
+        {
+          "id": "p033",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖ADT0942"
+        },
+        {
+          "id": "p034",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖AD18887"
+        },
+        {
+          "id": "p035",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖KF19999"
+        },
+        {
+          "id": "p036",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖AD03406"
+        },
+        {
+          "id": "p037",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖AD12368"
+        },
+        {
+          "id": "p038",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "沪AD61828"
+        },
+        {
+          "id": "p039",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖ADT1085"
+        },
+        {
+          "id": "p040",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖AD02822"
+        },
+        {
+          "id": "p041",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖AF05829"
+        },
+        {
+          "id": "p042",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖AD11945"
+        },
+        {
+          "id": "p043",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖AD61338"
+        },
+        {
+          "id": "p044",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖AD48585"
+        },
+        {
+          "id": "p045",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖AD41988"
+        },
+        {
+          "id": "p046",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖AF12388"
+        },
+        {
+          "id": "p047",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖AD48959"
+        },
+        {
+          "id": "p048",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖ADT1060"
+        },
+        {
+          "id": "p049",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖AD06500"
+        },
+        {
+          "id": "p050",
+          "type": "车牌照片",
+          "cat": "P2",
+          "text": "皖AD09799"
+        }
+      ]
+    },
+    "norm_len_all": {
+      "4": 1,
+      "5": 3,
+      "6": 35,
+      "7": 251,
+      "8": 24,
+      "9": 5,
+      "10": 14
+    },
+    "foreign_refs": [
+      {
+        "id": "v251",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "MH01AY8866",
+        "norm": "MH01AY8866"
+      },
+      {
+        "id": "v252",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "MH20EE7598",
+        "norm": "MH20EE7598"
+      },
+      {
+        "id": "v253",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "TN02BL9",
+        "norm": "TN02BL9"
+      },
+      {
+        "id": "v254",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "DL49AK49",
+        "norm": "DL49AK49"
+      },
+      {
+        "id": "v255",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "LR33TEE",
+        "norm": "LR33TEE"
+      },
+      {
+        "id": "v256",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "DL1N4266",
+        "norm": "DL1N4266"
+      },
+      {
+        "id": "v257",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "BRIT0001",
+        "norm": "BRIT0001"
+      },
+      {
+        "id": "v258",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "KA03AB3380",
+        "norm": "KA03AB3380"
+      },
+      {
+        "id": "v259",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "GJ03JL0126",
+        "norm": "GJ03JL0126"
+      },
+      {
+        "id": "v260",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "BA-D0000",
+        "norm": "BAD0000"
+      },
+      {
+        "id": "v261",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "YD63LB",
+        "norm": "YD63LB"
+      },
+      {
+        "id": "v262",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "MH02CB4545",
+        "norm": "MH02CB4545"
+      },
+      {
+        "id": "v263",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "DL7CN5617",
+        "norm": "DL7CN5617"
+      },
+      {
+        "id": "v264",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "S32H",
+        "norm": "S32H"
+      },
+      {
+        "id": "v265",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "KA02A6578",
+        "norm": "KA02A6578"
+      },
+      {
+        "id": "v266",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "EAB0001",
+        "norm": "EAB0001"
+      },
+      {
+        "id": "v267",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "ACETOIL",
+        "norm": "ACETOIL"
+      },
+      {
+        "id": "v268",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "DL8CX4850",
+        "norm": "DL8CX4850"
+      },
+      {
+        "id": "v269",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "PY56BXU",
+        "norm": "PY56BXU"
+      },
+      {
+        "id": "v270",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "BSMART2",
+        "norm": "BSMART2"
+      },
+      {
+        "id": "v271",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "WIW123",
+        "norm": "WIW123"
+      },
+      {
+        "id": "v272",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "TN21BC6225",
+        "norm": "TN21BC6225"
+      },
+      {
+        "id": "v273",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "B2228HM",
+        "norm": "B2228HM"
+      },
+      {
+        "id": "v274",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "AB44887",
+        "norm": "AB44887"
+      },
+      {
+        "id": "v275",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "MH12MR0613",
+        "norm": "MH12MR0613"
+      },
+      {
+        "id": "v276",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "MH20EE7596",
+        "norm": "MH20EE7596"
+      },
+      {
+        "id": "v277",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "01CC1A0001",
+        "norm": "01CC1A0001"
+      },
+      {
+        "id": "v278",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "CHIOOSE",
+        "norm": "CHIOOSE"
+      },
+      {
+        "id": "v279",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "ORINNIE",
+        "norm": "ORINNIE"
+      },
+      {
+        "id": "v280",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "G526JHD",
+        "norm": "G526JHD"
+      },
+      {
+        "id": "v281",
+        "type": "车辆照片",
+        "cat": "C7",
+        "raw": "MH14DX9937",
+        "norm": "MH14DX9937"
+      },
+      {
+        "id": "p071",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "TN37DS2765",
+        "norm": "TN37DS2765"
+      },
+      {
+        "id": "p072",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "MH20BQ20",
+        "norm": "MH20BQ20"
+      },
+      {
+        "id": "p073",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "695299",
+        "norm": "695299"
+      },
+      {
+        "id": "p074",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "15-LK-10988",
+        "norm": "15LK10988"
+      },
+      {
+        "id": "p075",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "UKC09",
+        "norm": "UKC09"
+      },
+      {
+        "id": "p076",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "MPEACHW",
+        "norm": "MPEACHW"
+      },
+      {
+        "id": "p077",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "F65022",
+        "norm": "F65022"
+      },
+      {
+        "id": "p078",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "JAG2UAR",
+        "norm": "JAG2UAR"
+      },
+      {
+        "id": "p079",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "21-801-27",
+        "norm": "2180127"
+      },
+      {
+        "id": "p080",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "MH12DE1433",
+        "norm": "MH12DE1433"
+      },
+      {
+        "id": "p081",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "RX61GDU",
+        "norm": "RX61GDU"
+      },
+      {
+        "id": "p082",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "CZ17KOD",
+        "norm": "CZ17KOD"
+      },
+      {
+        "id": "p083",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "PU18BES",
+        "norm": "PU18BES"
+      },
+      {
+        "id": "p084",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "KA09MR2662",
+        "norm": "KA09MR2662"
+      },
+      {
+        "id": "p085",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "TN99F2378",
+        "norm": "TN99F2378"
+      },
+      {
+        "id": "p086",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "OX65AMD",
+        "norm": "OX65AMD"
+      },
+      {
+        "id": "p087",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "MNN4306",
+        "norm": "MNN4306"
+      },
+      {
+        "id": "p088",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "EWWPOOP",
+        "norm": "EWWPOOP"
+      },
+      {
+        "id": "p089",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "KA03MG2784",
+        "norm": "KA03MG2784"
+      },
+      {
+        "id": "p090",
+        "type": "车牌照片",
+        "cat": "P4",
+        "raw": "KLBOSS",
+        "norm": "KLBOSS"
+      }
+    ],
+    "ref_text_count": 51,
+    "dual_plate_rows": [
+      {
+        "id": "p062",
+        "raw": "MP-86-57 (ZM 6134)",
+        "norm": "MP8657",
+        "alt": "ZM6134"
+      }
+    ],
+    "hk_rows": [
+      {
+        "id": "p063",
+        "type": "车牌照片",
+        "raw": "GJ 8335",
+        "norm": "GJ8335"
+      },
+      {
+        "id": "p064",
+        "type": "车牌照片",
+        "raw": "TG 498",
+        "norm": "TG498"
+      },
+      {
+        "id": "p065",
+        "type": "车牌照片",
+        "raw": "SP 316",
+        "norm": "SP316"
+      },
+      {
+        "id": "p066",
+        "type": "车牌照片",
+        "raw": "SB 4650",
+        "norm": "SB4650"
+      },
+      {
+        "id": "p067",
+        "type": "车牌照片",
+        "raw": "EW 1119",
+        "norm": "EW1119"
+      },
+      {
+        "id": "p068",
+        "type": "车牌照片",
+        "raw": "GIBEON",
+        "norm": "GIBEON"
+      },
+      {
+        "id": "p069",
+        "type": "车牌照片",
+        "raw": "RE 8239",
+        "norm": "RE8239"
+      },
+      {
+        "id": "p070",
+        "type": "车牌照片",
+        "raw": "UA 8650",
+        "norm": "UA8650"
+      }
+    ],
+    "macau_rows": [
+      {
+        "id": "v138",
+        "type": "车辆照片",
+        "raw": "MP-26-22",
+        "norm": "MP2622"
+      },
+      {
+        "id": "v140",
+        "type": "车辆照片",
+        "raw": "MP-86-57",
+        "norm": "MP8657"
+      },
+      {
+        "id": "v282",
+        "type": "车辆照片",
+        "raw": "AA-55-48",
+        "norm": "AA5548"
+      },
+      {
+        "id": "v283",
+        "type": "车辆照片",
+        "raw": "MH-57-38",
+        "norm": "MH5738"
+      },
+      {
+        "id": "v284",
+        "type": "车辆照片",
+        "raw": "ME-22-98",
+        "norm": "ME2298"
+      },
+      {
+        "id": "v286",
+        "type": "车辆照片",
+        "raw": "MY-36-31",
+        "norm": "MY3631"
+      },
+      {
+        "id": "v287",
+        "type": "车辆照片",
+        "raw": "MT-22-10",
+        "norm": "MT2210"
+      },
+      {
+        "id": "v288",
+        "type": "车辆照片",
+        "raw": "MR-16-97",
+        "norm": "MR1697"
+      },
+      {
+        "id": "v289",
+        "type": "车辆照片",
+        "raw": "MQ-79-17",
+        "norm": "MQ7917"
+      },
+      {
+        "id": "v290",
+        "type": "车辆照片",
+        "raw": "MR-77-11",
+        "norm": "MR7711"
+      },
+      {
+        "id": "v291",
+        "type": "车辆照片",
+        "raw": "MP-57-84",
+        "norm": "MP5784"
+      },
+      {
+        "id": "v292",
+        "type": "车辆照片",
+        "raw": "MX-30-55",
+        "norm": "MX3055"
+      },
+      {
+        "id": "p051",
+        "type": "车牌照片",
+        "raw": "AA-55-48",
+        "norm": "AA5548"
+      },
+      {
+        "id": "p052",
+        "type": "车牌照片",
+        "raw": "MH-57-38",
+        "norm": "MH5738"
+      },
+      {
+        "id": "p053",
+        "type": "车牌照片",
+        "raw": "ME-22-98",
+        "norm": "ME2298"
+      },
+      {
+        "id": "p054",
+        "type": "车牌照片",
+        "raw": "MY-36-31",
+        "norm": "MY3631"
+      },
+      {
+        "id": "p055",
+        "type": "车牌照片",
+        "raw": "MT-22-10",
+        "norm": "MT2210"
+      },
+      {
+        "id": "p056",
+        "type": "车牌照片",
+        "raw": "MR-16-97",
+        "norm": "MR1697"
+      },
+      {
+        "id": "p057",
+        "type": "车牌照片",
+        "raw": "MQ-79-17",
+        "norm": "MQ7917"
+      },
+      {
+        "id": "p058",
+        "type": "车牌照片",
+        "raw": "MR-77-11",
+        "norm": "MR7711"
+      },
+      {
+        "id": "p059",
+        "type": "车牌照片",
+        "raw": "MP-57-84",
+        "norm": "MP5784"
+      },
+      {
+        "id": "p060",
+        "type": "车牌照片",
+        "raw": "MX-30-55",
+        "norm": "MX3055"
+      },
+      {
+        "id": "p061",
+        "type": "车牌照片",
+        "raw": "MP-26-22",
+        "norm": "MP2622"
+      },
+      {
+        "id": "p062",
+        "type": "车牌照片",
+        "raw": "MP-86-57 (ZM 6134)",
+        "norm": "MP8657"
+      }
+    ]
+  },
+  "dims": {
+    "vehicles": {
+      "overall": {
+        "n": 300,
+        "w": {
+          "min": 400,
+          "median": 720,
+          "max": 5712
+        },
+        "h": {
+          "min": 225,
+          "median": 1160,
+          "max": 5712
+        }
+      },
+      "by_cat": {
+        "C1": {
+          "n": 50,
+          "w": {
+            "min": 720,
+            "median": 720,
+            "max": 720
+          },
+          "h": {
+            "min": 1160,
+            "median": 1160,
+            "max": 1160
+          }
+        },
+        "C2": {
+          "n": 50,
+          "w": {
+            "min": 720,
+            "median": 720,
+            "max": 720
+          },
+          "h": {
+            "min": 1160,
+            "median": 1160,
+            "max": 1160
+          }
+        },
+        "C3": {
+          "n": 40,
+          "w": {
+            "min": 720,
+            "median": 1100,
+            "max": 5712
+          },
+          "h": {
+            "min": 1080,
+            "median": 1160,
+            "max": 4284
+          }
+        },
+        "C4": {
+          "n": 40,
+          "w": {
+            "min": 615,
+            "median": 1280,
+            "max": 4284
+          },
+          "h": {
+            "min": 409,
+            "median": 852,
+            "max": 5712
+          }
+        },
+        "C5": {
+          "n": 40,
+          "w": {
+            "min": 720,
+            "median": 720,
+            "max": 720
+          },
+          "h": {
+            "min": 1160,
+            "median": 1160,
+            "max": 1160
+          }
+        },
+        "C6": {
+          "n": 30,
+          "w": {
+            "min": 720,
+            "median": 720,
+            "max": 720
+          },
+          "h": {
+            "min": 1160,
+            "median": 1160,
+            "max": 1160
+          }
+        },
+        "C7": {
+          "n": 50,
+          "w": {
+            "min": 400,
+            "median": 600,
+            "max": 1920
+          },
+          "h": {
+            "min": 225,
+            "median": 408,
+            "max": 1440
+          }
+        }
+      },
+      "by_source": {
+        "AMVD": {
+          "n": 31,
+          "w": {
+            "min": 400,
+            "median": 467,
+            "max": 600
+          },
+          "h": {
+            "min": 225,
+            "median": 307,
+            "max": 531
+          }
+        },
+        "CCPD": {
+          "n": 190,
+          "w": {
+            "min": 720,
+            "median": 720,
+            "max": 720
+          },
+          "h": {
+            "min": 1160,
+            "median": 1160,
+            "max": 1160
+          }
+        },
+        "DAWN": {
+          "n": 18,
+          "w": {
+            "min": 615,
+            "median": 1280,
+            "max": 1300
+          },
+          "h": {
+            "min": 409,
+            "median": 795.5,
+            "max": 1309
+          }
+        },
+        "HK": {
+          "n": 8,
+          "w": {
+            "min": 1920,
+            "median": 1920,
+            "max": 1920
+          },
+          "h": {
+            "min": 1080,
+            "median": 1080,
+            "max": 1080
+          }
+        },
+        "Macau": {
+          "n": 14,
+          "w": {
+            "min": 640,
+            "median": 640,
+            "max": 1920
+          },
+          "h": {
+            "min": 640,
+            "median": 640,
+            "max": 1440
+          }
+        },
+        "adverse": {
+          "n": 39,
+          "w": {
+            "min": 766,
+            "median": 1920,
+            "max": 5712
+          },
+          "h": {
+            "min": 520,
+            "median": 1710,
+            "max": 5712
+          }
+        }
+      },
+      "by_sub": {
+        "CCPD-Base 正常光照正面": {
+          "n": 50,
+          "w": {
+            "min": 720,
+            "median": 720,
+            "max": 720
+          },
+          "h": {
+            "min": 1160,
+            "median": 1160,
+            "max": 1160
+          }
+        },
+        "CCPD-Blur 模糊": {
+          "n": 20,
+          "w": {
+            "min": 720,
+            "median": 720,
+            "max": 720
+          },
+          "h": {
+            "min": 1160,
+            "median": 1160,
+            "max": 1160
+          }
+        },
+        "CCPD-Challenge 遮挡/反光/复杂场景": {
+          "n": 30,
+          "w": {
+            "min": 720,
+            "median": 720,
+            "max": 720
+          },
+          "h": {
+            "min": 1160,
+            "median": 1160,
+            "max": 1160
+          }
+        },
+        "CCPD-DB 极暗光": {
+          "n": 20,
+          "w": {
+            "min": 720,
+            "median": 720,
+            "max": 720
+          },
+          "h": {
+            "min": 1160,
+            "median": 1160,
+            "max": 1160
+          }
+        },
+        "CCPD-FN 远距离小牌": {
+          "n": 20,
+          "w": {
+            "min": 720,
+            "median": 720,
+            "max": 720
+          },
+          "h": {
+            "min": 1160,
+            "median": 1160,
+            "max": 1160
+          }
+        },
+        "CCPD-Rotate 旋转": {
+          "n": 25,
+          "w": {
+            "min": 720,
+            "median": 720,
+            "max": 720
+          },
+          "h": {
+            "min": 1160,
+            "median": 1160,
+            "max": 1160
+          }
+        },
+        "CCPD-Tilt 倾斜": {
+          "n": 25,
+          "w": {
+            "min": 720,
+            "median": 720,
+            "max": 720
+          },
+          "h": {
+            "min": 1160,
+            "median": 1160,
+            "max": 1160
+          }
+        },
+        "DAWN 雨天": {
+          "n": 12,
+          "w": {
+            "min": 1280,
+            "median": 1280,
+            "max": 1280
+          },
+          "h": {
+            "min": 633,
+            "median": 783,
+            "max": 879
+          }
+        },
+        "DAWN 雾天": {
+          "n": 6,
+          "w": {
+            "min": 615,
+            "median": 1280,
+            "max": 1300
+          },
+          "h": {
+            "min": 409,
+            "median": 827,
+            "max": 1309
+          }
+        },
+        "adverse_lpr Foggy 雾天": {
+          "n": 22,
+          "w": {
+            "min": 766,
+            "median": 1261,
+            "max": 4284
+          },
+          "h": {
+            "min": 520,
+            "median": 1057,
+            "max": 5712
+          }
+        },
+        "adverse_lpr Night 夜间": {
+          "n": 17,
+          "w": {
+            "min": 1480,
+            "median": 4032,
+            "max": 5712
+          },
+          "h": {
+            "min": 1080,
+            "median": 3024,
+            "max": 4284
+          }
+        },
+        "外国车辆照片": {
+          "n": 31,
+          "w": {
+            "min": 400,
+            "median": 467,
+            "max": 600
+          },
+          "h": {
+            "min": 225,
+            "median": 307,
+            "max": 531
+          }
+        },
+        "澳门夜间雨街（行车记录仪）": {
+          "n": 3,
+          "w": {
+            "min": 1920,
+            "median": 1920,
+            "max": 1920
+          },
+          "h": {
+            "min": 1080,
+            "median": 1080,
+            "max": 1080
+          }
+        },
+        "澳门车辆照片": {
+          "n": 11,
+          "w": {
+            "min": 640,
+            "median": 640,
+            "max": 1920
+          },
+          "h": {
+            "min": 640,
+            "median": 640,
+            "max": 1440
+          }
+        },
+        "香港街景视频帧": {
+          "n": 8,
+          "w": {
+            "min": 1920,
+            "median": 1920,
+            "max": 1920
+          },
+          "h": {
+            "min": 1080,
+            "median": 1080,
+            "max": 1080
+          }
+        }
+      }
+    },
+    "plates": {
+      "overall": {
+        "n": 100,
+        "w": {
+          "min": 75,
+          "median": 289,
+          "max": 635
+        },
+        "h": {
+          "min": 23,
+          "median": 103.5,
+          "max": 224
+        }
+      },
+      "by_cat": {
+        "P1": {
+          "n": 30,
+          "w": {
+            "min": 219,
+            "median": 400,
+            "max": 635
+          },
+          "h": {
+            "min": 85,
+            "median": 130,
+            "max": 184
+          }
+        },
+        "P2": {
+          "n": 20,
+          "w": {
+            "min": 184,
+            "median": 384,
+            "max": 610
+          },
+          "h": {
+            "min": 71,
+            "median": 105.5,
+            "max": 193
+          }
+        },
+        "P3": {
+          "n": 20,
+          "w": {
+            "min": 75,
+            "median": 165.5,
+            "max": 620
+          },
+          "h": {
+            "min": 23,
+            "median": 61,
+            "max": 146
+          }
+        },
+        "P4": {
+          "n": 20,
+          "w": {
+            "min": 154,
+            "median": 204,
+            "max": 505
+          },
+          "h": {
+            "min": 38,
+            "median": 78,
+            "max": 224
+          }
+        },
+        "P5": {
+          "n": 10,
+          "w": {
+            "min": 139,
+            "median": 251.5,
+            "max": 310
+          },
+          "h": {
+            "min": 58,
+            "median": 97.5,
+            "max": 196
+          }
+        }
+      },
+      "by_source": {
+        "AMVD": {
+          "n": 20,
+          "w": {
+            "min": 154,
+            "median": 204,
+            "max": 505
+          },
+          "h": {
+            "min": 38,
+            "median": 78,
+            "max": 224
+          }
+        },
+        "CCPD": {
+          "n": 60,
+          "w": {
+            "min": 139,
+            "median": 361.5,
+            "max": 635
+          },
+          "h": {
+            "min": 58,
+            "median": 117,
+            "max": 196
+          }
+        },
+        "HK": {
+          "n": 8,
+          "w": {
+            "min": 75,
+            "median": 128.5,
+            "max": 236
+          },
+          "h": {
+            "min": 23,
+            "median": 64,
+            "max": 97
+          }
+        },
+        "Macau": {
+          "n": 12,
+          "w": {
+            "min": 78,
+            "median": 184.5,
+            "max": 620
+          },
+          "h": {
+            "min": 28,
+            "median": 54.5,
+            "max": 146
+          }
+        }
+      },
+      "by_sub": {
+        "CCPD-Base 蓝牌": {
+          "n": 30,
+          "w": {
+            "min": 219,
+            "median": 400,
+            "max": 635
+          },
+          "h": {
+            "min": 85,
+            "median": 130,
+            "max": 184
+          }
+        },
+        "CCPD-Blur 模糊": {
+          "n": 4,
+          "w": {
+            "min": 153,
+            "median": 251.5,
+            "max": 260
+          },
+          "h": {
+            "min": 58,
+            "median": 95.5,
+            "max": 98
+          }
+        },
+        "CCPD-Challenge 反光/遮挡": {
+          "n": 3,
+          "w": {
+            "min": 139,
+            "median": 168,
+            "max": 310
+          },
+          "h": {
+            "min": 62,
+            "median": 94,
+            "max": 171
+          }
+        },
+        "CCPD-Green 绿牌": {
+          "n": 20,
+          "w": {
+            "min": 184,
+            "median": 384,
+            "max": 610
+          },
+          "h": {
+            "min": 71,
+            "median": 105.5,
+            "max": 193
+          }
+        },
+        "CCPD-Rotate 特殊角度": {
+          "n": 3,
+          "w": {
+            "min": 156,
+            "median": 272,
+            "max": 302
+          },
+          "h": {
+            "min": 147,
+            "median": 194,
+            "max": 196
+          }
+        },
+        "外国车牌（VOC 框裁剪）": {
+          "n": 20,
+          "w": {
+            "min": 154,
+            "median": 204,
+            "max": 505
+          },
+          "h": {
+            "min": 38,
+            "median": 78,
+            "max": 224
+          }
+        },
+        "澳门车牌（原图裁剪）": {
+          "n": 12,
+          "w": {
+            "min": 78,
+            "median": 184.5,
+            "max": 620
+          },
+          "h": {
+            "min": 28,
+            "median": 54.5,
+            "max": 146
+          }
+        },
+        "香港车牌（视频帧裁剪）": {
+          "n": 8,
+          "w": {
+            "min": 75,
+            "median": 128.5,
+            "max": 236
+          },
+          "h": {
+            "min": 23,
+            "median": 64,
+            "max": 97
+          }
+        }
+      }
+    },
+    "anomalies": {
+      "small_w_lt100_or_h_lt40": [
+        {
+          "id": "p054",
+          "type": "车牌照片",
+          "cat": "P3",
+          "source": "Macau",
+          "width": 142,
+          "height": 28
+        },
+        {
+          "id": "p055",
+          "type": "车牌照片",
+          "cat": "P3",
+          "source": "Macau",
+          "width": 78,
+          "height": 49
+        },
+        {
+          "id": "p057",
+          "type": "车牌照片",
+          "cat": "P3",
+          "source": "Macau",
+          "width": 88,
+          "height": 66
+        },
+        {
+          "id": "p067",
+          "type": "车牌照片",
+          "cat": "P3",
+          "source": "HK",
+          "width": 97,
+          "height": 56
+        },
+        {
+          "id": "p068",
+          "type": "车牌照片",
+          "cat": "P3",
+          "source": "HK",
+          "width": 75,
+          "height": 23
+        },
+        {
+          "id": "p074",
+          "type": "车牌照片",
+          "cat": "P4",
+          "source": "AMVD",
+          "width": 187,
+          "height": 39
+        },
+        {
+          "id": "p075",
+          "type": "车牌照片",
+          "cat": "P4",
+          "source": "AMVD",
+          "width": 158,
+          "height": 38
+        }
+      ],
+      "large_w_or_h_gt2000_count": 19,
+      "large_rows": [
+        {
+          "id": "v125",
+          "type": "车辆照片",
+          "cat": "C3",
+          "source": "adverse",
+          "width": 3024,
+          "height": 4032
+        },
+        {
+          "id": "v126",
+          "type": "车辆照片",
+          "cat": "C3",
+          "source": "adverse",
+          "width": 4032,
+          "height": 3024
+        },
+        {
+          "id": "v127",
+          "type": "车辆照片",
+          "cat": "C3",
+          "source": "adverse",
+          "width": 4032,
+          "height": 3024
+        },
+        {
+          "id": "v128",
+          "type": "车辆照片",
+          "cat": "C3",
+          "source": "adverse",
+          "width": 4032,
+          "height": 3024
+        },
+        {
+          "id": "v129",
+          "type": "车辆照片",
+          "cat": "C3",
+          "source": "adverse",
+          "width": 4032,
+          "height": 3024
+        },
+        {
+          "id": "v130",
+          "type": "车辆照片",
+          "cat": "C3",
+          "source": "adverse",
+          "width": 4032,
+          "height": 3024
+        },
+        {
+          "id": "v131",
+          "type": "车辆照片",
+          "cat": "C3",
+          "source": "adverse",
+          "width": 4032,
+          "height": 3024
+        },
+        {
+          "id": "v132",
+          "type": "车辆照片",
+          "cat": "C3",
+          "source": "adverse",
+          "width": 4032,
+          "height": 3024
+        },
+        {
+          "id": "v133",
+          "type": "车辆照片",
+          "cat": "C3",
+          "source": "adverse",
+          "width": 5712,
+          "height": 4284
+        },
+        {
+          "id": "v134",
+          "type": "车辆照片",
+          "cat": "C3",
+          "source": "adverse",
+          "width": 3000,
+          "height": 2000
+        },
+        {
+          "id": "v135",
+          "type": "车辆照片",
+          "cat": "C3",
+          "source": "adverse",
+          "width": 4032,
+          "height": 3024
+        },
+        {
+          "id": "v136",
+          "type": "车辆照片",
+          "cat": "C3",
+          "source": "adverse",
+          "width": 4032,
+          "height": 3024
+        },
+        {
+          "id": "v137",
+          "type": "车辆照片",
+          "cat": "C3",
+          "source": "adverse",
+          "width": 4032,
+          "height": 3024
+        },
+        {
+          "id": "v161",
+          "type": "车辆照片",
+          "cat": "C4",
+          "source": "adverse",
+          "width": 3024,
+          "height": 4032
+        },
+        {
+          "id": "v162",
+          "type": "车辆照片",
+          "cat": "C4",
+          "source": "adverse",
+          "width": 3024,
+          "height": 4032
+        },
+        {
+          "id": "v163",
+          "type": "车辆照片",
+          "cat": "C4",
+          "source": "adverse",
+          "width": 4284,
+          "height": 5712
+        },
+        {
+          "id": "v164",
+          "type": "车辆照片",
+          "cat": "C4",
+          "source": "adverse",
+          "width": 4284,
+          "height": 5712
+        },
+        {
+          "id": "v165",
+          "type": "车辆照片",
+          "cat": "C4",
+          "source": "adverse",
+          "width": 4284,
+          "height": 5712
+        },
+        {
+          "id": "v166",
+          "type": "车辆照片",
+          "cat": "C4",
+          "source": "adverse",
+          "width": 4284,
+          "height": 5712
+        }
+      ]
+    }
+  },
+  "subsets": {
+    "all_400": {
+      "n": 400,
+      "vehicles": 300,
+      "plates": 100,
+      "dev": 280,
+      "test": 90,
+      "blind": 30,
+      "reliable": 282,
+      "weak": 51,
+      "none": 67,
+      "mainland_truth": 250,
+      "hk_macau_truth": 32,
+      "foreign_reference": 51,
+      "mainland_chars": 1770,
+      "bbox": 321,
+      "bbox_image": 221,
+      "bbox_all": 321
+    },
+    "vehicles_300": {
+      "n": 300,
+      "vehicles": 300,
+      "plates": 0,
+      "dev": 210,
+      "test": 90,
+      "blind": 0,
+      "reliable": 202,
+      "weak": 31,
+      "none": 67,
+      "mainland_truth": 190,
+      "hk_macau_truth": 12,
+      "foreign_reference": 31,
+      "mainland_chars": 1330,
+      "bbox": 221,
+      "bbox_image": 221,
+      "bbox_all": 221
+    },
+    "vehicles_dev_210": {
+      "n": 210,
+      "vehicles": 210,
+      "plates": 0,
+      "dev": 210,
+      "test": 0,
+      "blind": 0,
+      "reliable": 139,
+      "weak": 21,
+      "none": 50,
+      "mainland_truth": 133,
+      "hk_macau_truth": 6,
+      "foreign_reference": 21,
+      "mainland_chars": 931,
+      "bbox": 154,
+      "bbox_image": 154,
+      "bbox_all": 154
+    },
+    "vehicles_test_90": {
+      "n": 90,
+      "vehicles": 90,
+      "plates": 0,
+      "dev": 0,
+      "test": 90,
+      "blind": 0,
+      "reliable": 63,
+      "weak": 10,
+      "none": 17,
+      "mainland_truth": 57,
+      "hk_macau_truth": 6,
+      "foreign_reference": 10,
+      "mainland_chars": 399,
+      "bbox": 67,
+      "bbox_image": 67,
+      "bbox_all": 67
+    },
+    "plates_100": {
+      "n": 100,
+      "vehicles": 0,
+      "plates": 100,
+      "dev": 70,
+      "test": 0,
+      "blind": 30,
+      "reliable": 80,
+      "weak": 20,
+      "none": 0,
+      "mainland_truth": 60,
+      "hk_macau_truth": 20,
+      "foreign_reference": 20,
+      "mainland_chars": 440,
+      "bbox": 100,
+      "bbox_image": 0,
+      "bbox_all": 100
+    },
+    "plates_dev_70": {
+      "n": 70,
+      "vehicles": 0,
+      "plates": 70,
+      "dev": 70,
+      "test": 0,
+      "blind": 0,
+      "reliable": 56,
+      "weak": 14,
+      "none": 0,
+      "mainland_truth": 42,
+      "hk_macau_truth": 14,
+      "foreign_reference": 14,
+      "mainland_chars": 308,
+      "bbox": 70,
+      "bbox_image": 0,
+      "bbox_all": 70
+    },
+    "plates_blind_30": {
+      "n": 30,
+      "vehicles": 0,
+      "plates": 30,
+      "dev": 0,
+      "test": 0,
+      "blind": 30,
+      "reliable": 24,
+      "weak": 6,
+      "none": 0,
+      "mainland_truth": 18,
+      "hk_macau_truth": 6,
+      "foreign_reference": 6,
+      "mainland_chars": 132,
+      "bbox": 30,
+      "bbox_image": 0,
+      "bbox_all": 30
+    },
+    "dev_280": {
+      "n": 280,
+      "vehicles": 210,
+      "plates": 70,
+      "dev": 280,
+      "test": 0,
+      "blind": 0,
+      "reliable": 195,
+      "weak": 35,
+      "none": 50,
+      "mainland_truth": 175,
+      "hk_macau_truth": 20,
+      "foreign_reference": 35,
+      "mainland_chars": 1239,
+      "bbox": 224,
+      "bbox_image": 154,
+      "bbox_all": 224
+    },
+    "cat_C1": {
+      "n": 50,
+      "vehicles": 50,
+      "plates": 0,
+      "dev": 35,
+      "test": 15,
+      "blind": 0,
+      "reliable": 50,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 50,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 350,
+      "bbox": 50,
+      "bbox_image": 50,
+      "bbox_all": 50
+    },
+    "cat_C2": {
+      "n": 50,
+      "vehicles": 50,
+      "plates": 0,
+      "dev": 35,
+      "test": 15,
+      "blind": 0,
+      "reliable": 50,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 50,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 350,
+      "bbox": 50,
+      "bbox_image": 50,
+      "bbox_all": 50
+    },
+    "cat_C3": {
+      "n": 40,
+      "vehicles": 40,
+      "plates": 0,
+      "dev": 28,
+      "test": 12,
+      "blind": 0,
+      "reliable": 22,
+      "weak": 0,
+      "none": 18,
+      "mainland_truth": 20,
+      "hk_macau_truth": 2,
+      "foreign_reference": 0,
+      "mainland_chars": 140,
+      "bbox": 20,
+      "bbox_image": 20,
+      "bbox_all": 20
+    },
+    "cat_C4": {
+      "n": 40,
+      "vehicles": 40,
+      "plates": 0,
+      "dev": 28,
+      "test": 12,
+      "blind": 0,
+      "reliable": 0,
+      "weak": 0,
+      "none": 40,
+      "mainland_truth": 0,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 0,
+      "bbox": 0,
+      "bbox_image": 0,
+      "bbox_all": 0
+    },
+    "cat_C5": {
+      "n": 40,
+      "vehicles": 40,
+      "plates": 0,
+      "dev": 28,
+      "test": 12,
+      "blind": 0,
+      "reliable": 40,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 40,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 280,
+      "bbox": 40,
+      "bbox_image": 40,
+      "bbox_all": 40
+    },
+    "cat_C6": {
+      "n": 30,
+      "vehicles": 30,
+      "plates": 0,
+      "dev": 21,
+      "test": 9,
+      "blind": 0,
+      "reliable": 30,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 30,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 210,
+      "bbox": 30,
+      "bbox_image": 30,
+      "bbox_all": 30
+    },
+    "cat_C7": {
+      "n": 50,
+      "vehicles": 50,
+      "plates": 0,
+      "dev": 35,
+      "test": 15,
+      "blind": 0,
+      "reliable": 10,
+      "weak": 31,
+      "none": 9,
+      "mainland_truth": 0,
+      "hk_macau_truth": 10,
+      "foreign_reference": 31,
+      "mainland_chars": 0,
+      "bbox": 31,
+      "bbox_image": 31,
+      "bbox_all": 31
+    },
+    "cat_P1": {
+      "n": 30,
+      "vehicles": 0,
+      "plates": 30,
+      "dev": 21,
+      "test": 0,
+      "blind": 9,
+      "reliable": 30,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 30,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 210,
+      "bbox": 30,
+      "bbox_image": 0,
+      "bbox_all": 30
+    },
+    "cat_P2": {
+      "n": 20,
+      "vehicles": 0,
+      "plates": 20,
+      "dev": 14,
+      "test": 0,
+      "blind": 6,
+      "reliable": 20,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 20,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 160,
+      "bbox": 20,
+      "bbox_image": 0,
+      "bbox_all": 20
+    },
+    "cat_P3": {
+      "n": 20,
+      "vehicles": 0,
+      "plates": 20,
+      "dev": 14,
+      "test": 0,
+      "blind": 6,
+      "reliable": 20,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 0,
+      "hk_macau_truth": 20,
+      "foreign_reference": 0,
+      "mainland_chars": 0,
+      "bbox": 20,
+      "bbox_image": 0,
+      "bbox_all": 20
+    },
+    "cat_P4": {
+      "n": 20,
+      "vehicles": 0,
+      "plates": 20,
+      "dev": 14,
+      "test": 0,
+      "blind": 6,
+      "reliable": 0,
+      "weak": 20,
+      "none": 0,
+      "mainland_truth": 0,
+      "hk_macau_truth": 0,
+      "foreign_reference": 20,
+      "mainland_chars": 0,
+      "bbox": 20,
+      "bbox_image": 0,
+      "bbox_all": 20
+    },
+    "cat_P5": {
+      "n": 10,
+      "vehicles": 0,
+      "plates": 10,
+      "dev": 7,
+      "test": 0,
+      "blind": 3,
+      "reliable": 10,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 10,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 70,
+      "bbox": 10,
+      "bbox_image": 0,
+      "bbox_all": 10
+    },
+    "exp01_C1_P1": {
+      "n": 80,
+      "vehicles": 50,
+      "plates": 30,
+      "dev": 56,
+      "test": 15,
+      "blind": 9,
+      "reliable": 80,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 80,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 560,
+      "bbox": 80,
+      "bbox_image": 50,
+      "bbox_all": 80
+    },
+    "exp02_C3": {
+      "n": 40,
+      "vehicles": 40,
+      "plates": 0,
+      "dev": 28,
+      "test": 12,
+      "blind": 0,
+      "reliable": 22,
+      "weak": 0,
+      "none": 18,
+      "mainland_truth": 20,
+      "hk_macau_truth": 2,
+      "foreign_reference": 0,
+      "mainland_chars": 140,
+      "bbox": 20,
+      "bbox_image": 20,
+      "bbox_all": 20
+    },
+    "exp03_C4": {
+      "n": 40,
+      "vehicles": 40,
+      "plates": 0,
+      "dev": 28,
+      "test": 12,
+      "blind": 0,
+      "reliable": 0,
+      "weak": 0,
+      "none": 40,
+      "mainland_truth": 0,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 0,
+      "bbox": 0,
+      "bbox_image": 0,
+      "bbox_all": 0
+    },
+    "exp04_C2": {
+      "n": 50,
+      "vehicles": 50,
+      "plates": 0,
+      "dev": 35,
+      "test": 15,
+      "blind": 0,
+      "reliable": 50,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 50,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 350,
+      "bbox": 50,
+      "bbox_image": 50,
+      "bbox_all": 50
+    },
+    "exp05_C5": {
+      "n": 40,
+      "vehicles": 40,
+      "plates": 0,
+      "dev": 28,
+      "test": 12,
+      "blind": 0,
+      "reliable": 40,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 40,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 280,
+      "bbox": 40,
+      "bbox_image": 40,
+      "bbox_all": 40
+    },
+    "exp06_C6": {
+      "n": 30,
+      "vehicles": 30,
+      "plates": 0,
+      "dev": 21,
+      "test": 9,
+      "blind": 0,
+      "reliable": 30,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 30,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 210,
+      "bbox": 30,
+      "bbox_image": 30,
+      "bbox_all": 30
+    },
+    "exp07_P2": {
+      "n": 20,
+      "vehicles": 0,
+      "plates": 20,
+      "dev": 14,
+      "test": 0,
+      "blind": 6,
+      "reliable": 20,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 20,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 160,
+      "bbox": 20,
+      "bbox_image": 0,
+      "bbox_all": 20
+    },
+    "exp08_P3_C7_hk_macau": {
+      "n": 39,
+      "vehicles": 19,
+      "plates": 20,
+      "dev": 28,
+      "test": 5,
+      "blind": 6,
+      "reliable": 30,
+      "weak": 0,
+      "none": 9,
+      "mainland_truth": 0,
+      "hk_macau_truth": 30,
+      "foreign_reference": 0,
+      "mainland_chars": 0,
+      "bbox": 20,
+      "bbox_image": 0,
+      "bbox_all": 20
+    },
+    "exp09_P4_C7_foreign": {
+      "n": 51,
+      "vehicles": 31,
+      "plates": 20,
+      "dev": 35,
+      "test": 10,
+      "blind": 6,
+      "reliable": 0,
+      "weak": 51,
+      "none": 0,
+      "mainland_truth": 0,
+      "hk_macau_truth": 0,
+      "foreign_reference": 51,
+      "mainland_chars": 0,
+      "bbox": 51,
+      "bbox_image": 31,
+      "bbox_all": 51
+    },
+    "exp10_dev_mainland_truth": {
+      "n": 175,
+      "vehicles": 133,
+      "plates": 42,
+      "dev": 175,
+      "test": 0,
+      "blind": 0,
+      "reliable": 175,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 175,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 1239,
+      "bbox": 175,
+      "bbox_image": 133,
+      "bbox_all": 175
+    },
+    "exp10_dev_weak": {
+      "n": 35,
+      "vehicles": 21,
+      "plates": 14,
+      "dev": 35,
+      "test": 0,
+      "blind": 0,
+      "reliable": 0,
+      "weak": 35,
+      "none": 0,
+      "mainland_truth": 0,
+      "hk_macau_truth": 0,
+      "foreign_reference": 35,
+      "mainland_chars": 0,
+      "bbox": 35,
+      "bbox_image": 21,
+      "bbox_all": 35
+    },
+    "exp10_dev_none": {
+      "n": 50,
+      "vehicles": 50,
+      "plates": 0,
+      "dev": 50,
+      "test": 0,
+      "blind": 0,
+      "reliable": 0,
+      "weak": 0,
+      "none": 50,
+      "mainland_truth": 0,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 0,
+      "bbox": 0,
+      "bbox_image": 0,
+      "bbox_all": 0
+    },
+    "exp11_speed_dev_280": {
+      "n": 280,
+      "vehicles": 210,
+      "plates": 70,
+      "dev": 280,
+      "test": 0,
+      "blind": 0,
+      "reliable": 195,
+      "weak": 35,
+      "none": 50,
+      "mainland_truth": 175,
+      "hk_macau_truth": 20,
+      "foreign_reference": 35,
+      "mainland_chars": 1239,
+      "bbox": 224,
+      "bbox_image": 154,
+      "bbox_all": 224
+    },
+    "exp12_batch_all_400": {
+      "n": 400,
+      "vehicles": 300,
+      "plates": 100,
+      "dev": 280,
+      "test": 90,
+      "blind": 30,
+      "reliable": 282,
+      "weak": 51,
+      "none": 67,
+      "mainland_truth": 250,
+      "hk_macau_truth": 32,
+      "foreign_reference": 51,
+      "mainland_chars": 1770,
+      "bbox": 321,
+      "bbox_image": 221,
+      "bbox_all": 321
+    },
+    "mainland_truth": {
+      "n": 250,
+      "vehicles": 190,
+      "plates": 60,
+      "dev": 175,
+      "test": 57,
+      "blind": 18,
+      "reliable": 250,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 250,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 1770,
+      "bbox": 250,
+      "bbox_image": 190,
+      "bbox_all": 250
+    },
+    "mainland_dev": {
+      "n": 175,
+      "vehicles": 133,
+      "plates": 42,
+      "dev": 175,
+      "test": 0,
+      "blind": 0,
+      "reliable": 175,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 175,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 1239,
+      "bbox": 175,
+      "bbox_image": 133,
+      "bbox_all": 175
+    },
+    "mainland_test": {
+      "n": 57,
+      "vehicles": 57,
+      "plates": 0,
+      "dev": 0,
+      "test": 57,
+      "blind": 0,
+      "reliable": 57,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 57,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 399,
+      "bbox": 57,
+      "bbox_image": 57,
+      "bbox_all": 57
+    },
+    "mainland_blind": {
+      "n": 18,
+      "vehicles": 0,
+      "plates": 18,
+      "dev": 0,
+      "test": 0,
+      "blind": 18,
+      "reliable": 18,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 18,
+      "hk_macau_truth": 0,
+      "foreign_reference": 0,
+      "mainland_chars": 132,
+      "bbox": 18,
+      "bbox_image": 0,
+      "bbox_all": 18
+    },
+    "hk_macau_truth": {
+      "n": 32,
+      "vehicles": 12,
+      "plates": 20,
+      "dev": 20,
+      "test": 6,
+      "blind": 6,
+      "reliable": 32,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 0,
+      "hk_macau_truth": 32,
+      "foreign_reference": 0,
+      "mainland_chars": 0,
+      "bbox": 20,
+      "bbox_image": 0,
+      "bbox_all": 20
+    },
+    "hk_macau_strict": {
+      "n": 27,
+      "vehicles": 10,
+      "plates": 17,
+      "dev": 17,
+      "test": 5,
+      "blind": 5,
+      "reliable": 27,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 0,
+      "hk_macau_truth": 27,
+      "foreign_reference": 0,
+      "mainland_chars": 0,
+      "bbox": 17,
+      "bbox_image": 0,
+      "bbox_all": 17
+    },
+    "foreign_reference": {
+      "n": 51,
+      "vehicles": 31,
+      "plates": 20,
+      "dev": 35,
+      "test": 10,
+      "blind": 6,
+      "reliable": 0,
+      "weak": 51,
+      "none": 0,
+      "mainland_truth": 0,
+      "hk_macau_truth": 0,
+      "foreign_reference": 51,
+      "mainland_chars": 0,
+      "bbox": 51,
+      "bbox_image": 31,
+      "bbox_all": 51
+    },
+    "strict_reliable": {
+      "n": 277,
+      "vehicles": 200,
+      "plates": 77,
+      "dev": 192,
+      "test": 62,
+      "blind": 23,
+      "reliable": 277,
+      "weak": 0,
+      "none": 0,
+      "mainland_truth": 250,
+      "hk_macau_truth": 27,
+      "foreign_reference": 0,
+      "mainland_chars": 1770,
+      "bbox": 267,
+      "bbox_image": 190,
+      "bbox_all": 267
+    },
+    "bbox_image_rows": {
+      "n": 221,
+      "vehicles": 221,
+      "plates": 0,
+      "dev": 154,
+      "test": 67,
+      "blind": 0,
+      "reliable": 190,
+      "weak": 31,
+      "none": 0,
+      "mainland_truth": 190,
+      "hk_macau_truth": 0,
+      "foreign_reference": 31,
+      "mainland_chars": 1330,
+      "bbox": 221,
+      "bbox_image": 221,
+      "bbox_all": 221
+    }
+  },
+  "schema_version": "1.0",
+  "generated_at": "2026-12-22T15:22:58+08:00",
+  "paths": {
+    "repo_root": "D:\\项目\\数据结构-车牌识别",
+    "src": "D:\\workbuddyhuancun\\车牌识别\\dataset",
+    "dst": "D:\\项目\\数据结构-车牌识别\\dataset",
+    "gt_csv": "D:\\项目\\数据结构-车牌识别\\dataset\\annotations\\ground_truth.csv",
+    "stats_json": "D:\\项目\\数据结构-车牌识别\\dataset\\annotations\\dataset_stats.json"
+  },
+  "args": {
+    "copy": "auto",
+    "skip_image_decode": false,
+    "skip_xlsx": false
+  },
+  "copy": {
+    "src_file_count": 407,
+    "src_total_bytes": 106736339,
+    "missing_in_dst": [],
+    "size_mismatch": [],
+    "hash_mismatch": [],
+    "repaired": [],
+    "extra_dst_files": [],
+    "dst_generated_files": [
+      "annotations/README.md",
+      "annotations/dataset_stats.json",
+      "annotations/ground_truth.csv"
+    ],
+    "hash_pairs": 407,
+    "duplicate_groups": []
+  },
+  "images": {
+    "count": 400,
+    "readable": 400,
+    "fully_decoded": 400,
+    "formats": {
+      "JPEG": 400
+    },
+    "dim_mismatch": [],
+    "errors": [],
+    "method": "Pillow 9.2.0"
+  },
+  "manifest": {
+    "csv_rows": 400,
+    "json_rows": 400,
+    "columns_ok": true,
+    "fieldnames": [
+      "id",
+      "type",
+      "filename",
+      "rel_path",
+      "split",
+      "side",
+      "cat_code",
+      "cat_name",
+      "sub_name",
+      "source",
+      "source_name",
+      "source_detail",
+      "group_id",
+      "plate_text",
+      "plate_bbox",
+      "width",
+      "height",
+      "note"
+    ],
+    "json_csv_diffs": [],
+    "json_keys_ok": true,
+    "id_order_same": true,
+    "dup_ids": [],
+    "rel_path_mismatch": [],
+    "missing_files": [],
+    "unknown_type": [],
+    "unknown_side": [],
+    "split_side_mismatch": [],
+    "ids_sorted": true,
+    "expected_order_ok": true
+  },
+  "splits": {
+    "keys": {
+      "vehicles": [
+        "dev",
+        "test"
+      ],
+      "plates": [
+        "dev",
+        "blind"
+      ]
+    },
+    "details": {
+      "vehicles.dev": {
+        "expected_n": 210,
+        "actual_n": 210,
+        "set_equal": true,
+        "dup": 0,
+        "missing": [],
+        "extra": []
+      },
+      "vehicles.test": {
+        "expected_n": 90,
+        "actual_n": 90,
+        "set_equal": true,
+        "dup": 0,
+        "missing": [],
+        "extra": []
+      },
+      "plates.dev": {
+        "expected_n": 70,
+        "actual_n": 70,
+        "set_equal": true,
+        "dup": 0,
+        "missing": [],
+        "extra": []
+      },
+      "plates.blind": {
+        "expected_n": 30,
+        "actual_n": 30,
+        "set_equal": true,
+        "dup": 0,
+        "missing": [],
+        "extra": []
+      }
+    },
+    "mismatch": [],
+    "coverage_ok": true,
+    "coverage_n": 400
+  },
+  "groups": {
+    "group_count": 373,
+    "group_size_dist": {
+      "1": 360,
+      "2": 12,
+      "16": 1
+    },
+    "cross_side_groups": [],
+    "plate_text_cross_side": [],
+    "plate_text_multi_rows": [
+      {
+        "text": "MP2622",
+        "count": 2,
+        "ids": [
+          "v138",
+          "p061"
+        ]
+      },
+      {
+        "text": "MP8657",
+        "count": 2,
+        "ids": [
+          "v140",
+          "p062"
+        ]
+      },
+      {
+        "text": "AA5548",
+        "count": 2,
+        "ids": [
+          "v282",
+          "p051"
+        ]
+      },
+      {
+        "text": "MH5738",
+        "count": 2,
+        "ids": [
+          "v283",
+          "p052"
+        ]
+      },
+      {
+        "text": "ME2298",
+        "count": 2,
+        "ids": [
+          "v284",
+          "p053"
+        ]
+      },
+      {
+        "text": "MY3631",
+        "count": 2,
+        "ids": [
+          "v286",
+          "p054"
+        ]
+      },
+      {
+        "text": "MT2210",
+        "count": 2,
+        "ids": [
+          "v287",
+          "p055"
+        ]
+      },
+      {
+        "text": "MR1697",
+        "count": 2,
+        "ids": [
+          "v288",
+          "p056"
+        ]
+      },
+      {
+        "text": "MQ7917",
+        "count": 2,
+        "ids": [
+          "v289",
+          "p057"
+        ]
+      },
+      {
+        "text": "MR7711",
+        "count": 2,
+        "ids": [
+          "v290",
+          "p058"
+        ]
+      },
+      {
+        "text": "MP5784",
+        "count": 2,
+        "ids": [
+          "v291",
+          "p059"
+        ]
+      },
+      {
+        "text": "MX3055",
+        "count": 2,
+        "ids": [
+          "v292",
+          "p060"
+        ]
+      }
+    ],
+    "distinct_plate_texts": 270
+  },
+  "ccpd": {
+    "n": 250,
+    "decode_match": 250,
+    "decode_mismatch": [],
+    "bbox_src_mismatch": [],
+    "char_seg_len_mismatch": [],
+    "parse_fail": [],
+    "bbox_eq_corner_minmax": 170,
+    "all_corners_inside_bbox": 172,
+    "any_corner_outside_bbox": 78,
+    "corner_out_of_image": 0,
+    "corner_out_of_source_frame": 0,
+    "max_abs_delta": {
+      "x1": {
+        "max": 41,
+        "mean": 2.96,
+        "median": 0
+      },
+      "y1": {
+        "max": 20,
+        "mean": 2.28,
+        "median": 0
+      },
+      "x2": {
+        "max": 29,
+        "mean": 2.74,
+        "median": 0
+      },
+      "y2": {
+        "max": 20,
+        "mean": 1.86,
+        "median": 0
+      }
+    },
+    "per_sub": {
+      "CCPD-Base 正常光照正面": {
+        "n": 50,
+        "exact": 0,
+        "all_corners_inside": 2,
+        "any_outside": 48,
+        "max_abs_delta": 27,
+        "sum_abs_delta": 1350,
+        "mean_abs_delta": 6.75
+      },
+      "CCPD-Rotate 旋转": {
+        "n": 25,
+        "exact": 25,
+        "all_corners_inside": 25,
+        "any_outside": 0,
+        "max_abs_delta": 0,
+        "sum_abs_delta": 0,
+        "mean_abs_delta": 0.0
+      },
+      "CCPD-Tilt 倾斜": {
+        "n": 25,
+        "exact": 25,
+        "all_corners_inside": 25,
+        "any_outside": 0,
+        "max_abs_delta": 0,
+        "sum_abs_delta": 0,
+        "mean_abs_delta": 0.0
+      },
+      "CCPD-DB 极暗光": {
+        "n": 20,
+        "exact": 20,
+        "all_corners_inside": 20,
+        "any_outside": 0,
+        "max_abs_delta": 0,
+        "sum_abs_delta": 0,
+        "mean_abs_delta": 0.0
+      },
+      "CCPD-Blur 模糊": {
+        "n": 24,
+        "exact": 24,
+        "all_corners_inside": 24,
+        "any_outside": 0,
+        "max_abs_delta": 0,
+        "sum_abs_delta": 0,
+        "mean_abs_delta": 0.0
+      },
+      "CCPD-FN 远距离小牌": {
+        "n": 20,
+        "exact": 20,
+        "all_corners_inside": 20,
+        "any_outside": 0,
+        "max_abs_delta": 0,
+        "sum_abs_delta": 0,
+        "mean_abs_delta": 0.0
+      },
+      "CCPD-Challenge 遮挡/反光/复杂场景": {
+        "n": 30,
+        "exact": 30,
+        "all_corners_inside": 30,
+        "any_outside": 0,
+        "max_abs_delta": 0,
+        "sum_abs_delta": 0,
+        "mean_abs_delta": 0.0
+      },
+      "CCPD-Base 蓝牌": {
+        "n": 30,
+        "exact": 0,
+        "all_corners_inside": 0,
+        "any_outside": 30,
+        "max_abs_delta": 41,
+        "sum_abs_delta": 1110,
+        "mean_abs_delta": 9.25
+      },
+      "CCPD-Green 绿牌": {
+        "n": 20,
+        "exact": 20,
+        "all_corners_inside": 20,
+        "any_outside": 0,
+        "max_abs_delta": 0,
+        "sum_abs_delta": 0,
+        "mean_abs_delta": 0.0
+      },
+      "CCPD-Challenge 反光/遮挡": {
+        "n": 3,
+        "exact": 3,
+        "all_corners_inside": 3,
+        "any_outside": 0,
+        "max_abs_delta": 0,
+        "sum_abs_delta": 0,
+        "mean_abs_delta": 0.0
+      },
+      "CCPD-Rotate 特殊角度": {
+        "n": 3,
+        "exact": 3,
+        "all_corners_inside": 3,
+        "any_outside": 0,
+        "max_abs_delta": 0,
+        "sum_abs_delta": 0,
+        "mean_abs_delta": 0.0
+      }
+    }
+  },
+  "bbox": {
+    "vehicles": {
+      "with_bbox": 221,
+      "invalid": [],
+      "space_counts": {
+        "image": 221
+      },
+      "by_cat": {
+        "C1": {
+          "ok": 50
+        },
+        "C2": {
+          "ok": 50
+        },
+        "C3": {
+          "ok": 20
+        },
+        "C5": {
+          "ok": 40
+        },
+        "C6": {
+          "ok": 30
+        },
+        "C7": {
+          "ok": 31
+        }
+      },
+      "by_source": {
+        "CCPD": {
+          "ok": 190
+        },
+        "AMVD": {
+          "ok": 31
+        }
+      },
+      "area": {
+        "min": 2090,
+        "median": 25422,
+        "max": 250584
+      },
+      "rel_width": {
+        "min": 0.104,
+        "median": 0.293,
+        "max": 0.883,
+        "by_cat": {
+          "C1": {
+            "min": 0.239,
+            "median": 0.446,
+            "max": 0.572
+          },
+          "C2": {
+            "min": 0.183,
+            "median": 0.31,
+            "max": 0.883
+          },
+          "C3": {
+            "min": 0.132,
+            "median": 0.365,
+            "max": 0.685
+          },
+          "C5": {
+            "min": 0.104,
+            "median": 0.132,
+            "max": 0.517
+          },
+          "C6": {
+            "min": 0.124,
+            "median": 0.229,
+            "max": 0.351
+          },
+          "C7": {
+            "min": 0.178,
+            "median": 0.25,
+            "max": 0.285
+          }
+        }
+      }
+    },
+    "plates": {
+      "with_bbox": 100,
+      "invalid": [],
+      "by_cat": {
+        "P1": {
+          "ok": 30
+        },
+        "P2": {
+          "ok": 20
+        },
+        "P3": {
+          "ok": 20
+        },
+        "P4": {
+          "ok_edge_clipped": 3,
+          "ok": 17
+        },
+        "P5": {
+          "ok": 10
+        }
+      },
+      "by_source": {
+        "CCPD": {
+          "ok": 60
+        },
+        "Macau": {
+          "ok": 12
+        },
+        "HK": {
+          "ok": 8
+        },
+        "AMVD": {
+          "ok_edge_clipped": 3,
+          "ok": 17
+        }
+      },
+      "space_counts": {
+        "source_frame_crop_1.20x": 60,
+        "crop_rect": 20,
+        "source_frame_crop_1.24x": 20
+      },
+      "check_counts": {
+        "ok": 97,
+        "ok_edge_clipped": 3
+      },
+      "edge_clipped": [
+        "p071",
+        "p077",
+        "p079"
+      ],
+      "crop_ratio": {
+        "P1": [
+          {
+            "id": "p001",
+            "w_ratio": 1.197,
+            "h_ratio": 1.203
+          },
+          {
+            "id": "p002",
+            "w_ratio": 1.203,
+            "h_ratio": 1.194
+          },
+          {
+            "id": "p003",
+            "w_ratio": 1.2,
+            "h_ratio": 1.203
+          },
+          {
+            "id": "p004",
+            "w_ratio": 1.2,
+            "h_ratio": 1.206
+          },
+          {
+            "id": "p005",
+            "w_ratio": 1.199,
+            "h_ratio": 1.197
+          },
+          {
+            "id": "p006",
+            "w_ratio": 1.201,
+            "h_ratio": 1.205
+          },
+          {
+            "id": "p007",
+            "w_ratio": 1.198,
+            "h_ratio": 1.211
+          },
+          {
+            "id": "p008",
+            "w_ratio": 1.199,
+            "h_ratio": 1.194
+          },
+          {
+            "id": "p009",
+            "w_ratio": 1.198,
+            "h_ratio": 1.207
+          },
+          {
+            "id": "p010",
+            "w_ratio": 1.201,
+            "h_ratio": 1.203
+          },
+          {
+            "id": "p011",
+            "w_ratio": 1.2,
+            "h_ratio": 1.195
+          },
+          {
+            "id": "p012",
+            "w_ratio": 1.198,
+            "h_ratio": 1.196
+          },
+          {
+            "id": "p013",
+            "w_ratio": 1.202,
+            "h_ratio": 1.209
+          },
+          {
+            "id": "p014",
+            "w_ratio": 1.202,
+            "h_ratio": 1.193
+          },
+          {
+            "id": "p015",
+            "w_ratio": 1.197,
+            "h_ratio": 1.196
+          },
+          {
+            "id": "p016",
+            "w_ratio": 1.201,
+            "h_ratio": 1.206
+          },
+          {
+            "id": "p017",
+            "w_ratio": 1.2,
+            "h_ratio": 1.207
+          },
+          {
+            "id": "p018",
+            "w_ratio": 1.202,
+            "h_ratio": 1.206
+          },
+          {
+            "id": "p019",
+            "w_ratio": 1.2,
+            "h_ratio": 1.2
+          },
+          {
+            "id": "p020",
+            "w_ratio": 1.198,
+            "h_ratio": 1.204
+          },
+          {
+            "id": "p021",
+            "w_ratio": 1.198,
+            "h_ratio": 1.206
+          },
+          {
+            "id": "p022",
+            "w_ratio": 1.199,
+            "h_ratio": 1.193
+          },
+          {
+            "id": "p023",
+            "w_ratio": 1.201,
+            "h_ratio": 1.203
+          },
+          {
+            "id": "p024",
+            "w_ratio": 1.199,
+            "h_ratio": 1.204
+          },
+          {
+            "id": "p025",
+            "w_ratio": 1.199,
+            "h_ratio": 1.206
+          },
+          {
+            "id": "p026",
+            "w_ratio": 1.199,
+            "h_ratio": 1.202
+          },
+          {
+            "id": "p027",
+            "w_ratio": 1.201,
+            "h_ratio": 1.195
+          },
+          {
+            "id": "p028",
+            "w_ratio": 1.2,
+            "h_ratio": 1.195
+          },
+          {
+            "id": "p029",
+            "w_ratio": 1.198,
+            "h_ratio": 1.197
+          },
+          {
+            "id": "p030",
+            "w_ratio": 1.2,
+            "h_ratio": 1.2
+          }
+        ],
+        "P2": [
+          {
+            "id": "p031",
+            "w_ratio": 1.195,
+            "h_ratio": 1.203
+          },
+          {
+            "id": "p032",
+            "w_ratio": 1.202,
+            "h_ratio": 1.203
+          },
+          {
+            "id": "p033",
+            "w_ratio": 1.201,
+            "h_ratio": 1.205
+          },
+          {
+            "id": "p034",
+            "w_ratio": 1.198,
+            "h_ratio": 1.2
+          },
+          {
+            "id": "p035",
+            "w_ratio": 1.198,
+            "h_ratio": 1.195
+          },
+          {
+            "id": "p036",
+            "w_ratio": 1.2,
+            "h_ratio": 1.195
+          },
+          {
+            "id": "p037",
+            "w_ratio": 1.198,
+            "h_ratio": 1.209
+          },
+          {
+            "id": "p038",
+            "w_ratio": 1.201,
+            "h_ratio": 1.209
+          },
+          {
+            "id": "p039",
+            "w_ratio": 1.2,
+            "h_ratio": 1.205
+          },
+          {
+            "id": "p040",
+            "w_ratio": 1.2,
+            "h_ratio": 1.207
+          },
+          {
+            "id": "p041",
+            "w_ratio": 1.202,
+            "h_ratio": 1.206
+          },
+          {
+            "id": "p042",
+            "w_ratio": 1.202,
+            "h_ratio": 1.198
+          },
+          {
+            "id": "p043",
+            "w_ratio": 1.201,
+            "h_ratio": 1.194
+          },
+          {
+            "id": "p044",
+            "w_ratio": 1.202,
+            "h_ratio": 1.192
+          },
+          {
+            "id": "p045",
+            "w_ratio": 1.198,
+            "h_ratio": 1.204
+          },
+          {
+            "id": "p046",
+            "w_ratio": 1.2,
+            "h_ratio": 1.19
+          },
+          {
+            "id": "p047",
+            "w_ratio": 1.201,
+            "h_ratio": 1.192
+          },
+          {
+            "id": "p048",
+            "w_ratio": 1.199,
+            "h_ratio": 1.199
+          },
+          {
+            "id": "p049",
+            "w_ratio": 1.199,
+            "h_ratio": 1.203
+          },
+          {
+            "id": "p050",
+            "w_ratio": 1.2,
+            "h_ratio": 1.191
+          }
+        ],
+        "P4": [
+          {
+            "id": "p071",
+            "w_ratio": 1.245,
+            "h_ratio": 1.154
+          },
+          {
+            "id": "p072",
+            "w_ratio": 1.242,
+            "h_ratio": 1.231
+          },
+          {
+            "id": "p073",
+            "w_ratio": 1.241,
+            "h_ratio": 1.239
+          },
+          {
+            "id": "p074",
+            "w_ratio": 1.238,
+            "h_ratio": 1.258
+          },
+          {
+            "id": "p075",
+            "w_ratio": 1.234,
+            "h_ratio": 1.267
+          },
+          {
+            "id": "p076",
+            "w_ratio": 1.235,
+            "h_ratio": 1.25
+          },
+          {
+            "id": "p077",
+            "w_ratio": 1.114,
+            "h_ratio": 1.246
+          },
+          {
+            "id": "p078",
+            "w_ratio": 1.236,
+            "h_ratio": 1.222
+          },
+          {
+            "id": "p079",
+            "w_ratio": 1.176,
+            "h_ratio": 1.235
+          },
+          {
+            "id": "p080",
+            "w_ratio": 1.236,
+            "h_ratio": 1.25
+          },
+          {
+            "id": "p081",
+            "w_ratio": 1.247,
+            "h_ratio": 1.25
+          },
+          {
+            "id": "p082",
+            "w_ratio": 1.236,
+            "h_ratio": 1.25
+          },
+          {
+            "id": "p083",
+            "w_ratio": 1.241,
+            "h_ratio": 1.244
+          },
+          {
+            "id": "p084",
+            "w_ratio": 1.241,
+            "h_ratio": 1.244
+          },
+          {
+            "id": "p085",
+            "w_ratio": 1.244,
+            "h_ratio": 1.216
+          },
+          {
+            "id": "p086",
+            "w_ratio": 1.236,
+            "h_ratio": 1.248
+          },
+          {
+            "id": "p087",
+            "w_ratio": 1.242,
+            "h_ratio": 1.241
+          },
+          {
+            "id": "p088",
+            "w_ratio": 1.238,
+            "h_ratio": 1.226
+          },
+          {
+            "id": "p089",
+            "w_ratio": 1.24,
+            "h_ratio": 1.232
+          },
+          {
+            "id": "p090",
+            "w_ratio": 1.238,
+            "h_ratio": 1.25
+          }
+        ],
+        "P5": [
+          {
+            "id": "p091",
+            "w_ratio": 1.205,
+            "h_ratio": 1.208
+          },
+          {
+            "id": "p092",
+            "w_ratio": 1.203,
+            "h_ratio": 1.205
+          },
+          {
+            "id": "p093",
+            "w_ratio": 1.198,
+            "h_ratio": 1.195
+          },
+          {
+            "id": "p094",
+            "w_ratio": 1.204,
+            "h_ratio": 1.198
+          },
+          {
+            "id": "p095",
+            "w_ratio": 1.2,
+            "h_ratio": 1.192
+          },
+          {
+            "id": "p096",
+            "w_ratio": 1.209,
+            "h_ratio": 1.205
+          },
+          {
+            "id": "p097",
+            "w_ratio": 1.202,
+            "h_ratio": 1.196
+          },
+          {
+            "id": "p098",
+            "w_ratio": 1.2,
+            "h_ratio": 1.195
+          },
+          {
+            "id": "p099",
+            "w_ratio": 1.204,
+            "h_ratio": 1.195
+          },
+          {
+            "id": "p100",
+            "w_ratio": 1.198,
+            "h_ratio": 1.198
+          }
+        ]
+      }
+    },
+    "space_counts": {
+      "image": 221,
+      "source_frame_crop_1.20x": 60,
+      "crop_rect": 20,
+      "source_frame_crop_1.24x": 20
+    },
+    "check_counts": {
+      "ok": 318,
+      "ok_edge_clipped": 3
+    }
+  },
+  "previews": {
+    "preview_vehicles.jpg": {
+      "exists": true,
+      "bytes": 317072,
+      "width": 1440,
+      "height": 1435,
+      "format": "JPEG",
+      "error": null
+    },
+    "preview_plates.jpg": {
+      "exists": true,
+      "bytes": 385529,
+      "width": 1440,
+      "height": 1700,
+      "format": "JPEG",
+      "error": null
+    }
+  },
+  "xlsx": {
+    "readable": true,
+    "zip_ok": true,
+    "sheets": [
+      "总览",
+      "车辆照片清单",
+      "车牌照片清单",
+      "配额与划分",
+      "来源与分组",
+      "说明与局限"
+    ],
+    "row_counts": {
+      "车辆照片清单": 300,
+      "车牌照片清单": 100
+    },
+    "checks": [
+      {
+        "name": "xlsx:车辆照片清单 行数=300",
+        "ok": true,
+        "detail": "行数 300"
+      },
+      {
+        "name": "xlsx:车辆照片清单 逐字段与 manifest 一致",
+        "ok": true,
+        "detail": "mismatch=0 missing_ids=0"
+      },
+      {
+        "name": "xlsx:车牌照片清单 行数=100",
+        "ok": true,
+        "detail": "行数 100"
+      },
+      {
+        "name": "xlsx:车牌照片清单 逐字段与 manifest 一致",
+        "ok": true,
+        "detail": "mismatch=0 missing_ids=0"
+      },
+      {
+        "name": "xlsx:配额与划分 目标/实际/划分/校验列全部一致",
+        "ok": true,
+        "detail": "17 行全部一致"
+      },
+      {
+        "name": "xlsx:总览 数量行一致",
+        "ok": true,
+        "detail": "4 行一致"
+      },
+      {
+        "name": "xlsx:来源与分组 来源计数一致",
+        "ok": true,
+        "detail": "6 个来源全部一致"
+      }
+    ],
+    "mismatches": [],
+    "ok": true
+  },
+  "checks": [
+    {
+      "name": "副本：源文件数=407",
+      "status": "PASS",
+      "detail": "src_file_count=407"
+    },
+    {
+      "name": "副本：无缺失文件",
+      "status": "PASS",
+      "detail": "0 个：[]"
+    },
+    {
+      "name": "副本：无大小不一致",
+      "status": "PASS",
+      "detail": "0 个"
+    },
+    {
+      "name": "副本：逐文件 SHA-256 一致",
+      "status": "PASS",
+      "detail": "407 对中 0 个不一致"
+    },
+    {
+      "name": "副本：无未预期额外文件",
+      "status": "PASS",
+      "detail": "extra=[]"
+    },
+    {
+      "name": "副本：无重复内容文件（不同路径同哈希）",
+      "status": "PASS",
+      "detail": "duplicate_groups=0"
+    },
+    {
+      "name": "manifest：CSV 400 行",
+      "status": "PASS",
+      "detail": "rows=400"
+    },
+    {
+      "name": "manifest：CSV 列名与约定一致",
+      "status": "PASS",
+      "detail": "id,type,filename,rel_path,split,side,cat_code,cat_name,sub_name,source,source_name,source_detail,group_id,plate_text,plate_bbox,width,height,note"
+    },
+    {
+      "name": "manifest：JSON 与 CSV 逐字段一致",
+      "status": "PASS",
+      "detail": "keys_ok=True order_same=True diffs=0"
+    },
+    {
+      "name": "manifest：id 唯一且有序（v001–v300, p001–p100）",
+      "status": "PASS",
+      "detail": "dup=[] sorted=True expected_order=True"
+    },
+    {
+      "name": "manifest：rel_path 与目录规则一致（车辆 vehicles/<side>/；车牌 plates/dev|blind/，盲测行 side=test 但目录为 plates/blind）",
+      "status": "PASS",
+      "detail": "0 处"
+    },
+    {
+      "name": "manifest：type/side/split 枚举合法且互相一致",
+      "status": "PASS",
+      "detail": "unknown_type=0 unknown_side=0 split_side=0"
+    },
+    {
+      "name": "图片：400 张全部可读且完整解码",
+      "status": "PASS",
+      "detail": "readable=400 fully_decoded=400 method=Pillow 9.2.0"
+    },
+    {
+      "name": "图片：实测宽高与 manifest 一致",
+      "status": "PASS",
+      "detail": "0 处不一致"
+    },
+    {
+      "name": "图片：全部为 JPEG（README 声称）",
+      "status": "PASS",
+      "detail": "formats={'JPEG': 400}"
+    },
+    {
+      "name": "splits：四组集合与 manifest 完全一致",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "name": "splits：四组并集=400 且两两不交",
+      "status": "PASS",
+      "detail": "coverage_n=400"
+    },
+    {
+      "name": "splits：plates.blind 对应 manifest 中 side=test / split=最终盲测 的 30 张",
+      "status": "PASS",
+      "detail": "n=30"
+    },
+    {
+      "name": "分组：无来源组跨 dev/test（防泄漏）",
+      "status": "PASS",
+      "detail": "0 组跨侧"
+    },
+    {
+      "name": "分组：同一车牌号不跨 dev/test",
+      "status": "PASS",
+      "detail": "0 个跨侧"
+    },
+    {
+      "name": "分组：来源组数=373（360 单条 + 12 澳门车+牌 + 1 香港组 16 条）",
+      "status": "PASS",
+      "detail": "groups=373 dist={'1': 360, '2': 12, '16': 1}"
+    },
+    {
+      "name": "CCPD：250 条文件名解码与 manifest.plate_text 完全一致",
+      "status": "PASS",
+      "detail": "match=250/250 mismatch=[]"
+    },
+    {
+      "name": "CCPD：plate_bbox 与 source_detail 段 2 完全一致",
+      "status": "PASS",
+      "detail": "0 处"
+    },
+    {
+      "name": "CCPD：字符索引段长度与 plate_text 字符数一致",
+      "status": "PASS",
+      "detail": "0 处"
+    },
+    {
+      "name": "CCPD：车辆图四角点均落在 720×1160 图内（车牌裁剪图的角点属原帧坐标，落在裁剪图外属正常）",
+      "status": "PASS",
+      "detail": "vehicle_oob=0 plate_srcframe_oob=0"
+    },
+    {
+      "name": "bbox：车辆 bbox 全部在图像范围内且 x2>x1, y2>y1",
+      "status": "PASS",
+      "detail": "with_bbox=221 invalid=0"
+    },
+    {
+      "name": "bbox：车辆 bbox 数量=221（CCPD 190 + AMVD 31）",
+      "status": "PASS",
+      "detail": "n=221"
+    },
+    {
+      "name": "bbox：车牌裁剪图 bbox 均有效（原图范围内；P3 裁剪框=裁剪尺寸；P1/P2/P5 1.20×；P4 1.24× 或贴边截断）",
+      "status": "PASS",
+      "detail": "invalid=0 edge_clipped=['p071', 'p077', 'p079']"
+    },
+    {
+      "name": "bbox：车牌 bbox 数量=100（P1 30 + P2 20 + P3 20 + P4 20 + P5 10）",
+      "status": "PASS",
+      "detail": "n=100"
+    },
+    {
+      "name": "GT：行数=400 且列数=33",
+      "status": "PASS",
+      "detail": "rows=400"
+    },
+    {
+      "name": "GT：标签判定无异常（reliable 文本非空 / p062 副牌 / AMVD 参考文本可解析）",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "name": "GT：内部一致且与 manifest 对齐",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "name": "预览图：preview_vehicles.jpg / preview_plates.jpg 存在且可解码",
+      "status": "PASS",
+      "detail": "{'preview_vehicles.jpg': (1440, 1435), 'preview_plates.jpg': (1440, 1700)}"
+    },
+    {
+      "name": "xlsx：车辆照片清单 行数=300",
+      "status": "PASS",
+      "detail": "行数 300"
+    },
+    {
+      "name": "xlsx：车辆照片清单 逐字段与 manifest 一致",
+      "status": "PASS",
+      "detail": "mismatch=0 missing_ids=0"
+    },
+    {
+      "name": "xlsx：车牌照片清单 行数=100",
+      "status": "PASS",
+      "detail": "行数 100"
+    },
+    {
+      "name": "xlsx：车牌照片清单 逐字段与 manifest 一致",
+      "status": "PASS",
+      "detail": "mismatch=0 missing_ids=0"
+    },
+    {
+      "name": "xlsx：配额与划分 目标/实际/划分/校验列全部一致",
+      "status": "PASS",
+      "detail": "17 行全部一致"
+    },
+    {
+      "name": "xlsx：总览 数量行一致",
+      "status": "PASS",
+      "detail": "4 行一致"
+    },
+    {
+      "name": "xlsx：来源与分组 来源计数一致",
+      "status": "PASS",
+      "detail": "6 个来源全部一致"
+    }
+  ],
+  "summary": {
+    "checks_total": 40,
+    "pass": 40,
+    "warn": 0,
+    "fail": 0
+  },
+  "outputs": {
+    "gt_csv": "D:\\项目\\数据结构-车牌识别\\dataset\\annotations\\ground_truth.csv",
+    "gt_rows": 400,
+    "gt_columns": [
+      "id",
+      "type",
+      "filename",
+      "rel_path",
+      "split",
+      "side",
+      "eval_split",
+      "cat_code",
+      "cat_name",
+      "sub_name",
+      "source",
+      "source_name",
+      "group_id",
+      "plate_text_raw",
+      "plate_text_norm",
+      "plate_text_alt",
+      "label_level",
+      "label_basis",
+      "label_scope",
+      "gt_caveat",
+      "has_bbox",
+      "bbox_x1",
+      "bbox_y1",
+      "bbox_x2",
+      "bbox_y2",
+      "bbox_space",
+      "bbox_check",
+      "bbox_corners",
+      "width",
+      "height",
+      "note",
+      "plate_text",
+      "bbox"
+    ],
+    "gt_sha256": "e9279f94823d81bf3a60266caab71d85e7ed7eb507779d83d12541afd6078e40",
+    "stats_json": "D:\\项目\\数据结构-车牌识别\\dataset\\annotations\\dataset_stats.json",
+    "elapsed_sec": 2.98
+  }
+}

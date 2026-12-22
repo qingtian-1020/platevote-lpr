@@ -1,0 +1,25 @@
+# -*- coding: utf-8 -*-
+import re, sys, io
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+base = r"D:\项目\数据结构-车牌识别\yolov11-lprnet-ccpd"
+txt = open(base + r"\LPRnet\datasets\CCPD_LPRNet\characters_list.txt", encoding="utf-8").read().strip().split()
+src = open(base + r"\inference\plate_recognition_pipeline_demo.py", encoding="utf-8").read()
+m = re.search(r"CHARS\s*=\s*\[(.*?)\]", src, re.S)
+chars = re.findall(r"'([^']*)'", m.group(1))
+print("characters_list.txt count:", len(txt))
+print("demo CHARS count:", len(chars))
+print("identical order:", txt == chars)
+print("set diff txt-demo:", sorted(set(txt)-set(chars)))
+print("set diff demo-txt:", sorted(set(chars)-set(txt)))
+print("provinces count:", len([c for c in txt if '\u4e00' <= c <= '\u9fff']))
+print("provinces order:", ''.join(c for c in txt if '\u4e00' <= c <= '\u9fff'))
+print("alnum:", ''.join(c for c in txt if not ('\u4e00' <= c <= '\u9fff')))
+# generate_labels consistency
+g = open(base + r"\LPRnet\src\utils\generate_labels.py", encoding="utf-8").read()
+p = re.findall(r'"([^"]*)"', re.search(r"PROVINCE_CHARS = \[(.*?)\]", g, re.S).group(1))
+a = re.findall(r'"([^"]*)"', re.search(r"ALPHABET_CHARS = \[(.*?)\]", g, re.S).group(1))
+gen = sorted(set(p + a))
+print("generate_labels PROVINCE count:", len(p), "ALPHABET count:", len(a))
+print("generate_labels->sorted == txt:", gen == txt)
+print("txt sorted == sorted(txt):", txt == sorted(txt))
+print("MISMATCHES:", [ (x,y) for x,y in zip(txt, gen) if x!=y ][:20])
