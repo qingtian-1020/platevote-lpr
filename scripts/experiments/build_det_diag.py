@@ -175,9 +175,12 @@ def build():
     c4_640 = configs.get("640/0.25", {}).get("C4", {})
     c3_640 = configs.get("640/0.25", {}).get("C3", {})
     c3_miss = []
+    c2_miss = []
     for r in res.get("640/0.25", []):
         if cats[r["fn"]] == "C3" and has_gt[r["fn"]] and not r.get("top1_hit"):
             c3_miss.append({"id": r["fn"].split("_")[0], "fn": r["fn"], "n_det": r["n_det"], "top1_iou": r.get("top1_iou"), "top1_conf": r.get("top1_conf")})
+        if cats[r["fn"]] == "C2" and has_gt[r["fn"]] and not r.get("top1_hit"):
+            c2_miss.append({"id": r["fn"].split("_")[0], "fn": r["fn"], "n_det": r["n_det"], "top1_iou": r.get("top1_iou"), "top1_conf": r.get("top1_conf")})
     differences = {
         "old_run": "baseline_v1（优化前 19:54 诊断；640 档 predict/rect 路径；旧值读自 results/reports/baseline_v1/detection_diag_c2_c3_c4.json）",
         "new_run": "B 冻结版（重跑；640 档 fast graph 480×288 + topk 解码，960/1280 走 predict；cudnn.benchmark=False、half=False；timestamp=%s）" % meta.get("time"),
@@ -191,7 +194,7 @@ def build():
             "new": f"{c3_640.get('top1_hit', 0)}/{c3_640.get('gt_bbox_n', 14)}",
             "note": "C3 有 GT 的 14 张（CCPD-DB dev）中未命中：%s。" % ("、".join(f"{m['id']}（{'漏检' if m['n_det'] == 0 else 'IoU<0.5'}）" for m in c3_miss) or "无"),
         },
-        "c2": {"old": f"{_old('640/0.25', 'C2', 'top1_hit')}/35", "new": f"{configs.get('640/0.25', {}).get('C2', {}).get('top1_hit', 0)}/35", "note": "优化后 640/0.25 下 C2 全部检出且命中；v075 不再漏检（最终为 warning，见 before_after §3）。"},
+        "c2": {"old": f"{_old('640/0.25', 'C2', 'top1_hit')}/35", "new": f"{configs.get('640/0.25', {}).get('C2', {}).get('top1_hit', 0)}/35", "note": "优化后 640/0.25 下 C2 未命中：%s；v075 不再漏检（最终为 warning，见 before_after §3）。" % ("、".join(f"{m['id']}（{'漏检' if m['n_det'] == 0 else 'IoU<0.5'}）" for m in c2_miss) or "无")},
     }
 
     # ── C2/C3 角点几何诊断（开发期，非最终评测） ──
@@ -349,10 +352,11 @@ def build():
     for i, s in enumerate(kf, 1):
         L.append(f"{i}. {s}")
     L.append("")
-    L.append("## 4. 与 19:45 旧 run 的差异（如实记录）\n")
+    L.append("## 4. 与基线（优化前 19:54 诊断）的差异（如实记录）\n")
     L.append(f"- **C4 640/0.25 检出**：旧 {differences['c4_640_det_present']['old']} → 新 {differences['c4_640_det_present']['new']}。{differences['c4_640_det_present']['note']}")
     L.append(f"- **C3-DB 640/0.25 命中**：旧 {differences['c3_db_hit_640']['old']} → 新 {differences['c3_db_hit_640']['new']}。{differences['c3_db_hit_640']['note']}")
-    L.append(f"- **C2 640/0.25**：旧 {differences['c2']['old']} → 新 {differences['c2']['new']}（不变）。")
+    _c2note = "（不变）" if differences['c2']['old'] == differences['c2']['new'] else "（变化）"
+    L.append(f"- **C2 640/0.25**：旧 {differences['c2']['old']} → 新 {differences['c2']['new']}{_c2note}。{differences['c2'].get('note', '')}")
     L.append("")
     if geom and "methods" in geom:
         gm = geom["methods"]
