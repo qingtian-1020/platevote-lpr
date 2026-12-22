@@ -137,7 +137,7 @@ dev 280（车辆 210 + 裁剪 70），warmup 后每图 3 次重复取均值；GP
 | 汇总 JSON（全部数字来源） | `results/reports/experiment_results.json` |
 | 文字摘要 | `results/reports/analysis_summary.txt` |
 | 逐样本 CSV | `results/experiments/<run>/{per_sample.csv,summary.json,run.log,...}` |
-| 逐样本叠加/矫正/增强图 | 实验不逐样本落盘；`run.py --save-dir` 与 GUI 写入 `results/predictions/`（运行后生成，不入库） |
+| 逐样本叠加/矫正/增强图 | 实验不逐样本落盘；`run.py --save-dir` 与 GUI 写入 `results/predictions/`（运行后生成；当前交付保留最近演示/冒烟的产物约 6 MB，可随时重新生成） |
 | 实验图 | `docs/figures/exp01_recognition.png` … `exp08_enhancement_quality.png`、`report_results_overview.png` |
 | 性能图 | `docs/figures/perf_timing_stages.png`、`perf_speedup.png`、`perf_stability.png` |
 | 运行日志 | `tools/*.log`（临时，不入库） |

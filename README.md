@@ -240,7 +240,7 @@ for img in sorted(Path("dataset/images/vehicles/dev").glob("*.jpg")):
 └── docs/demo_guide.md           # 5 分钟演示脚本与录屏说明
 ```
 
-> 说明：`results/predictions/`（单张/批量保存的叠加图）与 `results/gui_records.csv` 由运行产生、不入库；`results/gui_smoke/` 保留冒烟产物（记录 CSV、`smoke_summary.json`、截图源）。`tools/tmp/`、`tools/wheels/`、`logs/`、`yolov11-lprnet-ccpd/` 已在 `.gitignore` 中排除。
+> 说明：`results/predictions/`（单张/批量保存的叠加图，约 6 MB）与 `results/gui_records.csv` 为最近演示/冒烟运行的真实产物，随仓库保留作为 GUI 输出证据（可随时由 `run.py`/GUI 重新生成）；`results/gui_smoke/` 保留冒烟产物（记录 CSV、`smoke_summary.json`、日志）。`tools/tmp/`、`tools/wheels/`、`logs/`、`yolov11-lprnet-ccpd/` 已在 `.gitignore` 中排除。
 
 ---
 
@@ -262,7 +262,7 @@ for img in sorted(Path("dataset/images/vehicles/dev").glob("*.jpg")):
 | 12 | 实验协议与可复现命令 | `docs/experiment_protocol.md`、`scripts/run_experiments.py`、`results/reports/experiment_results.json` | ✅ 生成时间 16:43:55；重跑命令见 §6.4 |
 | 13 | 图表（架构/流程/实验/性能/GUI） | `docs/figures/report_*.png`（6）、`exp*.png`（8）、`perf_*.png`（3）、`gui_*.png`（6） | ✅ 共 23 张，均脚本生成 |
 | 14 | 创新说明 + 局限 + 失败案例 | `docs/innovation.md`、报告 9.7/10.3、`docs/experiments.md §9` | ✅ 4 张假通过、73 行失败、C2 29/69 等 |
-| 15 | Git 提交记录 | `.git/`、`docs/reports/git_log.txt`（负责人提交后生成） | ⏳ 已 `git init`（main）并暂存全部文件；提交由负责人执行，`git_log.txt` 生成后本表更新 |
+| 15 | Git 提交记录 | `.git/`、`docs/reports/git_log.txt` | ✅ 已提交至 `main`：9 个交付提交 + 记录回填提交（见 §10）；`git_log.txt` 含 `git log --stat --decorate` 全量输出 |
 | 16 | 演示/答辩材料 | `docs/demo_guide.md`、`docs/figures/gui_*.png`、`docs/technical_report.docx` | ✅ 演示脚本可照读；PPT 未在交付范围（工作流未要求） |
 
 > 未纳入交付：PDF 版报告（本机 Word 自动化未成功，不伪造）；录屏视频文件（`docs/demo_guide.md` 给出录制步骤与分镜，可按其录制）。
@@ -285,23 +285,23 @@ for img in sorted(Path("dataset/images/vehicles/dev").glob("*.jpg")):
 
 ## 10. Git 记录说明
 
-**当前状态**：仓库已 `git init`（分支 `main`），全部交付物已 `git add` 暂存；**尚无提交**（`.git` 存在但 `git log` 为空，`git status` 显示 `A/AM` 暂存）。**提交由项目负责人统一执行**，并在提交后生成 `docs/reports/git_log.txt`（`git log --oneline --stat`）；本 README 与报告附录 E 的「Git 提交记录」行在收到 `git log` 后回填即可（当前写「已初始化并暂存，待负责人提交」）。
+**当前状态**：仓库已提交到 `main` 分支，`git status --short` 干净；完整记录见 `docs/reports/git_log.txt`（`git log --stat --decorate --date=iso` 输出）。交付采用「按模块分组提交」而非一次大提交，9 个交付提交如下（均可用 `git log --oneline` 复核；提交时间 2026-12-22 17:19）：
 
-**建议提交组织**（负责人可按此拆分为 6–10 个有意义的 commit，避免「一次大提交」）：
+| # | commit | 说明 | 主要内容 |
+|---|---|---|---|
+| 1 | `d636290` | `chore: 初始化仓库、依赖、许可与离线安装辅助` | `.gitignore`、`requirements.txt`、`THIRD_PARTY_LICENSES.md`、`models/`（权重与说明）、`tools/` 辅助脚本 |
+| 2 | `519a90d` | `feat: 数据集复制清点与仓库/架构分析` | `dataset/`（400 图 + `ground_truth.csv` + `README.md`）、`scripts/prepare_dataset.py`、`docs/dataset_analysis.md`、`docs/repository_analysis.md`、`docs/repo_notes/`、`docs/architecture_contract.md` |
+| 3 | `68a3266` | `feat: 车牌识别核心流水线与三项创新模块` | `src/`（pipeline、矫正、质量/增强/地区/校验等）、`tests/conftest.py`、`tests/test_core.py`、`tests/test_innovation.py` |
+| 4 | `00f5d0c` | `feat: PySide6 桌面端、run.py 与离屏冒烟` | `gui/`、`run.py`、`scripts/gui_smoke.py`、`docs/gui_design.md`、`docs/figures/gui_*.png`（6）、`results/gui_smoke/`、`results/gui_smoke_run2.log`、`results/gui_records.csv`、`results/predictions/` |
+| 5 | `cb1843f` | `feat: 12 项实验、BGR/RGB 消融与性能/稳定性分析` | `scripts/run_experiments.py`、`scripts/repro_original_demo.py`、`scripts/experiments/`、`tests/test_experiments.py`、`results/experiments/`、`results/reports/`、`docs/experiment_protocol.md`、`docs/experiments.md`、`docs/performance.md`、`docs/experiment_report.md`、`docs/figures/exp*.png`（8）、`docs/figures/perf_*.png`（3） |
+| 6 | `02d31ea` | `docs: 创新模块规格与对照说明` | `docs/innovation_spec.md`、`docs/innovation.md` |
+| 7 | `d32bc9b` | `docs: 技术报告（十章 MD + DOCX）与插图` | `docs/technical_report.md`、`docs/technical_report.docx`、`docs/reports/`、`scripts/assemble_report.py`、`scripts/build_report.py`、`scripts/make_report_figures.py`、`scripts/word_update_toc.ps1`、`docs/figures/report_*.png`（6） |
+| 8 | `17a99bf` | `docs: README、演示指南与交付清单` | `README.md`、`docs/demo_guide.md` |
+| 9 | `e19d229` | `chore: 补齐 scripts 包初始化` | `scripts/__init__.py` |
 
-| # | commit 信息（建议） | 包含路径 |
-|---|---|---|
-| 1 | `chore: 初始化仓库、依赖与许可` | `.gitignore`、`requirements.txt`、`THIRD_PARTY_LICENSES.md`、`models/`（权重说明）、`yolov11-lprnet-ccpd/` 说明 |
-| 2 | `feat: 车牌识别核心流水线与创新模块` | `src/`、`tests/test_core.py`、`tests/test_innovation.py` |
-| 3 | `feat: PySide6 桌面端与人工复核闭环` | `gui/`、`run.py`、`scripts/gui_smoke.py` |
-| 4 | `feat: 数据集准备与说明` | `dataset/`、`scripts/prepare_dataset.py`、`docs/dataset_analysis.md`、`docs/repository_analysis.md` |
-| 5 | `feat: 12 项实验与性能/稳定性分析` | `scripts/run_experiments.py`、`scripts/experiments/`、`results/`、`docs/experiment_protocol.md`、`docs/experiments.md`、`docs/performance.md`、`docs/experiment_report.md` |
-| 6 | `feat: 创新模块规格与对照实验` | `src/` 相关、`docs/innovation_spec.md`、`docs/innovation.md`、`tests/test_innovation.py` |
-| 7 | `docs: 技术报告与图表` | `docs/technical_report.md`、`docs/technical_report.docx`、`docs/reports/`、`docs/figures/report_*.png`、`scripts/assemble_report.py`、`scripts/make_report_figures.py`、`scripts/build_report.py` |
-| 8 | `docs: 演示脚本与 README` | `docs/demo_guide.md`、`README.md`、`docs/gui_design.md`、`docs/architecture_contract.md` |
-| 9 | `chore: 提交记录与交付校验` | `docs/reports/git_log.txt`、最终 `report_build_log.json`、README 回填 |
+**记录回填提交**（本表之后）：`chore: 回填 Git 提交记录与交付校验` 回填 README §10/§8、报告附录 E 的 Git 行，重新组装 `docs/technical_report.md`、重建 `docs/technical_report.docx` 与 `report_build_log.json`，并生成 `docs/reports/git_log.txt`；其后 `chore: 刷新 git_log.txt` 仅刷新日志以包含回填提交本身。这两个提交的 hash 以 `git log --oneline` 为准（`git_log.txt` 含回填提交；最终提交 hash 见 `git log -1`）。
 
-**提交前检查**：`git status --short` 无未预期文件；`results/predictions/`、`results/gui_records.csv`、`tools/tmp/`、`tools/wheels/`、`logs/`、`yolov11-lprnet-ccpd/`、`.venv/` 不入库（见 `.gitignore`）；`dataset/` 图像与 `models/` 权重按课程要求随仓库交付（体积较大，首次提交耗时较长）。**不要提交**：`results/repo_repro/` 的临时输出、`~$*.docx` 临时文件、`tools/*.log`。
+**提交前检查**：`git status --short` 无未预期文件；`tools/tmp/`、`tools/wheels/`、`logs/`、`yolov11-lprnet-ccpd/`、`.venv/`、`tools/*.log` 不入库（见 `.gitignore`）；`dataset/` 图像（103 MB）与 `models/` 权重（23 MB）按课程要求随仓库交付；`results/predictions/`（约 6 MB）、`results/gui_records.csv`、`results/gui_smoke_run2.log`、`results/gui_smoke/pytest_after_gui.log` 作为 GUI/测试运行证据保留入库。**不提交**：`results/repo_repro/` 临时输出、`~$*.docx` 临时文件、`nohup.out`、`tools/zz_*/`（本机 ACL 异常残留）。
 
 ---
 

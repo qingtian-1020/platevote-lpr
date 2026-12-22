@@ -1,0 +1,824 @@
+commit e19d22945c8caecbdaedcd5890246c672fc6641a (HEAD -> main)
+Author: Plate Recognition Team <team@plate-recognition.local>
+Date:   2026-12-22 17:20:16 +0800
+
+    chore: 补齐 scripts 包初始化（scripts/__init__.py）
+    
+    scripts/__init__.py 使 scripts 可作为包导入（实验脚本与报告构建共用）。
+
+ scripts/__init__.py | 0
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit 17a99bf265e50338b4e5371400b2abb7d47a3ece
+Author: Plate Recognition Team <team@plate-recognition.local>
+Date:   2026-12-22 17:19:36 +0800
+
+    docs: README、演示指南与交付清单
+    
+    README 终稿（三套口径、结果速览、安装/运行/测试/报告构建、交付清单对照、限制与许可）；演示与录屏说明。
+
+ README.md          | 355 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/demo_guide.md | 195 +++++++++++++++++++++++++++++
+ 2 files changed, 550 insertions(+)
+
+commit d32bc9b71cfc2438c3471463a52fce7c92c1f8df
+Author: Plate Recognition Team <team@plate-recognition.local>
+Date:   2026-12-22 17:19:35 +0800
+
+    docs: 技术报告（十章 MD + DOCX）与插图
+    
+    《基于YOLOv11-Pose与LPRNet的多场景智能车牌识别系统设计与实现》MD（1305 行）与 DOCX（31 正文表+1 封面表、21 图、TOC 79 条）；分章源稿、构建/组装脚本与报告插图。
+
+ docs/figures/report_architecture.png     |  Bin 0 -> 309608 bytes
+ docs/figures/report_function.png         |  Bin 0 -> 357540 bytes
+ docs/figures/report_gui_threads.png      |  Bin 0 -> 269394 bytes
+ docs/figures/report_module_graph.png     |  Bin 0 -> 325654 bytes
+ docs/figures/report_pipeline_flow.png    |  Bin 0 -> 259524 bytes
+ docs/figures/report_results_overview.png |  Bin 0 -> 191704 bytes
+ docs/reports/parts/p0_front.md           |   21 +
+ docs/reports/parts/p1_ch1_ch2.md         |  155 ++++
+ docs/reports/parts/p2_ch3.md             |  115 +++
+ docs/reports/parts/p3_ch4_ch6.md         |  172 ++++
+ docs/reports/parts/p4_ch7_ch8.md         |  267 ++++++
+ docs/reports/parts/p5_ch9.md             |  312 +++++++
+ docs/reports/parts/p6_ch10_ch11.md       |  213 +++++
+ docs/reports/parts/p7_refs.md            |   43 +
+ docs/reports/report_build_log.json       |   53 ++
+ docs/reports/report_meta.json            |   14 +
+ docs/technical_report.docx               |  Bin 0 -> 6156436 bytes
+ docs/technical_report.md                 | 1305 ++++++++++++++++++++++++++++++
+ scripts/assemble_report.py               |  107 +++
+ scripts/build_report.py                  | 1263 +++++++++++++++++++++++++++++
+ scripts/make_report_figures.py           |  817 +++++++++++++++++++
+ scripts/word_update_toc.ps1              |   35 +
+ 22 files changed, 4892 insertions(+)
+
+commit 02d31ea531589851cba5576450c06b1c0b1bfb43
+Author: Plate Recognition Team <team@plate-recognition.local>
+Date:   2026-12-22 17:19:35 +0800
+
+    docs: 创新模块规格与对照说明
+    
+    image_quality / image_enhancement / plate_region / plate_validator 公式、阈值依据、标定实测、局限与对照实验索引。
+
+ docs/innovation.md      | 256 ++++++++++++++
+ docs/innovation_spec.md | 897 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 1153 insertions(+)
+
+commit cb1843fe5e3f8652906336014ee0c49701858cf8
+Author: Plate Recognition Team <team@plate-recognition.local>
+Date:   2026-12-22 17:19:35 +0800
+
+    feat: 12 项实验、BGR/RGB 消融与性能/稳定性分析
+    
+    实验编排与评测脚本、逐样本 CSV、experiment_results.json（16:43:55 最终版）、exp01-exp12 指标、检测矩阵、盲测 30 单列、400 行两遍稳定性、CPU/GPU 基准、图表与实验报告。
+
+ docs/experiment_protocol.md                        |   233 +
+ docs/experiment_report.md                          |  1099 +
+ docs/experiments.md                                |   144 +
+ docs/figures/exp01_recognition.png                 |   Bin 0 -> 206839 bytes
+ docs/figures/exp02_detection.png                   |   Bin 0 -> 155268 bytes
+ docs/figures/exp03_enhancement_ab.png              |   Bin 0 -> 203138 bytes
+ docs/figures/exp04_timing.png                      |   Bin 0 -> 165030 bytes
+ docs/figures/exp05_status.png                      |   Bin 0 -> 207897 bytes
+ docs/figures/exp06_channel_order.png               |   Bin 0 -> 122010 bytes
+ docs/figures/exp07_stability.png                   |   Bin 0 -> 160168 bytes
+ docs/figures/exp08_enhancement_quality.png         |   Bin 0 -> 223920 bytes
+ docs/figures/perf_speedup.png                      |   Bin 0 -> 161411 bytes
+ docs/figures/perf_stability.png                    |   Bin 0 -> 210114 bytes
+ docs/figures/perf_timing_stages.png                |   Bin 0 -> 186689 bytes
+ docs/performance.md                                |   129 +
+ .../_archive/master_15h45_oom3/meta.json           |    29 +
+ .../_archive/master_15h45_oom3/per_sample.csv      |   374 +
+ .../_archive/master_15h45_oom3/per_sample.json     | 34162 ++++++++
+ results/experiments/ablation/meta.json             |    35 +
+ results/experiments/ablation/metrics.json          |  4244 +
+ results/experiments/ablation/per_sample.csv        |   351 +
+ results/experiments/ablation/per_sample.json       | 32323 ++++++++
+ results/experiments/detection/det_per_sample.csv   |   222 +
+ results/experiments/detection/raw_detections.json  |  6561 ++
+ results/experiments/exp01/metrics.json             |  5397 ++
+ results/experiments/exp01/per_sample.csv           |    81 +
+ results/experiments/exp02/metrics.json             |  5526 ++
+ results/experiments/exp02/per_sample.csv           |    41 +
+ results/experiments/exp03/metrics.json             |  3167 +
+ results/experiments/exp03/per_sample.csv           |    41 +
+ results/experiments/exp04/metrics.json             |  7458 ++
+ results/experiments/exp04/per_sample.csv           |    51 +
+ results/experiments/exp05/metrics.json             |  7068 ++
+ results/experiments/exp05/per_sample.csv           |    41 +
+ results/experiments/exp06/metrics.json             |  3623 +
+ results/experiments/exp06/per_sample.csv           |    31 +
+ results/experiments/exp07/metrics.json             |  1401 +
+ results/experiments/exp07/per_sample.csv           |    21 +
+ results/experiments/exp08/metrics.json             |  4355 +
+ results/experiments/exp08/per_sample.csv           |    40 +
+ results/experiments/exp09/metrics.json             |  5415 ++
+ results/experiments/exp09/per_sample.csv           |    52 +
+ results/experiments/exp10/meta.json                |    37 +
+ results/experiments/exp10/metrics.json             |  7482 ++
+ .../exp10/mode_legacy_fixed_per_sample.csv         |   281 +
+ .../exp10/mode_legacy_fixed_per_sample.json        | 26363 ++++++
+ results/experiments/exp10/mode_none_per_sample.csv |   281 +
+ .../experiments/exp10/mode_none_per_sample.json    | 25454 ++++++
+ results/experiments/exp10/per_sample.csv           |   841 +
+ results/experiments/exp11/cpu_meta.json            |    55 +
+ results/experiments/exp11/cpu_per_sample.csv       |   841 +
+ results/experiments/exp11/cpu_per_sample.json      | 79925 ++++++++++++++++++
+ results/experiments/exp11/gpu_meta.json            |    58 +
+ results/experiments/exp11/gpu_per_sample.csv       |   841 +
+ results/experiments/exp11/gpu_per_sample.json      | 79937 +++++++++++++++++++
+ results/experiments/exp11/metrics.json             |   889 +
+ results/experiments/exp11/per_sample.csv           |  1681 +
+ results/experiments/exp12/memory_timeline.csv      |   801 +
+ results/experiments/exp12/meta.json                |    66 +
+ results/experiments/exp12/metrics.json             | 10877 +++
+ results/experiments/exp12/pass1_per_sample.csv     |   401 +
+ results/experiments/exp12/pass1_per_sample.json    | 37637 +++++++++
+ results/experiments/exp12/pass2_per_sample.csv     |   401 +
+ results/experiments/exp12/pass2_per_sample.json    | 37637 +++++++++
+ results/experiments/exp12/per_sample.csv           |   401 +
+ results/experiments/lead_smoke_passthrough.json    |   206 +
+ results/experiments/master/meta.json               |    29 +
+ results/experiments/master/per_sample.csv          |   371 +
+ results/experiments/master/per_sample.json         | 34175 ++++++++
+ results/reports/analysis_summary.txt               |    15 +
+ results/reports/channel_order_ablation.json        |  4244 +
+ results/reports/channel_probe_diag.json            |  1570 +
+ results/reports/experiment_results.json            | 75472 +++++++++++++++++
+ results/reports/smoke_probe.json                   |  2785 +
+ scripts/experiments/__init__.py                    |     0
+ scripts/experiments/_retry.sh                      |    24 +
+ scripts/experiments/analysis.py                    |  1383 +
+ scripts/experiments/build_experiment_report.py     |  1287 +
+ scripts/experiments/check_health.py                |   104 +
+ scripts/experiments/detection_pass.py              |    85 +
+ scripts/experiments/diag_channel_probe.py          |   134 +
+ scripts/experiments/eval_lib.py                    |   681 +
+ scripts/experiments/make_figures.py                |   758 +
+ scripts/experiments/run_batch.py                   |   179 +
+ scripts/experiments/run_stability.py               |   187 +
+ scripts/experiments/run_timing.py                  |   143 +
+ scripts/experiments/smoke_probe.py                 |   367 +
+ scripts/repro_original_demo.py                     |   157 +
+ scripts/run_experiments.py                         |   303 +
+ tests/test_experiments.py                          |   439 +
+ 90 files changed, 562000 insertions(+)
+
+commit 00f5d0cf6d1f5743d3aaefc3123e812c0632a4e1
+Author: Plate Recognition Team <team@plate-recognition.local>
+Date:   2026-12-22 17:19:15 +0800
+
+    feat: PySide6 桌面端、run.py 与离屏冒烟
+    
+    深色科技风桌面端（单张/批量/人工修正/保存/CSV/历史回看）、QThread 异步、run.py 统一入口、scripts/gui_smoke.py 321 项离屏断言与 6 张截图、GUI 设计文档。
+
+ docs/figures/gui_batch.png                         |  Bin 0 -> 579099 bytes
+ docs/figures/gui_c7_foreign_pending.png            |  Bin 0 -> 581465 bytes
+ docs/figures/gui_correction.png                    |  Bin 0 -> 580197 bytes
+ docs/figures/gui_failed.png                        |  Bin 0 -> 374208 bytes
+ docs/figures/gui_main.png                          |  Bin 0 -> 307349 bytes
+ docs/figures/gui_result.png                        |  Bin 0 -> 429514 bytes
+ docs/gui_design.md                                 |  448 ++++
+ gui/__init__.py                                    |   16 +
+ gui/main.py                                        | 2071 ++++++++++++++++
+ gui/records.py                                     |  540 +++++
+ gui/theme.py                                       |  741 ++++++
+ gui/widgets.py                                     | 1407 +++++++++++
+ gui/worker.py                                      |  407 ++++
+ results/gui_records.csv                            |    8 +
+ results/gui_smoke/pytest_after_gui.log             |   33 +
+ results/gui_smoke/records.csv                      |    8 +
+ results/gui_smoke/records_before_correction.csv    |    2 +
+ results/gui_smoke/smoke_summary.json               | 2108 +++++++++++++++++
+ results/gui_smoke_run2.log                         |  371 +++
+ .../C1_vehicle_auto/cropped_plate.jpg              |  Bin 0 -> 23673 bytes
+ .../C1_vehicle_auto/original.jpg                   |  Bin 0 -> 106488 bytes
+ .../C1_vehicle_auto/rectified_plate.jpg            |  Bin 0 -> 23673 bytes
+ .../C1_vehicle_auto/result_meta.json               |  195 ++
+ .../C1_vehicle_auto/yolo_annotated.jpg             |  Bin 0 -> 114004 bytes
+ .../cropped_plate.jpg                              |  Bin 0 -> 32707 bytes
+ .../enhanced_plate.jpg                             |  Bin 0 -> 32707 bytes
+ .../enhancement_compare.jpg                        |  Bin 0 -> 75935 bytes
+ .../C1_vehicle_forced_on(negative)/original.jpg    |  Bin 0 -> 106488 bytes
+ .../rectified_plate.jpg                            |  Bin 0 -> 27816 bytes
+ .../result_meta.json                               |  144 ++
+ .../P1_crop_auto/cropped_plate.jpg                 |  Bin 0 -> 24211 bytes
+ .../_smoke_passthrough/P1_crop_auto/original.jpg   |  Bin 0 -> 12828 bytes
+ .../P1_crop_auto/rectified_plate.jpg               |  Bin 0 -> 24211 bytes
+ .../P1_crop_auto/result_meta.json                  |  130 ++
+ .../P1_crop_off(negative)/original.jpg             |  Bin 0 -> 12828 bytes
+ .../P1_crop_off(negative)/result_meta.json         |   62 +
+ .../P2_crop_auto/cropped_plate.jpg                 |  Bin 0 -> 22257 bytes
+ .../_smoke_passthrough/P2_crop_auto/original.jpg   |  Bin 0 -> 8431 bytes
+ .../P2_crop_auto/rectified_plate.jpg               |  Bin 0 -> 22257 bytes
+ .../P2_crop_auto/result_meta.json                  |  131 ++
+ .../01_v003_c1_normal/cropped_plate.jpg            |  Bin 0 -> 24786 bytes
+ .../01_v003_c1_normal/original.jpg                 |  Bin 0 -> 108482 bytes
+ .../01_v003_c1_normal/rectified_plate.jpg          |  Bin 0 -> 24786 bytes
+ .../01_v003_c1_normal/result_meta.json             |  191 ++
+ .../01_v003_c1_normal/yolo_annotated.jpg           |  Bin 0 -> 117189 bytes
+ .../02_v004_c1_normal/cropped_plate.jpg            |  Bin 0 -> 27036 bytes
+ .../02_v004_c1_normal/original.jpg                 |  Bin 0 -> 86477 bytes
+ .../02_v004_c1_normal/rectified_plate.jpg          |  Bin 0 -> 27036 bytes
+ .../02_v004_c1_normal/result_meta.json             |  191 ++
+ .../02_v004_c1_normal/yolo_annotated.jpg           |  Bin 0 -> 94844 bytes
+ .../03_v001_c1_normal/cropped_plate.jpg            |  Bin 0 -> 23673 bytes
+ .../03_v001_c1_normal/original.jpg                 |  Bin 0 -> 106488 bytes
+ .../03_v001_c1_normal/rectified_plate.jpg          |  Bin 0 -> 23673 bytes
+ .../03_v001_c1_normal/result_meta.json             |  195 ++
+ .../03_v001_c1_normal/yolo_annotated.jpg           |  Bin 0 -> 114004 bytes
+ .../04_v051_c2_tilt/original.jpg                   |  Bin 0 -> 81394 bytes
+ .../04_v051_c2_tilt/result_meta.json               |  146 ++
+ .../04_v051_c2_tilt/yolo_annotated.jpg             |  Bin 0 -> 86729 bytes
+ .../05_v251_c7_hkmacao_foreign/cropped_plate.jpg   |  Bin 0 -> 19051 bytes
+ .../05_v251_c7_hkmacao_foreign/enhanced_plate.jpg  |  Bin 0 -> 19051 bytes
+ .../enhancement_compare.jpg                        |  Bin 0 -> 52124 bytes
+ .../05_v251_c7_hkmacao_foreign/original.jpg        |  Bin 0 -> 45728 bytes
+ .../05_v251_c7_hkmacao_foreign/rectified_plate.jpg |  Bin 0 -> 18269 bytes
+ .../05_v251_c7_hkmacao_foreign/result_meta.json    |  206 ++
+ .../05_v251_c7_hkmacao_foreign/yolo_annotated.jpg  |  Bin 0 -> 50196 bytes
+ .../01_v003_c1_normal/cropped_plate.jpg            |  Bin 0 -> 24786 bytes
+ .../01_v003_c1_normal/original.jpg                 |  Bin 0 -> 108482 bytes
+ .../01_v003_c1_normal/rectified_plate.jpg          |  Bin 0 -> 24786 bytes
+ .../01_v003_c1_normal/result_meta.json             |  191 ++
+ .../01_v003_c1_normal/yolo_annotated.jpg           |  Bin 0 -> 117189 bytes
+ .../02_v004_c1_normal/cropped_plate.jpg            |  Bin 0 -> 27036 bytes
+ .../02_v004_c1_normal/original.jpg                 |  Bin 0 -> 86477 bytes
+ .../02_v004_c1_normal/rectified_plate.jpg          |  Bin 0 -> 27036 bytes
+ .../02_v004_c1_normal/result_meta.json             |  191 ++
+ .../02_v004_c1_normal/yolo_annotated.jpg           |  Bin 0 -> 94844 bytes
+ .../03_v001_c1_normal/cropped_plate.jpg            |  Bin 0 -> 23673 bytes
+ .../03_v001_c1_normal/original.jpg                 |  Bin 0 -> 106488 bytes
+ .../03_v001_c1_normal/rectified_plate.jpg          |  Bin 0 -> 23673 bytes
+ .../03_v001_c1_normal/result_meta.json             |  195 ++
+ .../03_v001_c1_normal/yolo_annotated.jpg           |  Bin 0 -> 114004 bytes
+ .../04_v051_c2_tilt/original.jpg                   |  Bin 0 -> 81394 bytes
+ .../04_v051_c2_tilt/result_meta.json               |  146 ++
+ .../04_v051_c2_tilt/yolo_annotated.jpg             |  Bin 0 -> 86729 bytes
+ .../05_v251_c7_hkmacao_foreign/cropped_plate.jpg   |  Bin 0 -> 19051 bytes
+ .../05_v251_c7_hkmacao_foreign/enhanced_plate.jpg  |  Bin 0 -> 19051 bytes
+ .../enhancement_compare.jpg                        |  Bin 0 -> 52124 bytes
+ .../05_v251_c7_hkmacao_foreign/original.jpg        |  Bin 0 -> 45728 bytes
+ .../05_v251_c7_hkmacao_foreign/record.json         |   51 +
+ .../05_v251_c7_hkmacao_foreign/rectified_plate.jpg |  Bin 0 -> 18269 bytes
+ .../05_v251_c7_hkmacao_foreign/result_meta.json    |  206 ++
+ .../05_v251_c7_hkmacao_foreign/yolo_annotated.jpg  |  Bin 0 -> 50196 bytes
+ .../01_v003_c1_normal/cropped_plate.jpg            |  Bin 0 -> 24786 bytes
+ .../01_v003_c1_normal/original.jpg                 |  Bin 0 -> 108482 bytes
+ .../01_v003_c1_normal/rectified_plate.jpg          |  Bin 0 -> 24786 bytes
+ .../01_v003_c1_normal/result_meta.json             |  191 ++
+ .../01_v003_c1_normal/yolo_annotated.jpg           |  Bin 0 -> 117189 bytes
+ .../02_v004_c1_normal/cropped_plate.jpg            |  Bin 0 -> 27036 bytes
+ .../02_v004_c1_normal/original.jpg                 |  Bin 0 -> 86477 bytes
+ .../02_v004_c1_normal/rectified_plate.jpg          |  Bin 0 -> 27036 bytes
+ .../02_v004_c1_normal/result_meta.json             |  191 ++
+ .../02_v004_c1_normal/yolo_annotated.jpg           |  Bin 0 -> 94844 bytes
+ .../03_v001_c1_normal/cropped_plate.jpg            |  Bin 0 -> 23673 bytes
+ .../03_v001_c1_normal/original.jpg                 |  Bin 0 -> 106488 bytes
+ .../03_v001_c1_normal/rectified_plate.jpg          |  Bin 0 -> 23673 bytes
+ .../03_v001_c1_normal/result_meta.json             |  195 ++
+ .../03_v001_c1_normal/yolo_annotated.jpg           |  Bin 0 -> 114004 bytes
+ .../04_v051_c2_tilt/original.jpg                   |  Bin 0 -> 81394 bytes
+ .../04_v051_c2_tilt/result_meta.json               |  146 ++
+ .../04_v051_c2_tilt/yolo_annotated.jpg             |  Bin 0 -> 86729 bytes
+ .../05_v251_c7_hkmacao_foreign/cropped_plate.jpg   |  Bin 0 -> 19051 bytes
+ .../05_v251_c7_hkmacao_foreign/enhanced_plate.jpg  |  Bin 0 -> 19051 bytes
+ .../enhancement_compare.jpg                        |  Bin 0 -> 52124 bytes
+ .../05_v251_c7_hkmacao_foreign/original.jpg        |  Bin 0 -> 45728 bytes
+ .../05_v251_c7_hkmacao_foreign/record.json         |   51 +
+ .../05_v251_c7_hkmacao_foreign/rectified_plate.jpg |  Bin 0 -> 18269 bytes
+ .../05_v251_c7_hkmacao_foreign/result_meta.json    |  206 ++
+ .../05_v251_c7_hkmacao_foreign/yolo_annotated.jpg  |  Bin 0 -> 50196 bytes
+ .../01_v003_c1_normal/cropped_plate.jpg            |  Bin 0 -> 24786 bytes
+ .../01_v003_c1_normal/original.jpg                 |  Bin 0 -> 108482 bytes
+ .../01_v003_c1_normal/rectified_plate.jpg          |  Bin 0 -> 24786 bytes
+ .../01_v003_c1_normal/result_meta.json             |  191 ++
+ .../01_v003_c1_normal/yolo_annotated.jpg           |  Bin 0 -> 117189 bytes
+ .../02_v004_c1_normal/cropped_plate.jpg            |  Bin 0 -> 27036 bytes
+ .../02_v004_c1_normal/original.jpg                 |  Bin 0 -> 86477 bytes
+ .../02_v004_c1_normal/rectified_plate.jpg          |  Bin 0 -> 27036 bytes
+ .../02_v004_c1_normal/result_meta.json             |  191 ++
+ .../02_v004_c1_normal/yolo_annotated.jpg           |  Bin 0 -> 94844 bytes
+ .../03_v001_c1_normal/cropped_plate.jpg            |  Bin 0 -> 23673 bytes
+ .../03_v001_c1_normal/original.jpg                 |  Bin 0 -> 106488 bytes
+ .../03_v001_c1_normal/rectified_plate.jpg          |  Bin 0 -> 23673 bytes
+ .../03_v001_c1_normal/result_meta.json             |  195 ++
+ .../03_v001_c1_normal/yolo_annotated.jpg           |  Bin 0 -> 114004 bytes
+ .../04_v051_c2_tilt/original.jpg                   |  Bin 0 -> 81394 bytes
+ .../04_v051_c2_tilt/result_meta.json               |  146 ++
+ .../04_v051_c2_tilt/yolo_annotated.jpg             |  Bin 0 -> 86729 bytes
+ .../05_v251_c7_hkmacao_foreign/cropped_plate.jpg   |  Bin 0 -> 19051 bytes
+ .../05_v251_c7_hkmacao_foreign/enhanced_plate.jpg  |  Bin 0 -> 19051 bytes
+ .../enhancement_compare.jpg                        |  Bin 0 -> 52124 bytes
+ .../05_v251_c7_hkmacao_foreign/original.jpg        |  Bin 0 -> 45728 bytes
+ .../05_v251_c7_hkmacao_foreign/record.json         |   51 +
+ .../05_v251_c7_hkmacao_foreign/rectified_plate.jpg |  Bin 0 -> 18269 bytes
+ .../05_v251_c7_hkmacao_foreign/result_meta.json    |  206 ++
+ .../05_v251_c7_hkmacao_foreign/yolo_annotated.jpg  |  Bin 0 -> 50196 bytes
+ .../cropped_plate.jpg                              |  Bin 0 -> 19051 bytes
+ .../enhanced_plate.jpg                             |  Bin 0 -> 19051 bytes
+ .../enhancement_compare.jpg                        |  Bin 0 -> 52124 bytes
+ .../original.jpg                                   |  Bin 0 -> 45728 bytes
+ .../record.json                                    |   60 +
+ .../rectified_plate.jpg                            |  Bin 0 -> 18269 bytes
+ .../result_meta.json                               |  209 ++
+ .../yolo_annotated.jpg                             |  Bin 0 -> 50196 bytes
+ .../cropped_plate.jpg                              |  Bin 0 -> 19051 bytes
+ .../enhanced_plate.jpg                             |  Bin 0 -> 19051 bytes
+ .../enhancement_compare.jpg                        |  Bin 0 -> 52124 bytes
+ .../original.jpg                                   |  Bin 0 -> 45728 bytes
+ .../record.json                                    |   60 +
+ .../rectified_plate.jpg                            |  Bin 0 -> 18269 bytes
+ .../result_meta.json                               |  209 ++
+ .../yolo_annotated.jpg                             |  Bin 0 -> 50196 bytes
+ .../cropped_plate.jpg                              |  Bin 0 -> 19051 bytes
+ .../enhanced_plate.jpg                             |  Bin 0 -> 19051 bytes
+ .../enhancement_compare.jpg                        |  Bin 0 -> 52124 bytes
+ .../original.jpg                                   |  Bin 0 -> 45728 bytes
+ .../record.json                                    |   60 +
+ .../rectified_plate.jpg                            |  Bin 0 -> 18269 bytes
+ .../result_meta.json                               |  209 ++
+ .../yolo_annotated.jpg                             |  Bin 0 -> 50196 bytes
+ run.py                                             |  124 +
+ scripts/gui_smoke.py                               | 2460 ++++++++++++++++++++
+ 169 files changed, 16082 insertions(+)
+
+commit 68a3266f9440db9c62a4cebc50262249496577f5
+Author: Plate Recognition Team <team@plate-recognition.local>
+Date:   2026-12-22 17:19:15 +0800
+
+    feat: 车牌识别核心流水线与三项创新模块
+    
+    YOLOv11-Pose 检测 + 角点校验/透视矫正 + 质量感知自适应增强 + LPRNet 识别 + 地区/格式/可信度校验 + 人工复核比对；tests 覆盖核心/创新 395 项。
+
+ src/config.py            |  111 ++
+ src/detector.py          |  184 ++++
+ src/image_enhancement.py |  435 ++++++++
+ src/image_quality.py     |  238 +++++
+ src/perspective.py       |  236 +++++
+ src/pipeline.py          |  809 ++++++++++++++
+ src/plate_region.py      |  792 ++++++++++++++
+ src/plate_validator.py   |  812 ++++++++++++++
+ src/recognizer.py        |  313 ++++++
+ src/visualize.py         |  241 +++++
+ tests/conftest.py        |   22 +
+ tests/test_core.py       |  375 +++++++
+ tests/test_innovation.py | 2625 ++++++++++++++++++++++++++++++++++++++++++++++
+ 13 files changed, 7193 insertions(+)
+
+commit 519a90d6e72a8499cc237a68004234f310d3d1ea
+Author: Plate Recognition Team <team@plate-recognition.local>
+Date:   2026-12-22 17:19:14 +0800
+
+    feat: 数据集复制清点与仓库/架构分析
+    
+    400 行数据集与标注表 ground_truth.csv、manifest；数据清点与标签可靠性分析；原仓库深度分析（B1-B19 问题清单）与架构契约。
+
+ dataset/README.md                                  |  120 +
+ dataset/annotations/README.md                      |  187 +
+ dataset/annotations/dataset_stats.json             | 4223 +++++++++++
+ dataset/annotations/ground_truth.csv               |  401 +
+ dataset/manifest.csv                               |  401 +
+ dataset/manifest.json                              | 8002 ++++++++++++++++++++
+ dataset/plates/blind/p007_p1_blue.jpg              |  Bin 0 -> 18952 bytes
+ dataset/plates/blind/p010_p1_blue.jpg              |  Bin 0 -> 20959 bytes
+ dataset/plates/blind/p014_p1_blue.jpg              |  Bin 0 -> 23362 bytes
+ dataset/plates/blind/p020_p1_blue.jpg              |  Bin 0 -> 30652 bytes
+ dataset/plates/blind/p023_p1_blue.jpg              |  Bin 0 -> 32051 bytes
+ dataset/plates/blind/p026_p1_blue.jpg              |  Bin 0 -> 31208 bytes
+ dataset/plates/blind/p027_p1_blue.jpg              |  Bin 0 -> 24022 bytes
+ dataset/plates/blind/p028_p1_blue.jpg              |  Bin 0 -> 32949 bytes
+ dataset/plates/blind/p029_p1_blue.jpg              |  Bin 0 -> 47154 bytes
+ dataset/plates/blind/p039_p2_green.jpg             |  Bin 0 -> 17446 bytes
+ dataset/plates/blind/p040_p2_green.jpg             |  Bin 0 -> 16768 bytes
+ dataset/plates/blind/p041_p2_green.jpg             |  Bin 0 -> 19986 bytes
+ dataset/plates/blind/p042_p2_green.jpg             |  Bin 0 -> 25707 bytes
+ dataset/plates/blind/p047_p2_green.jpg             |  Bin 0 -> 25397 bytes
+ dataset/plates/blind/p050_p2_green.jpg             |  Bin 0 -> 20240 bytes
+ dataset/plates/blind/p052_p3_hkmacao.jpg           |  Bin 0 -> 5095 bytes
+ dataset/plates/blind/p053_p3_hkmacao.jpg           |  Bin 0 -> 5614 bytes
+ dataset/plates/blind/p055_p3_hkmacao.jpg           |  Bin 0 -> 2867 bytes
+ dataset/plates/blind/p057_p3_hkmacao.jpg           |  Bin 0 -> 4158 bytes
+ dataset/plates/blind/p058_p3_hkmacao.jpg           |  Bin 0 -> 34582 bytes
+ dataset/plates/blind/p062_p3_hkmacao.jpg           |  Bin 0 -> 10864 bytes
+ dataset/plates/blind/p074_p4_foreign.jpg           |  Bin 0 -> 5614 bytes
+ dataset/plates/blind/p078_p4_foreign.jpg           |  Bin 0 -> 9321 bytes
+ dataset/plates/blind/p079_p4_foreign.jpg           |  Bin 0 -> 20422 bytes
+ dataset/plates/blind/p081_p4_foreign.jpg           |  Bin 0 -> 6369 bytes
+ dataset/plates/blind/p086_p4_foreign.jpg           |  Bin 0 -> 19320 bytes
+ dataset/plates/blind/p089_p4_foreign.jpg           |  Bin 0 -> 14828 bytes
+ .../plates/blind/p092_p5_blur_reflect_angle.jpg    |  Bin 0 -> 3467 bytes
+ .../plates/blind/p094_p5_blur_reflect_angle.jpg    |  Bin 0 -> 8152 bytes
+ .../plates/blind/p096_p5_blur_reflect_angle.jpg    |  Bin 0 -> 6602 bytes
+ dataset/plates/dev/p001_p1_blue.jpg                |  Bin 0 -> 12887 bytes
+ dataset/plates/dev/p002_p1_blue.jpg                |  Bin 0 -> 18765 bytes
+ dataset/plates/dev/p003_p1_blue.jpg                |  Bin 0 -> 15129 bytes
+ dataset/plates/dev/p004_p1_blue.jpg                |  Bin 0 -> 19162 bytes
+ dataset/plates/dev/p005_p1_blue.jpg                |  Bin 0 -> 16834 bytes
+ dataset/plates/dev/p006_p1_blue.jpg                |  Bin 0 -> 15448 bytes
+ dataset/plates/dev/p008_p1_blue.jpg                |  Bin 0 -> 18522 bytes
+ dataset/plates/dev/p009_p1_blue.jpg                |  Bin 0 -> 21147 bytes
+ dataset/plates/dev/p011_p1_blue.jpg                |  Bin 0 -> 22450 bytes
+ dataset/plates/dev/p012_p1_blue.jpg                |  Bin 0 -> 16391 bytes
+ dataset/plates/dev/p013_p1_blue.jpg                |  Bin 0 -> 25222 bytes
+ dataset/plates/dev/p015_p1_blue.jpg                |  Bin 0 -> 19036 bytes
+ dataset/plates/dev/p016_p1_blue.jpg                |  Bin 0 -> 25385 bytes
+ dataset/plates/dev/p017_p1_blue.jpg                |  Bin 0 -> 26695 bytes
+ dataset/plates/dev/p018_p1_blue.jpg                |  Bin 0 -> 22912 bytes
+ dataset/plates/dev/p019_p1_blue.jpg                |  Bin 0 -> 20962 bytes
+ dataset/plates/dev/p021_p1_blue.jpg                |  Bin 0 -> 33792 bytes
+ dataset/plates/dev/p022_p1_blue.jpg                |  Bin 0 -> 30109 bytes
+ dataset/plates/dev/p024_p1_blue.jpg                |  Bin 0 -> 27859 bytes
+ dataset/plates/dev/p025_p1_blue.jpg                |  Bin 0 -> 29337 bytes
+ dataset/plates/dev/p030_p1_blue.jpg                |  Bin 0 -> 42858 bytes
+ dataset/plates/dev/p031_p2_green.jpg               |  Bin 0 -> 8449 bytes
+ dataset/plates/dev/p032_p2_green.jpg               |  Bin 0 -> 11559 bytes
+ dataset/plates/dev/p033_p2_green.jpg               |  Bin 0 -> 11807 bytes
+ dataset/plates/dev/p034_p2_green.jpg               |  Bin 0 -> 14357 bytes
+ dataset/plates/dev/p035_p2_green.jpg               |  Bin 0 -> 14878 bytes
+ dataset/plates/dev/p036_p2_green.jpg               |  Bin 0 -> 15062 bytes
+ dataset/plates/dev/p037_p2_green.jpg               |  Bin 0 -> 14573 bytes
+ dataset/plates/dev/p038_p2_green.jpg               |  Bin 0 -> 16416 bytes
+ dataset/plates/dev/p043_p2_green.jpg               |  Bin 0 -> 22657 bytes
+ dataset/plates/dev/p044_p2_green.jpg               |  Bin 0 -> 20785 bytes
+ dataset/plates/dev/p045_p2_green.jpg               |  Bin 0 -> 21257 bytes
+ dataset/plates/dev/p046_p2_green.jpg               |  Bin 0 -> 24088 bytes
+ dataset/plates/dev/p048_p2_green.jpg               |  Bin 0 -> 37099 bytes
+ dataset/plates/dev/p049_p2_green.jpg               |  Bin 0 -> 14286 bytes
+ dataset/plates/dev/p051_p3_hkmacao.jpg             |  Bin 0 -> 8999 bytes
+ dataset/plates/dev/p054_p3_hkmacao.jpg             |  Bin 0 -> 3586 bytes
+ dataset/plates/dev/p056_p3_hkmacao.jpg             |  Bin 0 -> 9943 bytes
+ dataset/plates/dev/p059_p3_hkmacao.jpg             |  Bin 0 -> 8349 bytes
+ dataset/plates/dev/p060_p3_hkmacao.jpg             |  Bin 0 -> 6017 bytes
+ dataset/plates/dev/p061_p3_hkmacao.jpg             |  Bin 0 -> 3014 bytes
+ dataset/plates/dev/p063_p3_hkmacao.jpg             |  Bin 0 -> 6235 bytes
+ dataset/plates/dev/p064_p3_hkmacao.jpg             |  Bin 0 -> 3501 bytes
+ dataset/plates/dev/p065_p3_hkmacao.jpg             |  Bin 0 -> 4609 bytes
+ dataset/plates/dev/p066_p3_hkmacao.jpg             |  Bin 0 -> 5418 bytes
+ dataset/plates/dev/p067_p3_hkmacao.jpg             |  Bin 0 -> 2873 bytes
+ dataset/plates/dev/p068_p3_hkmacao.jpg             |  Bin 0 -> 1519 bytes
+ dataset/plates/dev/p069_p3_hkmacao.jpg             |  Bin 0 -> 3597 bytes
+ dataset/plates/dev/p070_p3_hkmacao.jpg             |  Bin 0 -> 6600 bytes
+ dataset/plates/dev/p071_p4_foreign.jpg             |  Bin 0 -> 15209 bytes
+ dataset/plates/dev/p072_p4_foreign.jpg             |  Bin 0 -> 5966 bytes
+ dataset/plates/dev/p073_p4_foreign.jpg             |  Bin 0 -> 15921 bytes
+ dataset/plates/dev/p075_p4_foreign.jpg             |  Bin 0 -> 4610 bytes
+ dataset/plates/dev/p076_p4_foreign.jpg             |  Bin 0 -> 10676 bytes
+ dataset/plates/dev/p077_p4_foreign.jpg             |  Bin 0 -> 36964 bytes
+ dataset/plates/dev/p080_p4_foreign.jpg             |  Bin 0 -> 5891 bytes
+ dataset/plates/dev/p082_p4_foreign.jpg             |  Bin 0 -> 5803 bytes
+ dataset/plates/dev/p083_p4_foreign.jpg             |  Bin 0 -> 44668 bytes
+ dataset/plates/dev/p084_p4_foreign.jpg             |  Bin 0 -> 5186 bytes
+ dataset/plates/dev/p085_p4_foreign.jpg             |  Bin 0 -> 5474 bytes
+ dataset/plates/dev/p087_p4_foreign.jpg             |  Bin 0 -> 8280 bytes
+ dataset/plates/dev/p088_p4_foreign.jpg             |  Bin 0 -> 8067 bytes
+ dataset/plates/dev/p090_p4_foreign.jpg             |  Bin 0 -> 9287 bytes
+ dataset/plates/dev/p091_p5_blur_reflect_angle.jpg  |  Bin 0 -> 4865 bytes
+ dataset/plates/dev/p093_p5_blur_reflect_angle.jpg  |  Bin 0 -> 8275 bytes
+ dataset/plates/dev/p095_p5_blur_reflect_angle.jpg  |  Bin 0 -> 4895 bytes
+ dataset/plates/dev/p097_p5_blur_reflect_angle.jpg  |  Bin 0 -> 18263 bytes
+ dataset/plates/dev/p098_p5_blur_reflect_angle.jpg  |  Bin 0 -> 11216 bytes
+ dataset/plates/dev/p099_p5_blur_reflect_angle.jpg  |  Bin 0 -> 18043 bytes
+ dataset/plates/dev/p100_p5_blur_reflect_angle.jpg  |  Bin 0 -> 23425 bytes
+ dataset/preview_plates.jpg                         |  Bin 0 -> 385529 bytes
+ dataset/preview_vehicles.jpg                       |  Bin 0 -> 317072 bytes
+ dataset/splits.json                                |  414 +
+ dataset/vehicles/dev/v001_c1_normal.jpg            |  Bin 0 -> 104349 bytes
+ dataset/vehicles/dev/v003_c1_normal.jpg            |  Bin 0 -> 106523 bytes
+ dataset/vehicles/dev/v004_c1_normal.jpg            |  Bin 0 -> 85550 bytes
+ dataset/vehicles/dev/v007_c1_normal.jpg            |  Bin 0 -> 75135 bytes
+ dataset/vehicles/dev/v008_c1_normal.jpg            |  Bin 0 -> 113406 bytes
+ dataset/vehicles/dev/v009_c1_normal.jpg            |  Bin 0 -> 102716 bytes
+ dataset/vehicles/dev/v010_c1_normal.jpg            |  Bin 0 -> 81054 bytes
+ dataset/vehicles/dev/v011_c1_normal.jpg            |  Bin 0 -> 101944 bytes
+ dataset/vehicles/dev/v015_c1_normal.jpg            |  Bin 0 -> 142003 bytes
+ dataset/vehicles/dev/v016_c1_normal.jpg            |  Bin 0 -> 58891 bytes
+ dataset/vehicles/dev/v017_c1_normal.jpg            |  Bin 0 -> 94330 bytes
+ dataset/vehicles/dev/v019_c1_normal.jpg            |  Bin 0 -> 75996 bytes
+ dataset/vehicles/dev/v021_c1_normal.jpg            |  Bin 0 -> 73078 bytes
+ dataset/vehicles/dev/v022_c1_normal.jpg            |  Bin 0 -> 71180 bytes
+ dataset/vehicles/dev/v023_c1_normal.jpg            |  Bin 0 -> 87049 bytes
+ dataset/vehicles/dev/v024_c1_normal.jpg            |  Bin 0 -> 66195 bytes
+ dataset/vehicles/dev/v025_c1_normal.jpg            |  Bin 0 -> 60064 bytes
+ dataset/vehicles/dev/v026_c1_normal.jpg            |  Bin 0 -> 66935 bytes
+ dataset/vehicles/dev/v030_c1_normal.jpg            |  Bin 0 -> 73110 bytes
+ dataset/vehicles/dev/v031_c1_normal.jpg            |  Bin 0 -> 76022 bytes
+ dataset/vehicles/dev/v033_c1_normal.jpg            |  Bin 0 -> 95908 bytes
+ dataset/vehicles/dev/v035_c1_normal.jpg            |  Bin 0 -> 49414 bytes
+ dataset/vehicles/dev/v036_c1_normal.jpg            |  Bin 0 -> 76213 bytes
+ dataset/vehicles/dev/v037_c1_normal.jpg            |  Bin 0 -> 58006 bytes
+ dataset/vehicles/dev/v038_c1_normal.jpg            |  Bin 0 -> 78330 bytes
+ dataset/vehicles/dev/v040_c1_normal.jpg            |  Bin 0 -> 92871 bytes
+ dataset/vehicles/dev/v042_c1_normal.jpg            |  Bin 0 -> 65750 bytes
+ dataset/vehicles/dev/v043_c1_normal.jpg            |  Bin 0 -> 75838 bytes
+ dataset/vehicles/dev/v044_c1_normal.jpg            |  Bin 0 -> 62667 bytes
+ dataset/vehicles/dev/v045_c1_normal.jpg            |  Bin 0 -> 56076 bytes
+ dataset/vehicles/dev/v046_c1_normal.jpg            |  Bin 0 -> 80310 bytes
+ dataset/vehicles/dev/v047_c1_normal.jpg            |  Bin 0 -> 80431 bytes
+ dataset/vehicles/dev/v048_c1_normal.jpg            |  Bin 0 -> 88185 bytes
+ dataset/vehicles/dev/v049_c1_normal.jpg            |  Bin 0 -> 49391 bytes
+ dataset/vehicles/dev/v050_c1_normal.jpg            |  Bin 0 -> 74024 bytes
+ dataset/vehicles/dev/v051_c2_tilt.jpg              |  Bin 0 -> 80248 bytes
+ dataset/vehicles/dev/v052_c2_tilt.jpg              |  Bin 0 -> 108483 bytes
+ dataset/vehicles/dev/v053_c2_tilt.jpg              |  Bin 0 -> 141198 bytes
+ dataset/vehicles/dev/v054_c2_tilt.jpg              |  Bin 0 -> 98438 bytes
+ dataset/vehicles/dev/v055_c2_tilt.jpg              |  Bin 0 -> 64517 bytes
+ dataset/vehicles/dev/v056_c2_tilt.jpg              |  Bin 0 -> 96616 bytes
+ dataset/vehicles/dev/v057_c2_tilt.jpg              |  Bin 0 -> 82222 bytes
+ dataset/vehicles/dev/v058_c2_tilt.jpg              |  Bin 0 -> 77426 bytes
+ dataset/vehicles/dev/v060_c2_tilt.jpg              |  Bin 0 -> 98507 bytes
+ dataset/vehicles/dev/v061_c2_tilt.jpg              |  Bin 0 -> 71191 bytes
+ dataset/vehicles/dev/v062_c2_tilt.jpg              |  Bin 0 -> 83966 bytes
+ dataset/vehicles/dev/v063_c2_tilt.jpg              |  Bin 0 -> 105195 bytes
+ dataset/vehicles/dev/v064_c2_tilt.jpg              |  Bin 0 -> 65501 bytes
+ dataset/vehicles/dev/v065_c2_tilt.jpg              |  Bin 0 -> 88726 bytes
+ dataset/vehicles/dev/v066_c2_tilt.jpg              |  Bin 0 -> 54193 bytes
+ dataset/vehicles/dev/v068_c2_tilt.jpg              |  Bin 0 -> 82895 bytes
+ dataset/vehicles/dev/v070_c2_tilt.jpg              |  Bin 0 -> 72755 bytes
+ dataset/vehicles/dev/v071_c2_tilt.jpg              |  Bin 0 -> 60751 bytes
+ dataset/vehicles/dev/v073_c2_tilt.jpg              |  Bin 0 -> 80276 bytes
+ dataset/vehicles/dev/v074_c2_tilt.jpg              |  Bin 0 -> 63936 bytes
+ dataset/vehicles/dev/v075_c2_tilt.jpg              |  Bin 0 -> 44840 bytes
+ dataset/vehicles/dev/v078_c2_tilt.jpg              |  Bin 0 -> 57067 bytes
+ dataset/vehicles/dev/v079_c2_tilt.jpg              |  Bin 0 -> 55861 bytes
+ dataset/vehicles/dev/v080_c2_tilt.jpg              |  Bin 0 -> 92778 bytes
+ dataset/vehicles/dev/v081_c2_tilt.jpg              |  Bin 0 -> 74795 bytes
+ dataset/vehicles/dev/v082_c2_tilt.jpg              |  Bin 0 -> 58287 bytes
+ dataset/vehicles/dev/v083_c2_tilt.jpg              |  Bin 0 -> 103457 bytes
+ dataset/vehicles/dev/v084_c2_tilt.jpg              |  Bin 0 -> 67794 bytes
+ dataset/vehicles/dev/v085_c2_tilt.jpg              |  Bin 0 -> 61149 bytes
+ dataset/vehicles/dev/v087_c2_tilt.jpg              |  Bin 0 -> 67346 bytes
+ dataset/vehicles/dev/v088_c2_tilt.jpg              |  Bin 0 -> 74614 bytes
+ dataset/vehicles/dev/v093_c2_tilt.jpg              |  Bin 0 -> 66290 bytes
+ dataset/vehicles/dev/v094_c2_tilt.jpg              |  Bin 0 -> 54443 bytes
+ dataset/vehicles/dev/v095_c2_tilt.jpg              |  Bin 0 -> 66953 bytes
+ dataset/vehicles/dev/v099_c2_tilt.jpg              |  Bin 0 -> 62691 bytes
+ dataset/vehicles/dev/v101_c3_night.jpg             |  Bin 0 -> 78947 bytes
+ dataset/vehicles/dev/v102_c3_night.jpg             |  Bin 0 -> 113692 bytes
+ dataset/vehicles/dev/v104_c3_night.jpg             |  Bin 0 -> 37372 bytes
+ dataset/vehicles/dev/v105_c3_night.jpg             |  Bin 0 -> 31038 bytes
+ dataset/vehicles/dev/v107_c3_night.jpg             |  Bin 0 -> 77331 bytes
+ dataset/vehicles/dev/v108_c3_night.jpg             |  Bin 0 -> 72409 bytes
+ dataset/vehicles/dev/v110_c3_night.jpg             |  Bin 0 -> 67250 bytes
+ dataset/vehicles/dev/v111_c3_night.jpg             |  Bin 0 -> 37107 bytes
+ dataset/vehicles/dev/v112_c3_night.jpg             |  Bin 0 -> 46764 bytes
+ dataset/vehicles/dev/v113_c3_night.jpg             |  Bin 0 -> 49491 bytes
+ dataset/vehicles/dev/v116_c3_night.jpg             |  Bin 0 -> 24012 bytes
+ dataset/vehicles/dev/v117_c3_night.jpg             |  Bin 0 -> 40906 bytes
+ dataset/vehicles/dev/v119_c3_night.jpg             |  Bin 0 -> 30905 bytes
+ dataset/vehicles/dev/v120_c3_night.jpg             |  Bin 0 -> 39251 bytes
+ dataset/vehicles/dev/v121_c3_night.jpg             |  Bin 0 -> 271808 bytes
+ dataset/vehicles/dev/v122_c3_night.jpg             |  Bin 0 -> 328287 bytes
+ dataset/vehicles/dev/v123_c3_night.jpg             |  Bin 0 -> 269588 bytes
+ dataset/vehicles/dev/v124_c3_night.jpg             |  Bin 0 -> 564628 bytes
+ dataset/vehicles/dev/v127_c3_night.jpg             |  Bin 0 -> 1693151 bytes
+ dataset/vehicles/dev/v128_c3_night.jpg             |  Bin 0 -> 2113360 bytes
+ dataset/vehicles/dev/v129_c3_night.jpg             |  Bin 0 -> 2647509 bytes
+ dataset/vehicles/dev/v131_c3_night.jpg             |  Bin 0 -> 2061515 bytes
+ dataset/vehicles/dev/v133_c3_night.jpg             |  Bin 0 -> 2890155 bytes
+ dataset/vehicles/dev/v134_c3_night.jpg             |  Bin 0 -> 850430 bytes
+ dataset/vehicles/dev/v135_c3_night.jpg             |  Bin 0 -> 1745620 bytes
+ dataset/vehicles/dev/v137_c3_night.jpg             |  Bin 0 -> 1315527 bytes
+ dataset/vehicles/dev/v138_c3_night.jpg             |  Bin 0 -> 264079 bytes
+ dataset/vehicles/dev/v139_c3_night.jpg             |  Bin 0 -> 338050 bytes
+ dataset/vehicles/dev/v141_c4_rainfog.jpg           |  Bin 0 -> 139250 bytes
+ dataset/vehicles/dev/v142_c4_rainfog.jpg           |  Bin 0 -> 94784 bytes
+ dataset/vehicles/dev/v143_c4_rainfog.jpg           |  Bin 0 -> 209659 bytes
+ dataset/vehicles/dev/v145_c4_rainfog.jpg           |  Bin 0 -> 154818 bytes
+ dataset/vehicles/dev/v146_c4_rainfog.jpg           |  Bin 0 -> 45161 bytes
+ dataset/vehicles/dev/v147_c4_rainfog.jpg           |  Bin 0 -> 223332 bytes
+ dataset/vehicles/dev/v148_c4_rainfog.jpg           |  Bin 0 -> 834543 bytes
+ dataset/vehicles/dev/v149_c4_rainfog.jpg           |  Bin 0 -> 108264 bytes
+ dataset/vehicles/dev/v152_c4_rainfog.jpg           |  Bin 0 -> 185341 bytes
+ dataset/vehicles/dev/v154_c4_rainfog.jpg           |  Bin 0 -> 62745 bytes
+ dataset/vehicles/dev/v155_c4_rainfog.jpg           |  Bin 0 -> 45181 bytes
+ dataset/vehicles/dev/v157_c4_rainfog.jpg           |  Bin 0 -> 160499 bytes
+ dataset/vehicles/dev/v158_c4_rainfog.jpg           |  Bin 0 -> 329701 bytes
+ dataset/vehicles/dev/v159_c4_rainfog.jpg           |  Bin 0 -> 540490 bytes
+ dataset/vehicles/dev/v160_c4_rainfog.jpg           |  Bin 0 -> 992660 bytes
+ dataset/vehicles/dev/v163_c4_rainfog.jpg           |  Bin 0 -> 8279397 bytes
+ dataset/vehicles/dev/v167_c4_rainfog.jpg           |  Bin 0 -> 297709 bytes
+ dataset/vehicles/dev/v168_c4_rainfog.jpg           |  Bin 0 -> 253470 bytes
+ dataset/vehicles/dev/v169_c4_rainfog.jpg           |  Bin 0 -> 203880 bytes
+ dataset/vehicles/dev/v170_c4_rainfog.jpg           |  Bin 0 -> 211102 bytes
+ dataset/vehicles/dev/v171_c4_rainfog.jpg           |  Bin 0 -> 279586 bytes
+ dataset/vehicles/dev/v173_c4_rainfog.jpg           |  Bin 0 -> 173651 bytes
+ dataset/vehicles/dev/v174_c4_rainfog.jpg           |  Bin 0 -> 467566 bytes
+ dataset/vehicles/dev/v176_c4_rainfog.jpg           |  Bin 0 -> 467913 bytes
+ dataset/vehicles/dev/v177_c4_rainfog.jpg           |  Bin 0 -> 480518 bytes
+ dataset/vehicles/dev/v178_c4_rainfog.jpg           |  Bin 0 -> 992994 bytes
+ dataset/vehicles/dev/v179_c4_rainfog.jpg           |  Bin 0 -> 324615 bytes
+ dataset/vehicles/dev/v180_c4_rainfog.jpg           |  Bin 0 -> 381818 bytes
+ dataset/vehicles/dev/v182_c5_blurfar.jpg           |  Bin 0 -> 54502 bytes
+ dataset/vehicles/dev/v183_c5_blurfar.jpg           |  Bin 0 -> 60243 bytes
+ dataset/vehicles/dev/v184_c5_blurfar.jpg           |  Bin 0 -> 43754 bytes
+ dataset/vehicles/dev/v185_c5_blurfar.jpg           |  Bin 0 -> 79387 bytes
+ dataset/vehicles/dev/v186_c5_blurfar.jpg           |  Bin 0 -> 78409 bytes
+ dataset/vehicles/dev/v187_c5_blurfar.jpg           |  Bin 0 -> 65848 bytes
+ dataset/vehicles/dev/v188_c5_blurfar.jpg           |  Bin 0 -> 62764 bytes
+ dataset/vehicles/dev/v190_c5_blurfar.jpg           |  Bin 0 -> 51652 bytes
+ dataset/vehicles/dev/v191_c5_blurfar.jpg           |  Bin 0 -> 47381 bytes
+ dataset/vehicles/dev/v193_c5_blurfar.jpg           |  Bin 0 -> 50847 bytes
+ dataset/vehicles/dev/v195_c5_blurfar.jpg           |  Bin 0 -> 43815 bytes
+ dataset/vehicles/dev/v196_c5_blurfar.jpg           |  Bin 0 -> 49868 bytes
+ dataset/vehicles/dev/v197_c5_blurfar.jpg           |  Bin 0 -> 37266 bytes
+ dataset/vehicles/dev/v200_c5_blurfar.jpg           |  Bin 0 -> 30549 bytes
+ dataset/vehicles/dev/v203_c5_blurfar.jpg           |  Bin 0 -> 82331 bytes
+ dataset/vehicles/dev/v204_c5_blurfar.jpg           |  Bin 0 -> 93573 bytes
+ dataset/vehicles/dev/v206_c5_blurfar.jpg           |  Bin 0 -> 174087 bytes
+ dataset/vehicles/dev/v208_c5_blurfar.jpg           |  Bin 0 -> 95379 bytes
+ dataset/vehicles/dev/v210_c5_blurfar.jpg           |  Bin 0 -> 98969 bytes
+ dataset/vehicles/dev/v211_c5_blurfar.jpg           |  Bin 0 -> 110262 bytes
+ dataset/vehicles/dev/v212_c5_blurfar.jpg           |  Bin 0 -> 81942 bytes
+ dataset/vehicles/dev/v213_c5_blurfar.jpg           |  Bin 0 -> 91307 bytes
+ dataset/vehicles/dev/v214_c5_blurfar.jpg           |  Bin 0 -> 103743 bytes
+ dataset/vehicles/dev/v215_c5_blurfar.jpg           |  Bin 0 -> 125792 bytes
+ dataset/vehicles/dev/v216_c5_blurfar.jpg           |  Bin 0 -> 108330 bytes
+ dataset/vehicles/dev/v217_c5_blurfar.jpg           |  Bin 0 -> 103942 bytes
+ dataset/vehicles/dev/v219_c5_blurfar.jpg           |  Bin 0 -> 90996 bytes
+ dataset/vehicles/dev/v220_c5_blurfar.jpg           |  Bin 0 -> 67588 bytes
+ dataset/vehicles/dev/v221_c6_challenge.jpg         |  Bin 0 -> 155853 bytes
+ dataset/vehicles/dev/v222_c6_challenge.jpg         |  Bin 0 -> 129815 bytes
+ dataset/vehicles/dev/v223_c6_challenge.jpg         |  Bin 0 -> 118430 bytes
+ dataset/vehicles/dev/v224_c6_challenge.jpg         |  Bin 0 -> 162935 bytes
+ dataset/vehicles/dev/v226_c6_challenge.jpg         |  Bin 0 -> 93784 bytes
+ dataset/vehicles/dev/v228_c6_challenge.jpg         |  Bin 0 -> 126873 bytes
+ dataset/vehicles/dev/v229_c6_challenge.jpg         |  Bin 0 -> 99643 bytes
+ dataset/vehicles/dev/v230_c6_challenge.jpg         |  Bin 0 -> 116916 bytes
+ dataset/vehicles/dev/v231_c6_challenge.jpg         |  Bin 0 -> 130165 bytes
+ dataset/vehicles/dev/v232_c6_challenge.jpg         |  Bin 0 -> 125091 bytes
+ dataset/vehicles/dev/v236_c6_challenge.jpg         |  Bin 0 -> 126020 bytes
+ dataset/vehicles/dev/v238_c6_challenge.jpg         |  Bin 0 -> 107079 bytes
+ dataset/vehicles/dev/v240_c6_challenge.jpg         |  Bin 0 -> 95214 bytes
+ dataset/vehicles/dev/v242_c6_challenge.jpg         |  Bin 0 -> 90969 bytes
+ dataset/vehicles/dev/v243_c6_challenge.jpg         |  Bin 0 -> 58430 bytes
+ dataset/vehicles/dev/v244_c6_challenge.jpg         |  Bin 0 -> 81933 bytes
+ dataset/vehicles/dev/v245_c6_challenge.jpg         |  Bin 0 -> 104714 bytes
+ dataset/vehicles/dev/v246_c6_challenge.jpg         |  Bin 0 -> 124459 bytes
+ dataset/vehicles/dev/v248_c6_challenge.jpg         |  Bin 0 -> 63552 bytes
+ dataset/vehicles/dev/v249_c6_challenge.jpg         |  Bin 0 -> 106742 bytes
+ dataset/vehicles/dev/v250_c6_challenge.jpg         |  Bin 0 -> 59673 bytes
+ dataset/vehicles/dev/v251_c7_hkmacao_foreign.jpg   |  Bin 0 -> 45720 bytes
+ dataset/vehicles/dev/v253_c7_hkmacao_foreign.jpg   |  Bin 0 -> 43990 bytes
+ dataset/vehicles/dev/v254_c7_hkmacao_foreign.jpg   |  Bin 0 -> 59718 bytes
+ dataset/vehicles/dev/v255_c7_hkmacao_foreign.jpg   |  Bin 0 -> 86266 bytes
+ dataset/vehicles/dev/v256_c7_hkmacao_foreign.jpg   |  Bin 0 -> 73863 bytes
+ dataset/vehicles/dev/v257_c7_hkmacao_foreign.jpg   |  Bin 0 -> 52584 bytes
+ dataset/vehicles/dev/v258_c7_hkmacao_foreign.jpg   |  Bin 0 -> 45896 bytes
+ dataset/vehicles/dev/v260_c7_hkmacao_foreign.jpg   |  Bin 0 -> 96562 bytes
+ dataset/vehicles/dev/v262_c7_hkmacao_foreign.jpg   |  Bin 0 -> 48750 bytes
+ dataset/vehicles/dev/v263_c7_hkmacao_foreign.jpg   |  Bin 0 -> 51881 bytes
+ dataset/vehicles/dev/v264_c7_hkmacao_foreign.jpg   |  Bin 0 -> 44766 bytes
+ dataset/vehicles/dev/v265_c7_hkmacao_foreign.jpg   |  Bin 0 -> 77453 bytes
+ dataset/vehicles/dev/v266_c7_hkmacao_foreign.jpg   |  Bin 0 -> 42518 bytes
+ dataset/vehicles/dev/v267_c7_hkmacao_foreign.jpg   |  Bin 0 -> 84350 bytes
+ dataset/vehicles/dev/v269_c7_hkmacao_foreign.jpg   |  Bin 0 -> 37804 bytes
+ dataset/vehicles/dev/v271_c7_hkmacao_foreign.jpg   |  Bin 0 -> 55916 bytes
+ dataset/vehicles/dev/v272_c7_hkmacao_foreign.jpg   |  Bin 0 -> 36644 bytes
+ dataset/vehicles/dev/v273_c7_hkmacao_foreign.jpg   |  Bin 0 -> 52124 bytes
+ dataset/vehicles/dev/v274_c7_hkmacao_foreign.jpg   |  Bin 0 -> 89054 bytes
+ dataset/vehicles/dev/v275_c7_hkmacao_foreign.jpg   |  Bin 0 -> 98271 bytes
+ dataset/vehicles/dev/v280_c7_hkmacao_foreign.jpg   |  Bin 0 -> 49046 bytes
+ dataset/vehicles/dev/v282_c7_hkmacao_foreign.jpg   |  Bin 0 -> 43498 bytes
+ dataset/vehicles/dev/v285_c7_hkmacao_foreign.jpg   |  Bin 0 -> 48134 bytes
+ dataset/vehicles/dev/v286_c7_hkmacao_foreign.jpg   |  Bin 0 -> 56739 bytes
+ dataset/vehicles/dev/v288_c7_hkmacao_foreign.jpg   |  Bin 0 -> 41135 bytes
+ dataset/vehicles/dev/v291_c7_hkmacao_foreign.jpg   |  Bin 0 -> 269143 bytes
+ dataset/vehicles/dev/v292_c7_hkmacao_foreign.jpg   |  Bin 0 -> 202900 bytes
+ dataset/vehicles/dev/v293_c7_hkmacao_foreign.jpg   |  Bin 0 -> 277004 bytes
+ dataset/vehicles/dev/v294_c7_hkmacao_foreign.jpg   |  Bin 0 -> 265567 bytes
+ dataset/vehicles/dev/v295_c7_hkmacao_foreign.jpg   |  Bin 0 -> 263643 bytes
+ dataset/vehicles/dev/v296_c7_hkmacao_foreign.jpg   |  Bin 0 -> 264488 bytes
+ dataset/vehicles/dev/v297_c7_hkmacao_foreign.jpg   |  Bin 0 -> 263847 bytes
+ dataset/vehicles/dev/v298_c7_hkmacao_foreign.jpg   |  Bin 0 -> 259406 bytes
+ dataset/vehicles/dev/v299_c7_hkmacao_foreign.jpg   |  Bin 0 -> 257844 bytes
+ dataset/vehicles/dev/v300_c7_hkmacao_foreign.jpg   |  Bin 0 -> 274654 bytes
+ dataset/vehicles/test/v002_c1_normal.jpg           |  Bin 0 -> 94511 bytes
+ dataset/vehicles/test/v005_c1_normal.jpg           |  Bin 0 -> 124912 bytes
+ dataset/vehicles/test/v006_c1_normal.jpg           |  Bin 0 -> 116667 bytes
+ dataset/vehicles/test/v012_c1_normal.jpg           |  Bin 0 -> 61966 bytes
+ dataset/vehicles/test/v013_c1_normal.jpg           |  Bin 0 -> 77770 bytes
+ dataset/vehicles/test/v014_c1_normal.jpg           |  Bin 0 -> 68079 bytes
+ dataset/vehicles/test/v018_c1_normal.jpg           |  Bin 0 -> 52957 bytes
+ dataset/vehicles/test/v020_c1_normal.jpg           |  Bin 0 -> 64701 bytes
+ dataset/vehicles/test/v027_c1_normal.jpg           |  Bin 0 -> 78063 bytes
+ dataset/vehicles/test/v028_c1_normal.jpg           |  Bin 0 -> 167387 bytes
+ dataset/vehicles/test/v029_c1_normal.jpg           |  Bin 0 -> 67741 bytes
+ dataset/vehicles/test/v032_c1_normal.jpg           |  Bin 0 -> 67416 bytes
+ dataset/vehicles/test/v034_c1_normal.jpg           |  Bin 0 -> 66240 bytes
+ dataset/vehicles/test/v039_c1_normal.jpg           |  Bin 0 -> 83335 bytes
+ dataset/vehicles/test/v041_c1_normal.jpg           |  Bin 0 -> 86618 bytes
+ dataset/vehicles/test/v059_c2_tilt.jpg             |  Bin 0 -> 65146 bytes
+ dataset/vehicles/test/v067_c2_tilt.jpg             |  Bin 0 -> 118198 bytes
+ dataset/vehicles/test/v069_c2_tilt.jpg             |  Bin 0 -> 58040 bytes
+ dataset/vehicles/test/v072_c2_tilt.jpg             |  Bin 0 -> 87199 bytes
+ dataset/vehicles/test/v076_c2_tilt.jpg             |  Bin 0 -> 89762 bytes
+ dataset/vehicles/test/v077_c2_tilt.jpg             |  Bin 0 -> 79787 bytes
+ dataset/vehicles/test/v086_c2_tilt.jpg             |  Bin 0 -> 110353 bytes
+ dataset/vehicles/test/v089_c2_tilt.jpg             |  Bin 0 -> 62907 bytes
+ dataset/vehicles/test/v090_c2_tilt.jpg             |  Bin 0 -> 45454 bytes
+ dataset/vehicles/test/v091_c2_tilt.jpg             |  Bin 0 -> 54425 bytes
+ dataset/vehicles/test/v092_c2_tilt.jpg             |  Bin 0 -> 58878 bytes
+ dataset/vehicles/test/v096_c2_tilt.jpg             |  Bin 0 -> 61340 bytes
+ dataset/vehicles/test/v097_c2_tilt.jpg             |  Bin 0 -> 109777 bytes
+ dataset/vehicles/test/v098_c2_tilt.jpg             |  Bin 0 -> 63106 bytes
+ dataset/vehicles/test/v100_c2_tilt.jpg             |  Bin 0 -> 49906 bytes
+ dataset/vehicles/test/v103_c3_night.jpg            |  Bin 0 -> 34949 bytes
+ dataset/vehicles/test/v106_c3_night.jpg            |  Bin 0 -> 47358 bytes
+ dataset/vehicles/test/v109_c3_night.jpg            |  Bin 0 -> 91958 bytes
+ dataset/vehicles/test/v114_c3_night.jpg            |  Bin 0 -> 108014 bytes
+ dataset/vehicles/test/v115_c3_night.jpg            |  Bin 0 -> 90648 bytes
+ dataset/vehicles/test/v118_c3_night.jpg            |  Bin 0 -> 33719 bytes
+ dataset/vehicles/test/v125_c3_night.jpg            |  Bin 0 -> 2699991 bytes
+ dataset/vehicles/test/v126_c3_night.jpg            |  Bin 0 -> 2062181 bytes
+ dataset/vehicles/test/v130_c3_night.jpg            |  Bin 0 -> 3097913 bytes
+ dataset/vehicles/test/v132_c3_night.jpg            |  Bin 0 -> 2515262 bytes
+ dataset/vehicles/test/v136_c3_night.jpg            |  Bin 0 -> 2158501 bytes
+ dataset/vehicles/test/v140_c3_night.jpg            |  Bin 0 -> 343515 bytes
+ dataset/vehicles/test/v144_c4_rainfog.jpg          |  Bin 0 -> 140513 bytes
+ dataset/vehicles/test/v150_c4_rainfog.jpg          |  Bin 0 -> 334280 bytes
+ dataset/vehicles/test/v151_c4_rainfog.jpg          |  Bin 0 -> 252047 bytes
+ dataset/vehicles/test/v153_c4_rainfog.jpg          |  Bin 0 -> 36371 bytes
+ dataset/vehicles/test/v156_c4_rainfog.jpg          |  Bin 0 -> 60660 bytes
+ dataset/vehicles/test/v161_c4_rainfog.jpg          |  Bin 0 -> 4310802 bytes
+ dataset/vehicles/test/v162_c4_rainfog.jpg          |  Bin 0 -> 4471794 bytes
+ dataset/vehicles/test/v164_c4_rainfog.jpg          |  Bin 0 -> 8477353 bytes
+ dataset/vehicles/test/v165_c4_rainfog.jpg          |  Bin 0 -> 8617109 bytes
+ dataset/vehicles/test/v166_c4_rainfog.jpg          |  Bin 0 -> 8678843 bytes
+ dataset/vehicles/test/v172_c4_rainfog.jpg          |  Bin 0 -> 221866 bytes
+ dataset/vehicles/test/v175_c4_rainfog.jpg          |  Bin 0 -> 490190 bytes
+ dataset/vehicles/test/v181_c5_blurfar.jpg          |  Bin 0 -> 129280 bytes
+ dataset/vehicles/test/v189_c5_blurfar.jpg          |  Bin 0 -> 56577 bytes
+ dataset/vehicles/test/v192_c5_blurfar.jpg          |  Bin 0 -> 30907 bytes
+ dataset/vehicles/test/v194_c5_blurfar.jpg          |  Bin 0 -> 43139 bytes
+ dataset/vehicles/test/v198_c5_blurfar.jpg          |  Bin 0 -> 25854 bytes
+ dataset/vehicles/test/v199_c5_blurfar.jpg          |  Bin 0 -> 38591 bytes
+ dataset/vehicles/test/v201_c5_blurfar.jpg          |  Bin 0 -> 92027 bytes
+ dataset/vehicles/test/v202_c5_blurfar.jpg          |  Bin 0 -> 63464 bytes
+ dataset/vehicles/test/v205_c5_blurfar.jpg          |  Bin 0 -> 105482 bytes
+ dataset/vehicles/test/v207_c5_blurfar.jpg          |  Bin 0 -> 96972 bytes
+ dataset/vehicles/test/v209_c5_blurfar.jpg          |  Bin 0 -> 107026 bytes
+ dataset/vehicles/test/v218_c5_blurfar.jpg          |  Bin 0 -> 176233 bytes
+ dataset/vehicles/test/v225_c6_challenge.jpg        |  Bin 0 -> 88282 bytes
+ dataset/vehicles/test/v227_c6_challenge.jpg        |  Bin 0 -> 75392 bytes
+ dataset/vehicles/test/v233_c6_challenge.jpg        |  Bin 0 -> 96388 bytes
+ dataset/vehicles/test/v234_c6_challenge.jpg        |  Bin 0 -> 106520 bytes
+ dataset/vehicles/test/v235_c6_challenge.jpg        |  Bin 0 -> 92872 bytes
+ dataset/vehicles/test/v237_c6_challenge.jpg        |  Bin 0 -> 94428 bytes
+ dataset/vehicles/test/v239_c6_challenge.jpg        |  Bin 0 -> 80604 bytes
+ dataset/vehicles/test/v241_c6_challenge.jpg        |  Bin 0 -> 49432 bytes
+ dataset/vehicles/test/v247_c6_challenge.jpg        |  Bin 0 -> 104526 bytes
+ dataset/vehicles/test/v252_c7_hkmacao_foreign.jpg  |  Bin 0 -> 65213 bytes
+ dataset/vehicles/test/v259_c7_hkmacao_foreign.jpg  |  Bin 0 -> 37086 bytes
+ dataset/vehicles/test/v261_c7_hkmacao_foreign.jpg  |  Bin 0 -> 31935 bytes
+ dataset/vehicles/test/v268_c7_hkmacao_foreign.jpg  |  Bin 0 -> 53206 bytes
+ dataset/vehicles/test/v270_c7_hkmacao_foreign.jpg  |  Bin 0 -> 89292 bytes
+ dataset/vehicles/test/v276_c7_hkmacao_foreign.jpg  |  Bin 0 -> 39445 bytes
+ dataset/vehicles/test/v277_c7_hkmacao_foreign.jpg  |  Bin 0 -> 67304 bytes
+ dataset/vehicles/test/v278_c7_hkmacao_foreign.jpg  |  Bin 0 -> 38394 bytes
+ dataset/vehicles/test/v279_c7_hkmacao_foreign.jpg  |  Bin 0 -> 87062 bytes
+ dataset/vehicles/test/v281_c7_hkmacao_foreign.jpg  |  Bin 0 -> 81359 bytes
+ dataset/vehicles/test/v283_c7_hkmacao_foreign.jpg  |  Bin 0 -> 58221 bytes
+ dataset/vehicles/test/v284_c7_hkmacao_foreign.jpg  |  Bin 0 -> 55646 bytes
+ dataset/vehicles/test/v287_c7_hkmacao_foreign.jpg  |  Bin 0 -> 71382 bytes
+ dataset/vehicles/test/v289_c7_hkmacao_foreign.jpg  |  Bin 0 -> 154710 bytes
+ dataset/vehicles/test/v290_c7_hkmacao_foreign.jpg  |  Bin 0 -> 395832 bytes
+ dataset/数据集清单.xlsx                            |  Bin 0 -> 59336 bytes
+ docs/architecture_contract.md                      |  289 +
+ docs/dataset_analysis.md                           |  553 ++
+ docs/repo_notes/check_chars.py                     |   25 +
+ docs/repo_notes/inspect_lpr_keys.py                |   46 +
+ docs/repo_notes/inspect_lpr_keys2.py               |   20 +
+ docs/repo_notes/inspect_lpr_meta.py                |   23 +
+ docs/repo_notes/inspect_lpr_pkl.py                 |   10 +
+ docs/repo_notes/inspect_weights.py                 |   19 +
+ docs/repo_notes/inspect_yolo_meta.py               |   17 +
+ docs/repo_notes/inspect_yolo_meta2.py              |   17 +
+ docs/repo_notes/inspect_yolo_meta3.py              |   19 +
+ docs/repo_notes/inspect_yolo_meta4.py              |   15 +
+ docs/repo_notes/inspect_yolo_meta5.py              |   14 +
+ docs/repo_notes/inspect_yolo_pkl.py                |   16 +
+ docs/repo_notes/unpickle_ckpt.py                   |   75 +
+ docs/repository_analysis.md                        |  478 ++
+ scripts/prepare_dataset.py                         | 1488 ++++
+ 427 files changed, 16872 insertions(+)
+
+commit d6362902e1419339aeb57fffba66c58cc363c985
+Author: Plate Recognition Team <team@plate-recognition.local>
+Date:   2026-12-22 17:19:14 +0800
+
+    chore: 初始化仓库、依赖、许可与离线安装辅助
+    
+    依赖清单 requirements.txt、第三方许可、模型权重来源与校验；.gitignore；tools/ 离线依赖下载、环境修复与冒烟探针脚本。
+
+ .gitignore                   |  43 +++++++++++++
+ THIRD_PARTY_LICENSES.md      | 142 +++++++++++++++++++++++++++++++++++++++++++
+ models/LPRnet.pt             | Bin 0 -> 4106181 bytes
+ models/yolov11-pose.pt       | Bin 0 -> 19752904 bytes
+ requirements.txt             |  70 +++++++++++++++++++++
+ tools/dl_deps.sh             |  38 ++++++++++++
+ tools/pyfix/sitecustomize.py |  30 +++++++++
+ tools/smoke_passthrough.py   |  83 +++++++++++++++++++++++++
+ tools/venv_test.txt          |   1 +
+ 9 files changed, 407 insertions(+)
