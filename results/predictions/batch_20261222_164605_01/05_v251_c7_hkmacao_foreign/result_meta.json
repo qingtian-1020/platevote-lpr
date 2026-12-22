@@ -1,0 +1,206 @@
+{
+  "image_path": null,
+  "input_mode": "vehicle",
+  "plate_crop": false,
+  "source_mode": "detected",
+  "bbox": [
+    164.3155517578125,
+    222.98861694335938,
+    274.4809875488281,
+    246.44590759277344
+  ],
+  "keypoints": [
+    [
+      164.53790283203125,
+      223.24124145507812
+    ],
+    [
+      274.6504821777344,
+      223.28077697753906
+    ],
+    [
+      274.1924743652344,
+      246.54722595214844
+    ],
+    [
+      164.08436584472656,
+      246.7872314453125
+    ]
+  ],
+  "plate_text": "皖A18866",
+  "confidence": 0.9026730486324855,
+  "char_confidences": [
+    0.7382176518440247,
+    0.7217720746994019,
+    0.9999992847442627,
+    0.9999725818634033,
+    0.9961840510368347,
+    0.9711909890174866,
+    0.8913747072219849
+  ],
+  "detection_confidence": 0.8294855952262878,
+  "trust_score": 0.9027784245112701,
+  "status": "warning",
+  "region": "mainland",
+  "region_supported": true,
+  "plate_type": "白牌",
+  "plate_type_cn": "白牌",
+  "format_valid": true,
+  "issues": [],
+  "warnings": [
+    "矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）"
+  ],
+  "needs_review": true,
+  "suggestion": "存在画质或检测异常预警，建议人工核对或更换更清晰的图片",
+  "quality": {
+    "brightness": 108.34696197509766,
+    "contrast": 80.95832824707031,
+    "sharpness": 927.0254792641693,
+    "noise": 1.326059586360142,
+    "is_dark": false,
+    "is_low_contrast": false,
+    "is_blurry": false,
+    "is_noisy": false,
+    "level": "normal",
+    "issues": [],
+    "quality_score": 0.9527747628652117,
+    "elapsed_ms": 2.6897999923676252
+  },
+  "plate_quality": {
+    "brightness": 159.5028533935547,
+    "contrast": 63.66917419433594,
+    "sharpness": 42.641585922742024,
+    "noise": 0.9945446897701066,
+    "is_dark": false,
+    "is_low_contrast": false,
+    "is_blurry": true,
+    "is_noisy": false,
+    "level": "blurry",
+    "issues": [
+      "图像偏模糊（Laplacian 方差 42.6 < 100）"
+    ],
+    "quality_score": 0.8088800512670318,
+    "elapsed_ms": 1.3549999566748738
+  },
+  "enhancement": {
+    "mode": "adaptive",
+    "applied": true,
+    "methods": [
+      "unsharp"
+    ],
+    "params": {
+      "unsharp": {
+        "amount": 0.6,
+        "sigma": 1.2
+      }
+    },
+    "elapsed_ms": 6.440100027248263,
+    "before_quality": {
+      "brightness": 159.5028533935547,
+      "contrast": 63.66917419433594,
+      "sharpness": 42.641585922742024,
+      "noise": 0.9945446897701066,
+      "is_dark": false,
+      "is_low_contrast": false,
+      "is_blurry": true,
+      "is_noisy": false,
+      "level": "blurry",
+      "issues": [
+        "图像偏模糊（Laplacian 方差 42.6 < 100）"
+      ],
+      "quality_score": 0.8088800512670318,
+      "elapsed_ms": 1.3549999566748738
+    },
+    "after_quality": {
+      "brightness": 159.4900665283203,
+      "contrast": 65.29557800292969,
+      "sharpness": 58.18479752883075,
+      "noise": 1.326059586360142,
+      "is_dark": false,
+      "is_low_contrast": false,
+      "is_blurry": true,
+      "is_noisy": false,
+      "level": "blurry",
+      "issues": [
+        "图像偏模糊（Laplacian 方差 58.2 < 100）"
+      ],
+      "quality_score": 0.8209787282398965,
+      "elapsed_ms": 1.342700095847249
+    },
+    "note": "按质量标签执行：非锐化掩模（amount=0.6，σ=1.2）；增强后亮度 159.5、对比度 65.3、拉普拉斯方差 58.2、噪声 σ 1.3"
+  },
+  "enhancement_mode": "adaptive",
+  "detection_time_ms": 67.27609992958605,
+  "perspective_time_ms": 70.96409995574504,
+  "enhancement_time_ms": 6.440100027248263,
+  "recognition_time_ms": 2.677000011317432,
+  "quality_time_ms": 4.052700009196997,
+  "total_inference_time_ms": 147.3572999238968,
+  "detections": [
+    {
+      "bbox": [
+        164.3155517578125,
+        222.98861694335938,
+        274.4809875488281,
+        246.44590759277344
+      ],
+      "keypoints": [
+        [
+          164.53790283203125,
+          223.24124145507812
+        ],
+        [
+          274.6504821777344,
+          223.28077697753906
+        ],
+        [
+          274.1924743652344,
+          246.54722595214844
+        ],
+        [
+          164.08436584472656,
+          246.7872314453125
+        ]
+      ],
+      "raw_keypoints": [
+        [
+          164.53790283203125,
+          223.24124145507812
+        ],
+        [
+          274.6504821777344,
+          223.28077697753906
+        ],
+        [
+          274.1924743652344,
+          246.54722595214844
+        ],
+        [
+          164.08436584472656,
+          246.7872314453125
+        ]
+      ],
+      "keypoint_confidences": [
+        0.9999831914901733,
+        0.9999175071716309,
+        0.9998688697814941,
+        0.9999227523803711
+      ],
+      "confidence": 0.8294855952262878
+    }
+  ],
+  "region_hint": null,
+  "error": null,
+  "saved_paths": {},
+  "detection_validation": {
+    "ok": true,
+    "issues": [],
+    "warnings": []
+  },
+  "rectification": {
+    "method": "keypoints",
+    "warnings": [],
+    "error": null
+  },
+  "timestamp": "2026-12-22T16:46:06"
+}

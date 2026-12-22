@@ -1,0 +1,130 @@
+{
+  "image_path": "D:\\项目\\数据结构-车牌识别\\dataset\\plates\\dev\\p001_p1_blue.jpg",
+  "input_mode": "crop_passthrough",
+  "plate_crop": true,
+  "source_mode": "crop_passthrough",
+  "bbox": null,
+  "keypoints": null,
+  "plate_text": "皖A8J058",
+  "confidence": 0.8953985571861267,
+  "char_confidences": [
+    0.9999438524246216,
+    0.9999569654464722,
+    0.530218243598938,
+    1.0,
+    0.9160450100898743,
+    0.9999586343765259,
+    0.8216671943664551
+  ],
+  "detection_confidence": null,
+  "trust_score": 0.9054216718718593,
+  "status": "success",
+  "region": "mainland",
+  "region_supported": true,
+  "plate_type": "蓝牌",
+  "plate_type_cn": "蓝牌",
+  "format_valid": true,
+  "issues": [],
+  "warnings": [
+    "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）"
+  ],
+  "needs_review": false,
+  "suggestion": "识别结果通过格式与可信度校验，可直接使用；可信度为启发式评分（非校准概率），重要场景建议抽检",
+  "quality": {
+    "brightness": 79.81595611572266,
+    "contrast": 59.57831573486328,
+    "sharpness": 2379.8912341947266,
+    "noise": 4.972723448850533,
+    "is_dark": false,
+    "is_low_contrast": false,
+    "is_blurry": false,
+    "is_noisy": false,
+    "level": "normal",
+    "issues": [],
+    "quality_score": 0.8709820318581143,
+    "elapsed_ms": 0.4824999487027526
+  },
+  "plate_quality": {
+    "brightness": 79.85228729248047,
+    "contrast": 59.4622802734375,
+    "sharpness": 495.739025071418,
+    "noise": 2.3206042761302488,
+    "is_dark": false,
+    "is_low_contrast": false,
+    "is_blurry": false,
+    "is_noisy": false,
+    "level": "normal",
+    "issues": [],
+    "quality_score": 0.8793172427738327,
+    "elapsed_ms": 0.9392000501975417
+  },
+  "enhancement": {
+    "mode": "adaptive",
+    "applied": false,
+    "methods": [],
+    "params": {},
+    "elapsed_ms": 0.01610000617802143,
+    "before_quality": {
+      "brightness": 79.85228729248047,
+      "contrast": 59.4622802734375,
+      "sharpness": 495.739025071418,
+      "noise": 2.3206042761302488,
+      "is_dark": false,
+      "is_low_contrast": false,
+      "is_blurry": false,
+      "is_noisy": false,
+      "level": "normal",
+      "issues": [],
+      "quality_score": 0.8793172427738327,
+      "elapsed_ms": 0.9392000501975417
+    },
+    "after_quality": {
+      "brightness": 79.85228729248047,
+      "contrast": 59.4622802734375,
+      "sharpness": 495.739025071418,
+      "noise": 2.3206042761302488,
+      "is_dark": false,
+      "is_low_contrast": false,
+      "is_blurry": false,
+      "is_noisy": false,
+      "level": "normal",
+      "issues": [],
+      "quality_score": 0.8793172427738327,
+      "elapsed_ms": 0.9392000501975417
+    },
+    "note": "原图质量正常，未做增强（原样返回，像素不变）"
+  },
+  "enhancement_mode": "adaptive",
+  "detection_time_ms": 0.0,
+  "perspective_time_ms": 1.9762000301852822,
+  "enhancement_time_ms": 0.01610000617802143,
+  "recognition_time_ms": 2.6145000010728836,
+  "quality_time_ms": 1.4273000415414572,
+  "total_inference_time_ms": 4.606800037436187,
+  "detections": [],
+  "region_hint": null,
+  "error": null,
+  "saved_paths": {},
+  "detection_validation": {
+    "ok": true,
+    "passthrough": true,
+    "issues": [],
+    "warnings": [
+      "裁剪图直通：跳过 YOLO 检测（输入为车牌裁剪图）"
+    ]
+  },
+  "rectification": {
+    "method": "crop_passthrough",
+    "warnings": [],
+    "error": null,
+    "input_size": [
+      219,
+      95
+    ],
+    "output_size": [
+      440,
+      140
+    ]
+  },
+  "timestamp": "2026-12-22T15:38:49"
+}

@@ -1,0 +1,371 @@
+[run] ���� GUI ð�̲��ԣ�D:\��Ŀ\���ݽṹ-����ʶ��\.venv\Scripts\python.exe D:\��Ŀ\���ݽṹ-����ʶ��\scripts\gui_smoke.py
+清理旧产物 9 项：['results/gui_smoke/records.csv', 'results/gui_smoke/records_before_correction.csv', 'results/gui_smoke/smoke_summary.json', 'docs/figures/gui_main.png', 'docs/figures/gui_result.png', 'docs/figures/gui_batch.png', 'docs/figures/gui_correction.png', 'docs/figures/gui_failed.png', 'docs/figures/gui_c7_foreign_pending.png']
+项目根：D:\项目\数据结构-车牌识别
+平台：QT_QPA_PLATFORM='offscreen'；超时：120s
+样本：v003_c1_normal.jpg、v004_c1_normal.jpg、v001_c1_normal.jpg、v051_c2_tilt.jpg、v251_c7_hkmacao_foreign.jpg
+
+== 1. 启动与模型预热 ==
+  [PASS] 窗口标题含「智能车牌识别系统」
+  [PASS] 窗口已显示
+  [PASS] 最小尺寸 = 1360×860
+  [PASS] 初始窗口尺寸 ≥ 1360×860
+  [PASS] 5 张真实样本图片存在（3 张 C1 大陆 + 1 张 C2 倾斜 + 1 张 C7 港澳/外国）
+  [PASS] preload_images 载入 5 张图片
+  [PASS] 队列首张为 v003_c1_normal.jpg（正常亮度成功样本）
+  [PASS] 左侧原图已加载
+  [PASS] 图片信息标签显示文件名与尺寸
+  [PASS] 预载后无历史记录、无当前结果
+  [PASS] 预载后状态徽章=待识别
+  [PASS] 预载后「清空」可用，「保存/导出/确认」不可用
+  [PASS] 预载后队列翻页可用
+  [PASS] 增强开关默认开启、地区提示默认「自动判断」
+  [PASS] 地区提示下拉项齐全（自动/大陆/香港/澳门/外国）
+  [PASS] 预载后状态栏提示已载入 5 张
+  [PASS] 预载后页脚信息正确
+  [PASS] 模型状态=ready
+  [PASS] 预热耗时已记录（> 0）
+  [PASS] 预热期间事件循环持续响应（后台线程不冻结界面）
+  [PASS] 模型徽章=「模型就绪」
+  [PASS] 就绪状态栏文案含「模型已加载」
+  [PASS] 就绪后开始/批量/导入/清空可用
+  [PASS] 就绪后「重试」按钮隐藏
+  [PASS] 就绪后状态徽章仍为待识别
+  [PASS] 截图 gui_main.png 已保存（1480×920，300.1 KB）
+
+== 2. 单张识别（v003_c1_normal.jpg：正常亮度 → success） ==
+  [PASS] 开始前模型就绪且空闲
+  [PASS] 点击「开始识别」后进入忙碌态
+  [PASS] 识别中徽章=「识别中…」
+  [PASS] 识别中进度条为 0/100（%v%）
+  [PASS] 识别中按钮/号码框禁用
+  [PASS] 识别中状态栏提示正在识别该文件
+  [PASS] 单张识别后历史记录数=1
+  [PASS] v003 原始状态=success（正常亮度样本识别成功）
+  [PASS] v003 自动识别号码 == 皖AU101K
+  [PASS] v003 正常亮度样本无预警、无问题（自适应增强可跳过）
+  [PASS] 最终号码=自动号码且未人工修正
+  [PASS] 复核状态=无需复核、复核时间为空
+  [PASS] 识别元信息：地区=中国大陆 / 格式合法 / 类别非空
+  [PASS] 可信度评分存在
+  [PASS] 可信度评分 ∈ [0,1]
+  [PASS] 识别置信度 / 检测置信度 ∈ [0,1]
+  [PASS] 五项耗时均有值且非负
+  [PASS] 总耗时 ≥ 各分项耗时
+  [PASS] 增强模式=adaptive（质量感知增强）
+  [PASS] 识别时间已记录、错误信息为空
+  [PASS] 当前记录即新记录，selected_index=0
+  [PASS] tried_correction=False
+  [PASS] 状态徽章=绿色「识别成功」
+  [PASS] 号码框显示自动识别结果且可编辑、modified=false
+  [PASS] 类别/地区/格式元信息行
+  [PASS] 评分条与记录一致（可信度/识别置信度/检测置信度）
+  [PASS] 耗时 chip 与记录一致（检测/透视/增强/识别/总计）
+  [PASS] 检测视图已绘制检测框/四角点
+  [PASS] 画布叠加层含 bbox 与检测置信度标签
+  [PASS] 透视矫正车牌已显示
+  [PASS] 矫正车牌信息标签为「宽×高」
+  [PASS] 增强对比区已加载（左：矫正 / 右：增强）
+  [PASS] 自适应判定无需增强时对比区无增强图（占位说明）
+  [PASS] 增强模式标签与记录一致
+  [PASS] 画布缩放标签与图片信息已刷新
+  [PASS] 成功且无预警/问题时提示条与问题区隐藏
+  [PASS] 成功状态栏含最终号码与总耗时
+  [PASS] 单张完成后进度条=100%
+  [PASS] 单张完成后按钮恢复可用（开始/批量/保存/导出/清空/确认/导入）
+  [PASS] 识别期间事件循环持续响应（QThread 不冻结 UI）
+  [PASS] 页脚计数=记录 1 条
+  [PASS] 历史表 9 列且表头正确
+  [PASS] 历史表表头文本与 TABLE_HEADERS 一致
+  [PASS] 历史表 1 行
+  [PASS] 历史表首行内容正确
+  [PASS] 历史表选中第 0 行
+  [PASS] 计数统计正确
+  [PASS] 计数徽标文本正确（成功 1 / 待复核 0 / 失败 0 / 已复核 0）
+  [PASS] 截图 gui_result.png 已保存（1480×920，419.4 KB）
+
+== 3. 修正前导出 CSV（1 条，未人工修正） ==
+  [PASS] 导出前历史记录数=1
+  [PASS] export_records_csv 返回导出路径
+  [PASS] 返回路径=目标路径
+  [PASS] 导出文件已生成
+  [PASS] last_export_path 已记录
+  [PASS] 状态栏提示已导出 1 条
+  [PASS] CSV 表头与 CSV_FIELDS 完全一致
+  [PASS] CSV 含全部契约要求字段（21 项）
+  [PASS] CSV 行数=1
+  [PASS] CSV 行与 rec0.to_csv_row() 完全一致
+  [PASS] 未修正行：是否人工修正=否、状态=成功、复核状态=无需复核、复核时间空
+
+== 4. 批量识别（5 张：v003/v004 成功 + v001 待复核 + v051 失败 + C7 待复核） ==
+  [PASS] 批量开始前模型就绪且空闲
+  [PASS] 批量队列=5 张
+  [PASS] 点击「批量识别」后进入忙碌态（batch）
+  [PASS] 批量识别中徽章=「识别中…」
+  [PASS] 批量进度条：0/5 且格式为 %v / %v
+  [PASS] 批量时按钮/号码框禁用
+  [PASS] 批量初始状态栏含「批量识别：0/5」
+  [PASS] batch_summary 已生成
+  [PASS] 历史记录数=6（1 单张 + 5 批量）
+  [PASS] 单张记录保持为第 0 条
+  [PASS] 批量第 1 条对应 v003_c1_normal.jpg（序号 2）
+  [PASS] 批量第 1 条绑定 batch_id 与增强/地区设置
+  [PASS] 批量第 1 条未人工修正、final==auto、耗时/评分有效
+  [PASS] 批量第 2 条对应 v004_c1_normal.jpg（序号 3）
+  [PASS] 批量第 2 条绑定 batch_id 与增强/地区设置
+  [PASS] 批量第 2 条未人工修正、final==auto、耗时/评分有效
+  [PASS] 批量第 3 条对应 v001_c1_normal.jpg（序号 4）
+  [PASS] 批量第 3 条绑定 batch_id 与增强/地区设置
+  [PASS] 批量第 3 条未人工修正、final==auto、耗时/评分有效
+  [PASS] 批量第 4 条对应 v051_c2_tilt.jpg（序号 5）
+  [PASS] 批量第 4 条绑定 batch_id 与增强/地区设置
+  [PASS] 批量第 4 条未人工修正、final==auto、耗时/评分有效
+  [PASS] 批量第 5 条对应 v251_c7_hkmacao_foreign.jpg（序号 6）
+  [PASS] 批量第 5 条绑定 batch_id 与增强/地区设置
+  [PASS] 批量第 5 条未人工修正、final==auto、耗时/评分有效
+  [PASS] batch_summary.total=5
+  [PASS] batch_summary.processed=5
+  [PASS] batch_summary.cancelled=False
+  [PASS] batch_summary 计数与记录原始状态一致
+  [PASS] batch_summary.errors 条数=失败数
+  [PASS] batch_summary.failed_paths 条数=失败数
+  [PASS] batch_summary.paths 为 5 张原图路径
+  [PASS] batch_id 以 batch_ 开头
+  [PASS] batch_summary.save_dir=界面 batch_save_dir
+  [PASS] 批量结果目录存在
+  [PASS] 批量结果目录位于 results/predictions 下
+  [PASS] 批量结果目录含逐张子目录（≥ 成功+待复核 数）
+  [PASS] 大陆样本 v003_c1_normal.jpg 成功：地区=大陆 / 格式合法 / 号码=皖AU101K / 无预警
+  [PASS] 大陆样本 v003_c1_normal.jpg 复核状态=无需复核、表格状态=成功
+  [PASS] 大陆样本 v004_c1_normal.jpg 成功：地区=大陆 / 格式合法 / 号码=皖AA5V29 / 无预警
+  [PASS] 大陆样本 v004_c1_normal.jpg 复核状态=无需复核、表格状态=成功
+  [PASS] 批量中 v003 与单张识别结果一致（同一 pipeline 确定性）
+  [PASS] 批量中 v001（原图偏暗）原始状态=warning（待人工复核，pipeline 正确判定）
+  [PASS] v001 自动识别=皖AM195A、地区=大陆、预警含「图像偏暗」、问题为空
+  [PASS] v001 复核状态=待复核（未修正）、表格状态=待复核
+  [PASS] 批量中 v051（C2 倾斜）原始状态=failed（失败记录）
+  [PASS] v051 失败记录：自动号码为空、错误信息非空、复核状态=未通过、表格状态=失败
+  [PASS] v051 失败记录：地区=未知、问题信息含「透视矫正失败」
+  [PASS] C7（自动判断）原始状态=warning（黄色待复核）
+  [PASS] C7（自动判断）自动识别号码非空
+  [PASS] C7（自动判断）自动文本落入大陆规则：地区=中国大陆、问题为空、仅画质预警
+  [PASS] C7（自动判断）表格/复核状态=待复核、未人工修正
+  [PASS] C7（自动判断）可信度评分有效
+  [PASS] C7（自动判断）已落盘 saved_paths 非空（批处理逐张落盘）
+  [PASS] 批量结束后当前记录=最后一条（C7）
+  [PASS] 批量结束后徽章=黄色「待人工复核」
+  [PASS] 批量结束后提示条=待人工复核文案
+  [PASS] C7（自动判断）问题区隐藏（自动文本落入大陆规则，无「地区不支持」问题；仅画质预警）
+  [PASS] C7 号码框显示自动识别结果且未修改
+  [PASS] C7 可确认修正/保存/导出，且批量已结束可再次识别
+  [PASS] 批量结束后进度条=5/5
+  [PASS] 批量结束状态栏=批量完成汇总
+  [PASS] 批量期间事件循环持续响应
+  [PASS] 历史表 6 行
+  [PASS] 历史表 6 行内容与记录逐列一致（含 C7 行=待复核）
+  [PASS] 历史表选中第 5 行（C7）
+  [PASS] C7（自动判断）行状态列=待复核
+  [PASS] v051 失败行状态列=失败
+  [PASS] v001 待复核行状态列=待复核
+  [PASS] 计数统计=全部 6 条记录
+  [PASS] 计数徽标文本与统计一致
+  [PASS] 页脚计数=记录 6 条
+  [PASS] 截图 gui_batch.png 已保存（1480×920，565.5 KB）
+
+== 5. 历史记录回看（点击历史表） ==
+  [PASS] 回看前历史记录数=6
+  [PASS] 点击第 1 行后选中记录=第 0 条（v001 单张记录）
+  [PASS] 回看第 1 条：徽章恢复绿色「识别成功」
+  [PASS] 回看第 1 条：号码框恢复为 皖AM195A、modified=false
+  [PASS] 回看第 1 条：提示条与问题区隐藏
+  [PASS] 回看第 1 条：检测/矫正/对比视图与画布叠加层恢复
+  [PASS] 回看第 1 条：状态栏含「回看第 1 条」与识别成功摘要
+  [PASS] 回看第 1 条：tried_correction 重置为 False
+  [PASS] 回看第 1 条：历史表选中第 0 行
+  [PASS] 点击第 5 行后选中失败记录
+  [PASS] 失败记录回看：红色「识别失败」徽章
+  [PASS] 失败记录回看：提示条显示识别失败与错误信息
+  [PASS] 失败记录回看：问题区隐藏
+  [PASS] 失败记录回看：号码框为空、确认/保存禁用
+  [PASS] 失败记录回看：状态栏含「回看第 N 条：识别失败」
+  [PASS] 截图 gui_failed.png 已保存（1480×920，365.4 KB）
+  [NOTE] 批处理出现失败记录：v051_c2_tilt.jpg —— '透视矫正失败：角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）'
+  [PASS] 点击第 6 行后选中 C7 记录
+  [PASS] 回看 C7：黄色「待人工复核」徽章恢复
+  [PASS] 回看 C7：提示条恢复待人工复核文案
+  [PASS] 回看 C7（自动判断）：问题区隐藏、仅画质预警（自动文本落入大陆规则，无地区不支持问题）
+  [PASS] 回看 C7（自动判断）：号码框=自动识别号码、modified=false
+  [PASS] 回看 C7：tried_correction=False
+  [PASS] 回看 C7：状态栏含「回看第 6 条」与「待人工复核」
+  [PASS] 回看 C7：历史表选中第 5 行
+  [PASS] 回看 C7：确认/保存按钮可用、历史表无变化
+
+== 5b. 地区提示=「外国」→ 重识别 C7（港澳/外国）→ 地区不支持待复核 ==
+  [PASS] 切换地区提示前模型就绪且空闲
+  [PASS] 切换前历史记录数=6
+  [PASS] 地区提示下拉含「外国」
+  [PASS] 地区提示已切换为「外国」
+  [PASS] 切换地区提示仅对下一次识别生效：状态栏提示、已有记录/当前结果不变
+  [PASS] 页脚地区提示=外国、记录 6 条
+  [PASS] 当前队列图片仍为 C7（索引 4）；识别可用，确认/保存仍针对当前待复核 C7 记录可用
+  [PASS] 点击「开始识别」后进入忙碌态（recognize）
+  [PASS] 外国提示重识别中：开始/确认/保存/导出/清空/批量/地区 禁用
+  [PASS] 重识别中徽章=「识别中…」
+  [PASS] 外国提示重识别期间主线程未冻结（QTimer 心跳 ≥ 2 次）
+  [PASS] 历史记录累加到 7 条（1 单张 + 5 批量 + 1 外国提示重识别）
+  [PASS] C7（外国提示）重识别自动号码非空
+  [PASS] C7（外国提示）自动号码与自动判断时一致（同一张图、同一模型）
+  [PASS] C7（外国提示）为第 7 条记录：序号 7、文件名=原文件、batch_id 为空（单张重识别）
+  [PASS] C7（外国提示）自动结果=warning（黄色待人工复核，非 failed/success）
+  [PASS] C7（外国提示）地区=外国、不受支持、类别=外国车牌、格式校验不合法
+  [PASS] C7（外国提示）issues 含「地区不支持：外国车牌」（地区提示真实生效）
+  [PASS] C7（外国提示）记录为待复核：failed=False、corrected=False、review_state=pending、review_time 为空
+  [PASS] C7（外国提示）有效状态=warning（地区不支持按预警类处理，不强制 failed）
+  [PASS] C7（外国提示）可信度/置信度/耗时字段齐全
+  [PASS] C7（外国提示）记录 region_hint=foreign、saved_paths 暂为空（尚未保存）、saved_dir 为空
+  [PASS] C7（外国提示）为当前选中记录：current=第 7 条、selected_index=6、display_path=C7
+  [PASS] C7（外国提示）状态徽章=「待人工复核」、提示条=预警文案（画质/字符集，自动号码见号码框与状态栏）
+  [PASS] C7（外国提示）问题区可见且含「地区不支持：外国车牌」（与预警分开显示）
+  [PASS] C7（外国提示）号码框=自动识别号码、modified=false、确认按钮可用（可进入人工修正）
+  [PASS] C7（外国提示）元信息=类别：外国车牌 · 地区：外国 · 格式校验：不合法
+  [PASS] C7（外国提示）状态栏=待人工复核文案（含自动号码/外国/总耗时）
+  [PASS] 历史表第 7 行（序号 7）：最终号码=自动识别、状态=待复核，且选中第 7 行（索引 6）
+  [PASS] 计数：成功 3（单张 v003 + 批量 v003/v004）、待复核 3（v001 + C7 自动 + C7 外国提示）、失败 1（v051）、已复核 0、共 7
+  [PASS] 外国提示重识别进度条=100%（%v%）
+  [PASS] C7（外国提示）后按钮恢复：start/confirm/save/export/clear/batch/region 均可用
+  [PASS] 页脚：增强：自适应 · 地区提示：外国 · 记录 7 条
+  [PASS] 截图 gui_c7_foreign_pending.png 已保存（1480×920，567.8 KB）
+  [NOTE] 外国提示重识别：auto='皖A18866' region='foreign' type='外国车牌' issues=['地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）'] warnings=['矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）', "识别文本含字符集外/非法字符：'皖'"]
+
+== 6. 人工修正与复核（C7 港澳/外国车牌） ==
+  [PASS] 修正前 C7 为待复核、未修正
+  [PASS] 修正前历史记录数=7
+  [PASS] 编辑号码后 modified=true
+  [PASS] 修改未确认前：记录不变、tried_correction 仍为 False
+  [PASS] 修改未确认前：历史表第 7 行与状态徽章尚未变化
+  [PASS] confirm_correction 返回修正信息 dict
+  [PASS] 修正信息：corrected=True、changed_chars 非空、note 含修改说明
+  [PASS] 最终号码=人工修正值 MH01AY8866
+  [PASS] 自动识别号码保持不变
+  [PASS] 修正标记：corrected=True、changed_chars 非空、correction_note 含前后号码
+  [PASS] 复核状态=reviewed / 已复核；有效状态=reviewed
+  [PASS] 复核时间已记录（ISO 8601 含 T 与时区偏移）
+  [PASS] tried_correction=True
+  [PASS] 状态徽章=「已复核」
+  [PASS] 提示条=已人工复核文案（含修正说明与「最终号码以人工确认为准」）
+  [PASS] 问题区仍保留「地区不支持」提示
+  [PASS] 号码框显示最终号码且 modified=false
+  [PASS] 状态栏=「已确认修正：自动 → 人工 · 状态：已复核」
+  [PASS] 历史表第 7 行：最终号码列=修正值、原始识别列=自动号码、状态列=已复核
+  [PASS] 历史表仍选中第 7 行（C7 外国提示记录）
+  [PASS] 计数：已复核 1、待复核 2（v001 + C7 自动仍待复核）、失败 1、成功 3、总数 7
+  [PASS] 计数徽标更新为「已复核 1 / 待复核 2 / 失败 1 / 成功 3」
+  [PASS] 当前选中与 current_record 仍为 C7（外国提示重识别记录）
+  [PASS] 修正后「保存结果」可用
+  [PASS] 截图 gui_correction.png 已保存（1480×920，566.6 KB）
+
+== 7. 保存结果（C7 外国提示记录异步新落盘 + C7 自动判断记录同步更新 record.json） ==
+  [PASS] 保存前模型就绪且空闲
+  [PASS] 保存前历史记录数=7
+  [PASS] 当前记录=C7 外国提示记录（已复核、saved_paths 为空）
+  [PASS] C7 自动判断记录（第 6 条）已有批量落盘目录且待复核
+  [PASS] 当前记录尚无既有落盘目录（saved_dir 为空）
+  [PASS] 无既有落盘目录：进入后台保存忙碌态（busy_kind=save）
+  [PASS] 保存中进度条为忙碌指示（0/0）
+  [PASS] 保存中按钮禁用（开始/保存/清空/导出/批量/地区）
+  [PASS] 保存中状态栏提示正在落盘
+  [PASS] 异步保存完成且无错误
+  [PASS] saved_dir 指向已存在的结果目录
+  [PASS] 保存状态栏含「结果已保存」与「N 个图像文件 + record.json」
+  [PASS] 异步保存目录为独立 single_* 目录（位于 results/predictions 下，与批量目录不同）
+  [PASS] record.json 已写入结果目录
+  [PASS] record.json 关键字段与 C7 外国提示记录一致（自动=重识别号码、最终=修正值、已复核）
+  [PASS] record.json 的 csv_row 与重新导出应写入的行一致
+  [PASS] record.json 含 saved_at / saved_paths / batch_id（单张记录 batch_id 为空）
+  [PASS] 结果目录含核心图像：original / rectified_plate / cropped_plate / enhancement_compare
+  [PASS] 结果目录含 result_meta.json（pipeline 元数据）
+  [PASS] 结果目录含 record.json（人工复核记录）
+  [PASS] 结果目录含 3 个以上图像文件
+  [PASS] C7 外国提示记录 saved_paths 指向的文件均存在
+  [PASS] 异步保存后：按钮恢复、进度条 100%、当前仍为第 7 条、历史 7 条
+  [PASS] 选中第 6 行（C7 自动判断记录，待复核）
+  [PASS] C7 自动判断记录的 saved_dir=批量目录下的该张子目录（含 C7 文件名）
+  [PASS] 同步更新前该子目录尚无 record.json（批处理只落盘图像与 meta）
+  [PASS] 已有落盘目录：同步写入 record.json（不进入忙碌态，状态栏含「已更新 record.json 修正记录」）
+  [PASS] 同步保存无错误、未新增记录
+  [PASS] C7 自动判断记录的 record.json 已写入其批量子目录
+  [PASS] C7 自动判断记录 record.json 为未修正/待复核（auto=final=自动识别号码、review_time 为空、batch_id 归属批量）
+  [PASS] C7 自动判断记录 record.json 的 csv_row 与当前记录一致（未修正行）
+  [PASS] C7 自动判断记录 record.json 保留 batch 落盘的 saved_paths 与 saved_at
+  [PASS] 同步更新后批量目录下恰好 1 份 record.json（仅回看保存的那张）
+  [PASS] 同步更新后：历史仍 7 条、当前=C7 自动判断记录、选中第 6 行、徽章=待复核、saved_dir=该子目录
+  [NOTE] 保存方式：C7 外国提示记录 → 后台异步落盘（独立 single_* 目录 results/predictions/single_20261222_164610_01_v251_c7_hkmacao_foreign，文件 ['cropped_plate.jpg', 'enhanced_plate.jpg', 'enhancement_compare.jpg', 'original.jpg', 'record.json', 'rectified_plate.jpg', 'result_meta.json', 'yolo_annotated.jpg']）；C7 自动判断记录 → 复用批量子目录同步更新（results/predictions/batch_20261222_164605_01/05_v251_c7_hkmacao_foreign/record.json）
+
+== 8. 修正后导出 CSV（7 条）+ 默认路径 results/gui_records.csv ==
+  [PASS] 导出前历史记录数=7
+  [PASS] export_records_csv 返回路径
+  [PASS] 返回路径=目标路径
+  [PASS] last_export_path 更新
+  [PASS] 状态栏提示已导出 7 条
+  [PASS] 修正后 CSV：表头与 CSV_FIELDS 完全一致
+  [PASS] 修正后 CSV：含全部契约要求字段（21 项）
+  [PASS] 修正后 CSV：行数=历史记录数 7
+  [PASS] 修正后 CSV：每行与 HistoryRecord.to_csv_row() 完全一致（UTF-8 BOM + 24 列）
+  [PASS] 第 7 行 C7（外国提示重识别 + 人工修正）：自动=重识别号码、最终=人工修正值、是否修正=是、状态=已复核
+  [PASS] 第 7 行 C7 地区/类别/问题信息（地区=外国、类别=外国车牌、问题含「地区不支持：外国车牌」）
+  [PASS] 第 6 行 C7（自动判断、待复核、未修正）：自动=最终=自动号码、是否修正=否、状态=待复核、地区=中国大陆、问题信息为空
+  [PASS] 第 1 行（单张 v003）：未修正、成功、复核状态=无需复核
+  [PASS] 第 2 行（成功记录 v003_c1_normal.jpg）：状态=成功、复核状态=无需复核
+  [PASS] 第 3 行（成功记录 v004_c1_normal.jpg）：状态=成功、复核状态=无需复核
+  [PASS] 第 4 行（待复核记录 v001_c1_normal.jpg）：状态=待复核、复核状态=待复核
+  [PASS] 第 5 行（失败记录 v051_c2_tilt.jpg）：状态=失败、错误信息非空、是否修正=否
+  [PASS] 第 6 行（待复核记录 v251_c7_hkmacao_foreign.jpg）：状态=待复核、复核状态=待复核
+  [PASS] 第 7 行（人工复核记录 v251_c7_hkmacao_foreign.jpg）：状态=已复核、复核状态=已复核、是否修正=是、最终=修正值
+  [PASS] 默认路径导出返回路径
+  [PASS] 默认导出路径=results/gui_records.csv
+  [PASS] last_export_path=默认路径
+  [PASS] 状态栏提示已导出 7 条到默认路径
+  [PASS] 默认 CSV：表头与 CSV_FIELDS 完全一致
+  [PASS] 默认 CSV：含全部契约要求字段（21 项）
+  [PASS] 默认 CSV：行数=历史记录数 7
+  [PASS] 默认 CSV：每行与 HistoryRecord.to_csv_row() 完全一致（UTF-8 BOM + 24 列）
+  [PASS] 默认 CSV 与 records.csv 内容一致
+  [PASS] 导出不改变历史记录
+
+== 9. 清空（记录 / 结果 / 队列 / 进度） ==
+  [PASS] 清空后历史记录数=0
+  [PASS] 清空后无当前/选中记录
+  [PASS] 清空后 tried_correction=False
+  [PASS] 清空后队列为空、画布回到占位
+  [PASS] 清空后图片信息=未选择图片、缩放=—
+  [PASS] 清空后结果区复位（徽章待识别、号码框空、评分/耗时/视图清空）
+  [PASS] 清空后提示条/问题区隐藏
+  [PASS] 清空后历史表 0 行
+  [PASS] 清空后计数全 0
+  [PASS] 清空后计数徽标全 0
+  [PASS] 清空后进度条复位 0/100（%v%）
+  [PASS] 清空后状态栏=已清空提示
+  [PASS] 清空后页脚计数=记录 0 条（地区提示保持「外国」，清空不重置下拉）
+  [PASS] 清空后按钮状态：导入可用；开始/批量/保存/确认/导出/翻页/清空禁用
+  [PASS] 清空不影响已落盘文件与 CSV
+
+====================================================================
+GUI 冒烟结果：PASS（断言 321/321 通过，0 失败）
+平台：QT_QPA_PLATFORM='offscreen'；总耗时 — s
+截图：
+  - docs/figures/gui_main.png  (1480×920, 300.1 KB) —— 启动就绪主界面：模型预热完成、5 张样本图片已预载（v003/v004/v001/v051/v251），左侧原图 + 右侧待识别结果区 + 底部历史表/状态栏
+  - docs/figures/gui_result.png  (1480×920, 419.4 KB) —— 单张识别结果：v003_c1_normal.jpg 识别成功（皖AU101K），右侧检测框/矫正车牌/增强对比区（自适应判定无需增强→右图占位说明）/评分/耗时 + 历史表首行
+  - docs/figures/gui_batch.png  (1480×920, 565.5 KB) —— 批量识别完成：5 张队列全部入历史表（v003/v004 成功、v001 待复核、v051 失败、C7 待复核），第 6 条 C7 呈黄色「待人工复核」并显示画质预警与增强对比（右图=增强后），进度 5/5
+  - docs/figures/gui_failed.png  (1480×920, 365.4 KB) —— 识别失败状态：v051_c2_tilt.jpg 红色失败徽章、错误提示与历史表「失败」行（批处理中真实出现的失败记录）
+  - docs/figures/gui_c7_foreign_pending.png  (1480×920, 567.8 KB) —— C7 在地区提示=「外国」下重识别：黄色待人工复核、问题区「地区不支持：外国车牌」（尚未人工修正；修正后见 gui_correction.png）
+  - docs/figures/gui_correction.png  (1480×920, 566.6 KB) —— 人工复核闭环：C7 在「外国」提示下自动识别 皖A18866 → 人工修正为 MH01AY8866，徽章变「已复核」，问题区保留「地区不支持」，提示条/历史表/计数同步更新
+产物：
+  - CSV[before]: results/gui_smoke/records_before_correction.csv
+  - CSV[after]: results/gui_smoke/records.csv
+  - CSV[default]: results/gui_records.csv
+  - 批量落盘目录: results/predictions/batch_20261222_164605_01
+  - 最终结果目录: results/predictions/single_20261222_164610_01_v251_c7_hkmacao_foreign
+  - 同步更新 record.json 目录: results/predictions/batch_20261222_164605_01/05_v251_c7_hkmacao_foreign
+  - 汇总: results/gui_smoke/smoke_summary.json
+====================================================================
+总耗时（含清理/解释器退出前）：26.83 s
+EXIT=0

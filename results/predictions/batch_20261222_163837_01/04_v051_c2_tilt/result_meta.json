@@ -1,0 +1,146 @@
+{
+  "image_path": null,
+  "input_mode": "vehicle",
+  "plate_crop": false,
+  "source_mode": "detected",
+  "bbox": [
+    203.33482360839844,
+    457.6826477050781,
+    346.5765075683594,
+    611.3152465820312
+  ],
+  "keypoints": [
+    [
+      341.07220458984375,
+      465.9945983886719
+    ],
+    [
+      357.06280517578125,
+      526.3916015625
+    ],
+    [
+      213.819580078125,
+      604.84033203125
+    ],
+    [
+      198.90895080566406,
+      544.7462768554688
+    ]
+  ],
+  "plate_text": "",
+  "confidence": 0.0,
+  "char_confidences": [],
+  "detection_confidence": 0.8648562431335449,
+  "trust_score": 0.0,
+  "status": "failed",
+  "region": "unknown",
+  "region_supported": false,
+  "plate_type": "未知",
+  "plate_type_cn": "未知",
+  "format_valid": false,
+  "issues": [],
+  "warnings": [],
+  "needs_review": true,
+  "suggestion": "",
+  "quality": {
+    "brightness": 125.2943115234375,
+    "contrast": 59.761863708496094,
+    "sharpness": 182.17745829405922,
+    "noise": 0.3315148965900355,
+    "is_dark": false,
+    "is_low_contrast": false,
+    "is_blurry": false,
+    "is_noisy": false,
+    "level": "normal",
+    "issues": [],
+    "quality_score": 0.9358068478371662,
+    "elapsed_ms": 24.63930007070303
+  },
+  "plate_quality": null,
+  "enhancement": {
+    "mode": "none",
+    "applied": false,
+    "methods": [],
+    "params": {},
+    "elapsed_ms": 0.0,
+    "before_quality": null,
+    "after_quality": null,
+    "note": "未执行增强"
+  },
+  "enhancement_mode": "none",
+  "detection_time_ms": 11.221099994145334,
+  "perspective_time_ms": 0.3779999678954482,
+  "enhancement_time_ms": 0.0,
+  "recognition_time_ms": 0.0,
+  "quality_time_ms": 24.87309998832643,
+  "total_inference_time_ms": 37.030700012110174,
+  "detections": [
+    {
+      "bbox": [
+        203.33482360839844,
+        457.6826477050781,
+        346.5765075683594,
+        611.3152465820312
+      ],
+      "keypoints": [
+        [
+          341.07220458984375,
+          465.9945983886719
+        ],
+        [
+          357.06280517578125,
+          526.3916015625
+        ],
+        [
+          213.819580078125,
+          604.84033203125
+        ],
+        [
+          198.90895080566406,
+          544.7462768554688
+        ]
+      ],
+      "raw_keypoints": [
+        [
+          341.07220458984375,
+          465.9945983886719
+        ],
+        [
+          357.06280517578125,
+          526.3916015625
+        ],
+        [
+          213.819580078125,
+          604.84033203125
+        ],
+        [
+          198.90895080566406,
+          544.7462768554688
+        ]
+      ],
+      "keypoint_confidences": [
+        0.9948921203613281,
+        0.9996726512908936,
+        0.9996941089630127,
+        0.9948267340660095
+      ],
+      "confidence": 0.8648562431335449
+    }
+  ],
+  "region_hint": null,
+  "error": null,
+  "saved_paths": {},
+  "detection_validation": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "检测框长宽比异常（0.93，正常车牌约 2.5–4.5），疑似误检或框选不准"
+    ]
+  },
+  "rectification": {
+    "method": "failed",
+    "warnings": [],
+    "error": "角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）"
+  },
+  "timestamp": "2026-12-22T16:38:37"
+}

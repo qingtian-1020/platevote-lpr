@@ -1,0 +1,540 @@
+"""历史记录数据模型、CSV 字段与导出、人工修正比较。
+
+设计要点
+--------
+* 记录与界面解耦：``HistoryRecord`` 是纯数据对象，主窗口只维护 ``list[HistoryRecord]``。
+* 状态口径：
+    - ``raw_status`` 为 pipeline 返回的 ``status``（success / warning / failed）；
+    - ``review_state`` 为复核状态（reviewed / pending / none / failed）；
+    - 人工修正后 ``review_state="reviewed"``，表格与 CSV 的「状态」显示为「已复核」，
+      原始识别号码保留在「自动识别号码」，修正后号码写入「最终号码（人工修正后）」。
+* CSV 使用 UTF-8 BOM（``utf-8-sig``），方便 Excel 直接打开中文。
+* 人工修正比较优先调用 ``src.plate_validator.compare_correction``；若该模块暂不可用则使用
+  本地等价回退，保证界面在 validator 未就绪时仍可工作。
+"""
+
+from __future__ import annotations
+
+import csv
+import time
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Iterable, Sequence
+
+# ---------------------------------------------------------------------------
+# 字段与显示映射
+# ---------------------------------------------------------------------------
+CSV_FIELDS: list[str] = [
+    "序号",
+    "文件名",
+    "图片路径",
+    "自动识别号码",
+    "最终号码（人工修正后）",
+    "是否人工修正",
+    "车牌类别",
+    "地区",
+    "状态",
+    "可信度评分",
+    "识别置信度评分",
+    "检测置信度",
+    "检测耗时ms",
+    "透视耗时ms",
+    "增强耗时ms",
+    "识别耗时ms",
+    "总耗时ms",
+    "复核状态",
+    "复核时间",
+    "识别时间",
+    "错误信息",
+    "增强模式",
+    "预警信息",
+    "问题信息",
+]
+
+REGION_LABELS: dict[str, str] = {
+    "mainland": "中国大陆",
+    "hongkong": "中国香港",
+    "macau": "中国澳门",
+    "foreign": "外国",
+    "unknown": "未知",
+}
+
+REGION_HINT_ITEMS: list[tuple[str, str]] = [
+    ("auto", "自动判断"),
+    ("mainland", "中国大陆"),
+    ("hongkong", "中国香港"),
+    ("macau", "中国澳门"),
+    ("foreign", "外国"),
+]
+
+ENHANCEMENT_MODE_LABELS: dict[str, str] = {
+    "none": "未增强",
+    "adaptive": "自适应增强",
+    "legacy_fixed": "固定增强",
+    "": "—",
+}
+
+# 表格 / CSV 中的「状态」列（短标签）
+STATUS_TABLE_LABELS: dict[str, str] = {
+    "success": "成功",
+    "warning": "待复核",
+    "failed": "失败",
+    "reviewed": "已复核",
+}
+
+# 徽章 / 提示中的状态全称
+STATUS_FULL_LABELS: dict[str, str] = {
+    "idle": "待识别",
+    "loading": "模型加载中…",
+    "ready": "模型就绪",
+    "running": "识别中…",
+    "success": "识别成功",
+    "warning": "待人工复核",
+    "failed": "识别失败",
+    "reviewed": "已复核",
+}
+
+# 复核状态列
+REVIEW_LABELS: dict[str, str] = {
+    "reviewed": "已复核",
+    "pending": "待复核",
+    "none": "无需复核",
+    "failed": "未通过",
+}
+
+
+# ---------------------------------------------------------------------------
+# 时间工具
+# ---------------------------------------------------------------------------
+def now_text() -> str:
+    """本地时间字符串（含毫秒），用于「识别时间」。"""
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def now_iso() -> str:
+    """ISO 8601 本地时间（含时区偏移），用于「复核时间」。"""
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+# ---------------------------------------------------------------------------
+# 人工修正比较
+# ---------------------------------------------------------------------------
+def _fallback_compare(auto_text: str, corrected_text: str) -> dict[str, Any]:
+    auto = (auto_text or "").strip()
+    corrected = (corrected_text or "").strip()
+    if auto == corrected:
+        return {"corrected": False, "changed_chars": [], "note": "未修改"}
+    changed: list[str] = []
+    if len(auto) == len(corrected):
+        for a, b in zip(auto, corrected):
+            if a != b:
+                changed.append(f"{a}→{b}")
+    else:
+        common = min(len(auto), len(corrected))
+        for i in range(common):
+            if auto[i] != corrected[i]:
+                changed.append(f"{auto[i]}→{corrected[i]}")
+        if len(auto) > common:
+            changed.append(f"删除「{auto[common:]}」")
+        if len(corrected) > common:
+            changed.append(f"补入「{corrected[common:]}」")
+    note = f"人工修正：{auto or '（空）'} → {corrected}"
+    return {"corrected": True, "changed_chars": changed, "note": note}
+
+
+def compare_texts(auto_text: str, corrected_text: str) -> dict[str, Any]:
+    """比较自动识别结果与人工最终号码。
+
+    优先调用 ``src.plate_validator.compare_correction(auto_text, corrected_text)``；
+    返回统一结构 ``{"corrected": bool, "changed_chars": list[str], "note": str}``。
+    """
+    auto = (auto_text or "").strip()
+    corrected = (corrected_text or "").strip()
+    try:  # 延迟导入：validator 由其他成员维护，缺失时不影响界面启动
+        from src.plate_validator import compare_correction  # type: ignore
+
+        info = compare_correction(auto, corrected)
+        if isinstance(info, dict):
+            raw_changed = info.get("changed_chars", [])
+            if isinstance(raw_changed, (list, tuple)):
+                changed = [str(x) for x in raw_changed]
+            elif isinstance(raw_changed, (int, float)) and not isinstance(raw_changed, bool):
+                # 校验模块的 changed_chars 是编辑距离（int）；界面/记录需要字符级差异列表，
+                # 这里按 before/after 派生（仅用于展示「修正 N 处」与 record.json 记录）。
+                fb = _fallback_compare(
+                    str(info.get("before") if info.get("before") is not None else auto),
+                    str(info.get("after") if info.get("after") is not None else corrected),
+                )
+                changed = list(fb["changed_chars"]) if fb.get("corrected") else []
+            else:
+                changed = []
+            if "corrected" in info:
+                corrected_flag = bool(info.get("corrected"))
+            else:
+                corrected_flag = auto != corrected
+            note = str(info.get("note") or "")
+            if not note:
+                note = "未修改" if not corrected_flag else f"人工修正：{auto or '（空）'} → {corrected}"
+            return {"corrected": corrected_flag, "changed_chars": changed, "note": note}
+    except Exception:
+        pass
+    return _fallback_compare(auto, corrected)
+
+
+# ---------------------------------------------------------------------------
+# 记录
+# ---------------------------------------------------------------------------
+def _safe_float(value: Any) -> float | None:
+    if value is None or value == "":
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _safe_int(value: Any) -> int | None:
+    if value is None or value == "":
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _image_hw(image: Any) -> tuple[int, int]:
+    """从 BGR ndarray 读取 (width, height)，异常时返回 (0, 0)。"""
+    try:
+        shape = getattr(image, "shape", None)
+        if shape is not None and len(shape) >= 2:
+            return int(shape[1]), int(shape[0])
+    except Exception:
+        pass
+    return 0, 0
+
+
+@dataclass(eq=False)
+class HistoryRecord:
+    """一条识别记录（同时对应历史表中的一行与 CSV 中的一行）。
+
+    注意：``eq=False`` 使用对象身份比较——``result`` 内可能含 numpy 数组，
+    若按字段比较会在 ``record in records`` / ``list.index`` 时触发歧义异常。
+    """
+
+    index: int
+    filename: str
+    image_path: str
+    auto_plate: str = ""
+    final_plate: str = ""
+    corrected: bool = False
+    changed_chars: list[str] = field(default_factory=list)
+    correction_note: str = ""
+    plate_type: str = ""
+    region: str = "unknown"
+    raw_status: str = "success"
+    region_supported: bool = False
+    format_valid: bool = False
+    trust_score: float | None = None
+    confidence: float | None = None
+    detection_confidence: float | None = None
+    detect_ms: float | None = None
+    perspective_ms: float | None = None
+    enhancement_ms: float | None = None
+    recognition_ms: float | None = None
+    total_ms: float | None = None
+    quality_ms: float | None = None
+    enhancement_mode: str = ""
+    enhance_enabled: bool = True
+    enhancement_applied: bool | None = None
+    region_hint: str = "auto"
+    warnings: list[str] = field(default_factory=list)
+    issues: list[str] = field(default_factory=list)
+    error: str = ""
+    review_state: str = "none"
+    review_time: str = ""
+    recognized_at: str = ""
+    image_width: int = 0
+    image_height: int = 0
+    saved_paths: dict[str, str] = field(default_factory=dict)
+    batch_id: str = ""
+    # 运行期结果（BGR ndarray 等），不参与 CSV/表格展示
+    result: dict[str, Any] | None = field(default=None, repr=False)
+
+    # ---- 派生属性 ---------------------------------------------------------
+    @property
+    def region_label(self) -> str:
+        return REGION_LABELS.get(self.region, self.region or "未知")
+
+    @property
+    def is_reviewed(self) -> bool:
+        return self.review_state == "reviewed"
+
+    @property
+    def is_failed(self) -> bool:
+        return (not self.is_reviewed) and self.raw_status == "failed"
+
+    @property
+    def effective_status(self) -> str:
+        """界面/CSV 使用的结果状态：reviewed / success / warning / failed。"""
+        if self.is_reviewed:
+            return "reviewed"
+        return self.raw_status if self.raw_status in ("success", "warning", "failed") else "failed"
+
+    @property
+    def status_table_label(self) -> str:
+        return STATUS_TABLE_LABELS.get(self.effective_status, "失败")
+
+    @property
+    def status_full_label(self) -> str:
+        return STATUS_FULL_LABELS.get(self.effective_status, "识别失败")
+
+    @property
+    def review_label(self) -> str:
+        return REVIEW_LABELS.get(self.review_state, "—")
+
+    @property
+    def review_state_base(self) -> str:
+        """未人工修正时按原始状态给出的复核状态。"""
+        if self.raw_status == "success":
+            return "none"
+        if self.raw_status == "warning":
+            return "pending"
+        return "failed"
+
+    @property
+    def enhancement_mode_label(self) -> str:
+        label = ENHANCEMENT_MODE_LABELS.get(self.enhancement_mode, self.enhancement_mode or "—")
+        if (
+            self.enhance_enabled
+            and self.enhancement_mode not in ("", "none")
+            and self.enhancement_applied is False
+        ):
+            return f"{label}（未触发）"
+        return label
+
+    def set_auto_plate(self, plate_text: str) -> None:
+        """初始化自动识别号码与最终号码。"""
+        self.auto_plate = (plate_text or "").strip()
+        self.final_plate = self.auto_plate
+
+    def apply_correction(self, corrected_text: str, *, record_time: bool = True) -> dict[str, Any]:
+        """应用人工修正：更新最终号码、修正标记与复核状态。"""
+        new_text = (corrected_text or "").strip()
+        info = compare_texts(self.auto_plate, new_text)
+        self.final_plate = new_text
+        self.corrected = bool(info.get("corrected", False))
+        self.changed_chars = list(info.get("changed_chars") or [])
+        self.correction_note = str(info.get("note") or "")
+        if self.corrected:
+            # 人工修改了号码 → 已复核
+            self.review_state = "reviewed"
+            self.review_time = now_iso()
+        elif self.raw_status == "warning":
+            # 未修改号码但复核确认无误（人工确认）→ 同样视为已复核
+            self.review_state = "reviewed"
+            self.review_time = now_iso()
+            self.correction_note = "人工复核确认无误（未修改号码）"
+        else:
+            # 成功结果点「确认修正」但号码未变 → 不改变状态；失败结果未补录 → 仍失败
+            self.review_state = self.review_state_base
+            self.review_time = ""
+        return info
+
+    def to_row(self) -> dict[str, str]:
+        """转换为 CSV 一行（全部字符串，缺失值留空）。"""
+
+        def score(value: float | None) -> str:
+            return "" if value is None else f"{value:.3f}"
+
+        def ms(value: float | None) -> str:
+            return "" if value is None else f"{value:.1f}"
+
+        return {
+            "序号": str(self.index),
+            "文件名": self.filename,
+            "图片路径": self.image_path,
+            "自动识别号码": self.auto_plate,
+            "最终号码（人工修正后）": self.final_plate,
+            "是否人工修正": "是" if self.corrected else "否",
+            "车牌类别": self.plate_type or "未知",
+            "地区": self.region_label,
+            "状态": self.status_table_label,
+            "可信度评分": score(self.trust_score),
+            "识别置信度评分": score(self.confidence),
+            "检测置信度": score(self.detection_confidence),
+            "检测耗时ms": ms(self.detect_ms),
+            "透视耗时ms": ms(self.perspective_ms),
+            "增强耗时ms": ms(self.enhancement_ms),
+            "识别耗时ms": ms(self.recognition_ms),
+            "总耗时ms": ms(self.total_ms),
+            "复核状态": self.review_label,
+            "复核时间": self.review_time,
+            "识别时间": self.recognized_at,
+            "错误信息": " ".join((self.error or "").split()),
+            "增强模式": self.enhancement_mode or "",
+            "预警信息": "；".join(self.warnings),
+            "问题信息": "；".join(self.issues),
+        }
+
+    def to_csv_row(self) -> dict[str, str]:
+        """按 ``CSV_FIELDS`` 顺序输出一行。"""
+        row = self.to_row()
+        return {key: row.get(key, "") for key in CSV_FIELDS}
+
+
+def record_from_result(
+    result: dict[str, Any],
+    index: int,
+    *,
+    image_path: str | None = None,
+    enhance_enabled: bool = True,
+    region_hint: str = "auto",
+    batch_id: str = "",
+    recognized_at: str | None = None,
+) -> HistoryRecord:
+    """把 pipeline 返回的结果字典封装为 ``HistoryRecord``。"""
+    res = result or {}
+    path_text = str(image_path or res.get("image_path") or "")
+    filename = Path(path_text).name if path_text else "（未知图片）"
+    width, height = _image_hw(res.get("original_image"))
+    raw_status = str(res.get("status") or "failed")
+    if raw_status not in ("success", "warning", "failed"):
+        raw_status = "failed"
+    plate_text = str(res.get("plate_text") or "").strip()
+    error_text = str(res.get("error") or "").strip()
+    if raw_status == "failed" and not error_text:
+        error_text = "识别失败：未能定位或识别车牌。"
+
+    warnings = [str(w) for w in (res.get("warnings") or []) if str(w).strip()]
+    issues = [str(w) for w in (res.get("issues") or []) if str(w).strip()]
+
+    saved = res.get("saved_paths") or {}
+    if not isinstance(saved, dict):
+        saved = {}
+    saved_paths = {str(k): str(v) for k, v in saved.items() if v}
+
+    enh_info = res.get("enhancement") if isinstance(res.get("enhancement"), dict) else {}
+    applied_raw = enh_info.get("applied") if "applied" in enh_info else None
+    enhancement_applied = bool(applied_raw) if applied_raw is not None else None
+
+    record = HistoryRecord(
+        index=int(index),
+        filename=filename,
+        image_path=path_text,
+        plate_type=str(res.get("plate_type") or "未知"),
+        region=str(res.get("region") or "unknown"),
+        raw_status=raw_status,
+        region_supported=bool(res.get("region_supported", False)),
+        format_valid=bool(res.get("format_valid", False)),
+        trust_score=_safe_float(res.get("trust_score")),
+        confidence=_safe_float(res.get("confidence")),
+        detection_confidence=_safe_float(res.get("detection_confidence")),
+        detect_ms=_safe_float(res.get("detection_time_ms")),
+        perspective_ms=_safe_float(res.get("perspective_time_ms")),
+        enhancement_ms=_safe_float(res.get("enhancement_time_ms")),
+        recognition_ms=_safe_float(res.get("recognition_time_ms")),
+        total_ms=_safe_float(res.get("total_inference_time_ms")),
+        quality_ms=_safe_float(res.get("quality_time_ms")),
+        enhancement_mode=str(res.get("enhancement_mode") or ""),
+        enhance_enabled=bool(enhance_enabled),
+        enhancement_applied=enhancement_applied,
+        region_hint=str(region_hint or "auto"),
+        warnings=warnings,
+        issues=issues,
+        error=error_text,
+        recognized_at=recognized_at or now_text(),
+        image_width=width,
+        image_height=height,
+        saved_paths=saved_paths,
+        batch_id=batch_id,
+        result=res,
+    )
+    record.set_auto_plate(plate_text)
+    record.review_state = record.review_state_base
+    return record
+
+
+def record_from_dict(data: dict[str, Any], index: int, *, result: dict[str, Any] | None = None) -> HistoryRecord:
+    """从（冒烟脚本/测试用的）结果字典构造记录，便于无模型环境做界面联调。"""
+    width, height = _image_hw((result or {}).get("original_image"))
+    raw_status = str(data.get("status") or "success")
+    if raw_status not in ("success", "warning", "failed"):
+        raw_status = "failed"
+    record = HistoryRecord(
+        index=int(index),
+        filename=str(data.get("filename") or Path(str(data.get("image_path") or "")).name or "（未知图片）"),
+        image_path=str(data.get("image_path") or ""),
+        plate_type=str(data.get("plate_type") or "未知"),
+        region=str(data.get("region") or "unknown"),
+        raw_status=raw_status,
+        region_supported=bool(data.get("region_supported", False)),
+        format_valid=bool(data.get("format_valid", False)),
+        trust_score=_safe_float(data.get("trust_score")),
+        confidence=_safe_float(data.get("confidence")),
+        detection_confidence=_safe_float(data.get("detection_confidence")),
+        detect_ms=_safe_float(data.get("detection_time_ms")),
+        perspective_ms=_safe_float(data.get("perspective_time_ms")),
+        enhancement_ms=_safe_float(data.get("enhancement_time_ms")),
+        recognition_ms=_safe_float(data.get("recognition_time_ms")),
+        total_ms=_safe_float(data.get("total_inference_time_ms")),
+        quality_ms=_safe_float(data.get("quality_time_ms")),
+        enhancement_mode=str(data.get("enhancement_mode") or ""),
+        enhance_enabled=bool(data.get("enhance_enabled", True)),
+        enhancement_applied=(
+            bool(data["enhancement_applied"]) if data.get("enhancement_applied") is not None else None
+        ),
+        region_hint=str(data.get("region_hint") or "auto"),
+        warnings=[str(w) for w in (data.get("warnings") or [])],
+        issues=[str(w) for w in (data.get("issues") or [])],
+        error=str(data.get("error") or ""),
+        recognized_at=str(data.get("recognized_at") or now_text()),
+        image_width=_safe_int(data.get("image_width")) or width,
+        image_height=_safe_int(data.get("image_height")) or height,
+        saved_paths={str(k): str(v) for k, v in (data.get("saved_paths") or {}).items()},
+        batch_id=str(data.get("batch_id") or ""),
+        result=result,
+    )
+    record.set_auto_plate(str(data.get("plate_text") or ""))
+    record.review_state = record.review_state_base
+    return record
+
+
+# ---------------------------------------------------------------------------
+# 导出
+# ---------------------------------------------------------------------------
+def export_records_csv(path: str | Path, records: Sequence[HistoryRecord]) -> Path:
+    """把记录导出为 CSV（UTF-8 BOM），返回实际写入路径。"""
+    target = Path(path)
+    if target.suffix.lower() != ".csv":
+        target = target.with_suffix(".csv")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with open(target, "w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS, extrasaction="ignore")
+        writer.writeheader()
+        for record in records:
+            writer.writerow(record.to_csv_row())
+    return target
+
+
+def read_records_csv(path: str | Path) -> tuple[list[str], list[dict[str, str]]]:
+    """读取 CSV（供冒烟脚本断言），返回 (表头, 行列表)。"""
+    with open(Path(path), "r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        rows = [dict(row) for row in reader]
+        return list(reader.fieldnames or []), rows
+
+
+def count_records(records: Iterable[HistoryRecord]) -> dict[str, int]:
+    """统计互斥结果分区（与界面底部计数口径一致）。"""
+    counts = {"success": 0, "warning": 0, "failed": 0, "reviewed": 0, "total": 0}
+    for record in records:
+        counts["total"] += 1
+        status = record.effective_status
+        counts[status] = counts.get(status, 0) + 1
+    return counts
+
+
+def timestamp_tag() -> str:
+    """目录/批次命名用的时间戳。"""
+    return time.strftime("%Y%m%d_%H%M%S")

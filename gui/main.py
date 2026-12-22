@@ -1,0 +1,2071 @@
+"""主窗口：智能车牌识别系统（PySide6 桌面端）。
+
+界面结构（自上而下）
+--------------------
+1. 顶部工具栏：标题、导入图片 / 开始识别 / 批量识别 / 保存结果 / 导出 CSV / 清空记录、
+   质量感知增强开关、地区提示下拉、模型状态徽章（模型加载中 / 就绪 / 失败）。
+2. 中部：左侧「原始车辆图像」画布（缩放 / 平移 / 检测框 + 四角点叠加）；
+   右侧滚动区：检测结果可视化、透视矫正车牌、增强前后对比、识别结果
+   （可编辑号码 + 确认修正 + 状态徽章 + 类别/地区/格式 + 三项评分 + 提示 + 各阶段耗时）。
+3. 底部：识别历史表（可点击回看）+ 成功 / 待复核 / 失败 / 已复核计数。
+4. 最底状态栏：状态文字 + 批量进度条 + 增强/地区提示/记录数摘要。
+
+线程模型
+--------
+界面只负责展示与交互；模型预热、单张识别、批量识别、保存落盘全部在 ``worker.py`` 的
+QThread 中执行，通过 Signal 回传结果，主线程更新控件；关闭窗口时请求中断并等待线程退出。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import traceback
+from pathlib import Path
+from typing import Any, Iterable, Sequence
+
+from PySide6.QtCore import QSize, Qt, QTimer
+from PySide6.QtGui import QColor, QImage, QKeySequence, QShortcut
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QFileDialog,
+    QFrame,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QProgressBar,
+    QPushButton,
+    QScrollArea,
+    QSizePolicy,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from .records import (  # noqa: E402
+    CSV_FIELDS,
+    REGION_HINT_ITEMS,
+    STATUS_FULL_LABELS,
+    HistoryRecord,
+    count_records,
+    export_records_csv as write_records_csv,
+    now_iso,
+    record_from_result,
+    timestamp_tag,
+)
+from .theme import (  # noqa: E402
+    COLORS,
+    apply_theme,
+    mono_font,
+    style_alert,
+    ui_font,
+)
+from .widgets import (  # noqa: E402
+    Card,
+    CompareView,
+    DetectionView,
+    FitImageView,
+    ImageCanvas,
+    MetricChip,
+    RegionComboBox,
+    ScoreBar,
+    StatusBadge,
+    ToggleCheckBox,
+    bgr_to_qimage,
+    elide_text,
+    make_button,
+    qimage_from_bgr_or_none,
+    qimage_from_path,
+)
+from .worker import (  # noqa: E402
+    BatchWorker,
+    RecognitionWorker,
+    SaveWorker,
+    WarmupWorker,
+    read_image_bgr,
+)
+
+APP_TITLE = "智能车牌识别系统"
+APP_SUBTITLE = "YOLOv11-Pose 检测 · 透视矫正 · LPRNet 识别 · 质量感知增强"
+PREDICTIONS_DIR = _ROOT / "results" / "predictions"
+DEFAULT_CSV_PATH = _ROOT / "results" / "gui_records.csv"
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+IMAGE_FILTER = "图片文件 (*.jpg *.jpeg *.png *.bmp *.webp);;所有文件 (*)"
+
+TABLE_HEADERS = ["序号", "文件名", "车牌号码", "原始识别", "状态", "类别", "评分", "总耗时", "时间"]
+TABLE_COL_WIDTHS = {0: 52, 2: 118, 3: 118, 4: 86, 5: 104, 6: 76, 7: 96, 8: 136}
+
+STATUS_COLORS = {
+    "success": "#6ee7b7",
+    "warning": "#fcd34d",
+    "failed": "#fca5a5",
+    "reviewed": "#93c5fd",
+}
+
+
+class MainWindow(QMainWindow):
+    """智能车牌识别系统主窗口。"""
+
+    def __init__(
+        self,
+        preload_images: Sequence[str] | None = None,
+        parent: QWidget | None = None,
+        *,
+        auto_warmup: bool = True,
+    ) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(f"{APP_TITLE} · 车牌检测与识别")
+        self.setMinimumSize(1360, 860)
+        self.resize(1480, 920)
+        self.setAcceptDrops(True)
+
+        # ---- 运行状态（先于界面初始化） ---------------------------------
+        self._records: list[HistoryRecord] = []
+        self._next_index: int = 1
+        self._image_paths: list[str] = []
+        self._queue_index: int = -1
+        self._display_path: str = ""
+        self._current_record: HistoryRecord | None = None
+        self._selected_record_index: int | None = None
+        self._current_canvas_image: QImage = QImage()
+        self._tried_correction: bool = False
+        self._history_refreshing: bool = False
+
+        self._busy: bool = False
+        self._busy_kind: str = ""  # "" / "recognize" / "batch" / "save"
+        self._model_state: str = "loading"  # loading / ready / error
+        self._warmup_ms: float | None = None
+        self._warmup_error: str = ""
+
+        self._warmup_worker: WarmupWorker | None = None
+        self._worker: RecognitionWorker | None = None
+        self._batch_worker: BatchWorker | None = None
+        self._save_worker: SaveWorker | None = None
+
+        self._request_id: int = 0
+        self._batch_serial: int = 0
+        self._save_serial: int = 0
+        self._batch_id: str = ""
+        self._batch_summary: dict[str, Any] | None = None
+        self._batch_save_dir: str = ""
+        self._save_target_record: HistoryRecord | None = None
+        self._save_dir_current: str = ""
+        self._last_save_error: str = ""
+        self._last_export_path: str = ""
+        self._closing: bool = False
+
+        # ---- 界面 ---------------------------------------------------------
+        self._build_ui()
+        self._connect_signals()
+        self._refresh_footer()
+        self._sync_controls()
+
+        # ---- 预载图片 / 启动预热 ------------------------------------------
+        if preload_images:
+            self.preload_images(list(preload_images))
+        if auto_warmup:
+            QTimer.singleShot(0, self._start_warmup)
+
+    # =====================================================================
+    # 只读属性（供冒烟脚本/测试断言）
+    # =====================================================================
+    @property
+    def records(self) -> list[HistoryRecord]:
+        return self._records
+
+    @property
+    def history_count(self) -> int:
+        return len(self._records)
+
+    @property
+    def is_busy(self) -> bool:
+        return self._busy
+
+    @property
+    def busy_kind(self) -> str:
+        return self._busy_kind
+
+    @property
+    def model_state(self) -> str:
+        return self._model_state
+
+    @property
+    def warmup_elapsed_ms(self) -> float | None:
+        return self._warmup_ms
+
+    @property
+    def warmup_error(self) -> str:
+        return self._warmup_error
+
+    @property
+    def current_record(self) -> HistoryRecord | None:
+        return self._current_record
+
+    @property
+    def selected_record(self) -> HistoryRecord | None:
+        if self._selected_record_index is not None and 0 <= self._selected_record_index < len(self._records):
+            return self._records[self._selected_record_index]
+        return None
+
+    @property
+    def selected_index(self) -> int | None:
+        return self._selected_record_index
+
+    @property
+    def batch_summary(self) -> dict[str, Any] | None:
+        return self._batch_summary
+
+    @property
+    def batch_save_dir(self) -> str:
+        return self._batch_save_dir
+
+    @property
+    def display_path(self) -> str:
+        return self._display_path
+
+    @property
+    def image_paths(self) -> list[str]:
+        return list(self._image_paths)
+
+    @property
+    def queue_index(self) -> int:
+        return self._queue_index
+
+    @property
+    def tried_correction(self) -> bool:
+        return self._tried_correction
+
+    @property
+    def saved_dir(self) -> str:
+        record = self._current_record
+        return self._saved_dir_for(record) or "" if record is not None else ""
+
+    @property
+    def last_save_error(self) -> str:
+        return self._last_save_error
+
+    @property
+    def last_export_path(self) -> str:
+        return self._last_export_path
+
+    @property
+    def status_text(self) -> str:
+        return self.status_label.text()
+
+    @property
+    def counts(self) -> dict[str, int]:
+        return count_records(self._records)
+
+    # =====================================================================
+    # 界面构建
+    # =====================================================================
+    def _build_ui(self) -> None:
+        central = QWidget()
+        central.setObjectName("root")
+        self.setCentralWidget(central)
+        root = QVBoxLayout(central)
+        root.setContentsMargins(12, 10, 12, 10)
+        root.setSpacing(8)
+        root.addWidget(self._build_top_bar())
+        root.addLayout(self._build_main_area(), 1)
+        root.addWidget(self._build_history_card())
+        root.addLayout(self._build_status_row())
+
+    # ---- 顶部工具栏 -------------------------------------------------------
+    def _build_top_bar(self) -> QFrame:
+        top = QFrame()
+        top.setObjectName("topBar")
+        layout = QHBoxLayout(top)
+        layout.setContentsMargins(14, 8, 12, 8)
+        layout.setSpacing(8)
+
+        brand = QVBoxLayout()
+        brand.setContentsMargins(0, 0, 0, 0)
+        brand.setSpacing(0)
+        title_row = QHBoxLayout()
+        title_row.setContentsMargins(0, 0, 0, 0)
+        title_row.setSpacing(5)
+        mark = QLabel("◈")
+        mark.setObjectName("appTitleMark")
+        title = QLabel(APP_TITLE)
+        title.setObjectName("appTitle")
+        title_row.addWidget(mark)
+        title_row.addWidget(title)
+        title_row.addStretch(1)
+        subtitle = QLabel(APP_SUBTITLE)
+        subtitle.setObjectName("appSubtitle")
+        brand.addLayout(title_row)
+        brand.addWidget(subtitle)
+        layout.addLayout(brand)
+
+        divider = QFrame()
+        divider.setObjectName("topDivider")
+        divider.setFixedHeight(32)
+        layout.addWidget(divider)
+
+        self.import_btn = make_button(
+            "导入图片",
+            tooltip="导入一张或多张车辆图片（JPG / JPEG / PNG / BMP / WebP）；多选自动进入批量队列",
+        )
+        self.start_btn = make_button(
+            "开始识别",
+            variant="primary",
+            tooltip="识别当前显示的车辆图片（Ctrl+Enter 亦可）",
+        )
+        self.batch_btn = make_button(
+            "批量识别",
+            variant="accent",
+            tooltip="按队列顺序批量识别所有已导入图片，逐张更新结果与进度，并自动落盘到 results/predictions/batch_*",
+        )
+        self.save_btn = make_button(
+            "保存结果",
+            tooltip="保存当前结果的可视化图片（原始 / 标注 / 车牌 / 矫正 / 增强 / 对比）以及人工修正前后记录（record.json）",
+        )
+        self.export_btn = make_button(
+            "导出 CSV",
+            tooltip="把历史记录导出为 CSV（含自动识别号码、人工修正后的最终号码、评分、耗时、复核状态等）",
+        )
+        self.clear_btn = make_button(
+            "清空记录",
+            variant="danger",
+            tooltip="清空识别历史、当前结果与图片队列（不影响已保存到磁盘的文件）",
+        )
+        for button in (
+            self.import_btn,
+            self.start_btn,
+            self.batch_btn,
+            self.save_btn,
+            self.export_btn,
+            self.clear_btn,
+        ):
+            layout.addWidget(button)
+
+        layout.addStretch(1)
+
+        self.enhance_check = ToggleCheckBox("质量感知增强")
+        self.enhance_check.setChecked(True)
+        self.enhance_check.setToolTip(
+            "开启：按图像质量自适应增强（Gamma / CLAHE / 亮度）后再送 LPRNet；关闭：直接使用透视矫正结果送识别"
+        )
+        layout.addWidget(self.enhance_check)
+
+        region_label = QLabel("地区提示")
+        region_label.setObjectName("metaKey")
+        layout.addWidget(region_label)
+        self.region_combo = RegionComboBox()
+        for key, label in REGION_HINT_ITEMS:
+            self.region_combo.addItem(label, key)
+        self.region_combo.setToolTip(
+            "地区提示用于辅助判断港澳 / 外国车牌；「自动判断」使用内置启发式规则。修改后对下一次识别生效。"
+        )
+        layout.addWidget(self.region_combo)
+
+        self.retry_btn = make_button("重试", variant="ghost", tooltip="重新加载模型", min_width=44)
+        self.retry_btn.setVisible(False)
+        layout.addWidget(self.retry_btn)
+
+        self.model_badge = StatusBadge("loading")
+        self.model_badge.setToolTip("后台加载并预热检测 / 识别模型")
+        layout.addWidget(self.model_badge)
+        return top
+
+    # ---- 中部：左侧原图 + 右侧结果 ----------------------------------------
+    def _build_main_area(self) -> QHBoxLayout:
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(10)
+        row.addWidget(self._build_left_card(), 46)
+        row.addWidget(self._build_right_scroll(), 54)
+        return row
+
+    def _build_left_card(self) -> Card:
+        card = Card("原始车辆图像", margins=(12, 9, 12, 9), spacing=6)
+
+        self.image_info_label = QLabel("未选择图片")
+        self.image_info_label.setObjectName("caption")
+        self.image_info_label.setMinimumWidth(110)
+        self.image_info_label.setMaximumWidth(250)
+        self.prev_btn = make_button("‹", variant="ghost", tooltip="上一张（队列）")
+        self.prev_btn.setFixedWidth(28)
+        self.next_btn = make_button("›", variant="ghost", tooltip="下一张（队列）")
+        self.next_btn.setFixedWidth(28)
+        self.fit_btn = make_button("适应", variant="ghost", tooltip="适应窗口（双击画布）", min_width=40)
+        self.zoom_out_btn = make_button("−", variant="ghost", tooltip="缩小")
+        self.zoom_out_btn.setFixedWidth(28)
+        self.zoom_label = QLabel("—")
+        self.zoom_label.setObjectName("monoCaption")
+        self.zoom_label.setFont(mono_font(11, bold=False))
+        self.zoom_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.zoom_label.setFixedWidth(42)
+        self.zoom_in_btn = make_button("+", variant="ghost", tooltip="放大")
+        self.zoom_in_btn.setFixedWidth(28)
+        for widget in (
+            self.image_info_label,
+            self.prev_btn,
+            self.next_btn,
+            self.fit_btn,
+            self.zoom_out_btn,
+            self.zoom_label,
+            self.zoom_in_btn,
+        ):
+            card.add_header_widget(widget)
+
+        self.canvas = ImageCanvas()
+        card.add_widget(self.canvas, 1)
+
+        hint = QLabel("滚轮缩放 · 拖拽平移 · 双击适应窗口 · 识别后叠加检测框与四角点")
+        hint.setObjectName("hint")
+        card.add_widget(hint)
+        return card
+
+    def _build_right_scroll(self) -> QScrollArea:
+        scroll = QScrollArea()
+        scroll.setObjectName("rightScroll")
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        content = QWidget()
+        content.setObjectName("rightContent")
+        content.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(0, 0, 4, 0)
+        layout.setSpacing(8)
+
+        # ---- 行 1：检测结果可视化 + 透视矫正车牌 ----
+        row1 = QHBoxLayout()
+        row1.setContentsMargins(0, 0, 0, 0)
+        row1.setSpacing(8)
+
+        det_card = Card("检测结果可视化", margins=(10, 7, 10, 7), spacing=4)
+        det_hint = QLabel("原图裁剪 · 框 + 四角点")
+        det_hint.setObjectName("caption")
+        det_card.add_header_widget(det_hint)
+        self.detection_view = DetectionView()
+        self.detection_view.setFixedHeight(96)
+        det_card.add_widget(self.detection_view)
+
+        rect_card = Card("透视矫正车牌", margins=(10, 7, 10, 7), spacing=4)
+        self.rect_info_label = QLabel("—")
+        self.rect_info_label.setObjectName("monoCaption")
+        self.rect_info_label.setFont(mono_font(11, bold=False))
+        rect_card.add_header_widget(self.rect_info_label)
+        self.rect_view = FitImageView(placeholder="识别后显示透视矫正车牌（440×140）")
+        self.rect_view.setFixedHeight(96)
+        rect_card.add_widget(self.rect_view)
+
+        row1.addWidget(det_card, 1)
+        row1.addWidget(rect_card, 1)
+        layout.addLayout(row1)
+
+        # ---- 行 2：增强前后对比 ----
+        compare_card = Card("增强前后对比", margins=(10, 7, 10, 7), spacing=4)
+        self.compare_mode_label = QLabel("增强模式：—")
+        self.compare_mode_label.setObjectName("caption")
+        compare_card.add_header_widget(self.compare_mode_label)
+        self.compare_view = CompareView()
+        self.compare_view.setFixedHeight(104)
+        compare_card.add_widget(self.compare_view)
+        layout.addWidget(compare_card)
+
+        # ---- 行 3：识别结果 ----
+        layout.addWidget(self._build_result_card())
+        layout.addStretch(1)
+
+        scroll.setWidget(content)
+        self.right_scroll = scroll
+        self.right_content = content
+        return scroll
+
+    def _build_result_card(self) -> Card:
+        card = Card("识别结果", margins=(10, 7, 10, 8), spacing=5)
+
+        self.status_badge = StatusBadge("idle")
+        card.add_header_widget(self.status_badge)
+        self.meta_label = QLabel("类别：—  ·  地区：—  ·  格式校验：—")
+        self.meta_label.setObjectName("caption")
+        card.add_header_widget(self.meta_label)
+
+        # 可编辑车牌号 + 确认修正
+        plate_row = QHBoxLayout()
+        plate_row.setContentsMargins(0, 0, 0, 0)
+        plate_row.setSpacing(8)
+        self.plate_edit = QLineEdit()
+        self.plate_edit.setObjectName("plateEdit")
+        self.plate_edit.setPlaceholderText("自动识别号码，可人工修改后确认")
+        self.plate_edit.setFixedHeight(42)
+        self.plate_edit.setMaxLength(16)
+        self.plate_edit.setFont(ui_font(24, bold=True, letter_spacing=2.0))
+        self.plate_edit.setToolTip("可编辑车牌号码：修改后点击「确认修正」（或按 Enter）→ 记录人工修正并标记为「已复核」")
+        self.plate_edit.setEnabled(False)
+        self.confirm_btn = make_button(
+            "确认修正",
+            variant="confirm",
+            tooltip="应用人工修正并标记为「已复核」；未修改号码时对「待复核」结果视为人工确认无误（Enter）",
+            min_width=104,
+        )
+        self.confirm_btn.setFixedHeight(42)
+        self.confirm_btn.setEnabled(False)
+        plate_row.addWidget(self.plate_edit, 1)
+        plate_row.addWidget(self.confirm_btn)
+        card.add_layout(plate_row)
+
+        # 三项评分
+        score_row = QHBoxLayout()
+        score_row.setContentsMargins(0, 0, 0, 0)
+        score_row.setSpacing(16)
+        self.trust_bar = ScoreBar(
+            "可信度评分 trust",
+            thresholds=(0.55, 0.80),
+            palette=("#f87171", "#fbbf24", "#34d399"),
+            tooltip=(
+                "启发式可信度评分（非校准概率）：综合检测置信度、识别置信度、格式/地区规则与图像质量。\n"
+                "≥ 0.80 自动通过；0.55–0.80 待人工复核；< 0.55 或规则不通过视为失败/低可信。"
+            ),
+        )
+        self.conf_bar = ScoreBar(
+            "识别置信度 confidence",
+            thresholds=(0.45, 0.65),
+            palette=("#f87171", "#fbbf24", "#22d3ee"),
+            tooltip="LPRNet 字符概率均值（0–1）；低于 0.65 触发待复核预警。",
+        )
+        self.det_conf_bar = ScoreBar(
+            "检测置信度 detection",
+            thresholds=(0.30, 0.60),
+            palette=("#f87171", "#fbbf24", "#22d3ee"),
+            tooltip="YOLOv11-Pose 车牌检测框置信度；低于 0.30 触发待复核预警。",
+        )
+        score_row.addWidget(self.trust_bar, 1)
+        score_row.addWidget(self.conf_bar, 1)
+        score_row.addWidget(self.det_conf_bar, 1)
+        card.add_layout(score_row)
+
+        note = QLabel("注：可信度评分为启发式评分，非校准概率，仅用于人工复核分流。")
+        note.setObjectName("noteLabel")
+        card.add_widget(note)
+
+        # 状态提示 / 问题列表
+        self.alert_label = QLabel("")
+        self.alert_label.setObjectName("alertLabel")
+        self.alert_label.setWordWrap(True)
+        self.alert_label.setVisible(False)
+        card.add_widget(self.alert_label)
+
+        self.issues_label = QLabel("")
+        self.issues_label.setObjectName("issuesLabel")
+        self.issues_label.setWordWrap(True)
+        self.issues_label.setVisible(False)
+        self.issues_label.setStyleSheet("color: #fcd34d; font-size: 12px; background: transparent;")
+        card.add_widget(self.issues_label)
+
+        # 各阶段耗时
+        timing_row = QHBoxLayout()
+        timing_row.setContentsMargins(0, 0, 0, 0)
+        timing_row.setSpacing(6)
+        self.timing_chips: dict[str, MetricChip] = {}
+        for key, name, tip in (
+            ("detect", "检测 YOLO", "YOLOv11-Pose 车牌检测耗时"),
+            ("perspective", "透视矫正", "四角点透视变换与车牌裁剪耗时"),
+            ("enhance", "质量增强", "图像质量评估 + 增强耗时（未启用增强时为 0）"),
+            ("recognition", "LPRNet 识别", "LPRNet 字符识别耗时"),
+            ("total", "总耗时", "总推理耗时（不含读图与落盘）"),
+        ):
+            chip = MetricChip(name, tooltip=tip)
+            self.timing_chips[key] = chip
+            timing_row.addWidget(chip, 1)
+        card.add_layout(timing_row)
+        return card
+
+    # ---- 底部历史卡 -------------------------------------------------------
+    def _build_history_card(self) -> Card:
+        card = Card("识别历史", margins=(12, 8, 12, 8), spacing=6)
+        card.setFixedHeight(220)
+        self.count_labels: dict[str, QLabel] = {}
+        for key, name, obj in (
+            ("success", "成功", "countChipOk"),
+            ("warning", "待复核", "countChipWarn"),
+            ("failed", "失败", "countChipBad"),
+            ("reviewed", "已复核", "countChipDone"),
+        ):
+            label = QLabel(f"{name} 0")
+            label.setObjectName(obj)
+            self.count_labels[key] = label
+            card.add_header_widget(label)
+        hint = QLabel("点击任意行回看结果")
+        hint.setObjectName("hint")
+        card.add_header_widget(hint)
+
+        table = QTableWidget(0, len(TABLE_HEADERS))
+        table.setObjectName("historyTable")
+        table.setHorizontalHeaderLabels(TABLE_HEADERS)
+        table.verticalHeader().setVisible(False)
+        table.verticalHeader().setDefaultSectionSize(28)
+        table.horizontalHeader().setFixedHeight(28)
+        table.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        table.horizontalHeader().setHighlightSections(False)
+        table.horizontalHeader().setStretchLastSection(False)
+        table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        table.setAlternatingRowColors(True)
+        table.setShowGrid(False)
+        table.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        table.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        table.setIconSize(QSize(0, 0))
+        table.setWordWrap(False)
+        for col, width in TABLE_COL_WIDTHS.items():
+            table.setColumnWidth(col, width)
+        table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        for col in (0, 2, 3, 4, 5, 6, 7, 8):
+            table.horizontalHeader().setSectionResizeMode(col, QHeaderView.ResizeMode.Fixed)
+        for col, tip in {
+            0: "记录序号（按识别完成顺序递增）",
+            1: "图片文件名（悬停查看完整路径）",
+            2: "最终号码（人工修正后）；修正前号码见「原始识别」",
+            3: "自动识别号码（未修正）",
+            4: "成功 / 待复核 / 失败 / 已复核",
+            5: "车牌类别（蓝牌 / 新能源绿牌 / 黄牌 / 香港车牌 / 澳门车牌 / 外国车牌 / 未知）",
+            6: "可信度评分（启发式评分，非校准概率）",
+            7: "总推理耗时（ms）",
+            8: "识别时间（悬停查看完整时间与复核时间）",
+        }.items():
+            item = table.horizontalHeaderItem(col)
+            if item is not None:
+                item.setToolTip(tip)
+        card.add_widget(table, 1)
+
+        self.history_table = table
+        self.table = table
+        return card
+
+    # ---- 最底状态行 -------------------------------------------------------
+    def _build_status_row(self) -> QHBoxLayout:
+        row = QHBoxLayout()
+        row.setContentsMargins(4, 0, 4, 0)
+        row.setSpacing(10)
+        self.status_label = QLabel("就绪")
+        self.status_label.setObjectName("statusLabel")
+        self.status_label.setMinimumWidth(140)
+        self.status_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setObjectName("batchProgress")
+        self.progress_bar.setFixedSize(210, 16)
+        self.progress_bar.setRange(0, 100)
+        self.progress_bar.setValue(0)
+        self.progress_bar.setFormat("%v%")
+        self.progress_bar.setTextVisible(True)
+        self.progress_bar.setToolTip("识别进度（单张 0–100%；批量按张计数，完成后保留最后一次进度）")
+        self.footer_info_label = QLabel("")
+        self.footer_info_label.setObjectName("footerInfo")
+        self.footer_info_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        row.addWidget(self.status_label, 1)
+        row.addWidget(self.progress_bar, 0)
+        row.addWidget(self.footer_info_label, 0)
+        return row
+
+    # =====================================================================
+    # 信号连接
+    # =====================================================================
+    def _connect_signals(self) -> None:
+        self.import_btn.clicked.connect(self.import_images)
+        self.start_btn.clicked.connect(self.start_recognition)
+        self.batch_btn.clicked.connect(self.start_batch)
+        self.save_btn.clicked.connect(self.save_current_result)
+        self.export_btn.clicked.connect(lambda: self.export_records_csv())
+        self.clear_btn.clicked.connect(self.clear_history)
+        self.retry_btn.clicked.connect(lambda: self._start_warmup(retry=True))
+
+        self.enhance_check.toggled.connect(self._on_enhance_toggled)
+        self.region_combo.currentIndexChanged.connect(self._on_region_changed)
+
+        self.prev_btn.clicked.connect(self._on_prev_image)
+        self.next_btn.clicked.connect(self._on_next_image)
+        self.fit_btn.clicked.connect(self.canvas.fit_to_window)
+        self.zoom_in_btn.clicked.connect(self.canvas.zoom_in)
+        self.zoom_out_btn.clicked.connect(self.canvas.zoom_out)
+        self.canvas.zoomChanged.connect(self._on_canvas_zoom)
+
+        self.plate_edit.textChanged.connect(self._on_plate_text_changed)
+        self.plate_edit.returnPressed.connect(self.confirm_correction)
+        self.confirm_btn.clicked.connect(self.confirm_correction)
+
+        self.history_table.itemSelectionChanged.connect(self._on_table_selection_changed)
+
+        # 快捷键
+        QShortcut(QKeySequence("Ctrl+O"), self, activated=self.import_images)
+        QShortcut(QKeySequence("Ctrl+E"), self, activated=lambda: self.export_records_csv())
+        QShortcut(QKeySequence("Ctrl+Return"), self, activated=self.start_recognition)
+        QShortcut(QKeySequence("Ctrl+Shift+Return"), self, activated=self.start_batch)
+
+    # =====================================================================
+    # 通用界面状态
+    # =====================================================================
+    def _region_hint(self) -> str:
+        data = self.region_combo.currentData()
+        return str(data) if data else "auto"
+
+    def _region_label(self) -> str:
+        idx = self.region_combo.currentIndex()
+        return self.region_combo.itemText(idx) if idx >= 0 else "自动判断"
+
+    def _set_status(self, text: str, *, level: str = "info") -> None:
+        colors = {
+            "info": "#cfe0f7",
+            "accent": "#7de9ff",
+            "success": "#86efac",
+            "warning": "#fde68a",
+            "error": "#fca5a5",
+        }
+        self.status_label.setStyleSheet(f"color: {colors.get(level, colors['info'])}; font-size: 12px;")
+        self.status_label.setText(str(text))
+        self.status_label.setToolTip(str(text))
+
+    def _refresh_footer(self) -> None:
+        enhance = "自适应" if self.enhance_check.isChecked() else "关闭"
+        self.footer_info_label.setText(
+            f"增强：{enhance} · 地区提示：{self._region_label()} · 记录 {len(self._records)} 条"
+        )
+
+    def _set_alert(self, level: str, text: str) -> None:
+        if not text:
+            self.alert_label.setText("")
+            self.alert_label.setVisible(False)
+            return
+        style_alert(self.alert_label, level or "info")
+        self.alert_label.setText(text)
+        self.alert_label.setVisible(True)
+
+    def _set_issues(self, text: str) -> None:
+        if not text:
+            self.issues_label.setText("")
+            self.issues_label.setVisible(False)
+            return
+        self.issues_label.setText(text)
+        self.issues_label.setVisible(True)
+
+    def _set_plate_modified(self, modified: bool) -> None:
+        # 注意：QLineEdit 自带 bool 型动态属性 modified（QSS 用 [modified="true"] 匹配），
+        # setProperty 写入字符串 "true"/"false" 会被 Qt 归一化为 bool，读取时需按 bool 比较。
+        value = "true" if modified else "false"
+        if bool(self.plate_edit.property("modified")) == bool(modified) and self.plate_edit.property("modified") is not None:
+            return
+        self.plate_edit.setProperty("modified", value)
+        try:
+            self.plate_edit.style().unpolish(self.plate_edit)
+            self.plate_edit.style().polish(self.plate_edit)
+            self.plate_edit.update()
+        except Exception:
+            pass
+
+    def _sync_controls(self) -> None:
+        """根据模型状态、忙碌状态、当前图片与记录情况统一刷新控件可用性。"""
+        busy = self._busy
+        ready = self._model_state == "ready"
+        has_image = bool(self._display_path)
+        has_records = bool(self._records)
+        has_current = self._current_record is not None
+        record = self._current_record
+
+        self.import_btn.setEnabled(not busy)
+        self.start_btn.setEnabled(not busy and ready and has_image)
+        self.batch_btn.setEnabled(not busy and ready and bool(self._image_paths))
+        self.save_btn.setEnabled(
+            not busy
+            and ready
+            and has_current
+            and record is not None
+            and (record.raw_status != "failed" or record.is_reviewed)
+            and has_image
+        )
+        self.export_btn.setEnabled(not busy and has_records)
+        self.clear_btn.setEnabled(not busy and (has_records or has_image or bool(self._image_paths)))
+        self.retry_btn.setVisible(self._model_state == "error")
+
+        self.enhance_check.setEnabled(not busy)
+        self.region_combo.setEnabled(not busy)
+
+        multi = len(self._image_paths) > 1
+        self.prev_btn.setEnabled(not busy and multi)
+        self.next_btn.setEnabled(not busy and multi)
+        self.fit_btn.setEnabled(has_image)
+        self.zoom_in_btn.setEnabled(has_image)
+        self.zoom_out_btn.setEnabled(has_image)
+
+        self.plate_edit.setEnabled(not busy and has_current)
+        # 确认修正需要非空号码：失败记录号码框为空时禁用；人工补录号码后自动启用。
+        self.confirm_btn.setEnabled(not busy and has_current and bool(self.plate_edit.text().strip()))
+
+    def _on_enhance_toggled(self, checked: bool) -> None:
+        self._refresh_footer()
+        if not self._busy:
+            self._set_status(
+                f"质量感知增强已{'开启' if checked else '关闭'}，对下一次识别生效。",
+                level="info",
+            )
+
+    def _on_region_changed(self, _index: int) -> None:
+        self._refresh_footer()
+        if not self._busy:
+            self._set_status(f"地区提示已设为「{self._region_label()}」，对下一次识别生效。", level="info")
+
+    def _on_canvas_zoom(self, percent: float) -> None:
+        if self.canvas.has_image():
+            self.zoom_label.setText(f"{percent:.0f}%")
+        else:
+            self.zoom_label.setText("—")
+
+    # =====================================================================
+    # 模型预热
+    # =====================================================================
+    def _start_warmup(self, *, retry: bool = False) -> None:
+        if self._closing:
+            return
+        if self._warmup_worker is not None and self._warmup_worker.isRunning():
+            return
+        self._model_state = "loading"
+        self._warmup_error = ""
+        self.model_badge.set_state("loading")
+        self.model_badge.setToolTip("后台加载并预热检测 / 识别模型…")
+        self.retry_btn.setVisible(False)
+        self._set_status(
+            "正在加载模型并预热，请稍候（首次加载约数秒）…" if not retry else "正在重新加载模型…",
+            level="accent",
+        )
+        self._sync_controls()
+        worker = WarmupWorker(self)
+        worker.warmed.connect(self._on_warmed)
+        worker.failed.connect(self._on_warmup_failed)
+        worker.finished.connect(lambda w=worker: self._on_warmup_thread_finished(w))
+        self._warmup_worker = worker
+        worker.start()
+
+    def _on_warmup_thread_finished(self, worker: WarmupWorker) -> None:
+        if self._warmup_worker is worker:
+            self._warmup_worker = None
+
+    def _on_warmed(self, message: str, elapsed_ms: float) -> None:
+        if self._closing:
+            return
+        self._warmup_ms = float(elapsed_ms or 0.0)
+        self._model_state = "ready"
+        self._warmup_error = ""
+        self.model_badge.set_state("ready")
+        self.model_badge.setToolTip(f"模型已加载并预热（{elapsed_ms:.0f} ms）")
+        self.retry_btn.setVisible(False)
+        self._set_status(f"就绪 · 模型已加载（{elapsed_ms / 1000.0:.1f} s）", level="success")
+        self._refresh_footer()
+        self._sync_controls()
+
+    def _on_warmup_failed(self, message: str) -> None:
+        if self._closing:
+            return
+        self._model_state = "error"
+        self._warmup_error = str(message)
+        self.model_badge.set_state("error")
+        self.model_badge.setToolTip(f"模型加载失败：{message}")
+        self.retry_btn.setVisible(True)
+        self._set_status(f"模型加载失败：{message}（请检查模型文件，或点击「重试」）", level="error")
+        self._sync_controls()
+
+    # =====================================================================
+    # 图片预载 / 队列切换
+    # =====================================================================
+    def _resolve_path(self, raw: Any) -> str:
+        if raw is None:
+            return ""
+        try:
+            path = Path(str(raw)).expanduser()
+        except Exception:
+            return ""
+        if path.is_absolute():
+            return str(path)
+        for base in (Path.cwd(), _ROOT):
+            candidate = base / path
+            if candidate.is_file():
+                return str(candidate.resolve())
+        return ""
+
+    def _load_qimage(self, path: str) -> QImage:
+        """读取图片为 QImage；QImage 读不了时退回 OpenCV 解码（兼容 webp / 特殊编码）。"""
+        if not path:
+            return QImage()
+        image = qimage_from_path(path)
+        if not image.isNull():
+            return image
+        try:
+            arr = read_image_bgr(path)
+            if arr is not None:
+                return bgr_to_qimage(arr)
+        except Exception:
+            pass
+        return QImage()
+
+    def _load_canvas_for_path(self, path: str) -> bool:
+        name = Path(path).name if path else "（未知图片）"
+        image = self._load_qimage(path)
+        if image.isNull():
+            self._current_canvas_image = QImage()
+            self._display_path = ""
+            self.canvas.clear_image()
+            self.canvas.set_placeholder("无法加载图片", f"无法读取文件内容：{name}")
+            self.image_info_label.setText(elide_text(f"{name} · 无法加载", 30))
+            self.zoom_label.setText("—")
+            self._set_status(f"无法读取图片内容：{name}", level="error")
+            self._sync_controls()
+            return False
+        self._current_canvas_image = image
+        self._display_path = path
+        self.canvas.set_placeholder(ImageCanvas.PLACEHOLDER_TITLE, ImageCanvas.PLACEHOLDER_HINT)
+        self.canvas.set_image_qimage(image)
+        self.image_info_label.setText(elide_text(f"{name} · {image.width()}×{image.height()}", 30))
+        self.image_info_label.setToolTip(str(path))
+        self.zoom_label.setText(self.canvas.zoom_label())
+        self._sync_controls()
+        return True
+
+    def preload_images(self, paths: Sequence[str] | str) -> bool:
+        """预载图片队列并显示第一张（清空当前结果，但不自动识别）。"""
+        if self._busy:
+            self._set_status("正在处理中，请稍候再导入图片。", level="warning")
+            return False
+        if isinstance(paths, (str, Path)):
+            raw_paths: list[Any] = [paths]
+        else:
+            raw_paths = list(paths or [])
+        resolved: list[str] = []
+        missing: list[str] = []
+        for raw in raw_paths:
+            resolved_path = self._resolve_path(raw)
+            if resolved_path and Path(resolved_path).is_file():
+                if resolved_path not in resolved:
+                    resolved.append(resolved_path)
+            else:
+                missing.append(str(raw))
+        if not resolved:
+            self._set_status(
+                f"未找到可用的图片文件：{missing[0] if missing else '（空）'}", level="error"
+            )
+            return False
+
+        self._image_paths = resolved
+        self._queue_index = 0
+        self._display_path = resolved[0]
+        self._current_record = None
+        self._selected_record_index = None
+        self._tried_correction = False
+        self._reset_result_widgets()
+        self._load_canvas_for_path(resolved[0])
+        self._refresh_history()
+        self._refresh_footer()
+        self._sync_controls()
+        if missing:
+            self._set_status(
+                f"已载入 {len(resolved)} 张图片（忽略 {len(missing)} 个不存在的路径），当前队列第 1/{len(resolved)} 张。",
+                level="warning",
+            )
+        else:
+            self._set_status(
+                f"已载入 {len(resolved)} 张图片，当前队列第 1/{len(resolved)} 张；点击「开始识别」或「批量识别」。",
+                level="info",
+            )
+        return True
+
+    def show_image_at(self, index: int) -> bool:
+        """切换队列中第 ``index`` 张图片（清空当前结果与选中态）。"""
+        if self._busy:
+            self._set_status("正在处理中，请稍候再切换图片。", level="warning")
+            return False
+        if not (0 <= index < len(self._image_paths)):
+            return False
+        self._queue_index = index
+        self._current_record = None
+        self._selected_record_index = None
+        self._tried_correction = False
+        self._reset_result_widgets()
+        ok = self._load_canvas_for_path(self._image_paths[index])
+        self._refresh_history()
+        self._refresh_footer()
+        self._sync_controls()
+        if ok:
+            self._set_status(
+                f"队列第 {index + 1}/{len(self._image_paths)} 张：{Path(self._display_path).name}", level="info"
+            )
+        return ok
+
+    def _on_prev_image(self) -> None:
+        if self._busy or len(self._image_paths) <= 1:
+            return
+        index = (self._queue_index - 1) % len(self._image_paths)
+        self.show_image_at(index)
+
+    def _on_next_image(self) -> None:
+        if self._busy or len(self._image_paths) <= 1:
+            return
+        index = (self._queue_index + 1) % len(self._image_paths)
+        self.show_image_at(index)
+
+    def import_images(self, paths: Sequence[str] | None = None) -> bool:
+        """导入图片：``paths`` 为空时弹出文件选择框（支持多选）。"""
+        if self._busy:
+            self._set_status("正在处理中，请稍候再导入图片。", level="warning")
+            return False
+        selected: list[str]
+        if paths is None:
+            start_dir = _ROOT / "dataset" / "vehicles"
+            if not start_dir.is_dir():
+                start_dir = _ROOT
+            files, _ = QFileDialog.getOpenFileNames(self, "导入车辆图片", str(start_dir), IMAGE_FILTER)
+            selected = list(files or [])
+        elif isinstance(paths, (str, Path)):
+            selected = [str(paths)]
+        else:
+            selected = [str(p) for p in paths]
+        if not selected:
+            return False
+        return self.preload_images(selected)
+
+    # ---- 拖放导入 ---------------------------------------------------------
+    def dragEnterEvent(self, event) -> None:  # noqa: N802
+        try:
+            mime = event.mimeData()
+            if mime is not None and mime.hasUrls():
+                urls = mime.urls()
+                if any(Path(u.toLocalFile()).suffix.lower() in IMAGE_SUFFIXES for u in urls if u.isLocalFile()):
+                    event.acceptProposedAction()
+                    return
+        except Exception:
+            pass
+        super().dragEnterEvent(event)
+
+    def dropEvent(self, event) -> None:  # noqa: N802
+        try:
+            files = [
+                u.toLocalFile()
+                for u in event.mimeData().urls()
+                if u.isLocalFile() and Path(u.toLocalFile()).suffix.lower() in IMAGE_SUFFIXES
+            ]
+            if files and not self._busy:
+                self.import_images(files)
+                event.acceptProposedAction()
+                return
+        except Exception:
+            traceback.print_exc()
+        super().dropEvent(event)
+
+    # =====================================================================
+    # 结果视图
+    # =====================================================================
+    def _reset_result_widgets(self) -> None:
+        self.detection_view.clear()
+        self.rect_view.clear()
+        self.compare_view.clear()
+        self.compare_mode_label.setText("增强模式：—")
+        self.rect_info_label.setText("—")
+        self.status_badge.set_state("idle")
+        self.plate_edit.setText("")
+        self._set_plate_modified(False)
+        self.meta_label.setText("类别：—  ·  地区：—  ·  格式校验：—")
+        self.trust_bar.set_value(None)
+        self.conf_bar.set_value(None)
+        self.det_conf_bar.set_value(None)
+        for chip in self.timing_chips.values():
+            chip.set_value(None)
+        self._set_alert("", "")
+        self._set_issues("")
+
+    def _apply_canvas_overlay(self, record: HistoryRecord) -> None:
+        result = record.result if isinstance(record.result, dict) else {}
+        bbox = result.get("bbox")
+        keypoints = result.get("keypoints")
+        if bbox is None:
+            self.canvas.clear_overlay()
+            return
+        tag = "车牌"
+        if record.detection_confidence is not None:
+            tag = f"车牌 · 检测 {record.detection_confidence:.2f}"
+        self.canvas.set_overlay(bbox=bbox, keypoints=keypoints, tag=tag, labels=True)
+
+    def _apply_result_view(self, record: HistoryRecord) -> None:
+        """把一条记录完整渲染到右侧检测 / 矫正 / 对比 / 结果区。"""
+        result = record.result if isinstance(record.result, dict) else {}
+
+        # 1) 检测结果可视化
+        self.detection_view.set_result(
+            result if result else None,
+            fallback_image=self._current_canvas_image if not self._current_canvas_image.isNull() else None,
+        )
+
+        # 2) 透视矫正车牌
+        rect_q = qimage_from_bgr_or_none(result.get("rectified_image"))
+        if rect_q.isNull():
+            self.rect_view.set_missing("未生成矫正车牌")
+            self.rect_info_label.setText("—")
+        else:
+            badge = f"{rect_q.width()}×{rect_q.height()}"
+            self.rect_view.set_image_qimage(rect_q, badge=badge)
+            self.rect_info_label.setText(badge)
+
+        # 3) 增强前后对比
+        mode = record.enhancement_mode or "none"
+        enhanced_q = qimage_from_bgr_or_none(result.get("enhanced_image"))
+        cropped_q = qimage_from_bgr_or_none(result.get("cropped_plate"))
+        if mode == "none" or not record.enhance_enabled:
+            after_q = QImage()
+            after_placeholder = "未启用增强"
+        elif enhanced_q.isNull() and record.enhancement_applied is False:
+            # 自适应增强按质量判定「无需增强」：画质已达标，原样送识别
+            after_q = QImage()
+            after_placeholder = "未触发增强（画质已达标）"
+        else:
+            after_q = enhanced_q if not enhanced_q.isNull() else cropped_q
+            after_placeholder = "未生成增强图"
+        self.compare_view.set_data(rect_q if not rect_q.isNull() else None, after_q if not after_q.isNull() else None, after_placeholder=after_placeholder)
+        self.compare_mode_label.setText(f"增强模式：{record.enhancement_mode_label}")
+        self.compare_mode_label.setToolTip(
+            f"enhancement_mode = {mode}；applied = {record.enhancement_applied}；"
+            f"质量感知增强{'开启' if record.enhance_enabled else '关闭'}"
+        )
+
+        # 4) 车牌号码与状态徽章
+        self.status_badge.set_state(record.effective_status)
+        self.plate_edit.setText(record.final_plate)
+        self._set_plate_modified(False)
+
+        # 5) 类别 / 地区 / 格式
+        if record.is_failed and not record.is_reviewed:
+            self.meta_label.setText("类别：—  ·  地区：—  ·  格式校验：—")
+        else:
+            plate_type = record.plate_type or "未知"
+            format_text = "合法" if record.format_valid else "不合法"
+            self.meta_label.setText(f"类别：{plate_type}  ·  地区：{record.region_label}  ·  格式校验：{format_text}")
+
+        # 6) 评分与耗时
+        self.trust_bar.set_value(record.trust_score)
+        self.conf_bar.set_value(record.confidence)
+        self.det_conf_bar.set_value(record.detection_confidence)
+        self.timing_chips["detect"].set_value(record.detect_ms)
+        self.timing_chips["perspective"].set_value(record.perspective_ms)
+        self.timing_chips["enhance"].set_value(record.enhancement_ms)
+        self.timing_chips["recognition"].set_value(record.recognition_ms)
+        self.timing_chips["total"].set_value(record.total_ms)
+
+        # 7) 提示条与问题列表
+        self._update_alerts(record)
+        self._sync_controls()
+
+    def _update_alerts(self, record: HistoryRecord) -> None:
+        issues = "；".join(record.issues)
+        warnings = "；".join(record.warnings)
+        if record.is_failed and not record.is_reviewed:
+            self._set_alert("failed", f"识别失败：{record.error or '未能定位或识别车牌'}")
+            self._set_issues("")
+            return
+        if record.is_reviewed:
+            note = record.correction_note or (
+                f"人工修正：{record.auto_plate or '（空）'} → {record.final_plate}"
+            )
+            self._set_alert("reviewed", f"已人工复核 · {note}；最终号码以人工确认为准。")
+            self._set_issues(f"问题：{issues}" if issues else "")
+            return
+        if record.raw_status == "warning":
+            reason = warnings or issues or "该结果未达到自动通过标准，请人工核对。"
+            self._set_alert("warning", f"待人工复核：{reason}")
+            self._set_issues(f"问题：{issues}" if issues and issues != warnings else "")
+            return
+        # success
+        if issues:
+            self._set_alert("warning", f"提示：{issues}")
+            self._set_issues("")
+        else:
+            self._set_alert("", "")
+            self._set_issues("")
+
+    def _present_record(self, record: HistoryRecord) -> None:
+        """显示一条历史记录：画布 + 右侧结果 + 历史表选中 + 控件状态。"""
+        self._current_record = record
+        self._selected_record_index = self._records.index(record) if record in self._records else None
+        self._tried_correction = False
+        path = record.image_path or ""
+        self._display_path = path
+        if path and path in self._image_paths:
+            self._queue_index = self._image_paths.index(path)
+
+        # 画布：优先用结果里的原图（与推理时完全一致），否则重新读文件
+        canvas_img = qimage_from_bgr_or_none((record.result or {}).get("original_image"))
+        if canvas_img.isNull():
+            canvas_img = self._load_qimage(path)
+        if canvas_img.isNull():
+            self._current_canvas_image = QImage()
+            self.canvas.clear_image()
+            self.canvas.set_placeholder("无法加载图片", f"图片文件不可用：{record.filename}")
+            self.image_info_label.setText(elide_text(f"{record.filename} · 文件不可用", 30))
+            self.zoom_label.setText("—")
+        else:
+            self._current_canvas_image = canvas_img
+            self.canvas.set_placeholder(ImageCanvas.PLACEHOLDER_TITLE, ImageCanvas.PLACEHOLDER_HINT)
+            self.canvas.set_image_qimage(canvas_img)
+            self.image_info_label.setText(
+                elide_text(f"{record.filename} · {canvas_img.width()}×{canvas_img.height()}", 30)
+            )
+            self.image_info_label.setToolTip(path)
+            self.zoom_label.setText(self.canvas.zoom_label())
+            self._apply_canvas_overlay(record)
+
+        self._apply_result_view(record)
+        self._refresh_history()
+        self._refresh_footer()
+        self._sync_controls()
+
+    def _select_record(self, index: int) -> None:
+        if not (0 <= index < len(self._records)):
+            return
+        self._present_record(self._records[index])
+        # 状态栏：保留结果摘要，便于确认回看的是哪一条
+        record = self._records[index]
+        if record.is_failed and not record.is_reviewed:
+            self._set_status(
+                f"回看第 {record.index} 条：识别失败 · {record.error or '未能定位车牌'}", level="error"
+            )
+        else:
+            self._set_status(
+                f"回看第 {record.index} 条：{record.final_plate or '—'} · {record.status_full_label} · 总耗时 {self._fmt_ms(record.total_ms)}",
+                level={
+                    "reviewed": "info",
+                    "success": "success",
+                    "warning": "warning",
+                    "failed": "error",
+                }.get(record.effective_status, "info"),
+            )
+
+    def select_record(self, index: int) -> bool:
+        """外部调用：选中并回看第 ``index`` 条历史记录（0 基）。"""
+        if not (0 <= index < len(self._records)):
+            return False
+        self._select_record(index)
+        return True
+
+    # =====================================================================
+    # 历史表
+    # =====================================================================
+    @staticmethod
+    def _fmt_ms(value: float | None) -> str:
+        return "—" if value is None else f"{float(value):.1f} ms"
+
+    def _make_item(
+        self,
+        text: str,
+        *,
+        color: str | None = None,
+        bold: bool = False,
+        mono: bool = False,
+        align: Qt.AlignmentFlag | None = None,
+        tooltip: str | None = None,
+    ) -> QTableWidgetItem:
+        item = QTableWidgetItem(str(text))
+        if align is not None:
+            item.setTextAlignment(align)
+        item.setFont(mono_font(12, bold=bold) if mono else ui_font(12, bold=bold))
+        if color:
+            item.setForeground(QColor(color))
+        if tooltip:
+            item.setToolTip(str(tooltip))
+        item.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled)
+        return item
+
+    def _refresh_history(self) -> None:
+        """根据 ``self._records`` 重建历史表并保持选中行。"""
+        table = self.history_table
+        self._history_refreshing = True
+        table.blockSignals(True)
+        try:
+            table.setRowCount(len(self._records))
+            left = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+            center = Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter
+            for row, record in enumerate(self._records):
+                status = record.effective_status
+                status_color = STATUS_COLORS.get(status, COLORS["text_dim"])
+                is_failed = status == "failed"
+                final_text = record.final_plate or "—"
+                auto_text = record.auto_plate or "—"
+                time_text = record.recognized_at[11:] if len(record.recognized_at) >= 19 else record.recognized_at
+                tip_lines = [
+                    f"图片路径：{record.image_path}",
+                    f"识别时间：{record.recognized_at}",
+                ]
+                if record.is_reviewed:
+                    tip_lines.append(f"复核时间：{record.review_time}")
+                if record.correction_note:
+                    tip_lines.append(f"修正说明：{record.correction_note}")
+                tip = "\n".join(tip_lines)
+
+                items = [
+                    self._make_item(str(record.index), color=COLORS["muted"], mono=True, align=center, tooltip=tip),
+                    self._make_item(
+                        record.filename,
+                        color=COLORS["text"],
+                        align=left,
+                        tooltip=f"{record.image_path}\n悬停可查看完整路径",
+                    ),
+                    self._make_item(
+                        final_text,
+                        color=COLORS["muted"] if is_failed and not record.is_reviewed else COLORS["text"],
+                        bold=not (is_failed and not record.is_reviewed),
+                        align=left,
+                        tooltip=(f"最终号码（人工修正后）：{final_text}" + (f"\n原识别：{auto_text}" if record.corrected else "")),
+                    ),
+                    self._make_item(
+                        auto_text,
+                        color=COLORS["muted"] if record.corrected or is_failed else COLORS["text_dim"],
+                        align=left,
+                        tooltip="自动识别号码" + ("（已被人工修正）" if record.corrected else ""),
+                    ),
+                    self._make_item(
+                        record.status_table_label,
+                        color=status_color,
+                        bold=True,
+                        align=center,
+                        tooltip=f"状态：{record.status_full_label} · 复核状态：{record.review_label}",
+                    ),
+                    self._make_item(
+                        record.plate_type or "—",
+                        color=COLORS["text_dim"],
+                        align=left,
+                        tooltip=f"车牌类别：{record.plate_type or '未知'} · 地区：{record.region_label}",
+                    ),
+                    self._make_item(
+                        "—" if record.trust_score is None else f"{record.trust_score:.2f}",
+                        color=status_color if not record.is_reviewed else COLORS["reviewed"],
+                        mono=True,
+                        align=center,
+                        tooltip="可信度评分（启发式评分，非校准概率）",
+                    ),
+                    self._make_item(
+                        "—" if record.total_ms is None else f"{record.total_ms:.1f} ms",
+                        color=COLORS["text_dim"],
+                        mono=True,
+                        align=center,
+                        tooltip="总推理耗时（ms）",
+                    ),
+                    self._make_item(
+                        time_text or "—",
+                        color=COLORS["muted"],
+                        mono=True,
+                        align=left,
+                        tooltip=tip,
+                    ),
+                ]
+                for col, item in enumerate(items):
+                    table.setItem(row, col, item)
+                table.setRowHeight(row, 28)
+        finally:
+            table.blockSignals(False)
+            self._history_refreshing = False
+
+        self._update_counters()
+
+        index = self._selected_record_index
+        if index is not None and 0 <= index < len(self._records):
+            table.blockSignals(True)
+            try:
+                table.selectRow(index)
+                item = table.item(index, 0)
+                if item is not None:
+                    table.scrollToItem(item, QAbstractItemView.ScrollHint.EnsureVisible)
+            finally:
+                table.blockSignals(False)
+
+    def _update_counters(self) -> None:
+        counts = count_records(self._records)
+        names = {"success": "成功", "warning": "待复核", "failed": "失败", "reviewed": "已复核"}
+        for key, label in self.count_labels.items():
+            label.setText(f"{names.get(key, key)} {counts.get(key, 0)}")
+            label.setToolTip(f"{names.get(key, key)}：{counts.get(key, 0)} 条（共 {counts['total']} 条）")
+
+    def _on_table_selection_changed(self) -> None:
+        if self._history_refreshing:
+            return
+        try:
+            rows = self.history_table.selectionModel().selectedRows()
+        except Exception:
+            rows = []
+        if not rows:
+            return
+        index = rows[0].row()
+        if not (0 <= index < len(self._records)):
+            return
+        if self._selected_record_index == index and self._current_record is self._records[index]:
+            return
+        self._select_record(index)
+
+    # =====================================================================
+    # 单张识别
+    # =====================================================================
+    def _append_record(self, result: dict[str, Any]) -> HistoryRecord:
+        res = dict(result) if isinstance(result, dict) else {}
+        path = str(res.get("image_path") or self._display_path or "")
+        enhance_used = bool(res.get("enhance_enabled", self.enhance_check.isChecked()))
+        hint_used = str(res.get("region_hint_used") or self._region_hint())
+        batch_id = str(res.get("batch_id") or "")
+        record = record_from_result(
+            res,
+            self._next_index,
+            image_path=path,
+            enhance_enabled=enhance_used,
+            region_hint=hint_used,
+            batch_id=batch_id,
+        )
+        self._records.append(record)
+        self._next_index += 1
+        return record
+
+    def _status_for_record(self, record: HistoryRecord) -> tuple[str, str]:
+        """返回 (状态栏文案, 级别)。"""
+        if record.is_failed and not record.is_reviewed:
+            return f"识别失败：{record.error or '未能定位或识别车牌'}", "error"
+        if record.is_reviewed:
+            return (
+                f"已复核：{record.final_plate or '—'} · 原识别 {record.auto_plate or '（空）'} · 修正 {len(record.changed_chars)} 处",
+                "success",
+            )
+        if record.raw_status == "warning":
+            return (
+                f"待人工复核：{record.final_plate or '—'}（{record.region_label}）· 总耗时 {self._fmt_ms(record.total_ms)}",
+                "warning",
+            )
+        return (
+            f"识别成功：{record.final_plate or '—'} · 总耗时 {self._fmt_ms(record.total_ms)}",
+            "success",
+        )
+
+    def start_recognition(self) -> bool:
+        """识别当前显示的车辆图片（后台线程）。"""
+        if self._busy:
+            return False
+        if self._model_state != "ready":
+            self._set_status(
+                "模型尚未就绪，请稍候…" if self._model_state == "loading" else "模型加载失败，无法识别；请点击「重试」。",
+                level="warning",
+            )
+            return False
+        if not self._display_path or not Path(self._display_path).is_file():
+            self._set_status("请先导入车辆图片（点击「导入图片」或拖入图片）。", level="warning")
+            return False
+        if self._worker is not None and self._worker.isRunning():
+            return False
+
+        path = self._display_path
+        self._request_id += 1
+        request_id = self._request_id
+        self._busy = True
+        self._busy_kind = "recognize"
+        self._current_record = None
+        self._selected_record_index = None
+        self._tried_correction = False
+        self._reset_result_widgets()
+        self.status_badge.set_state("running")
+        self.progress_bar.setRange(0, 100)
+        self.progress_bar.setValue(0)
+        self.progress_bar.setFormat("%v%")
+        self._refresh_history()
+        self._set_status(f"正在识别：{Path(path).name} …", level="accent")
+        self._sync_controls()
+
+        worker = RecognitionWorker(
+            path,
+            enhance=self.enhance_check.isChecked(),
+            region_hint=self._region_hint(),
+            request_id=request_id,
+            save_dir=None,
+            save_prediction=False,
+            parent=self,
+        )
+        worker.result_ready.connect(self._on_single_result)
+        worker.finished.connect(lambda w=worker: self._on_single_thread_finished(w))
+        self._worker = worker
+        worker.start()
+        return True
+
+    def _on_single_result(self, result: object) -> None:
+        if self._closing or not isinstance(result, dict):
+            return
+        if not self._busy or self._busy_kind != "recognize":
+            return
+        request_id = result.get("request_id")
+        if request_id is not None and request_id != self._request_id:
+            return
+        record = self._append_record(result)
+        self._busy = False
+        self._busy_kind = ""
+        self.progress_bar.setRange(0, 100)
+        self.progress_bar.setValue(100)
+        self.progress_bar.setFormat("%v%")
+        self._present_record(record)
+        text, level = self._status_for_record(record)
+        self._set_status(text, level=level)
+        self._refresh_footer()
+        self._sync_controls()
+
+    def _on_single_thread_finished(self, worker: RecognitionWorker) -> None:
+        if self._worker is worker:
+            self._worker = None
+        if self._busy and self._busy_kind == "recognize":
+            # 未收到结果（例如被中断）时的兜底：解除忙碌态并给出提示
+            self._busy = False
+            self._busy_kind = ""
+            self.progress_bar.setRange(0, 100)
+            self.progress_bar.setValue(0)
+            self.progress_bar.setFormat("%v%")
+            if self._current_record is None:
+                self.status_badge.set_state("idle")
+            self._set_status("识别线程已结束，但未收到结果（可能已中断）。", level="warning")
+            self._sync_controls()
+
+    # =====================================================================
+    # 批量识别
+    # =====================================================================
+    def start_batch(self) -> bool:
+        """按队列批量识别（后台线程逐张回传）。"""
+        if self._busy:
+            return False
+        if self._model_state != "ready":
+            self._set_status(
+                "模型尚未就绪，请稍候…" if self._model_state == "loading" else "模型加载失败，无法批量识别；请点击「重试」。",
+                level="warning",
+            )
+            return False
+        if not self._image_paths:
+            self._set_status("请先导入图片（支持多选），再开始批量识别。", level="warning")
+            return False
+        if self._batch_worker is not None and self._batch_worker.isRunning():
+            return False
+
+        total = len(self._image_paths)
+        self._batch_serial += 1
+        batch_id = f"batch_{timestamp_tag()}_{self._batch_serial:02d}"
+        save_dir = PREDICTIONS_DIR / batch_id
+        self._batch_id = batch_id
+        self._batch_save_dir = str(save_dir)
+        self._batch_summary = None
+        self._busy = True
+        self._busy_kind = "batch"
+        self._current_record = None
+        self._selected_record_index = None
+        self._tried_correction = False
+        self._reset_result_widgets()
+        self.status_badge.set_state("running")
+        self.progress_bar.setRange(0, total)
+        self.progress_bar.setValue(0)
+        self.progress_bar.setFormat("%v / %v")
+        self._refresh_history()
+        self._set_status(f"批量识别：0/{total} …", level="accent")
+        self._sync_controls()
+
+        worker = BatchWorker(
+            self._image_paths,
+            enhance=self.enhance_check.isChecked(),
+            region_hint=self._region_hint(),
+            save_dir=str(save_dir),
+            batch_id=batch_id,
+            parent=self,
+        )
+        worker.item_started.connect(self._on_batch_item_started)
+        worker.item_done.connect(self._on_batch_item_done)
+        worker.progress.connect(self._on_batch_progress)
+        worker.batch_finished.connect(self._on_batch_finished)
+        worker.finished.connect(lambda w=worker: self._on_batch_thread_finished(w))
+        self._batch_worker = worker
+        worker.start()
+        return True
+
+    def _on_batch_item_started(self, order: int, total: int, path: str) -> None:
+        if self._closing or not self._busy or self._busy_kind != "batch":
+            return
+        if path in self._image_paths:
+            self._queue_index = self._image_paths.index(path)
+        self._current_record = None
+        self._selected_record_index = None
+        self._reset_result_widgets()
+        self.status_badge.set_state("running")
+        self._load_canvas_for_path(path)
+        self._refresh_history()
+        self._sync_controls()
+
+    def _on_batch_item_done(self, order: int, total: int, result: object) -> None:
+        if self._closing or not self._busy or self._busy_kind != "batch":
+            return
+        if not isinstance(result, dict):
+            return
+        record = self._append_record(result)
+        self._present_record(record)
+        self.progress_bar.setRange(0, max(1, int(total)))
+        self.progress_bar.setValue(max(0, min(int(order), int(total))))
+        self.progress_bar.setFormat("%v / %v")
+
+    def _on_batch_progress(self, done: int, total: int, message: str) -> None:
+        if self._closing or not self._busy or self._busy_kind != "batch":
+            return
+        self.progress_bar.setRange(0, max(1, int(total)))
+        self.progress_bar.setValue(max(0, min(int(done), int(total))))
+        self.progress_bar.setFormat("%v / %v")
+        if message:
+            self._set_status(message, level="accent")
+
+    def _on_batch_finished(self, summary: object) -> None:
+        if self._closing:
+            return
+        data = dict(summary) if isinstance(summary, dict) else {}
+        self._batch_summary = data
+        total = int(data.get("total") or 0)
+        processed = int(data.get("processed") or 0)
+        self.progress_bar.setRange(0, max(1, total))
+        self.progress_bar.setValue(max(0, min(processed, max(1, total))))
+        self.progress_bar.setFormat("%v / %v")
+
+        self._busy = False
+        self._busy_kind = ""
+        counts = {"success": 0, "warning": 0, "failed": 0}
+        for key in counts:
+            try:
+                counts[key] = int(data.get(key) or 0)
+            except (TypeError, ValueError):
+                counts[key] = 0
+        saved_dir = str(data.get("save_dir") or self._batch_save_dir or "")
+        cancelled = bool(data.get("cancelled"))
+        if cancelled:
+            level = "warning"
+            text = (
+                f"批量识别已中断：完成 {processed}/{total} 张 · 成功 {counts['success']} · "
+                f"待复核 {counts['warning']} · 失败 {counts['failed']}"
+            )
+        else:
+            level = "warning" if counts["failed"] > 0 else "success"
+            text = (
+                f"批量完成：共 {processed} 张 · 成功 {counts['success']} · "
+                f"待复核 {counts['warning']} · 失败 {counts['failed']}"
+            )
+        if saved_dir and processed:
+            text += f" · 已保存至 {saved_dir}"
+        errors = data.get("errors") or []
+        if errors:
+            self._set_status(text, level=level)
+            self.status_label.setToolTip(text + "\n" + "\n".join(str(e) for e in errors[:5]))
+        else:
+            self._set_status(text, level=level)
+        self._refresh_footer()
+        self._sync_controls()
+
+    def _on_batch_thread_finished(self, worker: BatchWorker) -> None:
+        if self._batch_worker is worker:
+            self._batch_worker = None
+        if self._busy and self._busy_kind == "batch":
+            # 极端兜底：线程结束但未收到 batch_finished
+            self._busy = False
+            self._busy_kind = ""
+            self._set_status("批量识别线程已结束。", level="warning")
+            self._sync_controls()
+
+    # =====================================================================
+    # 人工修正
+    # =====================================================================
+    def _on_plate_text_changed(self, _text: str) -> None:
+        record = self._current_record
+        if record is None:
+            self._set_plate_modified(False)
+            self._sync_controls()
+            return
+        self._set_plate_modified(self.plate_edit.text().strip() != record.final_plate)
+        # 号码框非空/为空会改变「确认修正」可用性（失败记录补录号码的场景）。
+        self._sync_controls()
+
+    def confirm_correction(self) -> dict[str, Any] | None:
+        """确认人工修正：更新最终号码、复核状态、历史表与提示。"""
+        if self._busy:
+            self._set_status("正在处理中，请稍候再确认修正。", level="warning")
+            return None
+        record = self._current_record
+        if record is None:
+            self._set_status("当前没有可修正的识别结果。", level="warning")
+            return None
+        new_text = self.plate_edit.text().strip()
+        if not new_text:
+            self._set_status("请输入车牌号码后再确认修正（空号码无法复核）。", level="warning")
+            return None
+        info = record.apply_correction(new_text)
+        self._present_record(record)
+        self._tried_correction = True
+        if record.is_reviewed:
+            if record.corrected:
+                self._set_status(
+                    f"已确认修正：{record.auto_plate or '（空）'} → {record.final_plate} · 状态：已复核",
+                    level="success",
+                )
+            else:
+                self._set_status(f"已复核确认无误：{record.final_plate}（未修改号码）", level="success")
+        else:
+            self._set_status("号码未发生变化，未标记为人工修正。", level="info")
+        return info
+
+    # =====================================================================
+    # 保存结果
+    # =====================================================================
+    @staticmethod
+    def _safe_name(text: str, max_len: int = 40) -> str:
+        stem = Path(str(text)).stem if text else "image"
+        cleaned = "".join(ch if (ch.isalnum() or ch in "-_.") else "_" for ch in stem).strip("._") or "image"
+        return cleaned[:max_len]
+
+    def _saved_dir_for(self, record: HistoryRecord | None) -> str | None:
+        if record is None:
+            return None
+        paths = [str(p) for p in record.saved_paths.values() if p]
+        if not paths:
+            return None
+        existing = [Path(p) for p in paths if Path(p).exists()]
+        if not existing:
+            return None
+        parents = {p.parent for p in existing}
+        if len(parents) == 1:
+            return str(next(iter(parents)))
+        return str(existing[0].parent)
+
+    def _write_record_sidecar(self, record: HistoryRecord, save_dir: str) -> bool:
+        """在保存目录写入 record.json：记录修改前后的号码、修正说明与完整 CSV 行。"""
+        try:
+            target = Path(save_dir) / "record.json"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            payload = {
+                "app": APP_TITLE,
+                "version": "1.0.0",
+                "saved_at": now_iso(),
+                "csv_row": record.to_csv_row(),
+                "auto_plate": record.auto_plate,
+                "final_plate": record.final_plate,
+                "corrected": record.corrected,
+                "changed_chars": record.changed_chars,
+                "correction_note": record.correction_note,
+                "review_state": record.review_state,
+                "review_label": record.review_label,
+                "review_time": record.review_time,
+                "recognized_at": record.recognized_at,
+                "enhancement_mode": record.enhancement_mode,
+                "saved_paths": record.saved_paths,
+                "batch_id": record.batch_id,
+            }
+            target.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+            return True
+        except Exception as exc:  # noqa: BLE001 - 落盘失败不应崩溃
+            traceback.print_exc()
+            self._last_save_error = f"写入修正记录失败：{type(exc).__name__}: {exc}"
+            return False
+
+    def save_current_result(self) -> bool:
+        """保存当前结果：已有落盘目录则更新修正记录；否则后台重新识别并落盘 6 张图 + record.json。"""
+        if self._busy:
+            return False
+        if self._model_state != "ready":
+            self._set_status(
+                "模型尚未就绪，无法保存结果；请稍候。" if self._model_state == "loading" else "模型加载失败，无法保存结果。",
+                level="warning",
+            )
+            return False
+        record = self._current_record
+        if record is None:
+            self._set_status("当前没有可保存的识别结果。", level="warning")
+            return False
+        if record.raw_status == "failed" and not record.is_reviewed:
+            self._set_status("识别失败的结果没有可保存的可视化文件。", level="warning")
+            return False
+
+        existing_dir = self._saved_dir_for(record)
+        if existing_dir is not None:
+            ok = self._write_record_sidecar(record, existing_dir)
+            self._refresh_history()
+            if ok:
+                self._set_status(f"结果已保存：{existing_dir}（已更新 record.json 修正记录）", level="success")
+            else:
+                self._set_status(
+                    f"结果目录已存在，但修正记录写入失败：{existing_dir}（{self._last_save_error}）", level="warning"
+                )
+            return ok
+
+        path = record.image_path
+        if not path or not Path(path).is_file():
+            self._set_status("原图文件不存在，无法保存结果。", level="error")
+            return False
+        if self._save_worker is not None and self._save_worker.isRunning():
+            return False
+
+        self._save_serial += 1
+        save_dir = PREDICTIONS_DIR / f"single_{timestamp_tag()}_{self._save_serial:02d}_{self._safe_name(record.filename)}"
+        self._busy = True
+        self._busy_kind = "save"
+        self._save_target_record = record
+        self._save_dir_current = str(save_dir)
+        self._last_save_error = ""
+        self.progress_bar.setRange(0, 0)  # 保存落盘期间显示忙碌指示
+        self._set_status(f"正在保存结果并落盘：{Path(path).name} …", level="accent")
+        self._sync_controls()
+
+        worker = SaveWorker(
+            path,
+            enhance=bool(record.enhance_enabled),
+            region_hint=record.region_hint,
+            save_dir=str(save_dir),
+            save_prediction=True,
+            request_id=record.index,
+            parent=self,
+        )
+        worker.saved.connect(self._on_save_saved)
+        worker.failed.connect(self._on_save_failed)
+        worker.finished.connect(lambda w=worker: self._on_save_thread_finished(w))
+        self._save_worker = worker
+        worker.start()
+        return True
+
+    def _on_save_saved(self, result: object) -> None:
+        if self._closing or not isinstance(result, dict):
+            return
+        if not self._busy or self._busy_kind != "save":
+            return
+        target = self._save_target_record
+        save_dir = str(result.get("save_dir") or self._save_dir_current or "")
+        paths = {str(k): str(v) for k, v in (result.get("saved_paths") or {}).items() if v}
+        self._busy = False
+        self._busy_kind = ""
+        self._save_target_record = None
+        self.progress_bar.setRange(0, 100)
+        self.progress_bar.setValue(100)
+        self.progress_bar.setFormat("%v%")
+
+        if target is not None:
+            if paths:
+                target.saved_paths = paths
+                if isinstance(target.result, dict):
+                    target.result["saved_paths"] = paths
+                elif result:
+                    target.result = result
+                if result.get("image_path"):
+                    target.image_path = str(result["image_path"])
+            eff_dir = self._saved_dir_for(target) or save_dir
+            ok = self._write_record_sidecar(target, eff_dir) if eff_dir else False
+            if not ok:
+                self._last_save_error = self._last_save_error or "写入 record.json 失败"
+            self._refresh_history()
+            self._refresh_footer()
+            if paths:
+                # saved_paths 含 metadata（result_meta.json），文案只统计图像文件数
+                image_count = len([k for k in paths if k != "metadata"])
+                if ok:
+                    self._set_status(
+                        f"结果已保存：{eff_dir}（{image_count} 个图像文件 + record.json）", level="success"
+                    )
+                else:
+                    self._set_status(
+                        f"结果已保存：{eff_dir}（{image_count} 个图像文件；record.json 写入失败）", level="warning"
+                    )
+            else:
+                self._set_status(
+                    f"保存完成，但 pipeline 未返回 saved_paths（目录：{save_dir}）；请检查保存配置。", level="warning"
+                )
+        else:
+            self._set_status("保存完成，但当前记录已变化，未关联到历史记录。", level="warning")
+        self._sync_controls()
+
+    def _on_save_failed(self, message: str) -> None:
+        if self._closing:
+            return
+        if not self._busy or self._busy_kind != "save":
+            return
+        self._busy = False
+        self._busy_kind = ""
+        self._save_target_record = None
+        self.progress_bar.setRange(0, 100)
+        self.progress_bar.setValue(0)
+        self.progress_bar.setFormat("%v%")
+        self._last_save_error = str(message)
+        self._set_status(f"保存失败：{message}", level="error")
+        self._sync_controls()
+
+    def _on_save_thread_finished(self, worker: SaveWorker) -> None:
+        if self._save_worker is worker:
+            self._save_worker = None
+        if self._busy and self._busy_kind == "save":
+            self._busy = False
+            self._busy_kind = ""
+            self._save_target_record = None
+            self.progress_bar.setRange(0, 100)
+            self.progress_bar.setValue(0)
+            self.progress_bar.setFormat("%v%")
+            self._set_status("保存线程已结束，但未收到结果（可能已中断）。", level="warning")
+            self._sync_controls()
+
+    # =====================================================================
+    # 导出 CSV / 清空
+    # =====================================================================
+    def _ask_export_path(self) -> str | None:
+        default = DEFAULT_CSV_PATH
+        try:
+            default.parent.mkdir(parents=True, exist_ok=True)
+        except Exception:
+            pass
+        path, _ = QFileDialog.getSaveFileName(self, "导出识别记录", str(default), "CSV 文件 (*.csv)")
+        return path or None
+
+    def export_records_csv(self, path: str | Path | None = None) -> str | None:
+        """导出历史记录为 CSV；``path`` 为空时弹出保存对话框（默认 results/gui_records.csv）。"""
+        if not self._records:
+            self._set_status("暂无可导出的识别记录。", level="warning")
+            return None
+        target: str | Path | None = path
+        if target is None:
+            target = self._ask_export_path()
+            if not target:
+                return None
+        try:
+            written = write_records_csv(target, list(self._records))
+            written = Path(written)
+            self._last_export_path = str(written)
+            self._set_status(f"已导出 {len(self._records)} 条记录 → {written}", level="success")
+            return str(written)
+        except Exception as exc:  # noqa: BLE001 - 导出失败提示而非崩溃
+            traceback.print_exc()
+            self._set_status(f"导出失败：{type(exc).__name__}: {exc}", level="error")
+            return None
+
+    def clear_history(self) -> None:
+        """清空历史记录、当前结果、图片队列与进度（不影响磁盘文件）。"""
+        if self._busy:
+            self._set_status("正在处理中，请稍候再清空。", level="warning")
+            return
+        self._records.clear()
+        self._next_index = 1
+        self._selected_record_index = None
+        self._current_record = None
+        self._tried_correction = False
+        self._batch_summary = None
+        self._batch_save_dir = ""
+        self._batch_id = ""
+        self._image_paths = []
+        self._queue_index = -1
+        self._display_path = ""
+        self._current_canvas_image = QImage()
+        self.canvas.clear_image()
+        self.canvas.set_placeholder(ImageCanvas.PLACEHOLDER_TITLE, ImageCanvas.PLACEHOLDER_HINT)
+        self.image_info_label.setText("未选择图片")
+        self.image_info_label.setToolTip("")
+        self.zoom_label.setText("—")
+        self._reset_result_widgets()
+        self.progress_bar.setRange(0, 100)
+        self.progress_bar.setValue(0)
+        self.progress_bar.setFormat("%v%")
+        self._refresh_history()
+        self._refresh_footer()
+        self._set_status("已清空识别记录、当前结果与图片队列。", level="info")
+        self._sync_controls()
+
+    # =====================================================================
+    # 关闭窗口：请求中断并等待后台线程退出
+    # =====================================================================
+    def closeEvent(self, event) -> None:  # noqa: N802
+        self._closing = True
+        threads: list[Any] = []
+        for worker in (self._warmup_worker, self._worker, self._batch_worker, self._save_worker):
+            if worker is not None:
+                try:
+                    worker.requestInterruption()
+                except Exception:
+                    pass
+                threads.append(worker)
+        for worker in threads:
+            try:
+                if worker.isRunning():
+                    worker.wait(6000)
+            except Exception:
+                pass
+        for worker in threads:
+            try:
+                if worker.isRunning():
+                    worker.terminate()
+                    worker.wait(800)
+            except Exception:
+                pass
+        self._warmup_worker = None
+        self._worker = None
+        self._batch_worker = None
+        self._save_worker = None
+        super().closeEvent(event)
+
+
+# ===========================================================================
+# 入口
+# ===========================================================================
+def _resolve_preload(raw_paths: Iterable[str]) -> list[str]:
+    """把命令行 ``--image`` 路径解析为绝对路径（相对路径依次尝试 cwd 与项目根）。"""
+    resolved: list[str] = []
+    for raw in raw_paths or []:
+        if not raw:
+            continue
+        try:
+            path = Path(str(raw)).expanduser()
+        except Exception:
+            continue
+        candidates = [path] if path.is_absolute() else [Path.cwd() / path, _ROOT / path]
+        found = next((c for c in candidates if c.is_file()), None)
+        if found is not None:
+            full = str(found.resolve())
+            if full not in resolved:
+                resolved.append(full)
+        else:
+            print(f"[warn] 未找到预载图片（已忽略）：{raw}", file=sys.stderr)
+    return resolved
+
+
+def main(argv: Sequence[str] | None = None, *, images: Sequence[str] | None = None) -> int:
+    """桌面端入口：解析参数 → 创建 QApplication → 应用主题 → 显示主窗口。"""
+    parser = argparse.ArgumentParser(
+        prog="run.py",
+        description="智能车牌识别系统（PySide6 桌面端）：YOLOv11-Pose 检测 + 透视矫正 + 质量感知增强 + LPRNet 识别",
+    )
+    parser.add_argument(
+        "--image",
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="启动时预载的车辆图片路径，可重复指定（如 --image a.jpg --image b.jpg）",
+    )
+    args, unknown = parser.parse_known_args(list(argv) if argv is not None else None)
+
+    preload_raw: list[str] = []
+    if images:
+        preload_raw.extend(str(p) for p in images)
+    preload_raw.extend(str(p) for p in (args.image or []))
+    preload = _resolve_preload(preload_raw)
+
+    qt_argv = [sys.argv[0] if sys.argv else "run.py"] + [a for a in unknown if a not in ("--offscreen-smoke",)]
+    app = QApplication.instance()
+    if app is None:
+        app = QApplication(qt_argv)
+    try:
+        app.setApplicationDisplayName(APP_TITLE)
+        app.setApplicationName("SmartPlateRecognition")
+    except Exception:
+        pass
+    apply_theme(app)
+
+    window = MainWindow(preload_images=preload)
+    window.show()
+    return int(app.exec())
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())
