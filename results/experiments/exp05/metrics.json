@@ -1,0 +1,7068 @@
+{
+  "experiment": "exp05",
+  "title": "模糊/远距小牌：C5（Blur 20 / FN 20 分开报告）",
+  "n_gt": 40,
+  "groups": {
+    "Blur": {
+      "n": 20,
+      "n_scope": 20,
+      "recognition": {
+        "n": 20,
+        "whole": {
+          "correct": 12,
+          "n": 20,
+          "acc": 0.6,
+          "ci95": [
+            0.3866,
+            0.7812
+          ]
+        },
+        "char": {
+          "correct": 126,
+          "total": 140,
+          "acc_micro": 0.9,
+          "acc_macro": 0.9,
+          "ed_sum": 14
+        },
+        "per_position": [
+          {
+            "pos": 1,
+            "correct": 20,
+            "total": 20,
+            "acc": 1.0
+          },
+          {
+            "pos": 2,
+            "correct": 20,
+            "total": 20,
+            "acc": 1.0
+          },
+          {
+            "pos": 3,
+            "correct": 18,
+            "total": 20,
+            "acc": 0.9
+          },
+          {
+            "pos": 4,
+            "correct": 19,
+            "total": 20,
+            "acc": 0.95
+          },
+          {
+            "pos": 5,
+            "correct": 17,
+            "total": 20,
+            "acc": 0.85
+          },
+          {
+            "pos": 6,
+            "correct": 18,
+            "total": 20,
+            "acc": 0.9
+          },
+          {
+            "pos": 7,
+            "correct": 16,
+            "total": 20,
+            "acc": 0.8
+          }
+        ],
+        "by_len": {
+          "7": {
+            "n": 20,
+            "whole_correct": 12,
+            "ed_sum": 14,
+            "gt_chars": 140,
+            "whole_acc": 0.6,
+            "char_acc_micro": 0.9,
+            "char_correct": 126
+          }
+        },
+        "status_counts": {
+          "warning": 20
+        },
+        "failed": 0
+      },
+      "status": {
+        "n": 20,
+        "status": {
+          "success": 0,
+          "warning": 20,
+          "failed": 0,
+          "error": 0
+        },
+        "status_all": {
+          "warning": 20
+        }
+      },
+      "timing": {
+        "n": 20,
+        "total_ms": {
+          "n": 20,
+          "mean": 128.22,
+          "median": 127.93,
+          "p95": 134.6,
+          "max": 137.68,
+          "min": 120.44,
+          "std": 4.15
+        },
+        "detection_ms": {
+          "n": 20,
+          "mean": 11.73,
+          "median": 11.36,
+          "p95": 13.96,
+          "max": 19.91,
+          "min": 10.11,
+          "std": 2.04
+        },
+        "perspective_ms": {
+          "n": 20,
+          "mean": 110.08,
+          "median": 109.82,
+          "p95": 114.61,
+          "max": 116.39,
+          "min": 106.03,
+          "std": 2.49
+        },
+        "enhancement_ms": {
+          "n": 20,
+          "mean": 3.71,
+          "median": 2.08,
+          "p95": 7.28,
+          "max": 7.3,
+          "min": 1.67,
+          "std": 2.39
+        },
+        "recognition_ms": {
+          "n": 20,
+          "mean": 2.7,
+          "median": 2.54,
+          "p95": 3.43,
+          "max": 4.6,
+          "min": 2.26,
+          "std": 0.53
+        },
+        "quality_ms": {
+          "n": 20,
+          "mean": 12.93,
+          "median": 12.69,
+          "p95": 14.72,
+          "max": 20.27,
+          "min": 11.1,
+          "std": 2.03
+        },
+        "wall_ms": {
+          "n": 20,
+          "mean": 142.29,
+          "median": 140.48,
+          "p95": 151.15,
+          "max": 152.76,
+          "min": 133.33,
+          "std": 5.05
+        }
+      },
+      "crop_summary": {
+        "input_mode": {
+          "vehicle": 20
+        },
+        "plate_crop": {
+          "false": 20
+        },
+        "source_mode": {
+          "detected": 20
+        },
+        "rect_method": {
+          "keypoints": 20
+        }
+      },
+      "enhancement": {
+        "n": 20,
+        "applied": 20,
+        "applied_rate": 1.0,
+        "methods": {
+          "clahe": 20,
+          "unsharp": 20,
+          "gamma": 7
+        },
+        "fallback": 0,
+        "quality_score": {
+          "n": 20,
+          "before_mean": 0.536,
+          "after_mean": 0.825,
+          "delta_mean": -0.289
+        },
+        "brightness": {
+          "n": 20,
+          "before_mean": 81.293,
+          "after_mean": 114.082,
+          "delta_mean": -32.789
+        },
+        "contrast": {
+          "n": 20,
+          "before_mean": 20.094,
+          "after_mean": 41.125,
+          "delta_mean": -21.031
+        },
+        "sharpness": {
+          "n": 20,
+          "before_mean": 9.504,
+          "after_mean": 255.314,
+          "delta_mean": -245.81
+        },
+        "noise": {
+          "n": 20,
+          "before_mean": 0.365,
+          "after_mean": 2.47,
+          "delta_mean": -2.105
+        },
+        "after_quality_levels": {
+          "blurry": 2,
+          "low_contrast": 9,
+          "normal": 9
+        },
+        "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
+      },
+      "quality": {
+        "n": 20,
+        "quality_levels": {
+          "normal": 4,
+          "blurry": 12,
+          "mixed": 4
+        },
+        "plate_quality_levels": {
+          "blurry": 16,
+          "mixed": 4
+        },
+        "quality_score_mean": 0.765,
+        "brightness_mean": 96.995,
+        "contrast_mean": 53.783,
+        "sharpness_mean": 67.773,
+        "noise_mean": 0.066,
+        "plate_quality_score_mean": 0.536,
+        "plate_brightness_mean": 81.293
+      },
+      "recognition_splits": {
+        "dev": {
+          "n": 14,
+          "whole": {
+            "correct": 8,
+            "n": 14,
+            "acc": 0.5714,
+            "ci95": [
+              0.3259,
+              0.7862
+            ]
+          },
+          "char": {
+            "correct": 86,
+            "total": 98,
+            "acc_micro": 0.8776,
+            "acc_macro": 0.8776,
+            "ed_sum": 12
+          },
+          "per_position": [
+            {
+              "pos": 1,
+              "correct": 14,
+              "total": 14,
+              "acc": 1.0
+            },
+            {
+              "pos": 2,
+              "correct": 14,
+              "total": 14,
+              "acc": 1.0
+            },
+            {
+              "pos": 3,
+              "correct": 13,
+              "total": 14,
+              "acc": 0.9286
+            },
+            {
+              "pos": 4,
+              "correct": 13,
+              "total": 14,
+              "acc": 0.9286
+            },
+            {
+              "pos": 5,
+              "correct": 12,
+              "total": 14,
+              "acc": 0.8571
+            },
+            {
+              "pos": 6,
+              "correct": 12,
+              "total": 14,
+              "acc": 0.8571
+            },
+            {
+              "pos": 7,
+              "correct": 10,
+              "total": 14,
+              "acc": 0.7143
+            }
+          ],
+          "by_len": {
+            "7": {
+              "n": 14,
+              "whole_correct": 8,
+              "ed_sum": 12,
+              "gt_chars": 98,
+              "whole_acc": 0.5714,
+              "char_acc_micro": 0.8776,
+              "char_correct": 86
+            }
+          },
+          "status_counts": {
+            "warning": 14
+          },
+          "failed": 0
+        },
+        "test": {
+          "n": 6,
+          "whole": {
+            "correct": 4,
+            "n": 6,
+            "acc": 0.6667,
+            "ci95": [
+              0.3,
+              0.9032
+            ]
+          },
+          "char": {
+            "correct": 40,
+            "total": 42,
+            "acc_micro": 0.9524,
+            "acc_macro": 0.9524,
+            "ed_sum": 2
+          },
+          "per_position": [
+            {
+              "pos": 1,
+              "correct": 6,
+              "total": 6,
+              "acc": 1.0
+            },
+            {
+              "pos": 2,
+              "correct": 6,
+              "total": 6,
+              "acc": 1.0
+            },
+            {
+              "pos": 3,
+              "correct": 5,
+              "total": 6,
+              "acc": 0.8333
+            },
+            {
+              "pos": 4,
+              "correct": 6,
+              "total": 6,
+              "acc": 1.0
+            },
+            {
+              "pos": 5,
+              "correct": 5,
+              "total": 6,
+              "acc": 0.8333
+            },
+            {
+              "pos": 6,
+              "correct": 6,
+              "total": 6,
+              "acc": 1.0
+            },
+            {
+              "pos": 7,
+              "correct": 6,
+              "total": 6,
+              "acc": 1.0
+            }
+          ],
+          "by_len": {
+            "7": {
+              "n": 6,
+              "whole_correct": 4,
+              "ed_sum": 2,
+              "gt_chars": 42,
+              "whole_acc": 0.6667,
+              "char_acc_micro": 0.9524,
+              "char_correct": 40
+            }
+          },
+          "status_counts": {
+            "warning": 6
+          },
+          "failed": 0
+        },
+        "main": {
+          "n": 20,
+          "whole": {
+            "correct": 12,
+            "n": 20,
+            "acc": 0.6,
+            "ci95": [
+              0.3866,
+              0.7812
+            ]
+          },
+          "char": {
+            "correct": 126,
+            "total": 140,
+            "acc_micro": 0.9,
+            "acc_macro": 0.9,
+            "ed_sum": 14
+          },
+          "per_position": [
+            {
+              "pos": 1,
+              "correct": 20,
+              "total": 20,
+              "acc": 1.0
+            },
+            {
+              "pos": 2,
+              "correct": 20,
+              "total": 20,
+              "acc": 1.0
+            },
+            {
+              "pos": 3,
+              "correct": 18,
+              "total": 20,
+              "acc": 0.9
+            },
+            {
+              "pos": 4,
+              "correct": 19,
+              "total": 20,
+              "acc": 0.95
+            },
+            {
+              "pos": 5,
+              "correct": 17,
+              "total": 20,
+              "acc": 0.85
+            },
+            {
+              "pos": 6,
+              "correct": 18,
+              "total": 20,
+              "acc": 0.9
+            },
+            {
+              "pos": 7,
+              "correct": 16,
+              "total": 20,
+              "acc": 0.8
+            }
+          ],
+          "by_len": {
+            "7": {
+              "n": 20,
+              "whole_correct": 12,
+              "ed_sum": 14,
+              "gt_chars": 140,
+              "whole_acc": 0.6,
+              "char_acc_micro": 0.9,
+              "char_correct": 126
+            }
+          },
+          "status_counts": {
+            "warning": 20
+          },
+          "failed": 0
+        },
+        "blind": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        }
+      },
+      "status_splits": {
+        "dev": {
+          "n": 14,
+          "status": {
+            "success": 0,
+            "warning": 14,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 14
+          }
+        },
+        "test": {
+          "n": 6,
+          "status": {
+            "success": 0,
+            "warning": 6,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 6
+          }
+        },
+        "main": {
+          "n": 20,
+          "status": {
+            "success": 0,
+            "warning": 20,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 20
+          }
+        },
+        "blind": {
+          "n": 0,
+          "status": {
+            "success": 0,
+            "warning": 0,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {}
+        }
+      },
+      "detection": {
+        "n": 20,
+        "primary": {
+          "conf": 0.25,
+          "iou": 0.5,
+          "top1": {
+            "n": 20,
+            "tp": 19,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.95,
+            "recall": 0.95,
+            "f1": 0.95,
+            "precision_ci95": [
+              0.7639,
+              0.9911
+            ],
+            "recall_ci95": [
+              0.7639,
+              0.9911
+            ]
+          },
+          "all": {
+            "n": 20,
+            "tp": 19,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.95,
+            "recall": 0.95,
+            "f1": 0.95,
+            "precision_ci95": [
+              0.7639,
+              0.9911
+            ],
+            "recall_ci95": [
+              0.7639,
+              0.9911
+            ]
+          }
+        },
+        "matrix": {
+          "top1": {
+            "0.10": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.7639,
+                  0.9911
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 17,
+                "fp": 3,
+                "fn": 3,
+                "precision": 0.85,
+                "recall": 0.85,
+                "f1": 0.85,
+                "precision_ci95": [
+                  0.6396,
+                  0.9476
+                ],
+                "recall_ci95": [
+                  0.6396,
+                  0.9476
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.7639,
+                  0.9911
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 17,
+                "fp": 3,
+                "fn": 3,
+                "precision": 0.85,
+                "recall": 0.85,
+                "f1": 0.85,
+                "precision_ci95": [
+                  0.6396,
+                  0.9476
+                ],
+                "recall_ci95": [
+                  0.6396,
+                  0.9476
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.7639,
+                  0.9911
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 17,
+                "fp": 3,
+                "fn": 3,
+                "precision": 0.85,
+                "recall": 0.85,
+                "f1": 0.85,
+                "precision_ci95": [
+                  0.6396,
+                  0.9476
+                ],
+                "recall_ci95": [
+                  0.6396,
+                  0.9476
+                ]
+              }
+            }
+          },
+          "all": {
+            "0.10": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.7639,
+                  0.9911
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 17,
+                "fp": 3,
+                "fn": 3,
+                "precision": 0.85,
+                "recall": 0.85,
+                "f1": 0.85,
+                "precision_ci95": [
+                  0.6396,
+                  0.9476
+                ],
+                "recall_ci95": [
+                  0.6396,
+                  0.9476
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.7639,
+                  0.9911
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 17,
+                "fp": 3,
+                "fn": 3,
+                "precision": 0.85,
+                "recall": 0.85,
+                "f1": 0.85,
+                "precision_ci95": [
+                  0.6396,
+                  0.9476
+                ],
+                "recall_ci95": [
+                  0.6396,
+                  0.9476
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.7639,
+                  0.9911
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 17,
+                "fp": 3,
+                "fn": 3,
+                "precision": 0.85,
+                "recall": 0.85,
+                "f1": 0.85,
+                "precision_ci95": [
+                  0.6396,
+                  0.9476
+                ],
+                "recall_ci95": [
+                  0.6396,
+                  0.9476
+                ]
+              }
+            }
+          }
+        },
+        "note": "GT=bbox(has_bbox=1&bbox_space=image)；IoU≥0.5 贪心匹配，单 GT/图；failed 计 FN；候选来自 PlateDetector(conf=0.10) 一次推理，阈值/IoU 离线枚举。"
+      },
+      "samples": [
+        {
+          "id": "v181",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "test",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AD3421",
+          "pred_norm": "皖AD3421",
+          "gt_norm": "皖AJ3421",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.8822,
+          "trust_score": 0.8956,
+          "det_count": 1,
+          "detection_confidence": 0.8735,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 0,
+          "edit": 1,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：对比度偏低（灰度标准差 31.6 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 4.1 < 100）"
+          ]
+        },
+        {
+          "id": "v182",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖A32M99",
+          "pred_norm": "皖A32M99",
+          "gt_norm": "皖A32M99",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9996,
+          "trust_score": 0.9602,
+          "det_count": 1,
+          "detection_confidence": 0.8978,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "blurry",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：图像偏模糊（Laplacian 方差 57.9 < 100）",
+            "矫正车牌画质：对比度偏低（灰度标准差 26.1 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 4.5 < 100）"
+          ]
+        },
+        {
+          "id": "v183",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖A82250",
+          "pred_norm": "皖A82250",
+          "gt_norm": "皖A82250",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9985,
+          "trust_score": 0.9716,
+          "det_count": 1,
+          "detection_confidence": 0.8963,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：对比度偏低（灰度标准差 15.2 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 6.2 < 100）"
+          ]
+        },
+        {
+          "id": "v184",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AA9Y381L",
+          "pred_norm": "皖AA9Y381L",
+          "gt_norm": "皖AY8L29",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": false,
+          "plate_type": "未知",
+          "status": "warning",
+          "confidence": 0.7474,
+          "trust_score": 0.6834,
+          "det_count": 1,
+          "detection_confidence": 0.7364,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "blurry",
+          "plate_quality_level": "blurry",
+          "whole_match": 0,
+          "edit": 6,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：图像偏模糊（Laplacian 方差 74.5 < 100）",
+            "矫正车牌画质：对比度偏低（灰度标准差 25.3 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 22.2 < 100）",
+            "车牌格式校验未通过：长度 9 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
+            "可信度评分 0.68 低于成功阈值 0.80，建议人工复核"
+          ]
+        },
+        {
+          "id": "v185",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖A32S30",
+          "pred_norm": "皖A32S30",
+          "gt_norm": "皖A32S30",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9694,
+          "trust_score": 0.9529,
+          "det_count": 1,
+          "detection_confidence": 0.9281,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "blurry",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：图像偏模糊（Laplacian 方差 46.7 < 100）",
+            "矫正车牌画质：对比度偏低（灰度标准差 34.2 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 8.2 < 100）"
+          ]
+        },
+        {
+          "id": "v186",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖ACZ996",
+          "pred_norm": "皖ACZ996",
+          "gt_norm": "皖ACZ996",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "绿牌",
+          "status": "warning",
+          "confidence": 0.9993,
+          "trust_score": 0.9649,
+          "det_count": 1,
+          "detection_confidence": 0.8718,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "mixed",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：对比度偏低（灰度标准差 12.8 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 8.6 < 100）"
+          ]
+        },
+        {
+          "id": "v187",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "浙A7581V",
+          "pred_norm": "浙A7581V",
+          "gt_norm": "浙A7581V",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9998,
+          "trust_score": 0.9679,
+          "det_count": 1,
+          "detection_confidence": 0.8952,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "blurry",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：图像偏模糊（Laplacian 方差 79.9 < 100）",
+            "矫正车牌画质：对比度偏低（灰度标准差 21.1 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 9.1 < 100）"
+          ]
+        },
+        {
+          "id": "v188",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AB373U",
+          "pred_norm": "皖AB373U",
+          "gt_norm": "皖AB373L",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9988,
+          "trust_score": 0.973,
+          "det_count": 1,
+          "detection_confidence": 0.9048,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "gamma",
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 0,
+          "edit": 1,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：图像偏暗（平均亮度 48.5 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 14.3 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 7.0 < 100）"
+          ]
+        },
+        {
+          "id": "v189",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "test",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖ARN258",
+          "pred_norm": "皖ARN258",
+          "gt_norm": "皖ARN258",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9999,
+          "trust_score": 0.9412,
+          "det_count": 1,
+          "detection_confidence": 0.9081,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "gamma",
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "mixed",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：图像偏暗（平均亮度 38.9 < 70）",
+            "原车图画质：对比度偏低（灰度标准差 35.4 < 40）",
+            "原车图画质：图像偏模糊（Laplacian 方差 38.6 < 100）",
+            "矫正车牌画质：图像偏暗（平均亮度 65.8 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 25.5 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 10.0 < 100）"
+          ]
+        },
+        {
+          "id": "v190",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AL517E",
+          "pred_norm": "皖AL517E",
+          "gt_norm": "皖AL517E",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9998,
+          "trust_score": 0.96,
+          "det_count": 1,
+          "detection_confidence": 0.9002,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "blurry",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：图像偏模糊（Laplacian 方差 31.9 < 100）",
+            "矫正车牌画质：对比度偏低（灰度标准差 22.7 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 7.2 < 100）"
+          ]
+        },
+        {
+          "id": "v191",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖ARA752",
+          "pred_norm": "皖ARA752",
+          "gt_norm": "皖ARA752",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9666,
+          "trust_score": 0.9411,
+          "det_count": 1,
+          "detection_confidence": 0.8853,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "blurry",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：图像偏模糊（Laplacian 方差 36.4 < 100）",
+            "矫正车牌画质：对比度偏低（灰度标准差 20.7 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 13.2 < 100）"
+          ]
+        },
+        {
+          "id": "v192",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "test",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AZ4299",
+          "pred_norm": "皖AZ4299",
+          "gt_norm": "皖AZ4299",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "黑牌",
+          "status": "warning",
+          "confidence": 0.9912,
+          "trust_score": 0.9014,
+          "det_count": 1,
+          "detection_confidence": 0.8366,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "gamma",
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "mixed",
+          "plate_quality_level": "mixed",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：图像偏暗（平均亮度 15.7 < 70）",
+            "原车图画质：对比度偏低（灰度标准差 13.3 < 40）",
+            "原车图画质：图像偏模糊（Laplacian 方差 8.9 < 100）",
+            "矫正车牌画质：图像偏暗（平均亮度 12.3 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 6.9 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 3.8 < 100）"
+          ]
+        },
+        {
+          "id": "v193",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖ANA66",
+          "pred_norm": "皖ANA66",
+          "gt_norm": "皖A4N466",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": false,
+          "plate_type": "未知",
+          "status": "warning",
+          "confidence": 0.9854,
+          "trust_score": 0.8409,
+          "det_count": 1,
+          "detection_confidence": 0.8918,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "blurry",
+          "plate_quality_level": "blurry",
+          "whole_match": 0,
+          "edit": 2,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：图像偏模糊（Laplacian 方差 19.6 < 100）",
+            "矫正车牌画质：对比度偏低（灰度标准差 16.1 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 7.8 < 100）",
+            "车牌格式校验未通过：长度 6 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）"
+          ]
+        },
+        {
+          "id": "v194",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "test",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AL5480",
+          "pred_norm": "皖AL5480",
+          "gt_norm": "皖AL5A80",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9548,
+          "trust_score": 0.9332,
+          "det_count": 1,
+          "detection_confidence": 0.8814,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "gamma",
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "blurry",
+          "plate_quality_level": "blurry",
+          "whole_match": 0,
+          "edit": 1,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：图像偏模糊（Laplacian 方差 46.3 < 100）",
+            "矫正车牌画质：图像偏暗（平均亮度 62.1 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 21.8 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 14.2 < 100）"
+          ]
+        },
+        {
+          "id": "v195",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖ALY968",
+          "pred_norm": "皖ALY968",
+          "gt_norm": "皖ALY966",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.8299,
+          "trust_score": 0.8532,
+          "det_count": 1,
+          "detection_confidence": 0.854,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "blurry",
+          "plate_quality_level": "blurry",
+          "whole_match": 0,
+          "edit": 1,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：图像偏模糊（Laplacian 方差 39.8 < 100）",
+            "矫正车牌画质：对比度偏低（灰度标准差 16.5 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 8.8 < 100）"
+          ]
+        },
+        {
+          "id": "v196",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖ATY736",
+          "pred_norm": "皖ATY736",
+          "gt_norm": "皖ATY756",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.8161,
+          "trust_score": 0.8443,
+          "det_count": 1,
+          "detection_confidence": 0.8593,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "gamma",
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "blurry",
+          "plate_quality_level": "blurry",
+          "whole_match": 0,
+          "edit": 1,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：图像偏模糊（Laplacian 方差 41.1 < 100）",
+            "矫正车牌画质：图像偏暗（平均亮度 49.6 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 13.5 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 11.6 < 100）"
+          ]
+        },
+        {
+          "id": "v197",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AH5G88",
+          "pred_norm": "皖AH5G88",
+          "gt_norm": "皖AH5G88",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9529,
+          "trust_score": 0.9239,
+          "det_count": 1,
+          "detection_confidence": 0.8663,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "blurry",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：图像偏模糊（Laplacian 方差 19.9 < 100）",
+            "矫正车牌画质：对比度偏低（灰度标准差 26.8 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 12.1 < 100）"
+          ]
+        },
+        {
+          "id": "v198",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "test",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖NMX103",
+          "pred_norm": "皖NMX103",
+          "gt_norm": "皖NMX103",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "黑牌",
+          "status": "warning",
+          "confidence": 0.9823,
+          "trust_score": 0.8922,
+          "det_count": 1,
+          "detection_confidence": 0.811,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "gamma",
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "mixed",
+          "plate_quality_level": "mixed",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：图像偏暗（平均亮度 15.4 < 70）",
+            "原车图画质：对比度偏低（灰度标准差 11.2 < 40）",
+            "原车图画质：图像偏模糊（Laplacian 方差 14.7 < 100）",
+            "矫正车牌画质：图像偏暗（平均亮度 20.3 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 7.1 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 9.1 < 100）"
+          ]
+        },
+        {
+          "id": "v199",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "test",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AH226M",
+          "pred_norm": "皖AH226M",
+          "gt_norm": "皖AH226M",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.993,
+          "trust_score": 0.9336,
+          "det_count": 1,
+          "detection_confidence": 0.8198,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "blurry",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：对比度偏低（灰度标准差 39.7 < 40）",
+            "原车图画质：图像偏模糊（Laplacian 方差 18.8 < 100）",
+            "矫正车牌画质：对比度偏低（灰度标准差 35.8 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 15.9 < 100）"
+          ]
+        },
+        {
+          "id": "v200",
+          "cat_code": "C5",
+          "sub_name": "CCPD-Blur 模糊",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AK8551",
+          "pred_norm": "皖AK8551",
+          "gt_norm": "皖AK855L",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "黑牌",
+          "status": "warning",
+          "confidence": 0.8793,
+          "trust_score": 0.7957,
+          "det_count": 1,
+          "detection_confidence": 0.6485,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "gamma",
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "mixed",
+          "plate_quality_level": "mixed",
+          "whole_match": 0,
+          "edit": 1,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "原车图画质：图像偏暗（平均亮度 12.2 < 70）",
+            "原车图画质：对比度偏低（灰度标准差 12.9 < 40）",
+            "原车图画质：图像偏模糊（Laplacian 方差 8.7 < 100）",
+            "矫正车牌画质：图像偏暗（平均亮度 12.5 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 7.8 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 6.5 < 100）",
+            "可信度评分 0.80 低于成功阈值 0.80，建议人工复核"
+          ]
+        }
+      ]
+    },
+    "FN": {
+      "n": 20,
+      "n_scope": 20,
+      "recognition": {
+        "n": 20,
+        "whole": {
+          "correct": 19,
+          "n": 20,
+          "acc": 0.95,
+          "ci95": [
+            0.7639,
+            0.9911
+          ]
+        },
+        "char": {
+          "correct": 139,
+          "total": 140,
+          "acc_micro": 0.9929,
+          "acc_macro": 0.9929,
+          "ed_sum": 1
+        },
+        "per_position": [
+          {
+            "pos": 1,
+            "correct": 20,
+            "total": 20,
+            "acc": 1.0
+          },
+          {
+            "pos": 2,
+            "correct": 20,
+            "total": 20,
+            "acc": 1.0
+          },
+          {
+            "pos": 3,
+            "correct": 20,
+            "total": 20,
+            "acc": 1.0
+          },
+          {
+            "pos": 4,
+            "correct": 20,
+            "total": 20,
+            "acc": 1.0
+          },
+          {
+            "pos": 5,
+            "correct": 19,
+            "total": 20,
+            "acc": 0.95
+          },
+          {
+            "pos": 6,
+            "correct": 20,
+            "total": 20,
+            "acc": 1.0
+          },
+          {
+            "pos": 7,
+            "correct": 20,
+            "total": 20,
+            "acc": 1.0
+          }
+        ],
+        "by_len": {
+          "7": {
+            "n": 20,
+            "whole_correct": 19,
+            "ed_sum": 1,
+            "gt_chars": 140,
+            "whole_acc": 0.95,
+            "char_acc_micro": 0.9929,
+            "char_correct": 139
+          }
+        },
+        "status_counts": {
+          "warning": 20
+        },
+        "failed": 0
+      },
+      "status": {
+        "n": 20,
+        "status": {
+          "success": 0,
+          "warning": 20,
+          "failed": 0,
+          "error": 0
+        },
+        "status_all": {
+          "warning": 20
+        }
+      },
+      "timing": {
+        "n": 20,
+        "total_ms": {
+          "n": 20,
+          "mean": 124.37,
+          "median": 123.46,
+          "p95": 131.32,
+          "max": 131.87,
+          "min": 120.39,
+          "std": 3.17
+        },
+        "detection_ms": {
+          "n": 20,
+          "mean": 11.07,
+          "median": 10.97,
+          "p95": 12.88,
+          "max": 12.99,
+          "min": 10.27,
+          "std": 0.71
+        },
+        "perspective_ms": {
+          "n": 20,
+          "mean": 108.34,
+          "median": 108.32,
+          "p95": 111.95,
+          "max": 113.51,
+          "min": 105.53,
+          "std": 1.82
+        },
+        "enhancement_ms": {
+          "n": 20,
+          "mean": 2.41,
+          "median": 1.72,
+          "p95": 6.37,
+          "max": 6.37,
+          "min": 0.89,
+          "std": 1.99
+        },
+        "recognition_ms": {
+          "n": 20,
+          "mean": 2.54,
+          "median": 2.49,
+          "p95": 2.93,
+          "max": 3.55,
+          "min": 2.21,
+          "std": 0.31
+        },
+        "quality_ms": {
+          "n": 20,
+          "mean": 13.52,
+          "median": 13.17,
+          "p95": 15.72,
+          "max": 16.05,
+          "min": 11.41,
+          "std": 1.45
+        },
+        "wall_ms": {
+          "n": 20,
+          "mean": 138.98,
+          "median": 138.2,
+          "p95": 147.82,
+          "max": 148.23,
+          "min": 132.9,
+          "std": 4.26
+        }
+      },
+      "crop_summary": {
+        "input_mode": {
+          "vehicle": 20
+        },
+        "plate_crop": {
+          "false": 20
+        },
+        "source_mode": {
+          "detected": 20
+        },
+        "rect_method": {
+          "keypoints": 20
+        }
+      },
+      "enhancement": {
+        "n": 20,
+        "applied": 20,
+        "applied_rate": 1.0,
+        "methods": {
+          "clahe": 13,
+          "unsharp": 20,
+          "gamma": 4
+        },
+        "fallback": 0,
+        "quality_score": {
+          "n": 20,
+          "before_mean": 0.668,
+          "after_mean": 0.848,
+          "delta_mean": -0.18
+        },
+        "brightness": {
+          "n": 20,
+          "before_mean": 97.067,
+          "after_mean": 114.269,
+          "delta_mean": -17.202
+        },
+        "contrast": {
+          "n": 20,
+          "before_mean": 36.573,
+          "after_mean": 55.116,
+          "delta_mean": -18.543
+        },
+        "sharpness": {
+          "n": 20,
+          "before_mean": 20.629,
+          "after_mean": 135.403,
+          "delta_mean": -114.774
+        },
+        "noise": {
+          "n": 20,
+          "before_mean": 0.696,
+          "after_mean": 1.906,
+          "delta_mean": -1.21
+        },
+        "after_quality_levels": {
+          "normal": 11,
+          "blurry": 9
+        },
+        "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
+      },
+      "quality": {
+        "n": 20,
+        "quality_levels": {
+          "normal": 20
+        },
+        "plate_quality_levels": {
+          "blurry": 20
+        },
+        "quality_score_mean": 0.944,
+        "brightness_mean": 125.551,
+        "contrast_mean": 62.355,
+        "sharpness_mean": 452.852,
+        "noise_mean": 0.63,
+        "plate_quality_score_mean": 0.668,
+        "plate_brightness_mean": 97.067
+      },
+      "recognition_splits": {
+        "dev": {
+          "n": 14,
+          "whole": {
+            "correct": 13,
+            "n": 14,
+            "acc": 0.9286,
+            "ci95": [
+              0.6853,
+              0.9873
+            ]
+          },
+          "char": {
+            "correct": 97,
+            "total": 98,
+            "acc_micro": 0.9898,
+            "acc_macro": 0.9898,
+            "ed_sum": 1
+          },
+          "per_position": [
+            {
+              "pos": 1,
+              "correct": 14,
+              "total": 14,
+              "acc": 1.0
+            },
+            {
+              "pos": 2,
+              "correct": 14,
+              "total": 14,
+              "acc": 1.0
+            },
+            {
+              "pos": 3,
+              "correct": 14,
+              "total": 14,
+              "acc": 1.0
+            },
+            {
+              "pos": 4,
+              "correct": 14,
+              "total": 14,
+              "acc": 1.0
+            },
+            {
+              "pos": 5,
+              "correct": 13,
+              "total": 14,
+              "acc": 0.9286
+            },
+            {
+              "pos": 6,
+              "correct": 14,
+              "total": 14,
+              "acc": 1.0
+            },
+            {
+              "pos": 7,
+              "correct": 14,
+              "total": 14,
+              "acc": 1.0
+            }
+          ],
+          "by_len": {
+            "7": {
+              "n": 14,
+              "whole_correct": 13,
+              "ed_sum": 1,
+              "gt_chars": 98,
+              "whole_acc": 0.9286,
+              "char_acc_micro": 0.9898,
+              "char_correct": 97
+            }
+          },
+          "status_counts": {
+            "warning": 14
+          },
+          "failed": 0
+        },
+        "test": {
+          "n": 6,
+          "whole": {
+            "correct": 6,
+            "n": 6,
+            "acc": 1.0,
+            "ci95": [
+              0.6097,
+              1.0
+            ]
+          },
+          "char": {
+            "correct": 42,
+            "total": 42,
+            "acc_micro": 1.0,
+            "acc_macro": 1.0,
+            "ed_sum": 0
+          },
+          "per_position": [
+            {
+              "pos": 1,
+              "correct": 6,
+              "total": 6,
+              "acc": 1.0
+            },
+            {
+              "pos": 2,
+              "correct": 6,
+              "total": 6,
+              "acc": 1.0
+            },
+            {
+              "pos": 3,
+              "correct": 6,
+              "total": 6,
+              "acc": 1.0
+            },
+            {
+              "pos": 4,
+              "correct": 6,
+              "total": 6,
+              "acc": 1.0
+            },
+            {
+              "pos": 5,
+              "correct": 6,
+              "total": 6,
+              "acc": 1.0
+            },
+            {
+              "pos": 6,
+              "correct": 6,
+              "total": 6,
+              "acc": 1.0
+            },
+            {
+              "pos": 7,
+              "correct": 6,
+              "total": 6,
+              "acc": 1.0
+            }
+          ],
+          "by_len": {
+            "7": {
+              "n": 6,
+              "whole_correct": 6,
+              "ed_sum": 0,
+              "gt_chars": 42,
+              "whole_acc": 1.0,
+              "char_acc_micro": 1.0,
+              "char_correct": 42
+            }
+          },
+          "status_counts": {
+            "warning": 6
+          },
+          "failed": 0
+        },
+        "main": {
+          "n": 20,
+          "whole": {
+            "correct": 19,
+            "n": 20,
+            "acc": 0.95,
+            "ci95": [
+              0.7639,
+              0.9911
+            ]
+          },
+          "char": {
+            "correct": 139,
+            "total": 140,
+            "acc_micro": 0.9929,
+            "acc_macro": 0.9929,
+            "ed_sum": 1
+          },
+          "per_position": [
+            {
+              "pos": 1,
+              "correct": 20,
+              "total": 20,
+              "acc": 1.0
+            },
+            {
+              "pos": 2,
+              "correct": 20,
+              "total": 20,
+              "acc": 1.0
+            },
+            {
+              "pos": 3,
+              "correct": 20,
+              "total": 20,
+              "acc": 1.0
+            },
+            {
+              "pos": 4,
+              "correct": 20,
+              "total": 20,
+              "acc": 1.0
+            },
+            {
+              "pos": 5,
+              "correct": 19,
+              "total": 20,
+              "acc": 0.95
+            },
+            {
+              "pos": 6,
+              "correct": 20,
+              "total": 20,
+              "acc": 1.0
+            },
+            {
+              "pos": 7,
+              "correct": 20,
+              "total": 20,
+              "acc": 1.0
+            }
+          ],
+          "by_len": {
+            "7": {
+              "n": 20,
+              "whole_correct": 19,
+              "ed_sum": 1,
+              "gt_chars": 140,
+              "whole_acc": 0.95,
+              "char_acc_micro": 0.9929,
+              "char_correct": 139
+            }
+          },
+          "status_counts": {
+            "warning": 20
+          },
+          "failed": 0
+        },
+        "blind": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        }
+      },
+      "status_splits": {
+        "dev": {
+          "n": 14,
+          "status": {
+            "success": 0,
+            "warning": 14,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 14
+          }
+        },
+        "test": {
+          "n": 6,
+          "status": {
+            "success": 0,
+            "warning": 6,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 6
+          }
+        },
+        "main": {
+          "n": 20,
+          "status": {
+            "success": 0,
+            "warning": 20,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 20
+          }
+        },
+        "blind": {
+          "n": 0,
+          "status": {
+            "success": 0,
+            "warning": 0,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {}
+        }
+      },
+      "detection": {
+        "n": 20,
+        "primary": {
+          "conf": 0.25,
+          "iou": 0.5,
+          "top1": {
+            "n": 20,
+            "tp": 20,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "precision_ci95": [
+              0.8389,
+              1.0
+            ],
+            "recall_ci95": [
+              0.8389,
+              1.0
+            ]
+          },
+          "all": {
+            "n": 20,
+            "tp": 20,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "precision_ci95": [
+              0.8389,
+              1.0
+            ],
+            "recall_ci95": [
+              0.8389,
+              1.0
+            ]
+          }
+        },
+        "matrix": {
+          "top1": {
+            "0.10": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              }
+            }
+          },
+          "all": {
+            "0.10": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 1,
+                "fn": 0,
+                "precision": 0.9524,
+                "recall": 1.0,
+                "f1": 0.9756,
+                "precision_ci95": [
+                  0.7733,
+                  0.9915
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 20,
+                "fp": 1,
+                "fn": 0,
+                "precision": 0.9524,
+                "recall": 1.0,
+                "f1": 0.9756,
+                "precision_ci95": [
+                  0.7733,
+                  0.9915
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 20,
+                "fp": 1,
+                "fn": 0,
+                "precision": 0.9524,
+                "recall": 1.0,
+                "f1": 0.9756,
+                "precision_ci95": [
+                  0.7733,
+                  0.9915
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              }
+            }
+          }
+        },
+        "note": "GT=bbox(has_bbox=1&bbox_space=image)；IoU≥0.5 贪心匹配，单 GT/图；failed 计 FN；候选来自 PlateDetector(conf=0.10) 一次推理，阈值/IoU 离线枚举。"
+      },
+      "samples": [
+        {
+          "id": "v201",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "test",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AR5L56",
+          "pred_norm": "皖AR5L56",
+          "gt_norm": "皖AR5L56",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9998,
+          "trust_score": 0.9685,
+          "det_count": 1,
+          "detection_confidence": 0.8663,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：对比度偏低（灰度标准差 39.8 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 22.9 < 100）"
+          ]
+        },
+        {
+          "id": "v202",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "test",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖A926Z8",
+          "pred_norm": "皖A926Z8",
+          "gt_norm": "皖A926Z8",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9836,
+          "trust_score": 0.9536,
+          "det_count": 1,
+          "detection_confidence": 0.8623,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：对比度偏低（灰度标准差 30.7 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 7.1 < 100）"
+          ]
+        },
+        {
+          "id": "v203",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AMM673",
+          "pred_norm": "皖AMM673",
+          "gt_norm": "皖AMM673",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.969,
+          "trust_score": 0.9513,
+          "det_count": 1,
+          "detection_confidence": 0.8727,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：对比度偏低（灰度标准差 29.8 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 9.8 < 100）"
+          ]
+        },
+        {
+          "id": "v204",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AX2Y83",
+          "pred_norm": "皖AX2Y83",
+          "gt_norm": "皖AX2Y83",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 1.0,
+          "trust_score": 0.9755,
+          "det_count": 1,
+          "detection_confidence": 0.895,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：对比度偏低（灰度标准差 32.3 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 11.7 < 100）"
+          ]
+        },
+        {
+          "id": "v205",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "test",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AA8K55",
+          "pred_norm": "皖AA8K55",
+          "gt_norm": "皖AA8K55",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9509,
+          "trust_score": 0.94,
+          "det_count": 1,
+          "detection_confidence": 0.8991,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "gamma",
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：图像偏暗（平均亮度 66.8 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 25.4 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 6.6 < 100）"
+          ]
+        },
+        {
+          "id": "v206",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AF961X",
+          "pred_norm": "皖AF961X",
+          "gt_norm": "皖AF961X",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 1.0,
+          "trust_score": 0.9705,
+          "det_count": 1,
+          "detection_confidence": 0.8689,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 50.7 < 100）"
+          ]
+        },
+        {
+          "id": "v207",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "test",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖A1N273",
+          "pred_norm": "皖A1N273",
+          "gt_norm": "皖A1N273",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9947,
+          "trust_score": 0.963,
+          "det_count": 1,
+          "detection_confidence": 0.8643,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 19.7 < 100）"
+          ]
+        },
+        {
+          "id": "v208",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖ANW377",
+          "pred_norm": "皖ANW377",
+          "gt_norm": "皖ANW377",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9961,
+          "trust_score": 0.9728,
+          "det_count": 1,
+          "detection_confidence": 0.9049,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：对比度偏低（灰度标准差 23.9 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 8.2 < 100）"
+          ]
+        },
+        {
+          "id": "v209",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "test",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖APA909",
+          "pred_norm": "皖APA909",
+          "gt_norm": "皖APA909",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9984,
+          "trust_score": 0.9681,
+          "det_count": 1,
+          "detection_confidence": 0.8674,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：对比度偏低（灰度标准差 38.2 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 8.5 < 100）"
+          ]
+        },
+        {
+          "id": "v210",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖A633Q9",
+          "pred_norm": "皖A633Q9",
+          "gt_norm": "皖A633Q9",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9288,
+          "trust_score": 0.9322,
+          "det_count": 1,
+          "detection_confidence": 0.8914,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：对比度偏低（灰度标准差 38.1 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 31.8 < 100）"
+          ]
+        },
+        {
+          "id": "v211",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AL7B29",
+          "pred_norm": "皖AL7B29",
+          "gt_norm": "皖AL7G29",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9399,
+          "trust_score": 0.9369,
+          "det_count": 1,
+          "detection_confidence": 0.8872,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "gamma",
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 0,
+          "edit": 1,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：图像偏暗（平均亮度 68.9 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 30.5 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 28.3 < 100）"
+          ]
+        },
+        {
+          "id": "v212",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AW756C",
+          "pred_norm": "皖AW756C",
+          "gt_norm": "皖AW756C",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9983,
+          "trust_score": 0.9722,
+          "det_count": 1,
+          "detection_confidence": 0.9016,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 19.7 < 100）"
+          ]
+        },
+        {
+          "id": "v213",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AUZ076",
+          "pred_norm": "皖AUZ076",
+          "gt_norm": "皖AUZ076",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9999,
+          "trust_score": 0.9723,
+          "det_count": 1,
+          "detection_confidence": 0.8825,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "gamma",
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：图像偏暗（平均亮度 65.5 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 32.5 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 8.3 < 100）"
+          ]
+        },
+        {
+          "id": "v214",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AJ893X",
+          "pred_norm": "皖AJ893X",
+          "gt_norm": "皖AJ893X",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9981,
+          "trust_score": 0.9661,
+          "det_count": 1,
+          "detection_confidence": 0.882,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 29.7 < 100）"
+          ]
+        },
+        {
+          "id": "v215",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AY966M",
+          "pred_norm": "皖AY966M",
+          "gt_norm": "皖AY966M",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9853,
+          "trust_score": 0.9702,
+          "det_count": 1,
+          "detection_confidence": 0.9067,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "gamma",
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：图像偏暗（平均亮度 61.5 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 34.1 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 32.7 < 100）"
+          ]
+        },
+        {
+          "id": "v216",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AL530H",
+          "pred_norm": "皖AL530H",
+          "gt_norm": "皖AL530H",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9357,
+          "trust_score": 0.9354,
+          "det_count": 1,
+          "detection_confidence": 0.883,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 37.5 < 100）"
+          ]
+        },
+        {
+          "id": "v217",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AAS987",
+          "pred_norm": "皖AAS987",
+          "gt_norm": "皖AAS987",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9949,
+          "trust_score": 0.9659,
+          "det_count": 1,
+          "detection_confidence": 0.8929,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：对比度偏低（灰度标准差 32.5 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 10.5 < 100）"
+          ]
+        },
+        {
+          "id": "v218",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "test",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AWA506",
+          "pred_norm": "皖AWA506",
+          "gt_norm": "皖AWA506",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "绿牌",
+          "status": "warning",
+          "confidence": 0.9995,
+          "trust_score": 0.9753,
+          "det_count": 1,
+          "detection_confidence": 0.89,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 22.5 < 100）"
+          ]
+        },
+        {
+          "id": "v219",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "皖AG086Y",
+          "pred_norm": "皖AG086Y",
+          "gt_norm": "皖AG086Y",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9999,
+          "trust_score": 0.9724,
+          "det_count": 1,
+          "detection_confidence": 0.8915,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 25.6 < 100）"
+          ]
+        },
+        {
+          "id": "v220",
+          "cat_code": "C5",
+          "sub_name": "CCPD-FN 远距离小牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "vehicle",
+          "plate_crop": false,
+          "source_mode": "detected",
+          "pred_raw": "鲁QBS563",
+          "pred_norm": "鲁QBS563",
+          "gt_norm": "鲁QBS563",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "蓝牌",
+          "status": "warning",
+          "confidence": 0.9994,
+          "trust_score": 0.9754,
+          "det_count": 1,
+          "detection_confidence": 0.9218,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe",
+            "unsharp"
+          ],
+          "quality_level": "normal",
+          "plate_quality_level": "blurry",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "矫正车牌画质：对比度偏低（灰度标准差 34.5 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 20.8 < 100）"
+          ]
+        }
+      ]
+    },
+    "combined": {
+      "n": 40,
+      "n_scope": 40,
+      "recognition": {
+        "n": 40,
+        "whole": {
+          "correct": 31,
+          "n": 40,
+          "acc": 0.775,
+          "ci95": [
+            0.625,
+            0.8768
+          ]
+        },
+        "char": {
+          "correct": 265,
+          "total": 280,
+          "acc_micro": 0.9464,
+          "acc_macro": 0.9464,
+          "ed_sum": 15
+        },
+        "per_position": [
+          {
+            "pos": 1,
+            "correct": 40,
+            "total": 40,
+            "acc": 1.0
+          },
+          {
+            "pos": 2,
+            "correct": 40,
+            "total": 40,
+            "acc": 1.0
+          },
+          {
+            "pos": 3,
+            "correct": 38,
+            "total": 40,
+            "acc": 0.95
+          },
+          {
+            "pos": 4,
+            "correct": 39,
+            "total": 40,
+            "acc": 0.975
+          },
+          {
+            "pos": 5,
+            "correct": 36,
+            "total": 40,
+            "acc": 0.9
+          },
+          {
+            "pos": 6,
+            "correct": 38,
+            "total": 40,
+            "acc": 0.95
+          },
+          {
+            "pos": 7,
+            "correct": 36,
+            "total": 40,
+            "acc": 0.9
+          }
+        ],
+        "by_len": {
+          "7": {
+            "n": 40,
+            "whole_correct": 31,
+            "ed_sum": 15,
+            "gt_chars": 280,
+            "whole_acc": 0.775,
+            "char_acc_micro": 0.9464,
+            "char_correct": 265
+          }
+        },
+        "status_counts": {
+          "warning": 40
+        },
+        "failed": 0
+      },
+      "status": {
+        "n": 40,
+        "status": {
+          "success": 0,
+          "warning": 40,
+          "failed": 0,
+          "error": 0
+        },
+        "status_all": {
+          "warning": 40
+        }
+      },
+      "timing": {
+        "n": 40,
+        "total_ms": {
+          "n": 40,
+          "mean": 126.29,
+          "median": 125.49,
+          "p95": 132.86,
+          "max": 137.68,
+          "min": 120.39,
+          "std": 4.16
+        },
+        "detection_ms": {
+          "n": 40,
+          "mean": 11.4,
+          "median": 11.05,
+          "p95": 13.02,
+          "max": 19.91,
+          "min": 10.11,
+          "std": 1.56
+        },
+        "perspective_ms": {
+          "n": 40,
+          "mean": 109.21,
+          "median": 108.78,
+          "p95": 113.56,
+          "max": 116.39,
+          "min": 105.53,
+          "std": 2.35
+        },
+        "enhancement_ms": {
+          "n": 40,
+          "mean": 3.06,
+          "median": 1.75,
+          "p95": 7.15,
+          "max": 7.3,
+          "min": 0.89,
+          "std": 2.29
+        },
+        "recognition_ms": {
+          "n": 40,
+          "mean": 2.62,
+          "median": 2.51,
+          "p95": 3.38,
+          "max": 4.6,
+          "min": 2.21,
+          "std": 0.44
+        },
+        "quality_ms": {
+          "n": 40,
+          "mean": 13.23,
+          "median": 13.04,
+          "p95": 15.72,
+          "max": 20.27,
+          "min": 11.1,
+          "std": 1.79
+        },
+        "wall_ms": {
+          "n": 40,
+          "mean": 140.63,
+          "median": 139.74,
+          "p95": 150.29,
+          "max": 152.76,
+          "min": 132.9,
+          "std": 4.96
+        }
+      },
+      "crop_summary": {
+        "input_mode": {
+          "vehicle": 40
+        },
+        "plate_crop": {
+          "false": 40
+        },
+        "source_mode": {
+          "detected": 40
+        },
+        "rect_method": {
+          "keypoints": 40
+        }
+      },
+      "enhancement": {
+        "n": 40,
+        "applied": 40,
+        "applied_rate": 1.0,
+        "methods": {
+          "clahe": 33,
+          "unsharp": 40,
+          "gamma": 11
+        },
+        "fallback": 0,
+        "quality_score": {
+          "n": 40,
+          "before_mean": 0.602,
+          "after_mean": 0.837,
+          "delta_mean": -0.235
+        },
+        "brightness": {
+          "n": 40,
+          "before_mean": 89.18,
+          "after_mean": 114.176,
+          "delta_mean": -24.996
+        },
+        "contrast": {
+          "n": 40,
+          "before_mean": 28.333,
+          "after_mean": 48.12,
+          "delta_mean": -19.787
+        },
+        "sharpness": {
+          "n": 40,
+          "before_mean": 15.066,
+          "after_mean": 195.358,
+          "delta_mean": -180.292
+        },
+        "noise": {
+          "n": 40,
+          "before_mean": 0.53,
+          "after_mean": 2.188,
+          "delta_mean": -1.658
+        },
+        "after_quality_levels": {
+          "blurry": 11,
+          "low_contrast": 9,
+          "normal": 20
+        },
+        "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
+      },
+      "quality": {
+        "n": 40,
+        "quality_levels": {
+          "normal": 24,
+          "blurry": 12,
+          "mixed": 4
+        },
+        "plate_quality_levels": {
+          "blurry": 36,
+          "mixed": 4
+        },
+        "quality_score_mean": 0.854,
+        "brightness_mean": 111.273,
+        "contrast_mean": 58.069,
+        "sharpness_mean": 260.313,
+        "noise_mean": 0.348,
+        "plate_quality_score_mean": 0.602,
+        "plate_brightness_mean": 89.18
+      },
+      "recognition_splits": {
+        "dev": {
+          "n": 28,
+          "whole": {
+            "correct": 21,
+            "n": 28,
+            "acc": 0.75,
+            "ci95": [
+              0.5664,
+              0.8732
+            ]
+          },
+          "char": {
+            "correct": 183,
+            "total": 196,
+            "acc_micro": 0.9337,
+            "acc_macro": 0.9337,
+            "ed_sum": 13
+          },
+          "per_position": [
+            {
+              "pos": 1,
+              "correct": 28,
+              "total": 28,
+              "acc": 1.0
+            },
+            {
+              "pos": 2,
+              "correct": 28,
+              "total": 28,
+              "acc": 1.0
+            },
+            {
+              "pos": 3,
+              "correct": 27,
+              "total": 28,
+              "acc": 0.9643
+            },
+            {
+              "pos": 4,
+              "correct": 27,
+              "total": 28,
+              "acc": 0.9643
+            },
+            {
+              "pos": 5,
+              "correct": 25,
+              "total": 28,
+              "acc": 0.8929
+            },
+            {
+              "pos": 6,
+              "correct": 26,
+              "total": 28,
+              "acc": 0.9286
+            },
+            {
+              "pos": 7,
+              "correct": 24,
+              "total": 28,
+              "acc": 0.8571
+            }
+          ],
+          "by_len": {
+            "7": {
+              "n": 28,
+              "whole_correct": 21,
+              "ed_sum": 13,
+              "gt_chars": 196,
+              "whole_acc": 0.75,
+              "char_acc_micro": 0.9337,
+              "char_correct": 183
+            }
+          },
+          "status_counts": {
+            "warning": 28
+          },
+          "failed": 0
+        },
+        "test": {
+          "n": 12,
+          "whole": {
+            "correct": 10,
+            "n": 12,
+            "acc": 0.8333,
+            "ci95": [
+              0.552,
+              0.953
+            ]
+          },
+          "char": {
+            "correct": 82,
+            "total": 84,
+            "acc_micro": 0.9762,
+            "acc_macro": 0.9762,
+            "ed_sum": 2
+          },
+          "per_position": [
+            {
+              "pos": 1,
+              "correct": 12,
+              "total": 12,
+              "acc": 1.0
+            },
+            {
+              "pos": 2,
+              "correct": 12,
+              "total": 12,
+              "acc": 1.0
+            },
+            {
+              "pos": 3,
+              "correct": 11,
+              "total": 12,
+              "acc": 0.9167
+            },
+            {
+              "pos": 4,
+              "correct": 12,
+              "total": 12,
+              "acc": 1.0
+            },
+            {
+              "pos": 5,
+              "correct": 11,
+              "total": 12,
+              "acc": 0.9167
+            },
+            {
+              "pos": 6,
+              "correct": 12,
+              "total": 12,
+              "acc": 1.0
+            },
+            {
+              "pos": 7,
+              "correct": 12,
+              "total": 12,
+              "acc": 1.0
+            }
+          ],
+          "by_len": {
+            "7": {
+              "n": 12,
+              "whole_correct": 10,
+              "ed_sum": 2,
+              "gt_chars": 84,
+              "whole_acc": 0.8333,
+              "char_acc_micro": 0.9762,
+              "char_correct": 82
+            }
+          },
+          "status_counts": {
+            "warning": 12
+          },
+          "failed": 0
+        },
+        "main": {
+          "n": 40,
+          "whole": {
+            "correct": 31,
+            "n": 40,
+            "acc": 0.775,
+            "ci95": [
+              0.625,
+              0.8768
+            ]
+          },
+          "char": {
+            "correct": 265,
+            "total": 280,
+            "acc_micro": 0.9464,
+            "acc_macro": 0.9464,
+            "ed_sum": 15
+          },
+          "per_position": [
+            {
+              "pos": 1,
+              "correct": 40,
+              "total": 40,
+              "acc": 1.0
+            },
+            {
+              "pos": 2,
+              "correct": 40,
+              "total": 40,
+              "acc": 1.0
+            },
+            {
+              "pos": 3,
+              "correct": 38,
+              "total": 40,
+              "acc": 0.95
+            },
+            {
+              "pos": 4,
+              "correct": 39,
+              "total": 40,
+              "acc": 0.975
+            },
+            {
+              "pos": 5,
+              "correct": 36,
+              "total": 40,
+              "acc": 0.9
+            },
+            {
+              "pos": 6,
+              "correct": 38,
+              "total": 40,
+              "acc": 0.95
+            },
+            {
+              "pos": 7,
+              "correct": 36,
+              "total": 40,
+              "acc": 0.9
+            }
+          ],
+          "by_len": {
+            "7": {
+              "n": 40,
+              "whole_correct": 31,
+              "ed_sum": 15,
+              "gt_chars": 280,
+              "whole_acc": 0.775,
+              "char_acc_micro": 0.9464,
+              "char_correct": 265
+            }
+          },
+          "status_counts": {
+            "warning": 40
+          },
+          "failed": 0
+        },
+        "blind": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        }
+      },
+      "status_splits": {
+        "dev": {
+          "n": 28,
+          "status": {
+            "success": 0,
+            "warning": 28,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 28
+          }
+        },
+        "test": {
+          "n": 12,
+          "status": {
+            "success": 0,
+            "warning": 12,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 12
+          }
+        },
+        "main": {
+          "n": 40,
+          "status": {
+            "success": 0,
+            "warning": 40,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 40
+          }
+        },
+        "blind": {
+          "n": 0,
+          "status": {
+            "success": 0,
+            "warning": 0,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {}
+        }
+      }
+    }
+  },
+  "detection": {
+    "Blur": {
+      "n": 20,
+      "primary": {
+        "conf": 0.25,
+        "iou": 0.5,
+        "top1": {
+          "n": 20,
+          "tp": 19,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.95,
+          "recall": 0.95,
+          "f1": 0.95,
+          "precision_ci95": [
+            0.7639,
+            0.9911
+          ],
+          "recall_ci95": [
+            0.7639,
+            0.9911
+          ]
+        },
+        "all": {
+          "n": 20,
+          "tp": 19,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.95,
+          "recall": 0.95,
+          "f1": 0.95,
+          "precision_ci95": [
+            0.7639,
+            0.9911
+          ],
+          "recall_ci95": [
+            0.7639,
+            0.9911
+          ]
+        }
+      },
+      "matrix": {
+        "top1": {
+          "0.10": {
+            "0.3": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 19,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.95,
+              "recall": 0.95,
+              "f1": 0.95,
+              "precision_ci95": [
+                0.7639,
+                0.9911
+              ],
+              "recall_ci95": [
+                0.7639,
+                0.9911
+              ]
+            },
+            "0.7": {
+              "n": 20,
+              "tp": 17,
+              "fp": 3,
+              "fn": 3,
+              "precision": 0.85,
+              "recall": 0.85,
+              "f1": 0.85,
+              "precision_ci95": [
+                0.6396,
+                0.9476
+              ],
+              "recall_ci95": [
+                0.6396,
+                0.9476
+              ]
+            }
+          },
+          "0.25": {
+            "0.3": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 19,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.95,
+              "recall": 0.95,
+              "f1": 0.95,
+              "precision_ci95": [
+                0.7639,
+                0.9911
+              ],
+              "recall_ci95": [
+                0.7639,
+                0.9911
+              ]
+            },
+            "0.7": {
+              "n": 20,
+              "tp": 17,
+              "fp": 3,
+              "fn": 3,
+              "precision": 0.85,
+              "recall": 0.85,
+              "f1": 0.85,
+              "precision_ci95": [
+                0.6396,
+                0.9476
+              ],
+              "recall_ci95": [
+                0.6396,
+                0.9476
+              ]
+            }
+          },
+          "0.50": {
+            "0.3": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 19,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.95,
+              "recall": 0.95,
+              "f1": 0.95,
+              "precision_ci95": [
+                0.7639,
+                0.9911
+              ],
+              "recall_ci95": [
+                0.7639,
+                0.9911
+              ]
+            },
+            "0.7": {
+              "n": 20,
+              "tp": 17,
+              "fp": 3,
+              "fn": 3,
+              "precision": 0.85,
+              "recall": 0.85,
+              "f1": 0.85,
+              "precision_ci95": [
+                0.6396,
+                0.9476
+              ],
+              "recall_ci95": [
+                0.6396,
+                0.9476
+              ]
+            }
+          }
+        },
+        "all": {
+          "0.10": {
+            "0.3": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 19,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.95,
+              "recall": 0.95,
+              "f1": 0.95,
+              "precision_ci95": [
+                0.7639,
+                0.9911
+              ],
+              "recall_ci95": [
+                0.7639,
+                0.9911
+              ]
+            },
+            "0.7": {
+              "n": 20,
+              "tp": 17,
+              "fp": 3,
+              "fn": 3,
+              "precision": 0.85,
+              "recall": 0.85,
+              "f1": 0.85,
+              "precision_ci95": [
+                0.6396,
+                0.9476
+              ],
+              "recall_ci95": [
+                0.6396,
+                0.9476
+              ]
+            }
+          },
+          "0.25": {
+            "0.3": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 19,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.95,
+              "recall": 0.95,
+              "f1": 0.95,
+              "precision_ci95": [
+                0.7639,
+                0.9911
+              ],
+              "recall_ci95": [
+                0.7639,
+                0.9911
+              ]
+            },
+            "0.7": {
+              "n": 20,
+              "tp": 17,
+              "fp": 3,
+              "fn": 3,
+              "precision": 0.85,
+              "recall": 0.85,
+              "f1": 0.85,
+              "precision_ci95": [
+                0.6396,
+                0.9476
+              ],
+              "recall_ci95": [
+                0.6396,
+                0.9476
+              ]
+            }
+          },
+          "0.50": {
+            "0.3": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 19,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.95,
+              "recall": 0.95,
+              "f1": 0.95,
+              "precision_ci95": [
+                0.7639,
+                0.9911
+              ],
+              "recall_ci95": [
+                0.7639,
+                0.9911
+              ]
+            },
+            "0.7": {
+              "n": 20,
+              "tp": 17,
+              "fp": 3,
+              "fn": 3,
+              "precision": 0.85,
+              "recall": 0.85,
+              "f1": 0.85,
+              "precision_ci95": [
+                0.6396,
+                0.9476
+              ],
+              "recall_ci95": [
+                0.6396,
+                0.9476
+              ]
+            }
+          }
+        }
+      },
+      "note": "GT=bbox(has_bbox=1&bbox_space=image)；IoU≥0.5 贪心匹配，单 GT/图；failed 计 FN；候选来自 PlateDetector(conf=0.10) 一次推理，阈值/IoU 离线枚举。"
+    },
+    "FN": {
+      "n": 20,
+      "primary": {
+        "conf": 0.25,
+        "iou": 0.5,
+        "top1": {
+          "n": 20,
+          "tp": 20,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_ci95": [
+            0.8389,
+            1.0
+          ],
+          "recall_ci95": [
+            0.8389,
+            1.0
+          ]
+        },
+        "all": {
+          "n": 20,
+          "tp": 20,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_ci95": [
+            0.8389,
+            1.0
+          ],
+          "recall_ci95": [
+            0.8389,
+            1.0
+          ]
+        }
+      },
+      "matrix": {
+        "top1": {
+          "0.10": {
+            "0.3": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.7": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            }
+          },
+          "0.25": {
+            "0.3": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.7": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            }
+          },
+          "0.50": {
+            "0.3": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.7": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            }
+          }
+        },
+        "all": {
+          "0.10": {
+            "0.3": {
+              "n": 20,
+              "tp": 20,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9524,
+              "recall": 1.0,
+              "f1": 0.9756,
+              "precision_ci95": [
+                0.7733,
+                0.9915
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 20,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9524,
+              "recall": 1.0,
+              "f1": 0.9756,
+              "precision_ci95": [
+                0.7733,
+                0.9915
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.7": {
+              "n": 20,
+              "tp": 20,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9524,
+              "recall": 1.0,
+              "f1": 0.9756,
+              "precision_ci95": [
+                0.7733,
+                0.9915
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            }
+          },
+          "0.25": {
+            "0.3": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.7": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            }
+          },
+          "0.50": {
+            "0.3": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.7": {
+              "n": 20,
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            }
+          }
+        }
+      },
+      "note": "GT=bbox(has_bbox=1&bbox_space=image)；IoU≥0.5 贪心匹配，单 GT/图；failed 计 FN；候选来自 PlateDetector(conf=0.10) 一次推理，阈值/IoU 离线枚举。"
+    },
+    "Blur_splits": {
+      "dev": {
+        "n": 14,
+        "primary": {
+          "conf": 0.25,
+          "iou": 0.5,
+          "top1": {
+            "n": 14,
+            "tp": 13,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9286,
+            "recall": 0.9286,
+            "f1": 0.9286,
+            "precision_ci95": [
+              0.6853,
+              0.9873
+            ],
+            "recall_ci95": [
+              0.6853,
+              0.9873
+            ]
+          },
+          "all": {
+            "n": 14,
+            "tp": 13,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9286,
+            "recall": 0.9286,
+            "f1": 0.9286,
+            "precision_ci95": [
+              0.6853,
+              0.9873
+            ],
+            "recall_ci95": [
+              0.6853,
+              0.9873
+            ]
+          }
+        },
+        "matrix": {
+          "top1": {
+            "0.10": {
+              "0.3": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 14,
+                "tp": 13,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.9286,
+                "recall": 0.9286,
+                "f1": 0.9286,
+                "precision_ci95": [
+                  0.6853,
+                  0.9873
+                ],
+                "recall_ci95": [
+                  0.6853,
+                  0.9873
+                ]
+              },
+              "0.7": {
+                "n": 14,
+                "tp": 12,
+                "fp": 2,
+                "fn": 2,
+                "precision": 0.8571,
+                "recall": 0.8571,
+                "f1": 0.8571,
+                "precision_ci95": [
+                  0.6006,
+                  0.9599
+                ],
+                "recall_ci95": [
+                  0.6006,
+                  0.9599
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 14,
+                "tp": 13,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.9286,
+                "recall": 0.9286,
+                "f1": 0.9286,
+                "precision_ci95": [
+                  0.6853,
+                  0.9873
+                ],
+                "recall_ci95": [
+                  0.6853,
+                  0.9873
+                ]
+              },
+              "0.7": {
+                "n": 14,
+                "tp": 12,
+                "fp": 2,
+                "fn": 2,
+                "precision": 0.8571,
+                "recall": 0.8571,
+                "f1": 0.8571,
+                "precision_ci95": [
+                  0.6006,
+                  0.9599
+                ],
+                "recall_ci95": [
+                  0.6006,
+                  0.9599
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 14,
+                "tp": 13,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.9286,
+                "recall": 0.9286,
+                "f1": 0.9286,
+                "precision_ci95": [
+                  0.6853,
+                  0.9873
+                ],
+                "recall_ci95": [
+                  0.6853,
+                  0.9873
+                ]
+              },
+              "0.7": {
+                "n": 14,
+                "tp": 12,
+                "fp": 2,
+                "fn": 2,
+                "precision": 0.8571,
+                "recall": 0.8571,
+                "f1": 0.8571,
+                "precision_ci95": [
+                  0.6006,
+                  0.9599
+                ],
+                "recall_ci95": [
+                  0.6006,
+                  0.9599
+                ]
+              }
+            }
+          },
+          "all": {
+            "0.10": {
+              "0.3": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 14,
+                "tp": 13,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.9286,
+                "recall": 0.9286,
+                "f1": 0.9286,
+                "precision_ci95": [
+                  0.6853,
+                  0.9873
+                ],
+                "recall_ci95": [
+                  0.6853,
+                  0.9873
+                ]
+              },
+              "0.7": {
+                "n": 14,
+                "tp": 12,
+                "fp": 2,
+                "fn": 2,
+                "precision": 0.8571,
+                "recall": 0.8571,
+                "f1": 0.8571,
+                "precision_ci95": [
+                  0.6006,
+                  0.9599
+                ],
+                "recall_ci95": [
+                  0.6006,
+                  0.9599
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 14,
+                "tp": 13,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.9286,
+                "recall": 0.9286,
+                "f1": 0.9286,
+                "precision_ci95": [
+                  0.6853,
+                  0.9873
+                ],
+                "recall_ci95": [
+                  0.6853,
+                  0.9873
+                ]
+              },
+              "0.7": {
+                "n": 14,
+                "tp": 12,
+                "fp": 2,
+                "fn": 2,
+                "precision": 0.8571,
+                "recall": 0.8571,
+                "f1": 0.8571,
+                "precision_ci95": [
+                  0.6006,
+                  0.9599
+                ],
+                "recall_ci95": [
+                  0.6006,
+                  0.9599
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 14,
+                "tp": 13,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.9286,
+                "recall": 0.9286,
+                "f1": 0.9286,
+                "precision_ci95": [
+                  0.6853,
+                  0.9873
+                ],
+                "recall_ci95": [
+                  0.6853,
+                  0.9873
+                ]
+              },
+              "0.7": {
+                "n": 14,
+                "tp": 12,
+                "fp": 2,
+                "fn": 2,
+                "precision": 0.8571,
+                "recall": 0.8571,
+                "f1": 0.8571,
+                "precision_ci95": [
+                  0.6006,
+                  0.9599
+                ],
+                "recall_ci95": [
+                  0.6006,
+                  0.9599
+                ]
+              }
+            }
+          }
+        },
+        "note": "GT=bbox(has_bbox=1&bbox_space=image)；IoU≥0.5 贪心匹配，单 GT/图；failed 计 FN；候选来自 PlateDetector(conf=0.10) 一次推理，阈值/IoU 离线枚举。"
+      },
+      "test": {
+        "n": 6,
+        "primary": {
+          "conf": 0.25,
+          "iou": 0.5,
+          "top1": {
+            "n": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "precision_ci95": [
+              0.6097,
+              1.0
+            ],
+            "recall_ci95": [
+              0.6097,
+              1.0
+            ]
+          },
+          "all": {
+            "n": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "precision_ci95": [
+              0.6097,
+              1.0
+            ],
+            "recall_ci95": [
+              0.6097,
+              1.0
+            ]
+          }
+        },
+        "matrix": {
+          "top1": {
+            "0.10": {
+              "0.3": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 6,
+                "tp": 5,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.8333,
+                "recall": 0.8333,
+                "f1": 0.8333,
+                "precision_ci95": [
+                  0.4365,
+                  0.9699
+                ],
+                "recall_ci95": [
+                  0.4365,
+                  0.9699
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 6,
+                "tp": 5,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.8333,
+                "recall": 0.8333,
+                "f1": 0.8333,
+                "precision_ci95": [
+                  0.4365,
+                  0.9699
+                ],
+                "recall_ci95": [
+                  0.4365,
+                  0.9699
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 6,
+                "tp": 5,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.8333,
+                "recall": 0.8333,
+                "f1": 0.8333,
+                "precision_ci95": [
+                  0.4365,
+                  0.9699
+                ],
+                "recall_ci95": [
+                  0.4365,
+                  0.9699
+                ]
+              }
+            }
+          },
+          "all": {
+            "0.10": {
+              "0.3": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 6,
+                "tp": 5,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.8333,
+                "recall": 0.8333,
+                "f1": 0.8333,
+                "precision_ci95": [
+                  0.4365,
+                  0.9699
+                ],
+                "recall_ci95": [
+                  0.4365,
+                  0.9699
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 6,
+                "tp": 5,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.8333,
+                "recall": 0.8333,
+                "f1": 0.8333,
+                "precision_ci95": [
+                  0.4365,
+                  0.9699
+                ],
+                "recall_ci95": [
+                  0.4365,
+                  0.9699
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 6,
+                "tp": 5,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.8333,
+                "recall": 0.8333,
+                "f1": 0.8333,
+                "precision_ci95": [
+                  0.4365,
+                  0.9699
+                ],
+                "recall_ci95": [
+                  0.4365,
+                  0.9699
+                ]
+              }
+            }
+          }
+        },
+        "note": "GT=bbox(has_bbox=1&bbox_space=image)；IoU≥0.5 贪心匹配，单 GT/图；failed 计 FN；候选来自 PlateDetector(conf=0.10) 一次推理，阈值/IoU 离线枚举。"
+      },
+      "main": {
+        "n": 20,
+        "primary": {
+          "conf": 0.25,
+          "iou": 0.5,
+          "top1": {
+            "n": 20,
+            "tp": 19,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.95,
+            "recall": 0.95,
+            "f1": 0.95,
+            "precision_ci95": [
+              0.7639,
+              0.9911
+            ],
+            "recall_ci95": [
+              0.7639,
+              0.9911
+            ]
+          },
+          "all": {
+            "n": 20,
+            "tp": 19,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.95,
+            "recall": 0.95,
+            "f1": 0.95,
+            "precision_ci95": [
+              0.7639,
+              0.9911
+            ],
+            "recall_ci95": [
+              0.7639,
+              0.9911
+            ]
+          }
+        },
+        "matrix": {
+          "top1": {
+            "0.10": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.7639,
+                  0.9911
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 17,
+                "fp": 3,
+                "fn": 3,
+                "precision": 0.85,
+                "recall": 0.85,
+                "f1": 0.85,
+                "precision_ci95": [
+                  0.6396,
+                  0.9476
+                ],
+                "recall_ci95": [
+                  0.6396,
+                  0.9476
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.7639,
+                  0.9911
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 17,
+                "fp": 3,
+                "fn": 3,
+                "precision": 0.85,
+                "recall": 0.85,
+                "f1": 0.85,
+                "precision_ci95": [
+                  0.6396,
+                  0.9476
+                ],
+                "recall_ci95": [
+                  0.6396,
+                  0.9476
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.7639,
+                  0.9911
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 17,
+                "fp": 3,
+                "fn": 3,
+                "precision": 0.85,
+                "recall": 0.85,
+                "f1": 0.85,
+                "precision_ci95": [
+                  0.6396,
+                  0.9476
+                ],
+                "recall_ci95": [
+                  0.6396,
+                  0.9476
+                ]
+              }
+            }
+          },
+          "all": {
+            "0.10": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.7639,
+                  0.9911
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 17,
+                "fp": 3,
+                "fn": 3,
+                "precision": 0.85,
+                "recall": 0.85,
+                "f1": 0.85,
+                "precision_ci95": [
+                  0.6396,
+                  0.9476
+                ],
+                "recall_ci95": [
+                  0.6396,
+                  0.9476
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.7639,
+                  0.9911
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 17,
+                "fp": 3,
+                "fn": 3,
+                "precision": 0.85,
+                "recall": 0.85,
+                "f1": 0.85,
+                "precision_ci95": [
+                  0.6396,
+                  0.9476
+                ],
+                "recall_ci95": [
+                  0.6396,
+                  0.9476
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.7639,
+                  0.9911
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 17,
+                "fp": 3,
+                "fn": 3,
+                "precision": 0.85,
+                "recall": 0.85,
+                "f1": 0.85,
+                "precision_ci95": [
+                  0.6396,
+                  0.9476
+                ],
+                "recall_ci95": [
+                  0.6396,
+                  0.9476
+                ]
+              }
+            }
+          }
+        },
+        "note": "GT=bbox(has_bbox=1&bbox_space=image)；IoU≥0.5 贪心匹配，单 GT/图；failed 计 FN；候选来自 PlateDetector(conf=0.10) 一次推理，阈值/IoU 离线枚举。"
+      }
+    },
+    "FN_splits": {
+      "dev": {
+        "n": 14,
+        "primary": {
+          "conf": 0.25,
+          "iou": 0.5,
+          "top1": {
+            "n": 14,
+            "tp": 14,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "precision_ci95": [
+              0.7847,
+              1.0
+            ],
+            "recall_ci95": [
+              0.7847,
+              1.0
+            ]
+          },
+          "all": {
+            "n": 14,
+            "tp": 14,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "precision_ci95": [
+              0.7847,
+              1.0
+            ],
+            "recall_ci95": [
+              0.7847,
+              1.0
+            ]
+          }
+        },
+        "matrix": {
+          "top1": {
+            "0.10": {
+              "0.3": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              }
+            }
+          },
+          "all": {
+            "0.10": {
+              "0.3": {
+                "n": 14,
+                "tp": 14,
+                "fp": 1,
+                "fn": 0,
+                "precision": 0.9333,
+                "recall": 1.0,
+                "f1": 0.9655,
+                "precision_ci95": [
+                  0.7018,
+                  0.9881
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 14,
+                "tp": 14,
+                "fp": 1,
+                "fn": 0,
+                "precision": 0.9333,
+                "recall": 1.0,
+                "f1": 0.9655,
+                "precision_ci95": [
+                  0.7018,
+                  0.9881
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 14,
+                "tp": 14,
+                "fp": 1,
+                "fn": 0,
+                "precision": 0.9333,
+                "recall": 1.0,
+                "f1": 0.9655,
+                "precision_ci95": [
+                  0.7018,
+                  0.9881
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.7847,
+                  1.0
+                ]
+              }
+            }
+          }
+        },
+        "note": "GT=bbox(has_bbox=1&bbox_space=image)；IoU≥0.5 贪心匹配，单 GT/图；failed 计 FN；候选来自 PlateDetector(conf=0.10) 一次推理，阈值/IoU 离线枚举。"
+      },
+      "test": {
+        "n": 6,
+        "primary": {
+          "conf": 0.25,
+          "iou": 0.5,
+          "top1": {
+            "n": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "precision_ci95": [
+              0.6097,
+              1.0
+            ],
+            "recall_ci95": [
+              0.6097,
+              1.0
+            ]
+          },
+          "all": {
+            "n": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "precision_ci95": [
+              0.6097,
+              1.0
+            ],
+            "recall_ci95": [
+              0.6097,
+              1.0
+            ]
+          }
+        },
+        "matrix": {
+          "top1": {
+            "0.10": {
+              "0.3": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              }
+            }
+          },
+          "all": {
+            "0.10": {
+              "0.3": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 6,
+                "tp": 6,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.6097,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.6097,
+                  1.0
+                ]
+              }
+            }
+          }
+        },
+        "note": "GT=bbox(has_bbox=1&bbox_space=image)；IoU≥0.5 贪心匹配，单 GT/图；failed 计 FN；候选来自 PlateDetector(conf=0.10) 一次推理，阈值/IoU 离线枚举。"
+      },
+      "main": {
+        "n": 20,
+        "primary": {
+          "conf": 0.25,
+          "iou": 0.5,
+          "top1": {
+            "n": 20,
+            "tp": 20,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "precision_ci95": [
+              0.8389,
+              1.0
+            ],
+            "recall_ci95": [
+              0.8389,
+              1.0
+            ]
+          },
+          "all": {
+            "n": 20,
+            "tp": 20,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "precision_ci95": [
+              0.8389,
+              1.0
+            ],
+            "recall_ci95": [
+              0.8389,
+              1.0
+            ]
+          }
+        },
+        "matrix": {
+          "top1": {
+            "0.10": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              }
+            }
+          },
+          "all": {
+            "0.10": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 1,
+                "fn": 0,
+                "precision": 0.9524,
+                "recall": 1.0,
+                "f1": 0.9756,
+                "precision_ci95": [
+                  0.7733,
+                  0.9915
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 20,
+                "fp": 1,
+                "fn": 0,
+                "precision": 0.9524,
+                "recall": 1.0,
+                "f1": 0.9756,
+                "precision_ci95": [
+                  0.7733,
+                  0.9915
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 20,
+                "fp": 1,
+                "fn": 0,
+                "precision": 0.9524,
+                "recall": 1.0,
+                "f1": 0.9756,
+                "precision_ci95": [
+                  0.7733,
+                  0.9915
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.7": {
+                "n": 20,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              }
+            }
+          }
+        },
+        "note": "GT=bbox(has_bbox=1&bbox_space=image)；IoU≥0.5 贪心匹配，单 GT/图；failed 计 FN；候选来自 PlateDetector(conf=0.10) 一次推理，阈值/IoU 离线枚举。"
+      }
+    }
+  },
+  "notes": [
+    "Blur=CCPD-Blur 模糊（dev 14/test 6）；FN=CCPD-FN 远距离小牌（dev 14/test 6）；均 mainland_truth。"
+  ]
+}

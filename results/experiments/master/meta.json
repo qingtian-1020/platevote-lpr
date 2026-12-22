@@ -1,0 +1,29 @@
+{
+  "generated_at": "2026-12-22 16:38:35",
+  "job": "main",
+  "n": 370,
+  "config": {
+    "channel_order": "rgb",
+    "enhancement_mode": "adaptive",
+    "crop_mode": "auto",
+    "device": "auto",
+    "explicit_plate_crop_param": true,
+    "plate_crop_param_detected": true
+  },
+  "elapsed_s": 49.9,
+  "env": {
+    "timestamp": "2026-12-22 16:38:35",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.14",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "cpu_count": 24,
+    "torch": "2.9.1+cu128",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "gpu_count": 1,
+    "torch_threads": 12,
+    "cv2": "5.1.0",
+    "ultralytics": "8.4.253",
+    "numpy": "2.5.5"
+  }
+}

@@ -1,0 +1,2785 @@
+{
+  "probe": "smoke_probe",
+  "generated_at": "2026-12-22 15:29:13",
+  "note": "诊断探针，非最终指标；blind 行未使用。",
+  "env": {
+    "python": "3.13.14",
+    "cv2": "5.1.0",
+    "device": "cuda:0",
+    "channel_order": "bgr",
+    "enhancement_mode": "adaptive"
+  },
+  "key_samples": [
+    {
+      "status": "warning",
+      "plate_text": "皖AF39",
+      "confidence": 0.5529,
+      "trust_score": 0.5854,
+      "detected": true,
+      "n_detections": 1,
+      "bbox": [
+        281.79656982421875,
+        535.5682983398438,
+        454.9400939941406,
+        612.1369018554688
+      ],
+      "keypoints": [
+        [
+          288.4543762207031,
+          534.1390991210938
+        ],
+        [
+          454.6239013671875,
+          553.6744995117188
+        ],
+        [
+          450.1216125488281,
+          612.3311157226562
+        ],
+        [
+          283.934326171875,
+          592.9168701171875
+        ]
+      ],
+      "detection_confidence": 0.8755322694778442,
+      "rectification_method": "keypoints",
+      "rectification_warnings": [],
+      "enhancement_mode": "adaptive",
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "detection_time_ms": 125.76,
+      "perspective_time_ms": 157.71,
+      "enhancement_time_ms": 0.03,
+      "recognition_time_ms": 3.75,
+      "total_inference_time_ms": 287.24,
+      "region": "mainland",
+      "region_supported": true,
+      "plate_type": "未知",
+      "format_valid": false,
+      "needs_review": true,
+      "warnings": [
+        "识别置信度评分 0.55 低于预警阈值 0.65，识别结果可能不可靠",
+        "存在低置信度字符：第 3 位 'F'（0.19）、第 4 位 '3'（0.31）、第 5 位 '9'（0.27）（< 0.50），建议人工核对",
+        "原车图画质：图像偏暗（平均亮度 56.6 < 70）",
+        "车牌格式校验未通过：长度 5 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
+        "可信度评分 0.59 低于成功阈值 0.80，建议人工复核"
+      ],
+      "issues": [],
+      "error": null,
+      "id": "v001",
+      "cat_code": "C1",
+      "rel_path": "vehicles/dev/v001_c1_normal.jpg",
+      "image_hw": [
+        1160,
+        720
+      ],
+      "gt_text": "皖AM195A",
+      "gt_text_raw": "皖AM195A",
+      "pred_norm": "皖AF39",
+      "whole_match": false,
+      "edit": 4,
+      "gt_len": 7
+    },
+    {
+      "status": "warning",
+      "plate_text": "皖A2Y6",
+      "confidence": 0.6789,
+      "trust_score": 0.6709,
+      "detected": true,
+      "n_detections": 1,
+      "bbox": [
+        261.6877746582031,
+        516.6386108398438,
+        506.76690673828125,
+        612.9517822265625
+      ],
+      "keypoints": [
+        [
+          264.73370361328125,
+          523.0745239257812
+        ],
+        [
+          509.93109130859375,
+          508.50311279296875
+        ],
+        [
+          510.65899658203125,
+          598.0625
+        ],
+        [
+          265.75567626953125,
+          613.2398681640625
+        ]
+      ],
+      "detection_confidence": 0.8469547033309937,
+      "rectification_method": "keypoints",
+      "rectification_warnings": [],
+      "enhancement_mode": "adaptive",
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "detection_time_ms": 16.69,
+      "perspective_time_ms": 157.49,
+      "enhancement_time_ms": 0.02,
+      "recognition_time_ms": 3.78,
+      "total_inference_time_ms": 177.98,
+      "region": "mainland",
+      "region_supported": true,
+      "plate_type": "未知",
+      "format_valid": false,
+      "needs_review": true,
+      "warnings": [
+        "存在低置信度字符：第 4 位 'Y'（0.21）、第 5 位 '6'（0.42）（< 0.50），建议人工核对",
+        "车牌格式校验未通过：长度 5 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
+        "可信度评分 0.67 低于成功阈值 0.80，建议人工复核"
+      ],
+      "issues": [],
+      "error": null,
+      "id": "v002",
+      "cat_code": "C1",
+      "rel_path": "vehicles/test/v002_c1_normal.jpg",
+      "image_hw": [
+        1160,
+        720
+      ],
+      "gt_text": "皖AZT236",
+      "gt_text_raw": "皖AZT236",
+      "pred_norm": "皖A2Y6",
+      "whole_match": false,
+      "edit": 3,
+      "gt_len": 7
+    },
+    {
+      "status": "failed",
+      "plate_text": "",
+      "confidence": 0.0,
+      "trust_score": 0.1271,
+      "detected": false,
+      "n_detections": 0,
+      "bbox": null,
+      "keypoints": null,
+      "detection_confidence": null,
+      "rectification_method": null,
+      "rectification_warnings": null,
+      "enhancement_mode": "none",
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "detection_time_ms": 41.38,
+      "perspective_time_ms": 0.0,
+      "enhancement_time_ms": 0.0,
+      "recognition_time_ms": 0.0,
+      "total_inference_time_ms": 41.89,
+      "region": "unknown",
+      "region_supported": false,
+      "plate_type": "未知",
+      "format_valid": false,
+      "needs_review": true,
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+      ],
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "id": "p001",
+      "cat_code": "P1",
+      "rel_path": "plates/dev/p001_p1_blue.jpg",
+      "image_hw": [
+        95,
+        219
+      ],
+      "gt_text": "皖A8J058",
+      "gt_text_raw": "皖A8J058",
+      "pred_norm": "",
+      "whole_match": false,
+      "edit": 7,
+      "gt_len": 7
+    },
+    {
+      "status": "failed",
+      "plate_text": "",
+      "confidence": 0.0,
+      "trust_score": 0.1339,
+      "detected": false,
+      "n_detections": 0,
+      "bbox": null,
+      "keypoints": null,
+      "detection_confidence": null,
+      "rectification_method": null,
+      "rectification_warnings": null,
+      "enhancement_mode": "none",
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "detection_time_ms": 13.65,
+      "perspective_time_ms": 0.0,
+      "enhancement_time_ms": 0.0,
+      "recognition_time_ms": 0.0,
+      "total_inference_time_ms": 14.37,
+      "region": "unknown",
+      "region_supported": false,
+      "plate_type": "未知",
+      "format_valid": false,
+      "needs_review": true,
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+      ],
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "id": "p002",
+      "cat_code": "P1",
+      "rel_path": "plates/dev/p002_p1_blue.jpg",
+      "image_hw": [
+        111,
+        273
+      ],
+      "gt_text": "皖AX993E",
+      "gt_text_raw": "皖AX993E",
+      "pred_norm": "",
+      "whole_match": false,
+      "edit": 7,
+      "gt_len": 7
+    },
+    {
+      "status": "failed",
+      "plate_text": "",
+      "confidence": 0.0,
+      "trust_score": 0.1294,
+      "detected": false,
+      "n_detections": 0,
+      "bbox": null,
+      "keypoints": null,
+      "detection_confidence": null,
+      "rectification_method": null,
+      "rectification_warnings": null,
+      "enhancement_mode": "none",
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "detection_time_ms": 41.66,
+      "perspective_time_ms": 0.0,
+      "enhancement_time_ms": 0.0,
+      "recognition_time_ms": 0.0,
+      "total_inference_time_ms": 42.41,
+      "region": "unknown",
+      "region_supported": false,
+      "plate_type": "未知",
+      "format_valid": false,
+      "needs_review": true,
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+      ],
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "id": "p031",
+      "cat_code": "P2",
+      "rel_path": "plates/dev/p031_p2_green.jpg",
+      "image_hw": [
+        71,
+        184
+      ],
+      "gt_text": "皖AF07376",
+      "gt_text_raw": "皖AF07376",
+      "pred_norm": "",
+      "whole_match": false,
+      "edit": 8,
+      "gt_len": 8
+    },
+    {
+      "status": "failed",
+      "plate_text": "",
+      "confidence": 0.0,
+      "trust_score": 0.1335,
+      "detected": false,
+      "n_detections": 0,
+      "bbox": null,
+      "keypoints": null,
+      "detection_confidence": null,
+      "rectification_method": null,
+      "rectification_warnings": null,
+      "enhancement_mode": "none",
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "detection_time_ms": 42.86,
+      "perspective_time_ms": 0.0,
+      "enhancement_time_ms": 0.0,
+      "recognition_time_ms": 0.0,
+      "total_inference_time_ms": 43.51,
+      "region": "unknown",
+      "region_supported": false,
+      "plate_type": "未知",
+      "format_valid": false,
+      "needs_review": true,
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+      ],
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "id": "p032",
+      "cat_code": "P2",
+      "rel_path": "plates/dev/p032_p2_green.jpg",
+      "image_hw": [
+        83,
+        262
+      ],
+      "gt_text": "皖AD16688",
+      "gt_text_raw": "皖AD16688",
+      "pred_norm": "",
+      "whole_match": false,
+      "edit": 8,
+      "gt_len": 8
+    },
+    {
+      "status": "failed",
+      "plate_text": "",
+      "confidence": 0.0,
+      "trust_score": 0.1159,
+      "detected": false,
+      "n_detections": 0,
+      "bbox": null,
+      "keypoints": null,
+      "detection_confidence": null,
+      "rectification_method": null,
+      "rectification_warnings": null,
+      "enhancement_mode": "none",
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "detection_time_ms": 17.51,
+      "perspective_time_ms": 0.0,
+      "enhancement_time_ms": 0.0,
+      "recognition_time_ms": 0.0,
+      "total_inference_time_ms": 17.95,
+      "region": "unknown",
+      "region_supported": false,
+      "plate_type": "未知",
+      "format_valid": false,
+      "needs_review": true,
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 34.2 < 40）",
+        "可信度评分 0.12 低于复核阈值 0.55，强烈建议人工复核"
+      ],
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "id": "p091",
+      "cat_code": "P5",
+      "rel_path": "plates/dev/p091_p5_blur_reflect_angle.jpg",
+      "image_hw": [
+        58,
+        153
+      ],
+      "gt_text": "皖AL2Z58",
+      "gt_text_raw": "皖AL2Z58",
+      "pred_norm": "",
+      "whole_match": false,
+      "edit": 7,
+      "gt_len": 7
+    },
+    {
+      "status": "failed",
+      "plate_text": "",
+      "confidence": 0.0,
+      "trust_score": 0.1119,
+      "detected": false,
+      "n_detections": 0,
+      "bbox": null,
+      "keypoints": null,
+      "detection_confidence": null,
+      "rectification_method": null,
+      "rectification_warnings": null,
+      "enhancement_mode": "none",
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "detection_time_ms": 15.29,
+      "perspective_time_ms": 0.0,
+      "enhancement_time_ms": 0.0,
+      "recognition_time_ms": 0.0,
+      "total_inference_time_ms": 15.83,
+      "region": "unknown",
+      "region_supported": false,
+      "plate_type": "未知",
+      "format_valid": false,
+      "needs_review": true,
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 38.4 < 40）",
+        "原车图画质：图像偏模糊（Laplacian 方差 38.8 < 100）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ],
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "id": "p092",
+      "cat_code": "P5",
+      "rel_path": "plates/blind/p092_p5_blur_reflect_angle.jpg",
+      "image_hw": [
+        94,
+        249
+      ],
+      "gt_text": "皖AF211L",
+      "gt_text_raw": "皖AF211L",
+      "pred_norm": "",
+      "whole_match": false,
+      "edit": 7,
+      "gt_len": 7
+    }
+  ],
+  "crop_pipeline": {
+    "rows": [
+      {
+        "id": "p001",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p001_p1_blue.jpg",
+        "gt": "皖A8J058",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 16.33,
+        "image_size": [
+          219,
+          95
+        ]
+      },
+      {
+        "id": "p002",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p002_p1_blue.jpg",
+        "gt": "皖AX993E",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 16.11,
+        "image_size": [
+          273,
+          111
+        ]
+      },
+      {
+        "id": "p003",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p003_p1_blue.jpg",
+        "gt": "皖A78S92",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 14.88,
+        "image_size": [
+          288,
+          95
+        ]
+      },
+      {
+        "id": "p004",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p004_p1_blue.jpg",
+        "gt": "皖AKW865",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 17.6,
+        "image_size": [
+          324,
+          117
+        ]
+      },
+      {
+        "id": "p005",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p005_p1_blue.jpg",
+        "gt": "豫LJ9979",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 48.1,
+        "image_size": [
+          350,
+          85
+        ]
+      },
+      {
+        "id": "p006",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p006_p1_blue.jpg",
+        "gt": "皖AM557G",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 14.78,
+        "image_size": [
+          263,
+          106
+        ]
+      },
+      {
+        "id": "p008",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p008_p1_blue.jpg",
+        "gt": "皖AAA656",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 16.03,
+        "image_size": [
+          325,
+          123
+        ]
+      },
+      {
+        "id": "p009",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p009_p1_blue.jpg",
+        "gt": "皖A82G87",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 36.96,
+        "image_size": [
+          266,
+          140
+        ]
+      },
+      {
+        "id": "p011",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p011_p1_blue.jpg",
+        "gt": "皖AL921K",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 15.79,
+        "image_size": [
+          324,
+          135
+        ]
+      },
+      {
+        "id": "p012",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p012_p1_blue.jpg",
+        "gt": "皖A44880",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 14.96,
+        "image_size": [
+          302,
+          134
+        ]
+      },
+      {
+        "id": "p013",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p013_p1_blue.jpg",
+        "gt": "皖A6Z388",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 15.11,
+        "image_size": [
+          499,
+          104
+        ]
+      },
+      {
+        "id": "p015",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p015_p1_blue.jpg",
+        "gt": "皖AK5N55",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 14.6,
+        "image_size": [
+          364,
+          122
+        ]
+      },
+      {
+        "id": "p016",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p016_p1_blue.jpg",
+        "gt": "皖ATV106",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 14.48,
+        "image_size": [
+          407,
+          129
+        ]
+      },
+      {
+        "id": "p017",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p017_p1_blue.jpg",
+        "gt": "皖A30F60",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 12.97,
+        "image_size": [
+          360,
+          140
+        ]
+      },
+      {
+        "id": "p018",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p018_p1_blue.jpg",
+        "gt": "皖AEM775",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 15.86,
+        "image_size": [
+          393,
+          129
+        ]
+      },
+      {
+        "id": "p019",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p019_p1_blue.jpg",
+        "gt": "皖ASC161",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 15.97,
+        "image_size": [
+          468,
+          96
+        ]
+      },
+      {
+        "id": "p021",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p021_p1_blue.jpg",
+        "gt": "皖AEZ538",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 16.61,
+        "image_size": [
+          459,
+          152
+        ]
+      },
+      {
+        "id": "p022",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p022_p1_blue.jpg",
+        "gt": "皖AY609F",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 14.71,
+        "image_size": [
+          422,
+          136
+        ]
+      },
+      {
+        "id": "p024",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p024_p1_blue.jpg",
+        "gt": "皖AA1727",
+        "pred": "皖A952",
+        "status": "warning",
+        "detected": true,
+        "detection_confidence": 0.3247397243976593,
+        "rect_method": "keypoints",
+        "rect_warnings": [],
+        "error": null,
+        "enh_applied": true,
+        "conf": 0.5010464459657669,
+        "whole_match": false,
+        "edit": 4,
+        "gt_len": 7,
+        "total_ms": 109.99,
+        "image_size": [
+          507,
+          130
+        ]
+      },
+      {
+        "id": "p025",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p025_p1_blue.jpg",
+        "gt": "皖A26U37",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 17.62,
+        "image_size": [
+          433,
+          164
+        ]
+      },
+      {
+        "id": "p030",
+        "cat_code": "P1",
+        "sub_name": "CCPD-Base 蓝牌",
+        "rel_path": "plates/dev/p030_p1_blue.jpg",
+        "gt": "皖AGV678",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 17.01,
+        "image_size": [
+          635,
+          180
+        ]
+      },
+      {
+        "id": "p031",
+        "cat_code": "P2",
+        "sub_name": "CCPD-Green 绿牌",
+        "rel_path": "plates/dev/p031_p2_green.jpg",
+        "gt": "皖AF07376",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 8,
+        "gt_len": 8,
+        "total_ms": 14.97,
+        "image_size": [
+          184,
+          71
+        ]
+      },
+      {
+        "id": "p032",
+        "cat_code": "P2",
+        "sub_name": "CCPD-Green 绿牌",
+        "rel_path": "plates/dev/p032_p2_green.jpg",
+        "gt": "皖AD16688",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 8,
+        "gt_len": 8,
+        "total_ms": 15.43,
+        "image_size": [
+          262,
+          83
+        ]
+      },
+      {
+        "id": "p033",
+        "cat_code": "P2",
+        "sub_name": "CCPD-Green 绿牌",
+        "rel_path": "plates/dev/p033_p2_green.jpg",
+        "gt": "皖ADT0942",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 8,
+        "gt_len": 8,
+        "total_ms": 15.17,
+        "image_size": [
+          251,
+          94
+        ]
+      },
+      {
+        "id": "p034",
+        "cat_code": "P2",
+        "sub_name": "CCPD-Green 绿牌",
+        "rel_path": "plates/dev/p034_p2_green.jpg",
+        "gt": "皖AD18887",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 8,
+        "gt_len": 8,
+        "total_ms": 15.28,
+        "image_size": [
+          290,
+          96
+        ]
+      },
+      {
+        "id": "p035",
+        "cat_code": "P2",
+        "sub_name": "CCPD-Green 绿牌",
+        "rel_path": "plates/dev/p035_p2_green.jpg",
+        "gt": "皖KF19999",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 8,
+        "gt_len": 8,
+        "total_ms": 13.9,
+        "image_size": [
+          291,
+          98
+        ]
+      },
+      {
+        "id": "p036",
+        "cat_code": "P2",
+        "sub_name": "CCPD-Green 绿牌",
+        "rel_path": "plates/dev/p036_p2_green.jpg",
+        "gt": "皖AD03406",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 8,
+        "gt_len": 8,
+        "total_ms": 14.49,
+        "image_size": [
+          300,
+          98
+        ]
+      },
+      {
+        "id": "p037",
+        "cat_code": "P2",
+        "sub_name": "CCPD-Green 绿牌",
+        "rel_path": "plates/dev/p037_p2_green.jpg",
+        "gt": "皖AD12368",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 8,
+        "gt_len": 8,
+        "total_ms": 14.08,
+        "image_size": [
+          327,
+          104
+        ]
+      },
+      {
+        "id": "p038",
+        "cat_code": "P2",
+        "sub_name": "CCPD-Green 绿牌",
+        "rel_path": "plates/dev/p038_p2_green.jpg",
+        "gt": "沪AD61828",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 8,
+        "gt_len": 8,
+        "total_ms": 14.02,
+        "image_size": [
+          334,
+          104
+        ]
+      },
+      {
+        "id": "p043",
+        "cat_code": "P2",
+        "sub_name": "CCPD-Green 绿牌",
+        "rel_path": "plates/dev/p043_p2_green.jpg",
+        "gt": "皖AD61338",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 8,
+        "gt_len": 8,
+        "total_ms": 15.77,
+        "image_size": [
+          455,
+          111
+        ]
+      },
+      {
+        "id": "p044",
+        "cat_code": "P2",
+        "sub_name": "CCPD-Green 绿牌",
+        "rel_path": "plates/dev/p044_p2_green.jpg",
+        "gt": "皖AD48585",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 8,
+        "gt_len": 8,
+        "total_ms": 15.93,
+        "image_size": [
+          416,
+          124
+        ]
+      },
+      {
+        "id": "p045",
+        "cat_code": "P2",
+        "sub_name": "CCPD-Green 绿牌",
+        "rel_path": "plates/dev/p045_p2_green.jpg",
+        "gt": "皖AD41988",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 8,
+        "gt_len": 8,
+        "total_ms": 15.08,
+        "image_size": [
+          508,
+          118
+        ]
+      },
+      {
+        "id": "p046",
+        "cat_code": "P2",
+        "sub_name": "CCPD-Green 绿牌",
+        "rel_path": "plates/dev/p046_p2_green.jpg",
+        "gt": "皖AF12388",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 8,
+        "gt_len": 8,
+        "total_ms": 14.83,
+        "image_size": [
+          516,
+          125
+        ]
+      },
+      {
+        "id": "p048",
+        "cat_code": "P2",
+        "sub_name": "CCPD-Green 绿牌",
+        "rel_path": "plates/dev/p048_p2_green.jpg",
+        "gt": "皖ADT1060",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 8,
+        "gt_len": 8,
+        "total_ms": 17.43,
+        "image_size": [
+          531,
+          193
+        ]
+      },
+      {
+        "id": "p049",
+        "cat_code": "P2",
+        "sub_name": "CCPD-Green 绿牌",
+        "rel_path": "plates/dev/p049_p2_green.jpg",
+        "gt": "皖AD06500",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 8,
+        "gt_len": 8,
+        "total_ms": 17.98,
+        "image_size": [
+          301,
+          95
+        ]
+      },
+      {
+        "id": "p091",
+        "cat_code": "P5",
+        "sub_name": "CCPD-Blur 模糊",
+        "rel_path": "plates/dev/p091_p5_blur_reflect_angle.jpg",
+        "gt": "皖AL2Z58",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 16.81,
+        "image_size": [
+          153,
+          58
+        ]
+      },
+      {
+        "id": "p093",
+        "cat_code": "P5",
+        "sub_name": "CCPD-Blur 模糊",
+        "rel_path": "plates/dev/p093_p5_blur_reflect_angle.jpg",
+        "gt": "皖AC097C",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 16.17,
+        "image_size": [
+          254,
+          98
+        ]
+      },
+      {
+        "id": "p095",
+        "cat_code": "P5",
+        "sub_name": "CCPD-Challenge 反光/遮挡",
+        "rel_path": "plates/dev/p095_p5_blur_reflect_angle.jpg",
+        "gt": "闽AM893S",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 14.32,
+        "image_size": [
+          168,
+          62
+        ]
+      },
+      {
+        "id": "p097",
+        "cat_code": "P5",
+        "sub_name": "CCPD-Challenge 反光/遮挡",
+        "rel_path": "plates/dev/p097_p5_blur_reflect_angle.jpg",
+        "gt": "皖A320D9",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 17.63,
+        "image_size": [
+          310,
+          171
+        ]
+      },
+      {
+        "id": "p098",
+        "cat_code": "P5",
+        "sub_name": "CCPD-Rotate 特殊角度",
+        "rel_path": "plates/dev/p098_p5_blur_reflect_angle.jpg",
+        "gt": "皖A12C19",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 43.61,
+        "image_size": [
+          156,
+          147
+        ]
+      },
+      {
+        "id": "p099",
+        "cat_code": "P5",
+        "sub_name": "CCPD-Rotate 特殊角度",
+        "rel_path": "plates/dev/p099_p5_blur_reflect_angle.jpg",
+        "gt": "黑B0803C",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 45.2,
+        "image_size": [
+          272,
+          196
+        ]
+      },
+      {
+        "id": "p100",
+        "cat_code": "P5",
+        "sub_name": "CCPD-Rotate 特殊角度",
+        "rel_path": "plates/dev/p100_p5_blur_reflect_angle.jpg",
+        "gt": "皖AS5U66",
+        "pred": "",
+        "status": "failed",
+        "detected": false,
+        "detection_confidence": null,
+        "rect_method": null,
+        "rect_warnings": null,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "enh_applied": false,
+        "conf": 0.0,
+        "whole_match": false,
+        "edit": 7,
+        "gt_len": 7,
+        "total_ms": 44.75,
+        "image_size": [
+          302,
+          194
+        ]
+      }
+    ],
+    "summary": {
+      "all": {
+        "n": 42,
+        "detected": 1,
+        "detect_rate": 0.0238,
+        "rect_methods": {
+          "None": 41,
+          "keypoints": 1
+        },
+        "status": {
+          "failed": 41,
+          "warning": 1
+        },
+        "recognition": {
+          "n": 42,
+          "whole_correct": 0,
+          "whole_acc": 0.0,
+          "char_edit_sum": 305,
+          "char_total": 308,
+          "char_acc_micro": 0.0097
+        },
+        "recognition_detected_only": {
+          "n": 1,
+          "whole_correct": 0,
+          "whole_acc": 0.0,
+          "char_edit_sum": 4,
+          "char_total": 7,
+          "char_acc_micro": 0.4286
+        },
+        "recognition_missed": {
+          "n": 41,
+          "whole_correct": 0,
+          "whole_acc": 0.0,
+          "char_edit_sum": 301,
+          "char_total": 301,
+          "char_acc_micro": 0.0
+        }
+      },
+      "P1": {
+        "n": 21,
+        "detected": 1,
+        "detect_rate": 0.0476,
+        "rect_methods": {
+          "None": 20,
+          "keypoints": 1
+        },
+        "status": {
+          "failed": 20,
+          "warning": 1
+        },
+        "recognition": {
+          "n": 21,
+          "whole_correct": 0,
+          "whole_acc": 0.0,
+          "char_edit_sum": 144,
+          "char_total": 147,
+          "char_acc_micro": 0.0204
+        },
+        "recognition_detected_only": {
+          "n": 1,
+          "whole_correct": 0,
+          "whole_acc": 0.0,
+          "char_edit_sum": 4,
+          "char_total": 7,
+          "char_acc_micro": 0.4286
+        },
+        "recognition_missed": {
+          "n": 20,
+          "whole_correct": 0,
+          "whole_acc": 0.0,
+          "char_edit_sum": 140,
+          "char_total": 140,
+          "char_acc_micro": 0.0
+        }
+      },
+      "P2": {
+        "n": 14,
+        "detected": 0,
+        "detect_rate": 0.0,
+        "rect_methods": {
+          "None": 14
+        },
+        "status": {
+          "failed": 14
+        },
+        "recognition": {
+          "n": 14,
+          "whole_correct": 0,
+          "whole_acc": 0.0,
+          "char_edit_sum": 112,
+          "char_total": 112,
+          "char_acc_micro": 0.0
+        },
+        "recognition_detected_only": {
+          "n": 0
+        },
+        "recognition_missed": {
+          "n": 14,
+          "whole_correct": 0,
+          "whole_acc": 0.0,
+          "char_edit_sum": 112,
+          "char_total": 112,
+          "char_acc_micro": 0.0
+        }
+      },
+      "P5": {
+        "n": 7,
+        "detected": 0,
+        "detect_rate": 0.0,
+        "rect_methods": {
+          "None": 7
+        },
+        "status": {
+          "failed": 7
+        },
+        "recognition": {
+          "n": 7,
+          "whole_correct": 0,
+          "whole_acc": 0.0,
+          "char_edit_sum": 49,
+          "char_total": 49,
+          "char_acc_micro": 0.0
+        },
+        "recognition_detected_only": {
+          "n": 0
+        },
+        "recognition_missed": {
+          "n": 7,
+          "whole_correct": 0,
+          "whole_acc": 0.0,
+          "char_edit_sum": 49,
+          "char_total": 49,
+          "char_acc_micro": 0.0
+        }
+      }
+    }
+  },
+  "crop_direct_baseline": {
+    "rows": [
+      {
+        "id": "p001",
+        "cat_code": "P1",
+        "gt": "皖A8J058",
+        "pred_resize": "皖A",
+        "pred_resize_enh": "皖A",
+        "pred_resize_enh_rgb": "皖A8J058",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p002",
+        "cat_code": "P1",
+        "gt": "皖AX993E",
+        "pred_resize": "皖A7",
+        "pred_resize_enh": "皖A7",
+        "pred_resize_enh_rgb": "皖AX993E",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p003",
+        "cat_code": "P1",
+        "gt": "皖A78S92",
+        "pred_resize": "皖A1",
+        "pred_resize_enh": "皖A6",
+        "pred_resize_enh_rgb": "皖A78S92",
+        "enh_applied": true,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p004",
+        "cat_code": "P1",
+        "gt": "皖AKW865",
+        "pred_resize": "皖A6XR869J",
+        "pred_resize_enh": "皖A6XR869J",
+        "pred_resize_enh_rgb": "皖AKW865",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p005",
+        "cat_code": "P1",
+        "gt": "豫LJ9979",
+        "pred_resize": "皖A6222J",
+        "pred_resize_enh": "皖A6222J",
+        "pred_resize_enh_rgb": "皖LJ9979F",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 7,
+        "edit_resize_enh": 7,
+        "edit_resize_enh_rgb": 2,
+        "gt_len": 7
+      },
+      {
+        "id": "p006",
+        "cat_code": "P1",
+        "gt": "皖AM557G",
+        "pred_resize": "皖A89",
+        "pred_resize_enh": "皖A89",
+        "pred_resize_enh_rgb": "皖AM557G",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p008",
+        "cat_code": "P1",
+        "gt": "皖AAA656",
+        "pred_resize": "皖AFYJ",
+        "pred_resize_enh": "皖AFYJ",
+        "pred_resize_enh_rgb": "皖AAA656",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p009",
+        "cat_code": "P1",
+        "gt": "皖A82G87",
+        "pred_resize": "皖AUJR1",
+        "pred_resize_enh": "皖AUJR1",
+        "pred_resize_enh_rgb": "皖A82G87",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p011",
+        "cat_code": "P1",
+        "gt": "皖AL921K",
+        "pred_resize": "皖A6FYF",
+        "pred_resize_enh": "皖A6FYF",
+        "pred_resize_enh_rgb": "皖AL921K",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p012",
+        "cat_code": "P1",
+        "gt": "皖A44880",
+        "pred_resize": "皖A9Y65",
+        "pred_resize_enh": "皖AY225",
+        "pred_resize_enh_rgb": "皖A44880",
+        "enh_applied": true,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p013",
+        "cat_code": "P1",
+        "gt": "皖A6Z388",
+        "pred_resize": "皖A20",
+        "pred_resize_enh": "皖A20",
+        "pred_resize_enh_rgb": "皖A6Z388",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p015",
+        "cat_code": "P1",
+        "gt": "皖AK5N55",
+        "pred_resize": "皖AV",
+        "pred_resize_enh": "皖AV",
+        "pred_resize_enh_rgb": "皖AK5N55",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p016",
+        "cat_code": "P1",
+        "gt": "皖ATV106",
+        "pred_resize": "皖A999VW",
+        "pred_resize_enh": "皖A999VW",
+        "pred_resize_enh_rgb": "皖ATV106",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p017",
+        "cat_code": "P1",
+        "gt": "皖A30F60",
+        "pred_resize": "皖AJF",
+        "pred_resize_enh": "皖AJF",
+        "pred_resize_enh_rgb": "皖A30F60",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 4,
+        "edit_resize_enh": 4,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p018",
+        "cat_code": "P1",
+        "gt": "皖AEM775",
+        "pred_resize": "皖A2FF",
+        "pred_resize_enh": "皖A2FF",
+        "pred_resize_enh_rgb": "皖AEM775",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p019",
+        "cat_code": "P1",
+        "gt": "皖ASC161",
+        "pred_resize": "皖A9FJ2",
+        "pred_resize_enh": "皖A9FJ2",
+        "pred_resize_enh_rgb": "皖ASC161",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p021",
+        "cat_code": "P1",
+        "gt": "皖AEZ538",
+        "pred_resize": "皖A6FJ6",
+        "pred_resize_enh": "皖A6FJ6",
+        "pred_resize_enh_rgb": "皖AEZ538",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p022",
+        "cat_code": "P1",
+        "gt": "皖AY609F",
+        "pred_resize": "皖A60F",
+        "pred_resize_enh": "皖A60F",
+        "pred_resize_enh_rgb": "皖AY609F1",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 2,
+        "edit_resize_enh": 2,
+        "edit_resize_enh_rgb": 1,
+        "gt_len": 7
+      },
+      {
+        "id": "p024",
+        "cat_code": "P1",
+        "gt": "皖AA1727",
+        "pred_resize": "皖A6J9J",
+        "pred_resize_enh": "皖A6J9J",
+        "pred_resize_enh_rgb": "皖AA1727",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p025",
+        "cat_code": "P1",
+        "gt": "皖A26U37",
+        "pred_resize": "皖AFF",
+        "pred_resize_enh": "皖AFF",
+        "pred_resize_enh_rgb": "皖A26U37",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 5,
+        "edit_resize_enh": 5,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p030",
+        "cat_code": "P1",
+        "gt": "皖AGV678",
+        "pred_resize": "皖A6J",
+        "pred_resize_enh": "皖A6J",
+        "pred_resize_enh_rgb": "皖AGV678",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 4,
+        "edit_resize_enh": 4,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p031",
+        "cat_code": "P2",
+        "gt": "皖AF07376",
+        "pred_resize": "皖AF07376",
+        "pred_resize_enh": "皖AF07376",
+        "pred_resize_enh_rgb": "皖AF07376",
+        "enh_applied": false,
+        "whole_match_resize": true,
+        "whole_match_resize_enh": true,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 0,
+        "edit_resize_enh": 0,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 8
+      },
+      {
+        "id": "p032",
+        "cat_code": "P2",
+        "gt": "皖AD16688",
+        "pred_resize": "皖AD16688",
+        "pred_resize_enh": "皖AD16688",
+        "pred_resize_enh_rgb": "皖AD1668",
+        "enh_applied": false,
+        "whole_match_resize": true,
+        "whole_match_resize_enh": true,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 0,
+        "edit_resize_enh": 0,
+        "edit_resize_enh_rgb": 1,
+        "gt_len": 8
+      },
+      {
+        "id": "p033",
+        "cat_code": "P2",
+        "gt": "皖ADT0942",
+        "pred_resize": "皖AD0942",
+        "pred_resize_enh": "皖AD0942",
+        "pred_resize_enh_rgb": "皖AD092",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 1,
+        "edit_resize_enh": 1,
+        "edit_resize_enh_rgb": 2,
+        "gt_len": 8
+      },
+      {
+        "id": "p034",
+        "cat_code": "P2",
+        "gt": "皖AD18887",
+        "pred_resize": "皖AD187",
+        "pred_resize_enh": "皖AD187",
+        "pred_resize_enh_rgb": "皖AD187",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 2,
+        "edit_resize_enh": 2,
+        "edit_resize_enh_rgb": 2,
+        "gt_len": 8
+      },
+      {
+        "id": "p035",
+        "cat_code": "P2",
+        "gt": "皖KF19999",
+        "pred_resize": "皖AK6F19999",
+        "pred_resize_enh": "皖AK6F19999",
+        "pred_resize_enh_rgb": "皖AKF1999",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 2,
+        "edit_resize_enh": 2,
+        "edit_resize_enh_rgb": 2,
+        "gt_len": 8
+      },
+      {
+        "id": "p036",
+        "cat_code": "P2",
+        "gt": "皖AD03406",
+        "pred_resize": "皖AAD006",
+        "pred_resize_enh": "皖AAD006",
+        "pred_resize_enh_rgb": "皖AAD0706",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 3,
+        "edit_resize_enh": 3,
+        "edit_resize_enh_rgb": 3,
+        "gt_len": 8
+      },
+      {
+        "id": "p037",
+        "cat_code": "P2",
+        "gt": "皖AD12368",
+        "pred_resize": "皖AD12368",
+        "pred_resize_enh": "皖AD12368",
+        "pred_resize_enh_rgb": "皖AD12368",
+        "enh_applied": false,
+        "whole_match_resize": true,
+        "whole_match_resize_enh": true,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 0,
+        "edit_resize_enh": 0,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 8
+      },
+      {
+        "id": "p038",
+        "cat_code": "P2",
+        "gt": "沪AD61828",
+        "pred_resize": "皖AD61828",
+        "pred_resize_enh": "皖AD61828",
+        "pred_resize_enh_rgb": "皖AAD61828",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 1,
+        "edit_resize_enh": 1,
+        "edit_resize_enh_rgb": 2,
+        "gt_len": 8
+      },
+      {
+        "id": "p043",
+        "cat_code": "P2",
+        "gt": "皖AD61338",
+        "pred_resize": "皖AWD61338",
+        "pred_resize_enh": "皖AWD61338",
+        "pred_resize_enh_rgb": "皖A67D61338",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 1,
+        "edit_resize_enh": 1,
+        "edit_resize_enh_rgb": 2,
+        "gt_len": 8
+      },
+      {
+        "id": "p044",
+        "cat_code": "P2",
+        "gt": "皖AD48585",
+        "pred_resize": "皖AD48585",
+        "pred_resize_enh": "皖AD48585",
+        "pred_resize_enh_rgb": "皖AD48585",
+        "enh_applied": true,
+        "whole_match_resize": true,
+        "whole_match_resize_enh": true,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 0,
+        "edit_resize_enh": 0,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 8
+      },
+      {
+        "id": "p045",
+        "cat_code": "P2",
+        "gt": "皖AD41988",
+        "pred_resize": "皖AD41988",
+        "pred_resize_enh": "皖AD41988",
+        "pred_resize_enh_rgb": "皖AD4198",
+        "enh_applied": false,
+        "whole_match_resize": true,
+        "whole_match_resize_enh": true,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 0,
+        "edit_resize_enh": 0,
+        "edit_resize_enh_rgb": 1,
+        "gt_len": 8
+      },
+      {
+        "id": "p046",
+        "cat_code": "P2",
+        "gt": "皖AF12388",
+        "pred_resize": "皖AF12388",
+        "pred_resize_enh": "皖AF12388",
+        "pred_resize_enh_rgb": "皖AF12388",
+        "enh_applied": false,
+        "whole_match_resize": true,
+        "whole_match_resize_enh": true,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 0,
+        "edit_resize_enh": 0,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 8
+      },
+      {
+        "id": "p048",
+        "cat_code": "P2",
+        "gt": "皖ADT1060",
+        "pred_resize": "皖ADT1060",
+        "pred_resize_enh": "皖ADT1060",
+        "pred_resize_enh_rgb": "皖ADT1060",
+        "enh_applied": false,
+        "whole_match_resize": true,
+        "whole_match_resize_enh": true,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 0,
+        "edit_resize_enh": 0,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 8
+      },
+      {
+        "id": "p049",
+        "cat_code": "P2",
+        "gt": "皖AD06500",
+        "pred_resize": "皖AD06500",
+        "pred_resize_enh": "皖AD06500",
+        "pred_resize_enh_rgb": "皖AD065000",
+        "enh_applied": false,
+        "whole_match_resize": true,
+        "whole_match_resize_enh": true,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 0,
+        "edit_resize_enh": 0,
+        "edit_resize_enh_rgb": 1,
+        "gt_len": 8
+      },
+      {
+        "id": "p091",
+        "cat_code": "P5",
+        "gt": "皖AL2Z58",
+        "pred_resize": "皖AY258",
+        "pred_resize_enh": "皖A1258",
+        "pred_resize_enh_rgb": "皖AL2Z58",
+        "enh_applied": true,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": true,
+        "edit_resize": 2,
+        "edit_resize_enh": 2,
+        "edit_resize_enh_rgb": 0,
+        "gt_len": 7
+      },
+      {
+        "id": "p093",
+        "cat_code": "P5",
+        "gt": "皖AC097C",
+        "pred_resize": "皖AC097C",
+        "pred_resize_enh": "皖A097G",
+        "pred_resize_enh_rgb": "皖AC097C8",
+        "enh_applied": true,
+        "whole_match_resize": true,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 0,
+        "edit_resize_enh": 2,
+        "edit_resize_enh_rgb": 1,
+        "gt_len": 7
+      },
+      {
+        "id": "p095",
+        "cat_code": "P5",
+        "gt": "闽AM893S",
+        "pred_resize": "皖AU893S",
+        "pred_resize_enh": "皖A893S",
+        "pred_resize_enh_rgb": "皖AM893S",
+        "enh_applied": true,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 2,
+        "edit_resize_enh": 2,
+        "edit_resize_enh_rgb": 1,
+        "gt_len": 7
+      },
+      {
+        "id": "p097",
+        "cat_code": "P5",
+        "gt": "皖A320D9",
+        "pred_resize": "皖A32009",
+        "pred_resize_enh": "皖A32009W",
+        "pred_resize_enh_rgb": "皖A320D9P",
+        "enh_applied": true,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 1,
+        "edit_resize_enh": 2,
+        "edit_resize_enh_rgb": 1,
+        "gt_len": 7
+      },
+      {
+        "id": "p098",
+        "cat_code": "P5",
+        "gt": "皖A12C19",
+        "pred_resize": "皖A3",
+        "pred_resize_enh": "皖A5Y69",
+        "pred_resize_enh_rgb": "皖A12697",
+        "enh_applied": true,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 5,
+        "edit_resize_enh": 4,
+        "edit_resize_enh_rgb": 3,
+        "gt_len": 7
+      },
+      {
+        "id": "p099",
+        "cat_code": "P5",
+        "gt": "黑B0803C",
+        "pred_resize": "皖A9886",
+        "pred_resize_enh": "皖A98",
+        "pred_resize_enh_rgb": "皖A9803E",
+        "enh_applied": true,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 6,
+        "edit_resize_enh": 6,
+        "edit_resize_enh_rgb": 4,
+        "gt_len": 7
+      },
+      {
+        "id": "p100",
+        "cat_code": "P5",
+        "gt": "皖AS5U66",
+        "pred_resize": "皖A86",
+        "pred_resize_enh": "皖A86",
+        "pred_resize_enh_rgb": "皖A35U66",
+        "enh_applied": false,
+        "whole_match_resize": false,
+        "whole_match_resize_enh": false,
+        "whole_match_resize_enh_rgb": false,
+        "edit_resize": 4,
+        "edit_resize_enh": 4,
+        "edit_resize_enh_rgb": 1,
+        "gt_len": 7
+      }
+    ],
+    "summary": {
+      "all": {
+        "resize": {
+          "n": 42,
+          "whole_correct": 9,
+          "whole_acc": 0.2143,
+          "char_edit_sum": 132,
+          "char_total": 308,
+          "char_acc_micro": 0.5714
+        },
+        "resize_enh": {
+          "n": 42,
+          "whole_correct": 8,
+          "whole_acc": 0.1905,
+          "char_edit_sum": 134,
+          "char_total": 308,
+          "char_acc_micro": 0.5649
+        },
+        "resize_enh_rgb": {
+          "n": 42,
+          "whole_correct": 25,
+          "whole_acc": 0.5952,
+          "char_edit_sum": 30,
+          "char_total": 308,
+          "char_acc_micro": 0.9026
+        }
+      },
+      "P1": {
+        "resize": {
+          "n": 21,
+          "whole_correct": 0,
+          "whole_acc": 0.0,
+          "char_edit_sum": 102,
+          "char_total": 147,
+          "char_acc_micro": 0.3061
+        },
+        "resize_enh": {
+          "n": 21,
+          "whole_correct": 0,
+          "whole_acc": 0.0,
+          "char_edit_sum": 102,
+          "char_total": 147,
+          "char_acc_micro": 0.3061
+        },
+        "resize_enh_rgb": {
+          "n": 21,
+          "whole_correct": 19,
+          "whole_acc": 0.9048,
+          "char_edit_sum": 3,
+          "char_total": 147,
+          "char_acc_micro": 0.9796
+        }
+      },
+      "P2": {
+        "resize": {
+          "n": 14,
+          "whole_correct": 8,
+          "whole_acc": 0.5714,
+          "char_edit_sum": 10,
+          "char_total": 112,
+          "char_acc_micro": 0.9107
+        },
+        "resize_enh": {
+          "n": 14,
+          "whole_correct": 8,
+          "whole_acc": 0.5714,
+          "char_edit_sum": 10,
+          "char_total": 112,
+          "char_acc_micro": 0.9107
+        },
+        "resize_enh_rgb": {
+          "n": 14,
+          "whole_correct": 5,
+          "whole_acc": 0.3571,
+          "char_edit_sum": 16,
+          "char_total": 112,
+          "char_acc_micro": 0.8571
+        }
+      },
+      "P5": {
+        "resize": {
+          "n": 7,
+          "whole_correct": 1,
+          "whole_acc": 0.1429,
+          "char_edit_sum": 20,
+          "char_total": 49,
+          "char_acc_micro": 0.5918
+        },
+        "resize_enh": {
+          "n": 7,
+          "whole_correct": 0,
+          "whole_acc": 0.0,
+          "char_edit_sum": 22,
+          "char_total": 49,
+          "char_acc_micro": 0.551
+        },
+        "resize_enh_rgb": {
+          "n": 7,
+          "whole_correct": 1,
+          "whole_acc": 0.1429,
+          "char_edit_sum": 11,
+          "char_total": 49,
+          "char_acc_micro": 0.7755
+        }
+      }
+    }
+  },
+  "crop_det_conf010": {
+    "n": 42,
+    "any_detection": 4,
+    "rows": [
+      {
+        "id": "p001",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p002",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p003",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p004",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p005",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p006",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p008",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p009",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p011",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p012",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p013",
+        "cat_code": "P1",
+        "n_det": 1,
+        "confs": [
+          0.2469
+        ],
+        "bboxes": [
+          [
+            223.8341827392578,
+            23.31787872314453,
+            449.0885925292969,
+            92.94989776611328
+          ]
+        ]
+      },
+      {
+        "id": "p015",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p016",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p017",
+        "cat_code": "P1",
+        "n_det": 2,
+        "confs": [
+          0.1853,
+          0.1172
+        ],
+        "bboxes": [
+          [
+            39.47499084472656,
+            43.403350830078125,
+            213.54196166992188,
+            98.447021484375
+          ],
+          [
+            168.21966552734375,
+            63.39102554321289,
+            330.38861083984375,
+            113.55384063720703
+          ]
+        ]
+      },
+      {
+        "id": "p018",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p019",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p021",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p022",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p024",
+        "cat_code": "P1",
+        "n_det": 1,
+        "confs": [
+          0.3247
+        ],
+        "bboxes": [
+          [
+            65.8626480102539,
+            45.3828239440918,
+            281.9031982421875,
+            118.77999114990234
+          ]
+        ]
+      },
+      {
+        "id": "p025",
+        "cat_code": "P1",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p030",
+        "cat_code": "P1",
+        "n_det": 1,
+        "confs": [
+          0.1827
+        ],
+        "bboxes": [
+          [
+            314.27349853515625,
+            64.46085357666016,
+            567.4085083007812,
+            168.77003479003906
+          ]
+        ]
+      },
+      {
+        "id": "p031",
+        "cat_code": "P2",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p032",
+        "cat_code": "P2",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p033",
+        "cat_code": "P2",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p034",
+        "cat_code": "P2",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p035",
+        "cat_code": "P2",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p036",
+        "cat_code": "P2",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p037",
+        "cat_code": "P2",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p038",
+        "cat_code": "P2",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p043",
+        "cat_code": "P2",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p044",
+        "cat_code": "P2",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p045",
+        "cat_code": "P2",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p046",
+        "cat_code": "P2",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p048",
+        "cat_code": "P2",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p049",
+        "cat_code": "P2",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p091",
+        "cat_code": "P5",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p093",
+        "cat_code": "P5",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p095",
+        "cat_code": "P5",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p097",
+        "cat_code": "P5",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p098",
+        "cat_code": "P5",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p099",
+        "cat_code": "P5",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      },
+      {
+        "id": "p100",
+        "cat_code": "P5",
+        "n_det": 0,
+        "confs": [],
+        "bboxes": []
+      }
+    ]
+  },
+  "bgr_vs_rgb_c1": [
+    {
+      "id": "v001",
+      "cat_code": "C1",
+      "gt": "皖AM195A",
+      "bgr_text": "皖AF39",
+      "rgb_text": "皖AM195A",
+      "bgr_conf": 0.5529,
+      "rgb_conf": 1.0,
+      "bgr_status": "warning",
+      "rgb_status": "warning",
+      "bgr_det_conf": 0.8755322694778442,
+      "rgb_det_conf": 0.8755322694778442,
+      "bgr_bbox": [
+        281.79656982421875,
+        535.5682983398438,
+        454.9400939941406,
+        612.1369018554688
+      ],
+      "rgb_bbox": [
+        281.79656982421875,
+        535.5682983398438,
+        454.9400939941406,
+        612.1369018554688
+      ],
+      "same_text": false,
+      "same_bbox": true
+    },
+    {
+      "id": "v002",
+      "cat_code": "C1",
+      "gt": "皖AZT236",
+      "bgr_text": "皖A2Y6",
+      "rgb_text": "皖AZT236",
+      "bgr_conf": 0.6789,
+      "rgb_conf": 1.0,
+      "bgr_status": "warning",
+      "rgb_status": "success",
+      "bgr_det_conf": 0.8469547033309937,
+      "rgb_det_conf": 0.8469547033309937,
+      "bgr_bbox": [
+        261.6877746582031,
+        516.6386108398438,
+        506.76690673828125,
+        612.9517822265625
+      ],
+      "rgb_bbox": [
+        261.6877746582031,
+        516.6386108398438,
+        506.76690673828125,
+        612.9517822265625
+      ],
+      "same_text": false,
+      "same_bbox": true
+    }
+  ],
+  "elapsed_s": 19.91
+}

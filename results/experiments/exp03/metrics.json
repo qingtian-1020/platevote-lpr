@@ -1,0 +1,3167 @@
+{
+  "experiment": "exp03",
+  "title": "雨雾：C4（DAWN 雨天/雾天 + adverse_lpr Foggy；无 GT，仅流程/状态/质量/增强/耗时/定性）",
+  "n_gt": 40,
+  "evaluable_note": "C4 全部 40 行 label_scope=none（无可靠真值），不报整牌/字符准确率，也不报检测指标（无 image 坐标 GT 框）。",
+  "groups": {
+    "DAWN_rain": {
+      "n": 12,
+      "n_scope": 0,
+      "recognition": {
+        "n": 0,
+        "n_with_gt": 0,
+        "whole": {
+          "correct": 0,
+          "n": 0,
+          "acc": null,
+          "ci95": null
+        },
+        "char": {
+          "correct": 0,
+          "total": 0,
+          "acc_micro": null,
+          "acc_macro": null,
+          "ed_sum": 0
+        },
+        "per_position": [],
+        "by_len": {},
+        "status_counts": {},
+        "failed": 0
+      },
+      "status": {
+        "n": 12,
+        "status": {
+          "success": 0,
+          "warning": 2,
+          "failed": 10,
+          "error": 0
+        },
+        "status_all": {
+          "failed": 10,
+          "warning": 2
+        }
+      },
+      "timing": {
+        "n": 12,
+        "total_ms": {
+          "n": 12,
+          "mean": 49.94,
+          "median": 29.2,
+          "p95": 147.08,
+          "max": 161.94,
+          "min": 24.9,
+          "std": 44.63
+        },
+        "detection_ms": {
+          "n": 12,
+          "mean": 14.46,
+          "median": 11.25,
+          "p95": 30.9,
+          "max": 31.16,
+          "min": 10.0,
+          "std": 7.41
+        },
+        "perspective_ms": {
+          "n": 12,
+          "mean": 20.41,
+          "median": 0.0,
+          "p95": 122.04,
+          "max": 126.54,
+          "min": 0.0,
+          "std": 45.66
+        },
+        "enhancement_ms": {
+          "n": 12,
+          "mean": 0.29,
+          "median": 0.0,
+          "p95": 1.76,
+          "max": 1.8,
+          "min": 0.0,
+          "std": 0.66
+        },
+        "recognition_ms": {
+          "n": 12,
+          "mean": 0.46,
+          "median": 0.0,
+          "p95": 2.74,
+          "max": 2.98,
+          "min": 0.0,
+          "std": 1.03
+        },
+        "quality_ms": {
+          "n": 12,
+          "mean": 17.46,
+          "median": 17.66,
+          "p95": 21.21,
+          "max": 21.63,
+          "min": 11.85,
+          "std": 2.65
+        },
+        "wall_ms": {
+          "n": 12,
+          "mean": 53.39,
+          "median": 29.27,
+          "p95": 167.61,
+          "max": 180.7,
+          "min": 24.96,
+          "std": 52.05
+        }
+      },
+      "crop_summary": {
+        "input_mode": {
+          "vehicle": 12
+        },
+        "plate_crop": {
+          "false": 12
+        },
+        "source_mode": {
+          "detected": 12
+        },
+        "rect_method": {
+          "none": 10,
+          "keypoints": 2
+        }
+      },
+      "enhancement": {
+        "n": 12,
+        "applied": 2,
+        "applied_rate": 0.1667,
+        "methods": {
+          "clahe": 2,
+          "unsharp": 2
+        },
+        "fallback": 0,
+        "quality_score": {
+          "n": 2,
+          "before_mean": 0.585,
+          "after_mean": 0.818,
+          "delta_mean": -0.232
+        },
+        "brightness": {
+          "n": 2,
+          "before_mean": 96.733,
+          "after_mean": 111.95,
+          "delta_mean": -15.217
+        },
+        "contrast": {
+          "n": 2,
+          "before_mean": 26.093,
+          "after_mean": 48.285,
+          "delta_mean": -22.192
+        },
+        "sharpness": {
+          "n": 2,
+          "before_mean": 7.994,
+          "after_mean": 106.56,
+          "delta_mean": -98.566
+        },
+        "noise": {
+          "n": 2,
+          "before_mean": 0.497,
+          "after_mean": 1.989,
+          "delta_mean": -1.492
+        },
+        "after_quality_levels": {
+          "unchanged/none": 10,
+          "blurry": 1,
+          "normal": 1
+        },
+        "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
+      },
+      "quality": {
+        "n": 12,
+        "quality_levels": {
+          "blurry": 7,
+          "normal": 5
+        },
+        "plate_quality_levels": {
+          "unknown": 10,
+          "blurry": 2
+        },
+        "quality_score_mean": 0.781,
+        "brightness_mean": 149.329,
+        "contrast_mean": 53.198,
+        "sharpness_mean": 223.945,
+        "noise_mean": 0.912,
+        "plate_quality_score_mean": 0.585,
+        "plate_brightness_mean": 96.733
+      },
+      "recognition_splits": {
+        "dev": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "test": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "main": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "blind": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        }
+      },
+      "status_splits": {
+        "dev": {
+          "n": 9,
+          "status": {
+            "success": 0,
+            "warning": 1,
+            "failed": 8,
+            "error": 0
+          },
+          "status_all": {
+            "failed": 8,
+            "warning": 1
+          }
+        },
+        "test": {
+          "n": 3,
+          "status": {
+            "success": 0,
+            "warning": 1,
+            "failed": 2,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 1,
+            "failed": 2
+          }
+        },
+        "main": {
+          "n": 12,
+          "status": {
+            "success": 0,
+            "warning": 2,
+            "failed": 10,
+            "error": 0
+          },
+          "status_all": {
+            "failed": 10,
+            "warning": 2
+          }
+        },
+        "blind": {
+          "n": 0,
+          "status": {
+            "success": 0,
+            "warning": 0,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {}
+        }
+      }
+    },
+    "DAWN_fog": {
+      "n": 6,
+      "n_scope": 0,
+      "recognition": {
+        "n": 0,
+        "n_with_gt": 0,
+        "whole": {
+          "correct": 0,
+          "n": 0,
+          "acc": null,
+          "ci95": null
+        },
+        "char": {
+          "correct": 0,
+          "total": 0,
+          "acc_micro": null,
+          "acc_macro": null,
+          "ed_sum": 0
+        },
+        "per_position": [],
+        "by_len": {},
+        "status_counts": {},
+        "failed": 0
+      },
+      "status": {
+        "n": 6,
+        "status": {
+          "success": 0,
+          "warning": 0,
+          "failed": 6,
+          "error": 0
+        },
+        "status_all": {
+          "failed": 6
+        }
+      },
+      "timing": {
+        "n": 6,
+        "total_ms": {
+          "n": 6,
+          "mean": 33.87,
+          "median": 28.04,
+          "p95": 58.19,
+          "max": 63.09,
+          "min": 13.68,
+          "std": 15.66
+        },
+        "detection_ms": {
+          "n": 6,
+          "mean": 17.6,
+          "median": 11.16,
+          "p95": 31.84,
+          "max": 32.29,
+          "min": 9.67,
+          "std": 9.78
+        },
+        "perspective_ms": {
+          "n": 6,
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0,
+          "min": 0.0,
+          "std": 0.0
+        },
+        "enhancement_ms": {
+          "n": 6,
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0,
+          "min": 0.0,
+          "std": 0.0
+        },
+        "recognition_ms": {
+          "n": 6,
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0,
+          "min": 0.0,
+          "std": 0.0
+        },
+        "quality_ms": {
+          "n": 6,
+          "mean": 16.21,
+          "median": 15.96,
+          "p95": 27.47,
+          "max": 30.74,
+          "min": 3.98,
+          "std": 7.89
+        },
+        "wall_ms": {
+          "n": 6,
+          "mean": 33.93,
+          "median": 28.11,
+          "p95": 58.24,
+          "max": 63.15,
+          "min": 13.73,
+          "std": 15.66
+        }
+      },
+      "crop_summary": {
+        "input_mode": {
+          "vehicle": 6
+        },
+        "plate_crop": {
+          "false": 6
+        },
+        "source_mode": {
+          "detected": 6
+        },
+        "rect_method": {
+          "none": 6
+        }
+      },
+      "enhancement": {
+        "n": 6,
+        "applied": 0,
+        "applied_rate": 0.0,
+        "methods": {},
+        "fallback": 0,
+        "quality_score": null,
+        "brightness": null,
+        "contrast": null,
+        "sharpness": null,
+        "noise": null,
+        "after_quality_levels": {
+          "unchanged/none": 6
+        },
+        "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
+      },
+      "quality": {
+        "n": 6,
+        "quality_levels": {
+          "blurry": 5,
+          "normal": 1
+        },
+        "plate_quality_levels": {
+          "unknown": 6
+        },
+        "quality_score_mean": 0.706,
+        "brightness_mean": 146.49,
+        "contrast_mean": 44.24,
+        "sharpness_mean": 389.279,
+        "noise_mean": 1.216,
+        "plate_quality_score_mean": null,
+        "plate_brightness_mean": null
+      },
+      "recognition_splits": {
+        "dev": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "test": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "main": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "blind": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        }
+      },
+      "status_splits": {
+        "dev": {
+          "n": 4,
+          "status": {
+            "success": 0,
+            "warning": 0,
+            "failed": 4,
+            "error": 0
+          },
+          "status_all": {
+            "failed": 4
+          }
+        },
+        "test": {
+          "n": 2,
+          "status": {
+            "success": 0,
+            "warning": 0,
+            "failed": 2,
+            "error": 0
+          },
+          "status_all": {
+            "failed": 2
+          }
+        },
+        "main": {
+          "n": 6,
+          "status": {
+            "success": 0,
+            "warning": 0,
+            "failed": 6,
+            "error": 0
+          },
+          "status_all": {
+            "failed": 6
+          }
+        },
+        "blind": {
+          "n": 0,
+          "status": {
+            "success": 0,
+            "warning": 0,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {}
+        }
+      }
+    },
+    "adverse_Foggy": {
+      "n": 22,
+      "n_scope": 0,
+      "recognition": {
+        "n": 0,
+        "n_with_gt": 0,
+        "whole": {
+          "correct": 0,
+          "n": 0,
+          "acc": null,
+          "ci95": null
+        },
+        "char": {
+          "correct": 0,
+          "total": 0,
+          "acc_micro": null,
+          "acc_macro": null,
+          "ed_sum": 0
+        },
+        "per_position": [],
+        "by_len": {},
+        "status_counts": {},
+        "failed": 0
+      },
+      "status": {
+        "n": 22,
+        "status": {
+          "success": 0,
+          "warning": 6,
+          "failed": 16,
+          "error": 0
+        },
+        "status_all": {
+          "failed": 16,
+          "warning": 6
+        }
+      },
+      "timing": {
+        "n": 22,
+        "total_ms": {
+          "n": 22,
+          "mean": 194.02,
+          "median": 113.6,
+          "p95": 560.03,
+          "max": 563.12,
+          "min": 18.73,
+          "std": 194.02
+        },
+        "detection_ms": {
+          "n": 22,
+          "mean": 17.76,
+          "median": 13.01,
+          "p95": 32.1,
+          "max": 32.92,
+          "min": 10.55,
+          "std": 8.7
+        },
+        "perspective_ms": {
+          "n": 22,
+          "mean": 44.72,
+          "median": 0.0,
+          "p95": 242.69,
+          "max": 274.45,
+          "min": 0.0,
+          "std": 82.39
+        },
+        "enhancement_ms": {
+          "n": 22,
+          "mean": 0.52,
+          "median": 0.0,
+          "p95": 1.91,
+          "max": 2.54,
+          "min": 0.0,
+          "std": 0.87
+        },
+        "recognition_ms": {
+          "n": 22,
+          "mean": 0.79,
+          "median": 0.0,
+          "p95": 3.51,
+          "max": 4.14,
+          "min": 0.0,
+          "std": 1.34
+        },
+        "quality_ms": {
+          "n": 22,
+          "mean": 138.0,
+          "median": 23.32,
+          "p95": 546.73,
+          "max": 547.74,
+          "min": 7.68,
+          "std": 201.95
+        },
+        "wall_ms": {
+          "n": 22,
+          "mean": 202.25,
+          "median": 124.77,
+          "p95": 560.22,
+          "max": 563.27,
+          "min": 18.79,
+          "std": 196.48
+        }
+      },
+      "crop_summary": {
+        "input_mode": {
+          "vehicle": 22
+        },
+        "plate_crop": {
+          "false": 22
+        },
+        "source_mode": {
+          "detected": 22
+        },
+        "rect_method": {
+          "none": 16,
+          "keypoints": 6
+        }
+      },
+      "enhancement": {
+        "n": 22,
+        "applied": 6,
+        "applied_rate": 0.2727,
+        "methods": {
+          "clahe": 6,
+          "unsharp": 5
+        },
+        "fallback": 0,
+        "quality_score": {
+          "n": 6,
+          "before_mean": 0.595,
+          "after_mean": 0.835,
+          "delta_mean": -0.24
+        },
+        "brightness": {
+          "n": 6,
+          "before_mean": 193.009,
+          "after_mean": 170.04,
+          "delta_mean": 22.969
+        },
+        "contrast": {
+          "n": 6,
+          "before_mean": 23.411,
+          "after_mean": 50.175,
+          "delta_mean": -26.764
+        },
+        "sharpness": {
+          "n": 6,
+          "before_mean": 59.54,
+          "after_mean": 738.959,
+          "delta_mean": -679.42
+        },
+        "noise": {
+          "n": 6,
+          "before_mean": 1.492,
+          "after_mean": 5.581,
+          "delta_mean": -4.089
+        },
+        "after_quality_levels": {
+          "unchanged/none": 16,
+          "normal": 5,
+          "low_contrast": 1
+        },
+        "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
+      },
+      "quality": {
+        "n": 22,
+        "quality_levels": {
+          "low_contrast": 21,
+          "normal": 1
+        },
+        "plate_quality_levels": {
+          "unknown": 16,
+          "low_contrast": 2,
+          "mixed": 4
+        },
+        "quality_score_mean": 0.732,
+        "brightness_mean": 172.841,
+        "contrast_mean": 30.509,
+        "sharpness_mean": 381.806,
+        "noise_mean": 4.084,
+        "plate_quality_score_mean": 0.595,
+        "plate_brightness_mean": 193.009
+      },
+      "recognition_splits": {
+        "dev": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "test": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "main": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "blind": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        }
+      },
+      "status_splits": {
+        "dev": {
+          "n": 15,
+          "status": {
+            "success": 0,
+            "warning": 6,
+            "failed": 9,
+            "error": 0
+          },
+          "status_all": {
+            "failed": 9,
+            "warning": 6
+          }
+        },
+        "test": {
+          "n": 7,
+          "status": {
+            "success": 0,
+            "warning": 0,
+            "failed": 7,
+            "error": 0
+          },
+          "status_all": {
+            "failed": 7
+          }
+        },
+        "main": {
+          "n": 22,
+          "status": {
+            "success": 0,
+            "warning": 6,
+            "failed": 16,
+            "error": 0
+          },
+          "status_all": {
+            "failed": 16,
+            "warning": 6
+          }
+        },
+        "blind": {
+          "n": 0,
+          "status": {
+            "success": 0,
+            "warning": 0,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {}
+        }
+      }
+    },
+    "combined": {
+      "n": 40,
+      "n_scope": 0,
+      "recognition": {
+        "n": 0,
+        "n_with_gt": 0,
+        "whole": {
+          "correct": 0,
+          "n": 0,
+          "acc": null,
+          "ci95": null
+        },
+        "char": {
+          "correct": 0,
+          "total": 0,
+          "acc_micro": null,
+          "acc_macro": null,
+          "ed_sum": 0
+        },
+        "per_position": [],
+        "by_len": {},
+        "status_counts": {},
+        "failed": 0
+      },
+      "status": {
+        "n": 40,
+        "status": {
+          "success": 0,
+          "warning": 8,
+          "failed": 32,
+          "error": 0
+        },
+        "status_all": {
+          "failed": 32,
+          "warning": 8
+        }
+      },
+      "timing": {
+        "n": 40,
+        "total_ms": {
+          "n": 40,
+          "mean": 126.77,
+          "median": 38.97,
+          "p95": 558.04,
+          "max": 563.12,
+          "min": 13.68,
+          "std": 163.99
+        },
+        "detection_ms": {
+          "n": 40,
+          "mean": 16.75,
+          "median": 11.77,
+          "p95": 32.12,
+          "max": 32.92,
+          "min": 9.67,
+          "std": 8.64
+        },
+        "perspective_ms": {
+          "n": 40,
+          "mean": 30.72,
+          "median": 0.0,
+          "p95": 156.1,
+          "max": 274.45,
+          "min": 0.0,
+          "std": 68.12
+        },
+        "enhancement_ms": {
+          "n": 40,
+          "mean": 0.38,
+          "median": 0.0,
+          "p95": 1.84,
+          "max": 2.54,
+          "min": 0.0,
+          "std": 0.76
+        },
+        "recognition_ms": {
+          "n": 40,
+          "mean": 0.57,
+          "median": 0.0,
+          "p95": 3.01,
+          "max": 4.14,
+          "min": 0.0,
+          "std": 1.18
+        },
+        "quality_ms": {
+          "n": 40,
+          "mean": 83.57,
+          "median": 18.06,
+          "p95": 542.85,
+          "max": 547.74,
+          "min": 3.98,
+          "std": 161.45
+        },
+        "wall_ms": {
+          "n": 40,
+          "mean": 132.35,
+          "median": 39.04,
+          "p95": 558.19,
+          "max": 563.27,
+          "min": 13.73,
+          "std": 167.61
+        }
+      },
+      "crop_summary": {
+        "input_mode": {
+          "vehicle": 40
+        },
+        "plate_crop": {
+          "false": 40
+        },
+        "source_mode": {
+          "detected": 40
+        },
+        "rect_method": {
+          "none": 32,
+          "keypoints": 8
+        }
+      },
+      "enhancement": {
+        "n": 40,
+        "applied": 8,
+        "applied_rate": 0.2,
+        "methods": {
+          "clahe": 8,
+          "unsharp": 7
+        },
+        "fallback": 0,
+        "quality_score": {
+          "n": 8,
+          "before_mean": 0.593,
+          "after_mean": 0.831,
+          "delta_mean": -0.238
+        },
+        "brightness": {
+          "n": 8,
+          "before_mean": 168.94,
+          "after_mean": 155.517,
+          "delta_mean": 13.422
+        },
+        "contrast": {
+          "n": 8,
+          "before_mean": 24.082,
+          "after_mean": 49.703,
+          "delta_mean": -25.621
+        },
+        "sharpness": {
+          "n": 8,
+          "before_mean": 46.653,
+          "after_mean": 580.86,
+          "delta_mean": -534.206
+        },
+        "noise": {
+          "n": 8,
+          "before_mean": 1.243,
+          "after_mean": 4.683,
+          "delta_mean": -3.439
+        },
+        "after_quality_levels": {
+          "unchanged/none": 32,
+          "blurry": 1,
+          "normal": 6,
+          "low_contrast": 1
+        },
+        "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
+      },
+      "quality": {
+        "n": 40,
+        "quality_levels": {
+          "blurry": 12,
+          "normal": 7,
+          "low_contrast": 21
+        },
+        "plate_quality_levels": {
+          "unknown": 32,
+          "blurry": 2,
+          "low_contrast": 2,
+          "mixed": 4
+        },
+        "quality_score_mean": 0.743,
+        "brightness_mean": 161.835,
+        "contrast_mean": 39.376,
+        "sharpness_mean": 335.569,
+        "noise_mean": 2.702,
+        "plate_quality_score_mean": 0.593,
+        "plate_brightness_mean": 168.94
+      },
+      "recognition_splits": {
+        "dev": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "test": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "main": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "blind": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        }
+      },
+      "status_splits": {
+        "dev": {
+          "n": 28,
+          "status": {
+            "success": 0,
+            "warning": 7,
+            "failed": 21,
+            "error": 0
+          },
+          "status_all": {
+            "failed": 21,
+            "warning": 7
+          }
+        },
+        "test": {
+          "n": 12,
+          "status": {
+            "success": 0,
+            "warning": 1,
+            "failed": 11,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 1,
+            "failed": 11
+          }
+        },
+        "main": {
+          "n": 40,
+          "status": {
+            "success": 0,
+            "warning": 8,
+            "failed": 32,
+            "error": 0
+          },
+          "status_all": {
+            "failed": 32,
+            "warning": 8
+          }
+        },
+        "blind": {
+          "n": 0,
+          "status": {
+            "success": 0,
+            "warning": 0,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {}
+        }
+      }
+    }
+  },
+  "completion": {
+    "DAWN_rain": {
+      "n": 12,
+      "completed": 2,
+      "completion_rate": 0.1667,
+      "success": 0,
+      "warning": 2,
+      "failed": 10
+    },
+    "DAWN_fog": {
+      "n": 6,
+      "completed": 0,
+      "completion_rate": 0.0,
+      "success": 0,
+      "warning": 0,
+      "failed": 6
+    },
+    "adverse_Foggy": {
+      "n": 22,
+      "completed": 6,
+      "completion_rate": 0.2727,
+      "success": 0,
+      "warning": 6,
+      "failed": 16
+    },
+    "combined": {
+      "n": 40,
+      "completed": 8,
+      "completion_rate": 0.2,
+      "success": 0,
+      "warning": 8,
+      "failed": 32
+    }
+  },
+  "pred_len_distribution": {
+    "0": 32,
+    "6": 2,
+    "7": 2,
+    "8": 3,
+    "9": 1
+  },
+  "confidence_stats": {
+    "mean": null
+  },
+  "confidence": {
+    "n": 40,
+    "mean": 0.14,
+    "median": 0.0,
+    "p95": 0.74,
+    "max": 0.91,
+    "min": 0.0,
+    "std": 0.29
+  },
+  "trust": {
+    "n": 40,
+    "mean": 0.22,
+    "median": 0.11,
+    "p95": 0.68,
+    "max": 0.88,
+    "min": 0.1,
+    "std": 0.22
+  },
+  "samples": [
+    {
+      "id": "v141",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雨天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.124,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "blurry",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：图像偏模糊（Laplacian 方差 70.5 < 100）",
+        "可信度评分 0.12 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v142",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雨天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "皖A74E3",
+      "pred_norm": "皖A74E3",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "mainland",
+      "region_supported": true,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "warning",
+      "confidence": 0.6602,
+      "trust_score": 0.5497,
+      "det_count": 1,
+      "detection_confidence": 0.4694,
+      "rect_method": "keypoints",
+      "enhancement_applied": true,
+      "enhancement_methods": [
+        "clahe",
+        "unsharp"
+      ],
+      "quality_level": "blurry",
+      "plate_quality_level": "blurry",
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": null,
+      "issues": [],
+      "warnings": [
+        "存在低置信度字符：第 4 位 '4'（0.43）、第 6 位 '3'（0.24）（< 0.50），建议人工核对",
+        "原车图画质：图像偏暗（平均亮度 69.6 < 70）",
+        "原车图画质：对比度偏低（灰度标准差 35.9 < 40）",
+        "原车图画质：图像偏模糊（Laplacian 方差 10.3 < 100）",
+        "矫正车牌画质：对比度偏低（灰度标准差 15.0 < 40）",
+        "矫正车牌画质：图像偏模糊（Laplacian 方差 2.3 < 100）",
+        "车牌格式校验未通过：长度 6 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
+        "可信度评分 0.55 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v143",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雨天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1108,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "blurry",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：图像偏模糊（Laplacian 方差 13.5 < 100）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v144",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雨天",
+      "eval_split": "test",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "皖A7463",
+      "pred_norm": "皖A7463",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "mainland",
+      "region_supported": true,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "warning",
+      "confidence": 0.7695,
+      "trust_score": 0.643,
+      "det_count": 1,
+      "detection_confidence": 0.4789,
+      "rect_method": "keypoints",
+      "enhancement_applied": true,
+      "enhancement_methods": [
+        "clahe",
+        "unsharp"
+      ],
+      "quality_level": "normal",
+      "plate_quality_level": "blurry",
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": null,
+      "issues": [],
+      "warnings": [
+        "存在低置信度字符：第 3 位 '7'（0.38）（< 0.50），建议人工核对",
+        "矫正车牌画质：对比度偏低（灰度标准差 37.2 < 40）",
+        "矫正车牌画质：图像偏模糊（Laplacian 方差 13.7 < 100）",
+        "车牌格式校验未通过：长度 6 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
+        "可信度评分 0.64 低于成功阈值 0.80，建议人工复核"
+      ]
+    },
+    {
+      "id": "v145",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雨天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1273,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "blurry",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：图像偏模糊（Laplacian 方差 64.3 < 100）",
+        "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v146",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雨天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.0997,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "blurry",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 30.8 < 40）",
+        "原车图画质：图像偏模糊（Laplacian 方差 10.5 < 100）",
+        "可信度评分 0.10 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v147",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雨天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1206,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "normal",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "可信度评分 0.12 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v148",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雨天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1336,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "normal",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v149",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雨天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1148,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "blurry",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：图像偏模糊（Laplacian 方差 8.8 < 100）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v150",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雨天",
+      "eval_split": "test",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1204,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "normal",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "可信度评分 0.12 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v151",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雨天",
+      "eval_split": "test",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1335,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "normal",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v152",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雨天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.107,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "blurry",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 39.9 < 40）",
+        "原车图画质：图像偏模糊（Laplacian 方差 6.0 < 100）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v153",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雾天",
+      "eval_split": "test",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1025,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "blurry",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 25.4 < 40）",
+        "原车图画质：图像偏模糊（Laplacian 方差 4.5 < 100）",
+        "可信度评分 0.10 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v154",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1107,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "blurry",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：图像偏模糊（Laplacian 方差 9.5 < 100）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v155",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.0997,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "blurry",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 30.8 < 40）",
+        "原车图画质：图像偏模糊（Laplacian 方差 10.5 < 100）",
+        "可信度评分 0.10 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v156",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雾天",
+      "eval_split": "test",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.131,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "normal",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v157",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1138,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "blurry",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：图像偏模糊（Laplacian 方差 10.7 < 100）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v158",
+      "cat_code": "C4",
+      "sub_name": "DAWN 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.106,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "blurry",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：图像偏模糊（Laplacian 方差 9.1 < 100）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v159",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1149,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 24.8 < 40）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v160",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "冀C40964",
+      "pred_norm": "冀C40964",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "mainland",
+      "region_supported": true,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": true,
+      "plate_type": "白牌",
+      "status": "warning",
+      "confidence": 0.6837,
+      "trust_score": 0.6765,
+      "det_count": 1,
+      "detection_confidence": 0.3951,
+      "rect_method": "keypoints",
+      "enhancement_applied": true,
+      "enhancement_methods": [
+        "clahe"
+      ],
+      "quality_level": "normal",
+      "plate_quality_level": "low_contrast",
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": null,
+      "issues": [],
+      "warnings": [
+        "存在低置信度字符：第 1 位 '冀'（0.36）、第 3 位 '4'（0.34）、第 7 位 '4'（0.46）（< 0.50），建议人工核对",
+        "矫正车牌画质：对比度偏低（灰度标准差 32.0 < 40）",
+        "可信度评分 0.68 低于成功阈值 0.80，建议人工复核"
+      ]
+    },
+    {
+      "id": "v161",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "test",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1105,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 30.0 < 40）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v162",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "test",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1112,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 29.4 < 40）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v163",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1143,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 35.1 < 40）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v164",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "test",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1113,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 30.7 < 40）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v165",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "test",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1117,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 29.9 < 40）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v166",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "test",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1114,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 28.7 < 40）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v167",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1109,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 22.1 < 40）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v168",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1048,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 18.3 < 40）",
+        "可信度评分 0.10 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v169",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1218,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 39.3 < 40）",
+        "可信度评分 0.12 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v170",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "皖Y1F48X0",
+      "pred_norm": "皖Y1F48X0",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "mainland",
+      "region_supported": true,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "8 位新能源车牌",
+      "status": "warning",
+      "confidence": 0.7363,
+      "trust_score": 0.6848,
+      "det_count": 1,
+      "detection_confidence": 0.8133,
+      "rect_method": "keypoints",
+      "enhancement_applied": true,
+      "enhancement_methods": [
+        "clahe",
+        "unsharp"
+      ],
+      "quality_level": "low_contrast",
+      "plate_quality_level": "low_contrast",
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": null,
+      "issues": [],
+      "warnings": [
+        "存在低置信度字符：第 2 位 'Y'（0.46）、第 3 位 '1'（0.46）、第 5 位 '4'（0.43）（< 0.50），建议人工核对",
+        "原车图画质：对比度偏低（灰度标准差 37.0 < 40）",
+        "矫正车牌画质：对比度偏低（灰度标准差 33.5 < 40）",
+        "矫正车牌画质：图像偏模糊（Laplacian 方差 94.6 < 100）",
+        "车牌格式校验未通过：8 位新能源号牌第 3 位或末位必须为 D/F（纯电/混动标识），当前均不是",
+        "可信度评分 0.68 低于成功阈值 0.80，建议人工复核"
+      ]
+    },
+    {
+      "id": "v171",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1118,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 29.1 < 40）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v172",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "test",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1113,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 32.0 < 40）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v173",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "皖AAU7928Y",
+      "pred_norm": "皖AAU7928Y",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "mainland",
+      "region_supported": true,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "warning",
+      "confidence": 0.6604,
+      "trust_score": 0.5353,
+      "det_count": 1,
+      "detection_confidence": 0.3429,
+      "rect_method": "keypoints",
+      "enhancement_applied": true,
+      "enhancement_methods": [
+        "clahe",
+        "unsharp"
+      ],
+      "quality_level": "low_contrast",
+      "plate_quality_level": "mixed",
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": null,
+      "issues": [],
+      "warnings": [
+        "检测置信度偏低（0.34 < 0.35），建议复核",
+        "存在低置信度字符：第 5 位 '7'（0.30）（< 0.50），建议人工核对",
+        "原车图画质：对比度偏低（灰度标准差 30.8 < 40）",
+        "矫正车牌画质：对比度偏低（灰度标准差 13.0 < 40）",
+        "矫正车牌画质：图像偏模糊（Laplacian 方差 28.6 < 100）",
+        "车牌格式校验未通过：长度 9 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
+        "可信度评分 0.54 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v174",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "皖HENTLE",
+      "pred_norm": "皖HENTLE",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "mainland",
+      "region_supported": true,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": true,
+      "plate_type": "白牌",
+      "status": "warning",
+      "confidence": 0.9129,
+      "trust_score": 0.8819,
+      "det_count": 1,
+      "detection_confidence": 0.7865,
+      "rect_method": "keypoints",
+      "enhancement_applied": true,
+      "enhancement_methods": [
+        "clahe",
+        "unsharp"
+      ],
+      "quality_level": "low_contrast",
+      "plate_quality_level": "mixed",
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": null,
+      "issues": [],
+      "warnings": [
+        "原车图画质：对比度偏低（灰度标准差 37.3 < 40）",
+        "矫正车牌画质：对比度偏低（灰度标准差 19.9 < 40）",
+        "矫正车牌画质：图像偏模糊（Laplacian 方差 51.6 < 100）"
+      ]
+    },
+    {
+      "id": "v175",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "test",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1128,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 33.2 < 40）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v176",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "皖A1FR866",
+      "pred_norm": "皖A1FR866",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "mainland",
+      "region_supported": true,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "8 位新能源车牌",
+      "status": "warning",
+      "confidence": 0.682,
+      "trust_score": 0.6421,
+      "det_count": 1,
+      "detection_confidence": 0.7893,
+      "rect_method": "keypoints",
+      "enhancement_applied": true,
+      "enhancement_methods": [
+        "clahe",
+        "unsharp"
+      ],
+      "quality_level": "low_contrast",
+      "plate_quality_level": "mixed",
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": null,
+      "issues": [],
+      "warnings": [
+        "存在低置信度字符：第 3 位 '1'（0.49）、第 4 位 'F'（0.36）、第 5 位 'R'（0.40）（< 0.50），建议人工核对",
+        "原车图画质：对比度偏低（灰度标准差 30.8 < 40）",
+        "矫正车牌画质：对比度偏低（灰度标准差 18.3 < 40）",
+        "矫正车牌画质：图像偏模糊（Laplacian 方差 20.3 < 100）",
+        "车牌格式校验未通过：8 位新能源号牌第 3 位或末位必须为 D/F（纯电/混动标识），当前均不是",
+        "可信度评分 0.64 低于成功阈值 0.80，建议人工复核"
+      ]
+    },
+    {
+      "id": "v177",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.108,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 22.6 < 40）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v178",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "皖AXK50X4",
+      "pred_norm": "皖AXK50X4",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "mainland",
+      "region_supported": true,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "8 位新能源车牌",
+      "status": "warning",
+      "confidence": 0.6048,
+      "trust_score": 0.5577,
+      "det_count": 1,
+      "detection_confidence": 0.6083,
+      "rect_method": "keypoints",
+      "enhancement_applied": true,
+      "enhancement_methods": [
+        "clahe",
+        "unsharp"
+      ],
+      "quality_level": "low_contrast",
+      "plate_quality_level": "mixed",
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": null,
+      "issues": [],
+      "warnings": [
+        "识别置信度评分 0.60 低于预警阈值 0.65，识别结果可能不可靠",
+        "存在低置信度字符：第 4 位 'K'（0.43）、第 6 位 '0'（0.38）、第 7 位 'X'（0.34） 等 4 个（< 0.50），建议人工核对",
+        "原车图画质：对比度偏低（灰度标准差 30.5 < 40）",
+        "矫正车牌画质：对比度偏低（灰度标准差 23.8 < 40）",
+        "矫正车牌画质：图像偏模糊（Laplacian 方差 49.4 < 100）",
+        "车牌格式校验未通过：8 位新能源号牌第 3 位或末位必须为 D/F（纯电/混动标识），当前均不是",
+        "可信度评分 0.56 低于成功阈值 0.80，建议人工复核"
+      ]
+    },
+    {
+      "id": "v179",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1124,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 32.9 < 40）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v180",
+      "cat_code": "C4",
+      "sub_name": "adverse_lpr Foggy 雾天",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "",
+      "pred_norm": "",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "unknown",
+      "region_supported": false,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1083,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "low_contrast",
+      "plate_quality_level": null,
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
+      "warnings": [
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：对比度偏低（灰度标准差 26.6 < 40）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    }
+  ],
+  "notes": [
+    "雨雾无真值：只报完成率（status != failed/error）、状态分布、原图/车牌质量分布、增强触发率与方法、增强前后质量变化、各阶段耗时、置信度/可信度分布与定性输出。",
+    "增强前后：增强前=矫正图 quality，增强后=enhanced_image 的 analyze_quality（pipeline enhancement.before_quality/after_quality）。"
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "C1_vehicle_auto": {
+    "gt": "皖AM195A",
+    "text": "皖AM195A",
+    "exact": true,
+    "status": "warning",
+    "trust": 0.9536,
+    "conf": 1.0,
+    "det_conf": 0.8755322694778442,
+    "input_mode": "vehicle",
+    "plate_crop": false,
+    "source_mode": "detected",
+    "issues": [],
+    "warnings": [
+      "原车图画质：图像偏暗（平均亮度 56.6 < 70）"
+    ],
+    "t_total_ms": 163.8,
+    "t_wall_ms": 211.9,
+    "t_det": 40.4,
+    "t_persp": 120.2,
+    "t_enh": 0.0,
+    "t_rec": 3.2,
+    "bbox": [
+      281.79656982421875,
+      535.5682983398438,
+      454.9400939941406,
+      612.1369018554688
+    ],
+    "detections": 1,
+    "saved": [
+      "annotated",
+      "cropped",
+      "metadata",
+      "original",
+      "rectified"
+    ],
+    "error": null
+  },
+  "P1_crop_auto": {
+    "gt": "皖A8J058",
+    "text": "皖A8J058",
+    "exact": true,
+    "status": "success",
+    "trust": 0.9054,
+    "conf": 0.8954,
+    "det_conf": null,
+    "input_mode": "crop_passthrough",
+    "plate_crop": true,
+    "source_mode": "crop_passthrough",
+    "issues": [],
+    "warnings": [
+      "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）"
+    ],
+    "t_total_ms": 4.6,
+    "t_wall_ms": 9.4,
+    "t_det": 0.0,
+    "t_persp": 2.0,
+    "t_enh": 0.0,
+    "t_rec": 2.6,
+    "bbox": null,
+    "detections": 0,
+    "saved": [
+      "cropped",
+      "metadata",
+      "original",
+      "rectified"
+    ],
+    "error": null
+  },
+  "P2_crop_auto": {
+    "gt": "皖AF07376",
+    "text": "皖AF07376",
+    "exact": true,
+    "status": "success",
+    "trust": 0.8822,
+    "conf": 0.8606,
+    "det_conf": null,
+    "input_mode": "crop_passthrough",
+    "plate_crop": true,
+    "source_mode": "crop_passthrough",
+    "issues": [],
+    "warnings": [
+      "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）"
+    ],
+    "t_total_ms": 3.0,
+    "t_wall_ms": 8.1,
+    "t_det": 0.0,
+    "t_persp": 0.1,
+    "t_enh": 0.0,
+    "t_rec": 2.9,
+    "bbox": null,
+    "detections": 0,
+    "saved": [
+      "cropped",
+      "metadata",
+      "original",
+      "rectified"
+    ],
+    "error": null
+  },
+  "P1_crop_off(negative)": {
+    "gt": "皖A8J058",
+    "text": "",
+    "exact": false,
+    "status": "failed",
+    "trust": 0.1271,
+    "conf": 0.0,
+    "det_conf": null,
+    "input_mode": "vehicle",
+    "plate_crop": false,
+    "source_mode": "detected",
+    "issues": [
+      "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "未检测到车牌（检测结果中 bbox 为空）",
+      "车牌识别结果为空（未识别到有效车牌文本）"
+    ],
+    "warnings": [
+      "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+      "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+      "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+    ],
+    "t_total_ms": 36.7,
+    "t_wall_ms": 38.3,
+    "t_det": 35.9,
+    "t_persp": 0.0,
+    "t_enh": 0.0,
+    "t_rec": 0.0,
+    "bbox": null,
+    "detections": 0,
+    "saved": [
+      "metadata",
+      "original"
+    ],
+    "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）"
+  },
+  "C1_vehicle_forced_on(negative)": {
+    "gt": "皖AM195A",
+    "text": "皖A43",
+    "exact": false,
+    "status": "warning",
+    "trust": 0.5486,
+    "conf": 0.6006,
+    "det_conf": null,
+    "input_mode": "crop_passthrough",
+    "plate_crop": true,
+    "source_mode": "crop_passthrough",
+    "issues": [],
+    "warnings": [
+      "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+      "识别置信度评分 0.60 低于预警阈值 0.65，识别结果可能不可靠",
+      "存在低置信度字符：第 3 位 '4'（0.20）、第 4 位 '3'（0.23）（< 0.50），建议人工核对",
+      "原车图画质：图像偏暗（平均亮度 56.6 < 70）",
+      "矫正车牌画质：图像偏暗（平均亮度 56.6 < 70）",
+      "车牌格式校验未通过：长度 4 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）"
+    ],
+    "t_total_ms": 13.3,
+    "t_wall_ms": 40.5,
+    "t_det": 0.0,
+    "t_persp": 3.5,
+    "t_enh": 6.4,
+    "t_rec": 3.4,
+    "bbox": null,
+    "detections": 0,
+    "saved": [
+      "cropped",
+      "enhanced",
+      "enhanced_compare",
+      "metadata",
+      "original",
+      "rectified"
+    ],
+    "error": null
+  },
+  "P1_recognize_plate_crop": {
+    "text": "皖A8J058",
+    "mode": "crop_passthrough",
+    "status": "success"
+  },
+  "C1_vehicle_bgr": {
+    "gt": "皖AM195A",
+    "text": "皖AF39",
+    "exact": false,
+    "status": "warning",
+    "trust": 0.5854,
+    "conf": 0.5529,
+    "t_rec": 2.5
+  },
+  "P1_crop_bgr": {
+    "gt": "皖A8J058",
+    "text": "皖A",
+    "exact": false,
+    "status": "warning",
+    "trust": 0.777,
+    "conf": 0.8908,
+    "t_rec": 3.4
+  },
+  "P2_crop_bgr": {
+    "gt": "皖AF07376",
+    "text": "皖AF07376",
+    "exact": true,
+    "status": "success",
+    "trust": 0.8948,
+    "conf": 0.8774,
+    "t_rec": 2.3
+  }
+}

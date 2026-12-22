@@ -1,0 +1,5415 @@
+{
+  "experiment": "exp09",
+  "title": "外国车牌：P4 裁剪 20 + C7 外国车辆 31（不报识别准确率；AMVD 检测单独报告）",
+  "n_gt": 51,
+  "evaluable_note": "外国车牌无统一格式规则且超出 LPRNet 训练域，不报整牌/字符准确率；只报地区判定（foreign）、待扩展标记率、格式校验、复核率、参考一致率（探索性，foreign_reference 弱标签）与样例。",
+  "region_supported": {
+    "n": 51,
+    "expected_region_counts": {
+      "foreign": 51
+    },
+    "region_pred_counts": {
+      "foreign": 40,
+      "unknown": 11
+    },
+    "region_supported": 0,
+    "region_supported_rate": 0.0,
+    "pending_extension": 40,
+    "pending_extension_rate": 0.7843,
+    "pending_extension_definition": "region_supported=False 且 issues 中含『待扩展』（即地区已判定为港澳/外国/特殊车牌，当前 LPRNet 字符集与训练域不支持）",
+    "region_match": {
+      "n": 51,
+      "match": 40,
+      "rate": 0.7843,
+      "definition": "region_pred == expected_region（按 label_scope/子类来源期望：澳门→macau，香港→hongkong，外国→foreign）"
+    },
+    "by_expected_region": {
+      "foreign": {
+        "n": 51,
+        "region_match": 40,
+        "region_match_rate": 0.7843,
+        "region_pred": {
+          "foreign": 40,
+          "unknown": 11
+        },
+        "pending_extension": 40,
+        "pending_extension_rate": 0.7843,
+        "needs_review": 51,
+        "status": {
+          "warning": 40,
+          "failed": 11
+        }
+      }
+    },
+    "format_valid": 0,
+    "format_valid_rate": 0.0,
+    "needs_review": 51,
+    "needs_review_rate": 1.0,
+    "status": {
+      "n": 51,
+      "status": {
+        "success": 0,
+        "warning": 40,
+        "failed": 11,
+        "error": 0
+      },
+      "status_all": {
+        "warning": 40,
+        "failed": 11
+      }
+    },
+    "status_splits": {
+      "dev": {
+        "n": 35,
+        "status": {
+          "success": 0,
+          "warning": 26,
+          "failed": 9,
+          "error": 0
+        },
+        "status_all": {
+          "warning": 26,
+          "failed": 9
+        }
+      },
+      "test": {
+        "n": 10,
+        "status": {
+          "success": 0,
+          "warning": 8,
+          "failed": 2,
+          "error": 0
+        },
+        "status_all": {
+          "warning": 8,
+          "failed": 2
+        }
+      },
+      "main": {
+        "n": 45,
+        "status": {
+          "success": 0,
+          "warning": 34,
+          "failed": 11,
+          "error": 0
+        },
+        "status_all": {
+          "warning": 34,
+          "failed": 11
+        }
+      },
+      "blind": {
+        "n": 6,
+        "status": {
+          "success": 0,
+          "warning": 6,
+          "failed": 0,
+          "error": 0
+        },
+        "status_all": {
+          "warning": 6
+        }
+      }
+    },
+    "timing": {
+      "n": 51,
+      "total_ms": {
+        "n": 51,
+        "mean": 30.31,
+        "median": 12.2,
+        "p95": 76.08,
+        "max": 99.1,
+        "min": 1.71,
+        "std": 31.25
+      },
+      "detection_ms": {
+        "n": 51,
+        "mean": 6.83,
+        "median": 9.92,
+        "p95": 12.22,
+        "max": 31.1,
+        "min": 0.0,
+        "std": 6.22
+      },
+      "perspective_ms": {
+        "n": 51,
+        "mean": 20.34,
+        "median": 0.08,
+        "p95": 59.67,
+        "max": 63.84,
+        "min": 0.0,
+        "std": 25.59
+      },
+      "enhancement_ms": {
+        "n": 51,
+        "mean": 0.88,
+        "median": 0.02,
+        "p95": 6.35,
+        "max": 6.56,
+        "min": 0.0,
+        "std": 1.71
+      },
+      "recognition_ms": {
+        "n": 51,
+        "mean": 1.79,
+        "median": 2.27,
+        "p95": 2.65,
+        "max": 3.13,
+        "min": 0.0,
+        "std": 0.99
+      },
+      "quality_ms": {
+        "n": 51,
+        "mean": 2.38,
+        "median": 2.13,
+        "p95": 5.37,
+        "max": 6.24,
+        "min": 0.88,
+        "std": 1.4
+      },
+      "wall_ms": {
+        "n": 51,
+        "mean": 32.51,
+        "median": 12.26,
+        "p95": 81.07,
+        "max": 105.92,
+        "min": 2.69,
+        "std": 32.91
+      }
+    },
+    "enhancement": {
+      "n": 51,
+      "applied": 20,
+      "applied_rate": 0.3922,
+      "methods": {
+        "unsharp": 20,
+        "gamma": 4,
+        "clahe": 7
+      },
+      "fallback": 0,
+      "quality_score": {
+        "n": 20,
+        "before_mean": 0.737,
+        "after_mean": 0.853,
+        "delta_mean": -0.116
+      },
+      "brightness": {
+        "n": 20,
+        "before_mean": 123.087,
+        "after_mean": 140.587,
+        "delta_mean": -17.5
+      },
+      "contrast": {
+        "n": 20,
+        "before_mean": 55.387,
+        "after_mean": 64.695,
+        "delta_mean": -9.307
+      },
+      "sharpness": {
+        "n": 20,
+        "before_mean": 43.263,
+        "after_mean": 140.827,
+        "delta_mean": -97.565
+      },
+      "noise": {
+        "n": 20,
+        "before_mean": 0.845,
+        "after_mean": 1.707,
+        "delta_mean": -0.862
+      },
+      "after_quality_levels": {
+        "blurry": 8,
+        "normal": 32,
+        "unchanged/none": 11
+      },
+      "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
+    },
+    "samples": [
+      {
+        "id": "v251",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖A18866",
+        "pred_norm": "皖A18866",
+        "gt_norm": "MH01AY8866",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.9027,
+        "trust_score": 0.8428,
+        "det_count": 1,
+        "detection_confidence": 0.8295,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）",
+          "识别文本含字符集外/非法字符：'皖'"
+        ]
+      },
+      {
+        "id": "v252",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "test",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖00E21G88",
+        "pred_norm": "皖00E21G88",
+        "gt_norm": "MH20EE7598",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.7526,
+        "trust_score": 0.7483,
+        "det_count": 1,
+        "detection_confidence": 0.8587,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "unsharp"
+        ],
+        "quality_level": "dark",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "存在低置信度字符：第 8 位 '8'（0.47）、第 9 位 '8'（0.37）（< 0.50），建议人工核对",
+          "原车图画质：图像偏暗（平均亮度 67.3 < 70）",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 85.0 < 100）",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.75 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v253",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "",
+        "pred_norm": "",
+        "gt_norm": "TN02BL9",
+        "expected_region": "foreign",
+        "region_pred": "unknown",
+        "region_supported": false,
+        "region_match": 0,
+        "pending_extension": false,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "未知",
+        "status": "failed",
+        "confidence": 0.0,
+        "trust_score": 0.128,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": null,
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": null,
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "issues": [
+          "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+          "未检测到车牌（检测结果中 bbox 为空）",
+          "车牌识别结果为空（未识别到有效车牌文本）"
+        ],
+        "warnings": [
+          "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+          "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+          "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+        ]
+      },
+      {
+        "id": "v254",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "",
+        "pred_norm": "",
+        "gt_norm": "DL49AK49",
+        "expected_region": "foreign",
+        "region_pred": "unknown",
+        "region_supported": false,
+        "region_match": 0,
+        "pending_extension": false,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "未知",
+        "status": "failed",
+        "confidence": 0.0,
+        "trust_score": 0.1365,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": null,
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": null,
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "issues": [
+          "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+          "未检测到车牌（检测结果中 bbox 为空）",
+          "车牌识别结果为空（未识别到有效车牌文本）"
+        ],
+        "warnings": [
+          "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+          "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+          "可信度评分 0.14 低于复核阈值 0.55，强烈建议人工复核"
+        ]
+      },
+      {
+        "id": "v255",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "",
+        "pred_norm": "",
+        "gt_norm": "LR33TEE",
+        "expected_region": "foreign",
+        "region_pred": "unknown",
+        "region_supported": false,
+        "region_match": 0,
+        "pending_extension": false,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "未知",
+        "status": "failed",
+        "confidence": 0.0,
+        "trust_score": 0.1356,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": null,
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": null,
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "issues": [
+          "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+          "未检测到车牌（检测结果中 bbox 为空）",
+          "车牌识别结果为空（未识别到有效车牌文本）"
+        ],
+        "warnings": [
+          "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+          "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+          "可信度评分 0.14 低于复核阈值 0.55，强烈建议人工复核"
+        ]
+      },
+      {
+        "id": "v256",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖AK768",
+        "pred_norm": "皖AK768",
+        "gt_norm": "DL1N4266",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.5285,
+        "trust_score": 0.6001,
+        "det_count": 1,
+        "detection_confidence": 0.7565,
+        "rect_method": "bbox_fallback",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "gamma",
+          "clahe",
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "四角点退化（多边形面积仅为检测框面积的 28% < 35%），角点可能共线或排序异常",
+          "识别置信度评分 0.53 低于预警阈值 0.65，识别结果可能不可靠",
+          "存在低置信度字符：第 3 位 'K'（0.26）、第 4 位 '7'（0.30）、第 5 位 '6'（0.41） 等 4 个（< 0.50），建议人工核对",
+          "矫正车牌画质：图像偏暗（平均亮度 43.2 < 70）",
+          "矫正车牌画质：对比度偏低（灰度标准差 37.1 < 40）",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 28.5 < 100）",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.60 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v257",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "豫11E000Y",
+        "pred_norm": "豫11E000Y",
+        "gt_norm": "BRIT0001",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.7747,
+        "trust_score": 0.7447,
+        "det_count": 1,
+        "detection_confidence": 0.7287,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "存在低置信度字符：第 4 位 'E'（0.16）（< 0.50），建议人工核对",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 86.9 < 100）",
+          "识别文本含字符集外/非法字符：'豫'",
+          "可信度评分 0.74 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v258",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "",
+        "pred_norm": "",
+        "gt_norm": "KA03AB3380",
+        "expected_region": "foreign",
+        "region_pred": "unknown",
+        "region_supported": false,
+        "region_match": 0,
+        "pending_extension": false,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "未知",
+        "status": "failed",
+        "confidence": 0.0,
+        "trust_score": 0.132,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": null,
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": null,
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "issues": [
+          "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+          "未检测到车牌（检测结果中 bbox 为空）",
+          "车牌识别结果为空（未识别到有效车牌文本）"
+        ],
+        "warnings": [
+          "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+          "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+          "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+        ]
+      },
+      {
+        "id": "v259",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "test",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖A400910124",
+        "pred_norm": "皖A400910124",
+        "gt_norm": "GJ03JL0126",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.7959,
+        "trust_score": 0.7867,
+        "det_count": 1,
+        "detection_confidence": 0.8651,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "存在低置信度字符：第 6 位 '9'（0.50）、第 11 位 '4'（0.45）（< 0.50），建议人工核对",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 34.8 < 100）",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.79 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v260",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖AD00008",
+        "pred_norm": "皖AD00008",
+        "gt_norm": "BAD0000",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.9339,
+        "trust_score": 0.874,
+        "det_count": 1,
+        "detection_confidence": 0.8854,
+        "rect_method": "keypoints",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "识别文本含字符集外/非法字符：'皖'"
+        ]
+      },
+      {
+        "id": "v261",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "test",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖AD6821",
+        "pred_norm": "皖AD6821",
+        "gt_norm": "YD63LB",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.8033,
+        "trust_score": 0.7222,
+        "det_count": 1,
+        "detection_confidence": 0.5682,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "gamma",
+          "clahe",
+          "unsharp"
+        ],
+        "quality_level": "dark",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "存在低置信度字符：第 5 位 '8'（0.39）（< 0.50），建议人工核对",
+          "原车图画质：图像偏暗（平均亮度 63.4 < 70）",
+          "矫正车牌画质：图像偏暗（平均亮度 50.4 < 70）",
+          "矫正车牌画质：对比度偏低（灰度标准差 33.6 < 40）",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 25.5 < 100）",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.72 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v262",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "",
+        "pred_norm": "",
+        "gt_norm": "MH02CB4545",
+        "expected_region": "foreign",
+        "region_pred": "unknown",
+        "region_supported": false,
+        "region_match": 0,
+        "pending_extension": false,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "未知",
+        "status": "failed",
+        "confidence": 0.0,
+        "trust_score": 0.1304,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": null,
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": null,
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "issues": [
+          "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+          "未检测到车牌（检测结果中 bbox 为空）",
+          "车牌识别结果为空（未识别到有效车牌文本）"
+        ],
+        "warnings": [
+          "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+          "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+          "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+        ]
+      },
+      {
+        "id": "v263",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "辽DG15617",
+        "pred_norm": "辽DG15617",
+        "gt_norm": "DL7CN5617",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.7068,
+        "trust_score": 0.7232,
+        "det_count": 1,
+        "detection_confidence": 0.8309,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "存在低置信度字符：第 1 位 '辽'（0.29）、第 3 位 'G'（0.31）（< 0.50），建议人工核对",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 57.2 < 100）",
+          "识别文本含字符集外/非法字符：'辽'",
+          "可信度评分 0.72 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v264",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "",
+        "pred_norm": "",
+        "gt_norm": "S32H",
+        "expected_region": "foreign",
+        "region_pred": "unknown",
+        "region_supported": false,
+        "region_match": 0,
+        "pending_extension": false,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "未知",
+        "status": "failed",
+        "confidence": 0.0,
+        "trust_score": 0.1295,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": null,
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": null,
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "issues": [
+          "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+          "未检测到车牌（检测结果中 bbox 为空）",
+          "车牌识别结果为空（未识别到有效车牌文本）"
+        ],
+        "warnings": [
+          "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+          "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+          "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+        ]
+      },
+      {
+        "id": "v265",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖A2A8579",
+        "pred_norm": "皖A2A8579",
+        "gt_norm": "KA02A6578",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.926,
+        "trust_score": 0.7522,
+        "det_count": 1,
+        "detection_confidence": 0.3064,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "gamma",
+          "clahe",
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "检测置信度偏低（0.31 < 0.35），建议复核",
+          "矫正车牌画质：图像偏暗（平均亮度 57.2 < 70）",
+          "矫正车牌画质：对比度偏低（灰度标准差 36.6 < 40）",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 6.1 < 100）",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.75 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v266",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖AB0001",
+        "pred_norm": "皖AB0001",
+        "gt_norm": "EAB0001",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.9394,
+        "trust_score": 0.7495,
+        "det_count": 1,
+        "detection_confidence": 0.2736,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "检测置信度低（0.27 < 预警阈值 0.30），检测结果可能不可靠",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 42.5 < 100）",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.75 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v267",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖A880U11",
+        "pred_norm": "皖A880U11",
+        "gt_norm": "ACETOIL",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.5959,
+        "trust_score": 0.5654,
+        "det_count": 1,
+        "detection_confidence": 0.3984,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "clahe",
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "识别置信度评分 0.60 低于预警阈值 0.65，识别结果可能不可靠",
+          "存在低置信度字符：第 4 位 '8'（0.46）、第 8 位 '1'（0.27）（< 0.50），建议人工核对",
+          "矫正车牌画质：对比度偏低（灰度标准差 37.1 < 40）",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 18.7 < 100）",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.57 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v268",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "test",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "粤948",
+        "pred_norm": "粤948",
+        "gt_norm": "DL8CX4850",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.7451,
+        "trust_score": 0.7346,
+        "det_count": 1,
+        "detection_confidence": 0.7822,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "存在低置信度字符：第 4 位 '8'（0.49）（< 0.50），建议人工核对",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 92.4 < 100）",
+          "识别文本含字符集外/非法字符：'粤'",
+          "可信度评分 0.73 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v269",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖FY6FXU",
+        "pred_norm": "皖FY6FXU",
+        "gt_norm": "PY56BXU",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.8145,
+        "trust_score": 0.7674,
+        "det_count": 1,
+        "detection_confidence": 0.7937,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "gamma",
+          "clahe",
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "存在低置信度字符：第 5 位 'F'（0.37）（< 0.50），建议人工核对",
+          "矫正车牌画质：图像偏暗（平均亮度 48.7 < 70）",
+          "矫正车牌画质：对比度偏低（灰度标准差 25.3 < 40）",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 3.1 < 100）",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.77 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v270",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "test",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖A1B7T2",
+        "pred_norm": "皖A1B7T2",
+        "gt_norm": "BSMART2",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.7691,
+        "trust_score": 0.7585,
+        "det_count": 1,
+        "detection_confidence": 0.8092,
+        "rect_method": "keypoints",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "存在低置信度字符：第 5 位 '7'（0.50）（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.76 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v271",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖26",
+        "pred_norm": "皖26",
+        "gt_norm": "WIW123",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.8167,
+        "trust_score": 0.7889,
+        "det_count": 1,
+        "detection_confidence": 0.8559,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 20.1 < 100）",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.79 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v272",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "",
+        "pred_norm": "",
+        "gt_norm": "TN21BC6225",
+        "expected_region": "foreign",
+        "region_pred": "unknown",
+        "region_supported": false,
+        "region_match": 0,
+        "pending_extension": false,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "未知",
+        "status": "failed",
+        "confidence": 0.0,
+        "trust_score": 0.1353,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": null,
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": null,
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "issues": [
+          "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+          "未检测到车牌（检测结果中 bbox 为空）",
+          "车牌识别结果为空（未识别到有效车牌文本）"
+        ],
+        "warnings": [
+          "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+          "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+          "可信度评分 0.14 低于复核阈值 0.55，强烈建议人工复核"
+        ]
+      },
+      {
+        "id": "v273",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "",
+        "pred_norm": "",
+        "gt_norm": "B2228HM",
+        "expected_region": "foreign",
+        "region_pred": "unknown",
+        "region_supported": false,
+        "region_match": 0,
+        "pending_extension": false,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "未知",
+        "status": "failed",
+        "confidence": 0.0,
+        "trust_score": 0.1362,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": null,
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": null,
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "issues": [
+          "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+          "未检测到车牌（检测结果中 bbox 为空）",
+          "车牌识别结果为空（未识别到有效车牌文本）"
+        ],
+        "warnings": [
+          "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+          "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+          "可信度评分 0.14 低于复核阈值 0.55，强烈建议人工复核"
+        ]
+      },
+      {
+        "id": "v274",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖A644887",
+        "pred_norm": "皖A644887",
+        "gt_norm": "AB44887",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.9199,
+        "trust_score": 0.861,
+        "det_count": 1,
+        "detection_confidence": 0.8595,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 47.4 < 100）",
+          "识别文本含字符集外/非法字符：'皖'"
+        ]
+      },
+      {
+        "id": "v275",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "",
+        "pred_norm": "",
+        "gt_norm": "MH12MR0613",
+        "expected_region": "foreign",
+        "region_pred": "unknown",
+        "region_supported": false,
+        "region_match": 0,
+        "pending_extension": false,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "未知",
+        "status": "failed",
+        "confidence": 0.0,
+        "trust_score": 0.1337,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": null,
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": null,
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "issues": [
+          "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+          "未检测到车牌（检测结果中 bbox 为空）",
+          "车牌识别结果为空（未识别到有效车牌文本）"
+        ],
+        "warnings": [
+          "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+          "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+          "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+        ]
+      },
+      {
+        "id": "v276",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "test",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "",
+        "pred_norm": "",
+        "gt_norm": "MH20EE7596",
+        "expected_region": "foreign",
+        "region_pred": "unknown",
+        "region_supported": false,
+        "region_match": 0,
+        "pending_extension": false,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "未知",
+        "status": "failed",
+        "confidence": 0.0,
+        "trust_score": 0.1331,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": null,
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": null,
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "issues": [
+          "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+          "未检测到车牌（检测结果中 bbox 为空）",
+          "车牌识别结果为空（未识别到有效车牌文本）"
+        ],
+        "warnings": [
+          "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+          "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+          "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+        ]
+      },
+      {
+        "id": "v277",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "test",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖MQC4AMM",
+        "pred_norm": "皖MQC4AMM",
+        "gt_norm": "01CC1A0001",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.8527,
+        "trust_score": 0.8052,
+        "det_count": 1,
+        "detection_confidence": 0.8541,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "clahe",
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "矫正车牌画质：对比度偏低（灰度标准差 33.2 < 40）",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 9.2 < 100）",
+          "识别文本含字符集外/非法字符：'皖'"
+        ]
+      },
+      {
+        "id": "v278",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "test",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖CU006E",
+        "pred_norm": "皖CU006E",
+        "gt_norm": "CHIOOSE",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.7841,
+        "trust_score": 0.7605,
+        "det_count": 1,
+        "detection_confidence": 0.7821,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "存在低置信度字符：第 3 位 'U'（0.29）（< 0.50），建议人工核对",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 71.6 < 100）",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.76 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v279",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "test",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖A11RH1TF",
+        "pred_norm": "皖A11RH1TF",
+        "gt_norm": "ORINNIE",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.6029,
+        "trust_score": 0.6269,
+        "det_count": 1,
+        "detection_confidence": 0.6591,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "clahe",
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "识别置信度评分 0.60 低于预警阈值 0.65，识别结果可能不可靠",
+          "存在低置信度字符：第 2 位 'A'（0.47）、第 3 位 '1'（0.30）、第 6 位 'H'（0.45） 等 4 个（< 0.50），建议人工核对",
+          "矫正车牌画质：对比度偏低（灰度标准差 39.7 < 40）",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 18.0 < 100）",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.63 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v280",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "皖6263U8D",
+        "pred_norm": "皖6263U8D",
+        "gt_norm": "G526JHD",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.8514,
+        "trust_score": 0.7922,
+        "det_count": 1,
+        "detection_confidence": 0.7593,
+        "rect_method": "keypoints",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "存在低置信度字符：第 5 位 '3'（0.33）（< 0.50），建议人工核对",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 53.0 < 100）",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.79 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "v281",
+        "cat_code": "C7",
+        "sub_name": "外国车辆照片",
+        "eval_split": "test",
+        "label_scope": "foreign_reference",
+        "input_mode": "vehicle",
+        "plate_crop": false,
+        "source_mode": "detected",
+        "pred_raw": "",
+        "pred_norm": "",
+        "gt_norm": "MH14DX9937",
+        "expected_region": "foreign",
+        "region_pred": "unknown",
+        "region_supported": false,
+        "region_match": 0,
+        "pending_extension": false,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "未知",
+        "status": "failed",
+        "confidence": 0.0,
+        "trust_score": 0.1304,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": null,
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": null,
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "issues": [
+          "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+          "未检测到车牌（检测结果中 bbox 为空）",
+          "车牌识别结果为空（未识别到有效车牌文本）"
+        ],
+        "warnings": [
+          "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+          "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+          "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
+        ]
+      },
+      {
+        "id": "p071",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖AX393",
+        "pred_norm": "皖AX393",
+        "gt_norm": "TN37DS2765",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.6955,
+        "trust_score": 0.6875,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "存在低置信度字符：第 3 位 'X'（0.38）（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.69 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p072",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "苏QW7F77",
+        "pred_norm": "苏QW7F77",
+        "gt_norm": "MH20BQ20",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.4075,
+        "trust_score": 0.4657,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "识别置信度评分 0.41 低于预警阈值 0.65，识别结果可能不可靠",
+          "存在低置信度字符：第 2 位 'Q'（0.39）、第 3 位 'W'（0.43）、第 4 位 '7'（0.47） 等 6 个（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'苏'",
+          "可信度评分 0.47 低于复核阈值 0.55，强烈建议人工复核"
+        ]
+      },
+      {
+        "id": "p073",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖A352780X",
+        "pred_norm": "皖A352780X",
+        "gt_norm": "695299",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.6061,
+        "trust_score": 0.6259,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "识别置信度评分 0.61 低于预警阈值 0.65，识别结果可能不可靠",
+          "存在低置信度字符：第 3 位 '3'（0.20）、第 4 位 '5'（0.32）、第 5 位 '2'（0.41） 等 4 个（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.63 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p074",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "blind",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖A16A1",
+        "pred_norm": "皖A16A1",
+        "gt_norm": "15LK10988",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.6385,
+        "trust_score": 0.6412,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "识别置信度评分 0.64 低于预警阈值 0.65，识别结果可能不可靠",
+          "存在低置信度字符：第 5 位 'A'（0.22）、第 6 位 '1'（0.38）（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.64 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p075",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖QY027",
+        "pred_norm": "皖QY027",
+        "gt_norm": "UKC09",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.5569,
+        "trust_score": 0.5779,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "识别置信度评分 0.56 低于预警阈值 0.65，识别结果可能不可靠",
+          "存在低置信度字符：第 2 位 'Q'（0.48）、第 3 位 'Y'（0.31）、第 6 位 '7'（0.25）（< 0.50），建议人工核对",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 56.6 < 100）",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.58 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p076",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖AA41",
+        "pred_norm": "皖AA41",
+        "gt_norm": "MPEACHW",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.7162,
+        "trust_score": 0.6985,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "存在低置信度字符：第 3 位 'A'（0.43）（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.70 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p077",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖A1A2926",
+        "pred_norm": "皖A1A2926",
+        "gt_norm": "F65022",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.6983,
+        "trust_score": 0.6867,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "存在低置信度字符：第 3 位 '1'（0.25）（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.69 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p078",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "blind",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖A9U2U37",
+        "pred_norm": "皖A9U2U37",
+        "gt_norm": "JAG2UAR",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.6048,
+        "trust_score": 0.6183,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "识别置信度评分 0.60 低于预警阈值 0.65，识别结果可能不可靠",
+          "存在低置信度字符：第 3 位 '9'（0.30）、第 4 位 'U'（0.37）、第 5 位 '2'（0.40） 等 4 个（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.62 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p079",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "blind",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖A886YY9",
+        "pred_norm": "皖A886YY9",
+        "gt_norm": "2180127",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.7098,
+        "trust_score": 0.7011,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "存在低置信度字符：第 5 位 '6'（0.32）、第 8 位 '9'（0.20）（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.70 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p080",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖0770161",
+        "pred_norm": "皖0770161",
+        "gt_norm": "MH12DE1433",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.4528,
+        "trust_score": 0.5087,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "识别置信度评分 0.45 低于预警阈值 0.65，识别结果可能不可靠",
+          "存在低置信度字符：第 2 位 '0'（0.37）、第 4 位 '7'（0.45）、第 6 位 '1'（0.15） 等 5 个（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.51 低于复核阈值 0.55，强烈建议人工复核"
+        ]
+      },
+      {
+        "id": "p081",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "blind",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖AF680U0",
+        "pred_norm": "皖AF680U0",
+        "gt_norm": "RX61GDU",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.7657,
+        "trust_score": 0.7417,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "存在低置信度字符：第 3 位 'F'（0.49）（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.74 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p082",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖D4700",
+        "pred_norm": "皖D4700",
+        "gt_norm": "CZ17KOD",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.7929,
+        "trust_score": 0.7616,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "存在低置信度字符：第 2 位 'D'（0.36）（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.76 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p083",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖A72762T7",
+        "pred_norm": "皖A72762T7",
+        "gt_norm": "PU18BES",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.5669,
+        "trust_score": 0.5912,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "识别置信度评分 0.57 低于预警阈值 0.65，识别结果可能不可靠",
+          "存在低置信度字符：第 5 位 '7'（0.41）、第 6 位 '6'（0.38）、第 7 位 '2'（0.45） 等 5 个（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.59 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p084",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖AXXX9641",
+        "pred_norm": "皖AXXX9641",
+        "gt_norm": "KA09MR2662",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.7438,
+        "trust_score": 0.7161,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": true,
+        "enhancement_methods": [
+          "unsharp"
+        ],
+        "quality_level": "normal",
+        "plate_quality_level": "blurry",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "矫正车牌画质：图像偏模糊（Laplacian 方差 65.9 < 100）",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.72 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p085",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖6F86",
+        "pred_norm": "皖6F86",
+        "gt_norm": "TN99F2378",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.6381,
+        "trust_score": 0.6407,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "识别置信度评分 0.64 低于预警阈值 0.65，识别结果可能不可靠",
+          "存在低置信度字符：第 2 位 '6'（0.15）（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.64 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p086",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "blind",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖97YTF9",
+        "pred_norm": "皖97YTF9",
+        "gt_norm": "OX65AMD",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.5217,
+        "trust_score": 0.5624,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "识别置信度评分 0.52 低于预警阈值 0.65，识别结果可能不可靠",
+          "存在低置信度字符：第 2 位 '9'（0.35）、第 3 位 '7'（0.27）、第 5 位 'T'（0.36） 等 4 个（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.56 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p087",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖AY7878",
+        "pred_norm": "皖AY7878",
+        "gt_norm": "MNN4306",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.4267,
+        "trust_score": 0.4838,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "识别置信度评分 0.43 低于预警阈值 0.65，识别结果可能不可靠",
+          "存在低置信度字符：第 3 位 'Y'（0.25）、第 4 位 '7'（0.28）、第 5 位 '8'（0.30） 等 5 个（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.48 低于复核阈值 0.55，强烈建议人工复核"
+        ]
+      },
+      {
+        "id": "p088",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖AA6002",
+        "pred_norm": "皖AA6002",
+        "gt_norm": "EWWPOOP",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.6649,
+        "trust_score": 0.6681,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "存在低置信度字符：第 3 位 'A'（0.49）、第 4 位 '6'（0.33）、第 5 位 '0'（0.45）（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.67 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p089",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "blind",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖11107401",
+        "pred_norm": "皖11107401",
+        "gt_norm": "KA03MG2784",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.7123,
+        "trust_score": 0.6995,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "存在低置信度字符：第 2 位 '1'（0.40）、第 3 位 '1'（0.44）、第 8 位 '0'（0.34）（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.70 低于成功阈值 0.80，建议人工复核"
+        ]
+      },
+      {
+        "id": "p090",
+        "cat_code": "P4",
+        "sub_name": "外国车牌（VOC 框裁剪）",
+        "eval_split": "dev",
+        "label_scope": "foreign_reference",
+        "input_mode": "crop_passthrough",
+        "plate_crop": true,
+        "source_mode": "crop_passthrough",
+        "pred_raw": "皖A1297X",
+        "pred_norm": "皖A1297X",
+        "gt_norm": "KLBOSS",
+        "expected_region": "foreign",
+        "region_pred": "foreign",
+        "region_supported": false,
+        "region_match": 1,
+        "pending_extension": true,
+        "needs_review": true,
+        "format_valid": false,
+        "plate_type": "外国车牌",
+        "status": "warning",
+        "confidence": 0.588,
+        "trust_score": 0.6078,
+        "det_count": 0,
+        "detection_confidence": null,
+        "rect_method": "crop_passthrough",
+        "enhancement_applied": false,
+        "enhancement_methods": [],
+        "quality_level": "normal",
+        "plate_quality_level": "normal",
+        "whole_match": null,
+        "edit": null,
+        "ref_match": 0,
+        "error": null,
+        "issues": [
+          "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
+        ],
+        "warnings": [
+          "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+          "识别置信度评分 0.59 低于预警阈值 0.65，识别结果可能不可靠",
+          "存在低置信度字符：第 3 位 '1'（0.28）、第 6 位 '7'（0.16）、第 7 位 'X'（0.26）（< 0.50），建议人工核对",
+          "识别文本含字符集外/非法字符：'皖'",
+          "可信度评分 0.61 低于成功阈值 0.80，建议人工复核"
+        ]
+      }
+    ]
+  },
+  "reference_consistency_exploratory": {
+    "P4": {
+      "n": 20,
+      "ref_match": 0,
+      "ref_match_rate": 0.0,
+      "ref_edit_sum": 147,
+      "ref_gt_chars": 152,
+      "ref_char_correct": 5,
+      "ref_char_match_rate": 0.0329
+    },
+    "C7_AMVD": {
+      "n": 31,
+      "ref_match": 0,
+      "ref_match_rate": 0.0,
+      "ref_edit_sum": 199,
+      "ref_gt_chars": 251,
+      "ref_char_correct": 52,
+      "ref_char_match_rate": 0.2072
+    },
+    "combined": {
+      "n": 51,
+      "ref_match": 0,
+      "ref_match_rate": 0.0,
+      "ref_edit_sum": 346,
+      "ref_gt_chars": 403,
+      "ref_char_correct": 57,
+      "ref_char_match_rate": 0.1414
+    },
+    "note": "参考一致率=pred_norm 与 foreign_reference 参考文本完全一致的比例（探索性，不是准确率；GT 标签可靠性弱，见 dataset_analysis §4/§6）。"
+  },
+  "groups": {
+    "P4": {
+      "n": 20,
+      "n_scope": 0,
+      "recognition": {
+        "n": 0,
+        "n_with_gt": 0,
+        "whole": {
+          "correct": 0,
+          "n": 0,
+          "acc": null,
+          "ci95": null
+        },
+        "char": {
+          "correct": 0,
+          "total": 0,
+          "acc_micro": null,
+          "acc_macro": null,
+          "ed_sum": 0
+        },
+        "per_position": [],
+        "by_len": {},
+        "status_counts": {},
+        "failed": 0
+      },
+      "status": {
+        "n": 20,
+        "status": {
+          "success": 0,
+          "warning": 20,
+          "failed": 0,
+          "error": 0
+        },
+        "status_all": {
+          "warning": 20
+        }
+      },
+      "timing": {
+        "n": 20,
+        "total_ms": {
+          "n": 20,
+          "mean": 2.3,
+          "median": 2.07,
+          "p95": 3.02,
+          "max": 3.06,
+          "min": 1.71,
+          "std": 0.43
+        },
+        "detection_ms": {
+          "n": 20,
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0,
+          "min": 0.0,
+          "std": 0.0
+        },
+        "perspective_ms": {
+          "n": 20,
+          "mean": 0.09,
+          "median": 0.07,
+          "p95": 0.14,
+          "max": 0.54,
+          "min": 0.05,
+          "std": 0.1
+        },
+        "enhancement_ms": {
+          "n": 20,
+          "mean": 0.11,
+          "median": 0.01,
+          "p95": 0.92,
+          "max": 0.94,
+          "min": 0.01,
+          "std": 0.27
+        },
+        "recognition_ms": {
+          "n": 20,
+          "mean": 2.1,
+          "median": 1.95,
+          "p95": 2.6,
+          "max": 2.93,
+          "min": 1.65,
+          "std": 0.35
+        },
+        "quality_ms": {
+          "n": 20,
+          "mean": 1.29,
+          "median": 1.17,
+          "p95": 1.88,
+          "max": 2.22,
+          "min": 0.88,
+          "std": 0.38
+        },
+        "wall_ms": {
+          "n": 20,
+          "mean": 3.68,
+          "median": 3.53,
+          "p95": 5.02,
+          "max": 5.22,
+          "min": 2.69,
+          "std": 0.72
+        }
+      },
+      "crop_summary": {
+        "input_mode": {
+          "crop_passthrough": 20
+        },
+        "plate_crop": {
+          "true": 20
+        },
+        "source_mode": {
+          "crop_passthrough": 20
+        },
+        "rect_method": {
+          "crop_passthrough": 20
+        }
+      },
+      "enhancement": {
+        "n": 20,
+        "applied": 2,
+        "applied_rate": 0.1,
+        "methods": {
+          "unsharp": 2
+        },
+        "fallback": 0,
+        "quality_score": {
+          "n": 2,
+          "before_mean": 0.795,
+          "after_mean": 0.818,
+          "delta_mean": -0.023
+        },
+        "brightness": {
+          "n": 2,
+          "before_mean": 158.682,
+          "after_mean": 158.681,
+          "delta_mean": 0.001
+        },
+        "contrast": {
+          "n": 2,
+          "before_mean": 62.765,
+          "after_mean": 63.876,
+          "delta_mean": -1.111
+        },
+        "sharpness": {
+          "n": 2,
+          "before_mean": 61.273,
+          "after_mean": 100.835,
+          "delta_mean": -39.562
+        },
+        "noise": {
+          "n": 2,
+          "before_mean": 0.829,
+          "after_mean": 1.16,
+          "delta_mean": -0.332
+        },
+        "after_quality_levels": {
+          "normal": 19,
+          "blurry": 1
+        },
+        "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
+      },
+      "quality": {
+        "n": 20,
+        "quality_levels": {
+          "normal": 20
+        },
+        "plate_quality_levels": {
+          "normal": 18,
+          "blurry": 2
+        },
+        "quality_score_mean": 0.922,
+        "brightness_mean": 138.384,
+        "contrast_mean": 69.178,
+        "sharpness_mean": 2723.339,
+        "noise_mean": 3.481,
+        "plate_quality_score_mean": 0.892,
+        "plate_brightness_mean": 138.399
+      },
+      "recognition_splits": {
+        "dev": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "test": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "main": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "blind": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        }
+      },
+      "status_splits": {
+        "dev": {
+          "n": 14,
+          "status": {
+            "success": 0,
+            "warning": 14,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 14
+          }
+        },
+        "test": {
+          "n": 0,
+          "status": {
+            "success": 0,
+            "warning": 0,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {}
+        },
+        "main": {
+          "n": 14,
+          "status": {
+            "success": 0,
+            "warning": 14,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 14
+          }
+        },
+        "blind": {
+          "n": 6,
+          "status": {
+            "success": 0,
+            "warning": 6,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 6
+          }
+        }
+      },
+      "reference_consistency": {
+        "n": 20,
+        "ref_match": 0,
+        "ref_match_rate": 0.0,
+        "ref_edit_sum": 147,
+        "ref_gt_chars": 152,
+        "ref_char_correct": 5,
+        "ref_char_match_rate": 0.0329
+      }
+    },
+    "C7_AMVD": {
+      "n": 31,
+      "n_scope": 0,
+      "recognition": {
+        "n": 0,
+        "n_with_gt": 0,
+        "whole": {
+          "correct": 0,
+          "n": 0,
+          "acc": null,
+          "ci95": null
+        },
+        "char": {
+          "correct": 0,
+          "total": 0,
+          "acc_micro": null,
+          "acc_macro": null,
+          "ed_sum": 0
+        },
+        "per_position": [],
+        "by_len": {},
+        "status_counts": {},
+        "failed": 0
+      },
+      "status": {
+        "n": 31,
+        "status": {
+          "success": 0,
+          "warning": 20,
+          "failed": 11,
+          "error": 0
+        },
+        "status_all": {
+          "warning": 20,
+          "failed": 11
+        }
+      },
+      "timing": {
+        "n": 31,
+        "total_ms": {
+          "n": 31,
+          "mean": 48.38,
+          "median": 59.71,
+          "p95": 78.4,
+          "max": 99.1,
+          "min": 10.91,
+          "std": 27.81
+        },
+        "detection_ms": {
+          "n": 31,
+          "mean": 11.24,
+          "median": 10.28,
+          "p95": 13.2,
+          "max": 31.1,
+          "min": 9.31,
+          "std": 3.75
+        },
+        "perspective_ms": {
+          "n": 31,
+          "mean": 33.41,
+          "median": 45.66,
+          "p95": 60.07,
+          "max": 63.84,
+          "min": 0.0,
+          "std": 25.34
+        },
+        "enhancement_ms": {
+          "n": 31,
+          "mean": 1.38,
+          "median": 1.03,
+          "p95": 6.43,
+          "max": 6.56,
+          "min": 0.0,
+          "std": 2.04
+        },
+        "recognition_ms": {
+          "n": 31,
+          "mean": 1.59,
+          "median": 2.32,
+          "p95": 2.65,
+          "max": 3.13,
+          "min": 0.0,
+          "std": 1.19
+        },
+        "quality_ms": {
+          "n": 31,
+          "mean": 3.08,
+          "median": 2.6,
+          "p95": 5.63,
+          "max": 6.24,
+          "min": 1.04,
+          "std": 1.36
+        },
+        "wall_ms": {
+          "n": 31,
+          "mean": 51.11,
+          "median": 62.76,
+          "p95": 83.67,
+          "max": 105.92,
+          "min": 10.96,
+          "std": 29.98
+        }
+      },
+      "crop_summary": {
+        "input_mode": {
+          "vehicle": 31
+        },
+        "plate_crop": {
+          "false": 31
+        },
+        "source_mode": {
+          "detected": 31
+        },
+        "rect_method": {
+          "keypoints": 19,
+          "none": 11,
+          "bbox_fallback": 1
+        }
+      },
+      "enhancement": {
+        "n": 31,
+        "applied": 18,
+        "applied_rate": 0.5806,
+        "methods": {
+          "unsharp": 18,
+          "gamma": 4,
+          "clahe": 7
+        },
+        "fallback": 0,
+        "quality_score": {
+          "n": 18,
+          "before_mean": 0.73,
+          "after_mean": 0.857,
+          "delta_mean": -0.126
+        },
+        "brightness": {
+          "n": 18,
+          "before_mean": 119.132,
+          "after_mean": 138.576,
+          "delta_mean": -19.444
+        },
+        "contrast": {
+          "n": 18,
+          "before_mean": 54.568,
+          "after_mean": 64.786,
+          "delta_mean": -10.218
+        },
+        "sharpness": {
+          "n": 18,
+          "before_mean": 41.261,
+          "after_mean": 145.271,
+          "delta_mean": -104.01
+        },
+        "noise": {
+          "n": 18,
+          "before_mean": 0.847,
+          "after_mean": 1.768,
+          "delta_mean": -0.921
+        },
+        "after_quality_levels": {
+          "blurry": 7,
+          "normal": 13,
+          "unchanged/none": 11
+        },
+        "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
+      },
+      "quality": {
+        "n": 31,
+        "quality_levels": {
+          "normal": 29,
+          "dark": 2
+        },
+        "plate_quality_levels": {
+          "blurry": 18,
+          "unknown": 11,
+          "normal": 2
+        },
+        "quality_score_mean": 0.917,
+        "brightness_mean": 104.476,
+        "contrast_mean": 66.529,
+        "sharpness_mean": 1322.419,
+        "noise_mean": 2.117,
+        "plate_quality_score_mean": 0.746,
+        "plate_brightness_mean": 118.118
+      },
+      "recognition_splits": {
+        "dev": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "test": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "main": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "blind": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        }
+      },
+      "status_splits": {
+        "dev": {
+          "n": 21,
+          "status": {
+            "success": 0,
+            "warning": 12,
+            "failed": 9,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 12,
+            "failed": 9
+          }
+        },
+        "test": {
+          "n": 10,
+          "status": {
+            "success": 0,
+            "warning": 8,
+            "failed": 2,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 8,
+            "failed": 2
+          }
+        },
+        "main": {
+          "n": 31,
+          "status": {
+            "success": 0,
+            "warning": 20,
+            "failed": 11,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 20,
+            "failed": 11
+          }
+        },
+        "blind": {
+          "n": 0,
+          "status": {
+            "success": 0,
+            "warning": 0,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {}
+        }
+      },
+      "reference_consistency": {
+        "n": 31,
+        "ref_match": 0,
+        "ref_match_rate": 0.0,
+        "ref_edit_sum": 199,
+        "ref_gt_chars": 251,
+        "ref_char_correct": 52,
+        "ref_char_match_rate": 0.2072
+      },
+      "detection": {
+        "n": 31,
+        "primary": {
+          "conf": 0.25,
+          "iou": 0.5,
+          "top1": {
+            "n": 31,
+            "tp": 19,
+            "fp": 1,
+            "fn": 12,
+            "precision": 0.95,
+            "recall": 0.6129,
+            "f1": 0.7451,
+            "precision_ci95": [
+              0.7639,
+              0.9911
+            ],
+            "recall_ci95": [
+              0.4382,
+              0.7627
+            ]
+          },
+          "all": {
+            "n": 31,
+            "tp": 19,
+            "fp": 1,
+            "fn": 12,
+            "precision": 0.95,
+            "recall": 0.6129,
+            "f1": 0.7451,
+            "precision_ci95": [
+              0.7639,
+              0.9911
+            ],
+            "recall_ci95": [
+              0.4382,
+              0.7627
+            ]
+          }
+        },
+        "matrix": {
+          "top1": {
+            "0.10": {
+              "0.3": {
+                "n": 31,
+                "tp": 22,
+                "fp": 0,
+                "fn": 9,
+                "precision": 1.0,
+                "recall": 0.7097,
+                "f1": 0.8302,
+                "precision_ci95": [
+                  0.8513,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.5341,
+                  0.839
+                ]
+              },
+              "0.5": {
+                "n": 31,
+                "tp": 21,
+                "fp": 1,
+                "fn": 10,
+                "precision": 0.9545,
+                "recall": 0.6774,
+                "f1": 0.7925,
+                "precision_ci95": [
+                  0.782,
+                  0.9919
+                ],
+                "recall_ci95": [
+                  0.5014,
+                  0.8143
+                ]
+              },
+              "0.7": {
+                "n": 31,
+                "tp": 18,
+                "fp": 4,
+                "fn": 13,
+                "precision": 0.8182,
+                "recall": 0.5806,
+                "f1": 0.6792,
+                "precision_ci95": [
+                  0.6148,
+                  0.9269
+                ],
+                "recall_ci95": [
+                  0.4077,
+                  0.7358
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 31,
+                "tp": 20,
+                "fp": 0,
+                "fn": 11,
+                "precision": 1.0,
+                "recall": 0.6452,
+                "f1": 0.7843,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4695,
+                  0.7888
+                ]
+              },
+              "0.5": {
+                "n": 31,
+                "tp": 19,
+                "fp": 1,
+                "fn": 12,
+                "precision": 0.95,
+                "recall": 0.6129,
+                "f1": 0.7451,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.4382,
+                  0.7627
+                ]
+              },
+              "0.7": {
+                "n": 31,
+                "tp": 16,
+                "fp": 4,
+                "fn": 15,
+                "precision": 0.8,
+                "recall": 0.5161,
+                "f1": 0.6275,
+                "precision_ci95": [
+                  0.584,
+                  0.9193
+                ],
+                "recall_ci95": [
+                  0.3484,
+                  0.6803
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 31,
+                "tp": 17,
+                "fp": 0,
+                "fn": 14,
+                "precision": 1.0,
+                "recall": 0.5484,
+                "f1": 0.7083,
+                "precision_ci95": [
+                  0.8157,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.3777,
+                  0.7084
+                ]
+              },
+              "0.5": {
+                "n": 31,
+                "tp": 17,
+                "fp": 0,
+                "fn": 14,
+                "precision": 1.0,
+                "recall": 0.5484,
+                "f1": 0.7083,
+                "precision_ci95": [
+                  0.8157,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.3777,
+                  0.7084
+                ]
+              },
+              "0.7": {
+                "n": 31,
+                "tp": 14,
+                "fp": 3,
+                "fn": 17,
+                "precision": 0.8235,
+                "recall": 0.4516,
+                "f1": 0.5833,
+                "precision_ci95": [
+                  0.5897,
+                  0.9381
+                ],
+                "recall_ci95": [
+                  0.2916,
+                  0.6223
+                ]
+              }
+            }
+          },
+          "all": {
+            "0.10": {
+              "0.3": {
+                "n": 31,
+                "tp": 22,
+                "fp": 0,
+                "fn": 9,
+                "precision": 1.0,
+                "recall": 0.7097,
+                "f1": 0.8302,
+                "precision_ci95": [
+                  0.8513,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.5341,
+                  0.839
+                ]
+              },
+              "0.5": {
+                "n": 31,
+                "tp": 21,
+                "fp": 1,
+                "fn": 10,
+                "precision": 0.9545,
+                "recall": 0.6774,
+                "f1": 0.7925,
+                "precision_ci95": [
+                  0.782,
+                  0.9919
+                ],
+                "recall_ci95": [
+                  0.5014,
+                  0.8143
+                ]
+              },
+              "0.7": {
+                "n": 31,
+                "tp": 18,
+                "fp": 4,
+                "fn": 13,
+                "precision": 0.8182,
+                "recall": 0.5806,
+                "f1": 0.6792,
+                "precision_ci95": [
+                  0.6148,
+                  0.9269
+                ],
+                "recall_ci95": [
+                  0.4077,
+                  0.7358
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 31,
+                "tp": 20,
+                "fp": 0,
+                "fn": 11,
+                "precision": 1.0,
+                "recall": 0.6452,
+                "f1": 0.7843,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4695,
+                  0.7888
+                ]
+              },
+              "0.5": {
+                "n": 31,
+                "tp": 19,
+                "fp": 1,
+                "fn": 12,
+                "precision": 0.95,
+                "recall": 0.6129,
+                "f1": 0.7451,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.4382,
+                  0.7627
+                ]
+              },
+              "0.7": {
+                "n": 31,
+                "tp": 16,
+                "fp": 4,
+                "fn": 15,
+                "precision": 0.8,
+                "recall": 0.5161,
+                "f1": 0.6275,
+                "precision_ci95": [
+                  0.584,
+                  0.9193
+                ],
+                "recall_ci95": [
+                  0.3484,
+                  0.6803
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 31,
+                "tp": 17,
+                "fp": 0,
+                "fn": 14,
+                "precision": 1.0,
+                "recall": 0.5484,
+                "f1": 0.7083,
+                "precision_ci95": [
+                  0.8157,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.3777,
+                  0.7084
+                ]
+              },
+              "0.5": {
+                "n": 31,
+                "tp": 17,
+                "fp": 0,
+                "fn": 14,
+                "precision": 1.0,
+                "recall": 0.5484,
+                "f1": 0.7083,
+                "precision_ci95": [
+                  0.8157,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.3777,
+                  0.7084
+                ]
+              },
+              "0.7": {
+                "n": 31,
+                "tp": 14,
+                "fp": 3,
+                "fn": 17,
+                "precision": 0.8235,
+                "recall": 0.4516,
+                "f1": 0.5833,
+                "precision_ci95": [
+                  0.5897,
+                  0.9381
+                ],
+                "recall_ci95": [
+                  0.2916,
+                  0.6223
+                ]
+              }
+            }
+          }
+        },
+        "note": "GT=bbox(has_bbox=1&bbox_space=image)；IoU≥0.5 贪心匹配，单 GT/图；failed 计 FN；候选来自 PlateDetector(conf=0.10) 一次推理，阈值/IoU 离线枚举。"
+      }
+    },
+    "combined": {
+      "n": 51,
+      "n_scope": 0,
+      "recognition": {
+        "n": 0,
+        "n_with_gt": 0,
+        "whole": {
+          "correct": 0,
+          "n": 0,
+          "acc": null,
+          "ci95": null
+        },
+        "char": {
+          "correct": 0,
+          "total": 0,
+          "acc_micro": null,
+          "acc_macro": null,
+          "ed_sum": 0
+        },
+        "per_position": [],
+        "by_len": {},
+        "status_counts": {},
+        "failed": 0
+      },
+      "status": {
+        "n": 51,
+        "status": {
+          "success": 0,
+          "warning": 40,
+          "failed": 11,
+          "error": 0
+        },
+        "status_all": {
+          "warning": 40,
+          "failed": 11
+        }
+      },
+      "timing": {
+        "n": 51,
+        "total_ms": {
+          "n": 51,
+          "mean": 30.31,
+          "median": 12.2,
+          "p95": 76.08,
+          "max": 99.1,
+          "min": 1.71,
+          "std": 31.25
+        },
+        "detection_ms": {
+          "n": 51,
+          "mean": 6.83,
+          "median": 9.92,
+          "p95": 12.22,
+          "max": 31.1,
+          "min": 0.0,
+          "std": 6.22
+        },
+        "perspective_ms": {
+          "n": 51,
+          "mean": 20.34,
+          "median": 0.08,
+          "p95": 59.67,
+          "max": 63.84,
+          "min": 0.0,
+          "std": 25.59
+        },
+        "enhancement_ms": {
+          "n": 51,
+          "mean": 0.88,
+          "median": 0.02,
+          "p95": 6.35,
+          "max": 6.56,
+          "min": 0.0,
+          "std": 1.71
+        },
+        "recognition_ms": {
+          "n": 51,
+          "mean": 1.79,
+          "median": 2.27,
+          "p95": 2.65,
+          "max": 3.13,
+          "min": 0.0,
+          "std": 0.99
+        },
+        "quality_ms": {
+          "n": 51,
+          "mean": 2.38,
+          "median": 2.13,
+          "p95": 5.37,
+          "max": 6.24,
+          "min": 0.88,
+          "std": 1.4
+        },
+        "wall_ms": {
+          "n": 51,
+          "mean": 32.51,
+          "median": 12.26,
+          "p95": 81.07,
+          "max": 105.92,
+          "min": 2.69,
+          "std": 32.91
+        }
+      },
+      "crop_summary": {
+        "input_mode": {
+          "vehicle": 31,
+          "crop_passthrough": 20
+        },
+        "plate_crop": {
+          "false": 31,
+          "true": 20
+        },
+        "source_mode": {
+          "detected": 31,
+          "crop_passthrough": 20
+        },
+        "rect_method": {
+          "keypoints": 19,
+          "none": 11,
+          "bbox_fallback": 1,
+          "crop_passthrough": 20
+        }
+      },
+      "enhancement": {
+        "n": 51,
+        "applied": 20,
+        "applied_rate": 0.3922,
+        "methods": {
+          "unsharp": 20,
+          "gamma": 4,
+          "clahe": 7
+        },
+        "fallback": 0,
+        "quality_score": {
+          "n": 20,
+          "before_mean": 0.737,
+          "after_mean": 0.853,
+          "delta_mean": -0.116
+        },
+        "brightness": {
+          "n": 20,
+          "before_mean": 123.087,
+          "after_mean": 140.587,
+          "delta_mean": -17.5
+        },
+        "contrast": {
+          "n": 20,
+          "before_mean": 55.387,
+          "after_mean": 64.695,
+          "delta_mean": -9.307
+        },
+        "sharpness": {
+          "n": 20,
+          "before_mean": 43.263,
+          "after_mean": 140.827,
+          "delta_mean": -97.565
+        },
+        "noise": {
+          "n": 20,
+          "before_mean": 0.845,
+          "after_mean": 1.707,
+          "delta_mean": -0.862
+        },
+        "after_quality_levels": {
+          "blurry": 8,
+          "normal": 32,
+          "unchanged/none": 11
+        },
+        "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
+      },
+      "quality": {
+        "n": 51,
+        "quality_levels": {
+          "normal": 49,
+          "dark": 2
+        },
+        "plate_quality_levels": {
+          "blurry": 20,
+          "unknown": 11,
+          "normal": 20
+        },
+        "quality_score_mean": 0.919,
+        "brightness_mean": 117.773,
+        "contrast_mean": 67.568,
+        "sharpness_mean": 1871.799,
+        "noise_mean": 2.652,
+        "plate_quality_score_mean": 0.819,
+        "plate_brightness_mean": 128.259
+      },
+      "recognition_splits": {
+        "dev": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "test": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "main": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "blind": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        }
+      },
+      "status_splits": {
+        "dev": {
+          "n": 35,
+          "status": {
+            "success": 0,
+            "warning": 26,
+            "failed": 9,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 26,
+            "failed": 9
+          }
+        },
+        "test": {
+          "n": 10,
+          "status": {
+            "success": 0,
+            "warning": 8,
+            "failed": 2,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 8,
+            "failed": 2
+          }
+        },
+        "main": {
+          "n": 45,
+          "status": {
+            "success": 0,
+            "warning": 34,
+            "failed": 11,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 34,
+            "failed": 11
+          }
+        },
+        "blind": {
+          "n": 6,
+          "status": {
+            "success": 0,
+            "warning": 6,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "warning": 6
+          }
+        }
+      },
+      "reference_consistency": {
+        "n": 51,
+        "ref_match": 0,
+        "ref_match_rate": 0.0,
+        "ref_edit_sum": 346,
+        "ref_gt_chars": 403,
+        "ref_char_correct": 57,
+        "ref_char_match_rate": 0.1414
+      }
+    }
+  },
+  "detection": {
+    "AMVD": {
+      "n": 31,
+      "primary": {
+        "conf": 0.25,
+        "iou": 0.5,
+        "top1": {
+          "n": 31,
+          "tp": 19,
+          "fp": 1,
+          "fn": 12,
+          "precision": 0.95,
+          "recall": 0.6129,
+          "f1": 0.7451,
+          "precision_ci95": [
+            0.7639,
+            0.9911
+          ],
+          "recall_ci95": [
+            0.4382,
+            0.7627
+          ]
+        },
+        "all": {
+          "n": 31,
+          "tp": 19,
+          "fp": 1,
+          "fn": 12,
+          "precision": 0.95,
+          "recall": 0.6129,
+          "f1": 0.7451,
+          "precision_ci95": [
+            0.7639,
+            0.9911
+          ],
+          "recall_ci95": [
+            0.4382,
+            0.7627
+          ]
+        }
+      },
+      "matrix": {
+        "top1": {
+          "0.10": {
+            "0.3": {
+              "n": 31,
+              "tp": 22,
+              "fp": 0,
+              "fn": 9,
+              "precision": 1.0,
+              "recall": 0.7097,
+              "f1": 0.8302,
+              "precision_ci95": [
+                0.8513,
+                1.0
+              ],
+              "recall_ci95": [
+                0.5341,
+                0.839
+              ]
+            },
+            "0.5": {
+              "n": 31,
+              "tp": 21,
+              "fp": 1,
+              "fn": 10,
+              "precision": 0.9545,
+              "recall": 0.6774,
+              "f1": 0.7925,
+              "precision_ci95": [
+                0.782,
+                0.9919
+              ],
+              "recall_ci95": [
+                0.5014,
+                0.8143
+              ]
+            },
+            "0.7": {
+              "n": 31,
+              "tp": 18,
+              "fp": 4,
+              "fn": 13,
+              "precision": 0.8182,
+              "recall": 0.5806,
+              "f1": 0.6792,
+              "precision_ci95": [
+                0.6148,
+                0.9269
+              ],
+              "recall_ci95": [
+                0.4077,
+                0.7358
+              ]
+            }
+          },
+          "0.25": {
+            "0.3": {
+              "n": 31,
+              "tp": 20,
+              "fp": 0,
+              "fn": 11,
+              "precision": 1.0,
+              "recall": 0.6452,
+              "f1": 0.7843,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.4695,
+                0.7888
+              ]
+            },
+            "0.5": {
+              "n": 31,
+              "tp": 19,
+              "fp": 1,
+              "fn": 12,
+              "precision": 0.95,
+              "recall": 0.6129,
+              "f1": 0.7451,
+              "precision_ci95": [
+                0.7639,
+                0.9911
+              ],
+              "recall_ci95": [
+                0.4382,
+                0.7627
+              ]
+            },
+            "0.7": {
+              "n": 31,
+              "tp": 16,
+              "fp": 4,
+              "fn": 15,
+              "precision": 0.8,
+              "recall": 0.5161,
+              "f1": 0.6275,
+              "precision_ci95": [
+                0.584,
+                0.9193
+              ],
+              "recall_ci95": [
+                0.3484,
+                0.6803
+              ]
+            }
+          },
+          "0.50": {
+            "0.3": {
+              "n": 31,
+              "tp": 17,
+              "fp": 0,
+              "fn": 14,
+              "precision": 1.0,
+              "recall": 0.5484,
+              "f1": 0.7083,
+              "precision_ci95": [
+                0.8157,
+                1.0
+              ],
+              "recall_ci95": [
+                0.3777,
+                0.7084
+              ]
+            },
+            "0.5": {
+              "n": 31,
+              "tp": 17,
+              "fp": 0,
+              "fn": 14,
+              "precision": 1.0,
+              "recall": 0.5484,
+              "f1": 0.7083,
+              "precision_ci95": [
+                0.8157,
+                1.0
+              ],
+              "recall_ci95": [
+                0.3777,
+                0.7084
+              ]
+            },
+            "0.7": {
+              "n": 31,
+              "tp": 14,
+              "fp": 3,
+              "fn": 17,
+              "precision": 0.8235,
+              "recall": 0.4516,
+              "f1": 0.5833,
+              "precision_ci95": [
+                0.5897,
+                0.9381
+              ],
+              "recall_ci95": [
+                0.2916,
+                0.6223
+              ]
+            }
+          }
+        },
+        "all": {
+          "0.10": {
+            "0.3": {
+              "n": 31,
+              "tp": 22,
+              "fp": 0,
+              "fn": 9,
+              "precision": 1.0,
+              "recall": 0.7097,
+              "f1": 0.8302,
+              "precision_ci95": [
+                0.8513,
+                1.0
+              ],
+              "recall_ci95": [
+                0.5341,
+                0.839
+              ]
+            },
+            "0.5": {
+              "n": 31,
+              "tp": 21,
+              "fp": 1,
+              "fn": 10,
+              "precision": 0.9545,
+              "recall": 0.6774,
+              "f1": 0.7925,
+              "precision_ci95": [
+                0.782,
+                0.9919
+              ],
+              "recall_ci95": [
+                0.5014,
+                0.8143
+              ]
+            },
+            "0.7": {
+              "n": 31,
+              "tp": 18,
+              "fp": 4,
+              "fn": 13,
+              "precision": 0.8182,
+              "recall": 0.5806,
+              "f1": 0.6792,
+              "precision_ci95": [
+                0.6148,
+                0.9269
+              ],
+              "recall_ci95": [
+                0.4077,
+                0.7358
+              ]
+            }
+          },
+          "0.25": {
+            "0.3": {
+              "n": 31,
+              "tp": 20,
+              "fp": 0,
+              "fn": 11,
+              "precision": 1.0,
+              "recall": 0.6452,
+              "f1": 0.7843,
+              "precision_ci95": [
+                0.8389,
+                1.0
+              ],
+              "recall_ci95": [
+                0.4695,
+                0.7888
+              ]
+            },
+            "0.5": {
+              "n": 31,
+              "tp": 19,
+              "fp": 1,
+              "fn": 12,
+              "precision": 0.95,
+              "recall": 0.6129,
+              "f1": 0.7451,
+              "precision_ci95": [
+                0.7639,
+                0.9911
+              ],
+              "recall_ci95": [
+                0.4382,
+                0.7627
+              ]
+            },
+            "0.7": {
+              "n": 31,
+              "tp": 16,
+              "fp": 4,
+              "fn": 15,
+              "precision": 0.8,
+              "recall": 0.5161,
+              "f1": 0.6275,
+              "precision_ci95": [
+                0.584,
+                0.9193
+              ],
+              "recall_ci95": [
+                0.3484,
+                0.6803
+              ]
+            }
+          },
+          "0.50": {
+            "0.3": {
+              "n": 31,
+              "tp": 17,
+              "fp": 0,
+              "fn": 14,
+              "precision": 1.0,
+              "recall": 0.5484,
+              "f1": 0.7083,
+              "precision_ci95": [
+                0.8157,
+                1.0
+              ],
+              "recall_ci95": [
+                0.3777,
+                0.7084
+              ]
+            },
+            "0.5": {
+              "n": 31,
+              "tp": 17,
+              "fp": 0,
+              "fn": 14,
+              "precision": 1.0,
+              "recall": 0.5484,
+              "f1": 0.7083,
+              "precision_ci95": [
+                0.8157,
+                1.0
+              ],
+              "recall_ci95": [
+                0.3777,
+                0.7084
+              ]
+            },
+            "0.7": {
+              "n": 31,
+              "tp": 14,
+              "fp": 3,
+              "fn": 17,
+              "precision": 0.8235,
+              "recall": 0.4516,
+              "f1": 0.5833,
+              "precision_ci95": [
+                0.5897,
+                0.9381
+              ],
+              "recall_ci95": [
+                0.2916,
+                0.6223
+              ]
+            }
+          }
+        }
+      },
+      "note": "GT=bbox(has_bbox=1&bbox_space=image)；IoU≥0.5 贪心匹配，单 GT/图；failed 计 FN；候选来自 PlateDetector(conf=0.10) 一次推理，阈值/IoU 离线枚举。"
+    },
+    "AMVD_splits": {
+      "dev": {
+        "n": 21,
+        "primary": {
+          "conf": 0.25,
+          "iou": 0.5,
+          "top1": {
+            "n": 21,
+            "tp": 11,
+            "fp": 1,
+            "fn": 10,
+            "precision": 0.9167,
+            "recall": 0.5238,
+            "f1": 0.6667,
+            "precision_ci95": [
+              0.6461,
+              0.9851
+            ],
+            "recall_ci95": [
+              0.3237,
+              0.7166
+            ]
+          },
+          "all": {
+            "n": 21,
+            "tp": 11,
+            "fp": 1,
+            "fn": 10,
+            "precision": 0.9167,
+            "recall": 0.5238,
+            "f1": 0.6667,
+            "precision_ci95": [
+              0.6461,
+              0.9851
+            ],
+            "recall_ci95": [
+              0.3237,
+              0.7166
+            ]
+          }
+        },
+        "matrix": {
+          "top1": {
+            "0.10": {
+              "0.3": {
+                "n": 21,
+                "tp": 14,
+                "fp": 0,
+                "fn": 7,
+                "precision": 1.0,
+                "recall": 0.6667,
+                "f1": 0.8,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4537,
+                  0.8281
+                ]
+              },
+              "0.5": {
+                "n": 21,
+                "tp": 13,
+                "fp": 1,
+                "fn": 8,
+                "precision": 0.9286,
+                "recall": 0.619,
+                "f1": 0.7429,
+                "precision_ci95": [
+                  0.6853,
+                  0.9873
+                ],
+                "recall_ci95": [
+                  0.4088,
+                  0.7925
+                ]
+              },
+              "0.7": {
+                "n": 21,
+                "tp": 11,
+                "fp": 3,
+                "fn": 10,
+                "precision": 0.7857,
+                "recall": 0.5238,
+                "f1": 0.6286,
+                "precision_ci95": [
+                  0.5241,
+                  0.9243
+                ],
+                "recall_ci95": [
+                  0.3237,
+                  0.7166
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 21,
+                "tp": 12,
+                "fp": 0,
+                "fn": 9,
+                "precision": 1.0,
+                "recall": 0.5714,
+                "f1": 0.7273,
+                "precision_ci95": [
+                  0.7575,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.3655,
+                  0.7553
+                ]
+              },
+              "0.5": {
+                "n": 21,
+                "tp": 11,
+                "fp": 1,
+                "fn": 10,
+                "precision": 0.9167,
+                "recall": 0.5238,
+                "f1": 0.6667,
+                "precision_ci95": [
+                  0.6461,
+                  0.9851
+                ],
+                "recall_ci95": [
+                  0.3237,
+                  0.7166
+                ]
+              },
+              "0.7": {
+                "n": 21,
+                "tp": 9,
+                "fp": 3,
+                "fn": 12,
+                "precision": 0.75,
+                "recall": 0.4286,
+                "f1": 0.5455,
+                "precision_ci95": [
+                  0.4677,
+                  0.9111
+                ],
+                "recall_ci95": [
+                  0.2447,
+                  0.6345
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 21,
+                "tp": 9,
+                "fp": 0,
+                "fn": 12,
+                "precision": 1.0,
+                "recall": 0.4286,
+                "f1": 0.6,
+                "precision_ci95": [
+                  0.7009,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.2447,
+                  0.6345
+                ]
+              },
+              "0.5": {
+                "n": 21,
+                "tp": 9,
+                "fp": 0,
+                "fn": 12,
+                "precision": 1.0,
+                "recall": 0.4286,
+                "f1": 0.6,
+                "precision_ci95": [
+                  0.7009,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.2447,
+                  0.6345
+                ]
+              },
+              "0.7": {
+                "n": 21,
+                "tp": 7,
+                "fp": 2,
+                "fn": 14,
+                "precision": 0.7778,
+                "recall": 0.3333,
+                "f1": 0.4667,
+                "precision_ci95": [
+                  0.4526,
+                  0.9368
+                ],
+                "recall_ci95": [
+                  0.1719,
+                  0.5463
+                ]
+              }
+            }
+          },
+          "all": {
+            "0.10": {
+              "0.3": {
+                "n": 21,
+                "tp": 14,
+                "fp": 0,
+                "fn": 7,
+                "precision": 1.0,
+                "recall": 0.6667,
+                "f1": 0.8,
+                "precision_ci95": [
+                  0.7847,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4537,
+                  0.8281
+                ]
+              },
+              "0.5": {
+                "n": 21,
+                "tp": 13,
+                "fp": 1,
+                "fn": 8,
+                "precision": 0.9286,
+                "recall": 0.619,
+                "f1": 0.7429,
+                "precision_ci95": [
+                  0.6853,
+                  0.9873
+                ],
+                "recall_ci95": [
+                  0.4088,
+                  0.7925
+                ]
+              },
+              "0.7": {
+                "n": 21,
+                "tp": 11,
+                "fp": 3,
+                "fn": 10,
+                "precision": 0.7857,
+                "recall": 0.5238,
+                "f1": 0.6286,
+                "precision_ci95": [
+                  0.5241,
+                  0.9243
+                ],
+                "recall_ci95": [
+                  0.3237,
+                  0.7166
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 21,
+                "tp": 12,
+                "fp": 0,
+                "fn": 9,
+                "precision": 1.0,
+                "recall": 0.5714,
+                "f1": 0.7273,
+                "precision_ci95": [
+                  0.7575,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.3655,
+                  0.7553
+                ]
+              },
+              "0.5": {
+                "n": 21,
+                "tp": 11,
+                "fp": 1,
+                "fn": 10,
+                "precision": 0.9167,
+                "recall": 0.5238,
+                "f1": 0.6667,
+                "precision_ci95": [
+                  0.6461,
+                  0.9851
+                ],
+                "recall_ci95": [
+                  0.3237,
+                  0.7166
+                ]
+              },
+              "0.7": {
+                "n": 21,
+                "tp": 9,
+                "fp": 3,
+                "fn": 12,
+                "precision": 0.75,
+                "recall": 0.4286,
+                "f1": 0.5455,
+                "precision_ci95": [
+                  0.4677,
+                  0.9111
+                ],
+                "recall_ci95": [
+                  0.2447,
+                  0.6345
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 21,
+                "tp": 9,
+                "fp": 0,
+                "fn": 12,
+                "precision": 1.0,
+                "recall": 0.4286,
+                "f1": 0.6,
+                "precision_ci95": [
+                  0.7009,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.2447,
+                  0.6345
+                ]
+              },
+              "0.5": {
+                "n": 21,
+                "tp": 9,
+                "fp": 0,
+                "fn": 12,
+                "precision": 1.0,
+                "recall": 0.4286,
+                "f1": 0.6,
+                "precision_ci95": [
+                  0.7009,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.2447,
+                  0.6345
+                ]
+              },
+              "0.7": {
+                "n": 21,
+                "tp": 7,
+                "fp": 2,
+                "fn": 14,
+                "precision": 0.7778,
+                "recall": 0.3333,
+                "f1": 0.4667,
+                "precision_ci95": [
+                  0.4526,
+                  0.9368
+                ],
+                "recall_ci95": [
+                  0.1719,
+                  0.5463
+                ]
+              }
+            }
+          }
+        },
+        "note": "GT=bbox(has_bbox=1&bbox_space=image)；IoU≥0.5 贪心匹配，单 GT/图；failed 计 FN；候选来自 PlateDetector(conf=0.10) 一次推理，阈值/IoU 离线枚举。"
+      },
+      "test": {
+        "n": 10,
+        "primary": {
+          "conf": 0.25,
+          "iou": 0.5,
+          "top1": {
+            "n": 10,
+            "tp": 8,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.8,
+            "f1": 0.8889,
+            "precision_ci95": [
+              0.6756,
+              1.0
+            ],
+            "recall_ci95": [
+              0.4902,
+              0.9433
+            ]
+          },
+          "all": {
+            "n": 10,
+            "tp": 8,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.8,
+            "f1": 0.8889,
+            "precision_ci95": [
+              0.6756,
+              1.0
+            ],
+            "recall_ci95": [
+              0.4902,
+              0.9433
+            ]
+          }
+        },
+        "matrix": {
+          "top1": {
+            "0.10": {
+              "0.3": {
+                "n": 10,
+                "tp": 8,
+                "fp": 0,
+                "fn": 2,
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1": 0.8889,
+                "precision_ci95": [
+                  0.6756,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4902,
+                  0.9433
+                ]
+              },
+              "0.5": {
+                "n": 10,
+                "tp": 8,
+                "fp": 0,
+                "fn": 2,
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1": 0.8889,
+                "precision_ci95": [
+                  0.6756,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4902,
+                  0.9433
+                ]
+              },
+              "0.7": {
+                "n": 10,
+                "tp": 7,
+                "fp": 1,
+                "fn": 3,
+                "precision": 0.875,
+                "recall": 0.7,
+                "f1": 0.7778,
+                "precision_ci95": [
+                  0.5291,
+                  0.9776
+                ],
+                "recall_ci95": [
+                  0.3968,
+                  0.8922
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 10,
+                "tp": 8,
+                "fp": 0,
+                "fn": 2,
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1": 0.8889,
+                "precision_ci95": [
+                  0.6756,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4902,
+                  0.9433
+                ]
+              },
+              "0.5": {
+                "n": 10,
+                "tp": 8,
+                "fp": 0,
+                "fn": 2,
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1": 0.8889,
+                "precision_ci95": [
+                  0.6756,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4902,
+                  0.9433
+                ]
+              },
+              "0.7": {
+                "n": 10,
+                "tp": 7,
+                "fp": 1,
+                "fn": 3,
+                "precision": 0.875,
+                "recall": 0.7,
+                "f1": 0.7778,
+                "precision_ci95": [
+                  0.5291,
+                  0.9776
+                ],
+                "recall_ci95": [
+                  0.3968,
+                  0.8922
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 10,
+                "tp": 8,
+                "fp": 0,
+                "fn": 2,
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1": 0.8889,
+                "precision_ci95": [
+                  0.6756,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4902,
+                  0.9433
+                ]
+              },
+              "0.5": {
+                "n": 10,
+                "tp": 8,
+                "fp": 0,
+                "fn": 2,
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1": 0.8889,
+                "precision_ci95": [
+                  0.6756,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4902,
+                  0.9433
+                ]
+              },
+              "0.7": {
+                "n": 10,
+                "tp": 7,
+                "fp": 1,
+                "fn": 3,
+                "precision": 0.875,
+                "recall": 0.7,
+                "f1": 0.7778,
+                "precision_ci95": [
+                  0.5291,
+                  0.9776
+                ],
+                "recall_ci95": [
+                  0.3968,
+                  0.8922
+                ]
+              }
+            }
+          },
+          "all": {
+            "0.10": {
+              "0.3": {
+                "n": 10,
+                "tp": 8,
+                "fp": 0,
+                "fn": 2,
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1": 0.8889,
+                "precision_ci95": [
+                  0.6756,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4902,
+                  0.9433
+                ]
+              },
+              "0.5": {
+                "n": 10,
+                "tp": 8,
+                "fp": 0,
+                "fn": 2,
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1": 0.8889,
+                "precision_ci95": [
+                  0.6756,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4902,
+                  0.9433
+                ]
+              },
+              "0.7": {
+                "n": 10,
+                "tp": 7,
+                "fp": 1,
+                "fn": 3,
+                "precision": 0.875,
+                "recall": 0.7,
+                "f1": 0.7778,
+                "precision_ci95": [
+                  0.5291,
+                  0.9776
+                ],
+                "recall_ci95": [
+                  0.3968,
+                  0.8922
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 10,
+                "tp": 8,
+                "fp": 0,
+                "fn": 2,
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1": 0.8889,
+                "precision_ci95": [
+                  0.6756,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4902,
+                  0.9433
+                ]
+              },
+              "0.5": {
+                "n": 10,
+                "tp": 8,
+                "fp": 0,
+                "fn": 2,
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1": 0.8889,
+                "precision_ci95": [
+                  0.6756,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4902,
+                  0.9433
+                ]
+              },
+              "0.7": {
+                "n": 10,
+                "tp": 7,
+                "fp": 1,
+                "fn": 3,
+                "precision": 0.875,
+                "recall": 0.7,
+                "f1": 0.7778,
+                "precision_ci95": [
+                  0.5291,
+                  0.9776
+                ],
+                "recall_ci95": [
+                  0.3968,
+                  0.8922
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 10,
+                "tp": 8,
+                "fp": 0,
+                "fn": 2,
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1": 0.8889,
+                "precision_ci95": [
+                  0.6756,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4902,
+                  0.9433
+                ]
+              },
+              "0.5": {
+                "n": 10,
+                "tp": 8,
+                "fp": 0,
+                "fn": 2,
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1": 0.8889,
+                "precision_ci95": [
+                  0.6756,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4902,
+                  0.9433
+                ]
+              },
+              "0.7": {
+                "n": 10,
+                "tp": 7,
+                "fp": 1,
+                "fn": 3,
+                "precision": 0.875,
+                "recall": 0.7,
+                "f1": 0.7778,
+                "precision_ci95": [
+                  0.5291,
+                  0.9776
+                ],
+                "recall_ci95": [
+                  0.3968,
+                  0.8922
+                ]
+              }
+            }
+          }
+        },
+        "note": "GT=bbox(has_bbox=1&bbox_space=image)；IoU≥0.5 贪心匹配，单 GT/图；failed 计 FN；候选来自 PlateDetector(conf=0.10) 一次推理，阈值/IoU 离线枚举。"
+      },
+      "main": {
+        "n": 31,
+        "primary": {
+          "conf": 0.25,
+          "iou": 0.5,
+          "top1": {
+            "n": 31,
+            "tp": 19,
+            "fp": 1,
+            "fn": 12,
+            "precision": 0.95,
+            "recall": 0.6129,
+            "f1": 0.7451,
+            "precision_ci95": [
+              0.7639,
+              0.9911
+            ],
+            "recall_ci95": [
+              0.4382,
+              0.7627
+            ]
+          },
+          "all": {
+            "n": 31,
+            "tp": 19,
+            "fp": 1,
+            "fn": 12,
+            "precision": 0.95,
+            "recall": 0.6129,
+            "f1": 0.7451,
+            "precision_ci95": [
+              0.7639,
+              0.9911
+            ],
+            "recall_ci95": [
+              0.4382,
+              0.7627
+            ]
+          }
+        },
+        "matrix": {
+          "top1": {
+            "0.10": {
+              "0.3": {
+                "n": 31,
+                "tp": 22,
+                "fp": 0,
+                "fn": 9,
+                "precision": 1.0,
+                "recall": 0.7097,
+                "f1": 0.8302,
+                "precision_ci95": [
+                  0.8513,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.5341,
+                  0.839
+                ]
+              },
+              "0.5": {
+                "n": 31,
+                "tp": 21,
+                "fp": 1,
+                "fn": 10,
+                "precision": 0.9545,
+                "recall": 0.6774,
+                "f1": 0.7925,
+                "precision_ci95": [
+                  0.782,
+                  0.9919
+                ],
+                "recall_ci95": [
+                  0.5014,
+                  0.8143
+                ]
+              },
+              "0.7": {
+                "n": 31,
+                "tp": 18,
+                "fp": 4,
+                "fn": 13,
+                "precision": 0.8182,
+                "recall": 0.5806,
+                "f1": 0.6792,
+                "precision_ci95": [
+                  0.6148,
+                  0.9269
+                ],
+                "recall_ci95": [
+                  0.4077,
+                  0.7358
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 31,
+                "tp": 20,
+                "fp": 0,
+                "fn": 11,
+                "precision": 1.0,
+                "recall": 0.6452,
+                "f1": 0.7843,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4695,
+                  0.7888
+                ]
+              },
+              "0.5": {
+                "n": 31,
+                "tp": 19,
+                "fp": 1,
+                "fn": 12,
+                "precision": 0.95,
+                "recall": 0.6129,
+                "f1": 0.7451,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.4382,
+                  0.7627
+                ]
+              },
+              "0.7": {
+                "n": 31,
+                "tp": 16,
+                "fp": 4,
+                "fn": 15,
+                "precision": 0.8,
+                "recall": 0.5161,
+                "f1": 0.6275,
+                "precision_ci95": [
+                  0.584,
+                  0.9193
+                ],
+                "recall_ci95": [
+                  0.3484,
+                  0.6803
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 31,
+                "tp": 17,
+                "fp": 0,
+                "fn": 14,
+                "precision": 1.0,
+                "recall": 0.5484,
+                "f1": 0.7083,
+                "precision_ci95": [
+                  0.8157,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.3777,
+                  0.7084
+                ]
+              },
+              "0.5": {
+                "n": 31,
+                "tp": 17,
+                "fp": 0,
+                "fn": 14,
+                "precision": 1.0,
+                "recall": 0.5484,
+                "f1": 0.7083,
+                "precision_ci95": [
+                  0.8157,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.3777,
+                  0.7084
+                ]
+              },
+              "0.7": {
+                "n": 31,
+                "tp": 14,
+                "fp": 3,
+                "fn": 17,
+                "precision": 0.8235,
+                "recall": 0.4516,
+                "f1": 0.5833,
+                "precision_ci95": [
+                  0.5897,
+                  0.9381
+                ],
+                "recall_ci95": [
+                  0.2916,
+                  0.6223
+                ]
+              }
+            }
+          },
+          "all": {
+            "0.10": {
+              "0.3": {
+                "n": 31,
+                "tp": 22,
+                "fp": 0,
+                "fn": 9,
+                "precision": 1.0,
+                "recall": 0.7097,
+                "f1": 0.8302,
+                "precision_ci95": [
+                  0.8513,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.5341,
+                  0.839
+                ]
+              },
+              "0.5": {
+                "n": 31,
+                "tp": 21,
+                "fp": 1,
+                "fn": 10,
+                "precision": 0.9545,
+                "recall": 0.6774,
+                "f1": 0.7925,
+                "precision_ci95": [
+                  0.782,
+                  0.9919
+                ],
+                "recall_ci95": [
+                  0.5014,
+                  0.8143
+                ]
+              },
+              "0.7": {
+                "n": 31,
+                "tp": 18,
+                "fp": 4,
+                "fn": 13,
+                "precision": 0.8182,
+                "recall": 0.5806,
+                "f1": 0.6792,
+                "precision_ci95": [
+                  0.6148,
+                  0.9269
+                ],
+                "recall_ci95": [
+                  0.4077,
+                  0.7358
+                ]
+              }
+            },
+            "0.25": {
+              "0.3": {
+                "n": 31,
+                "tp": 20,
+                "fp": 0,
+                "fn": 11,
+                "precision": 1.0,
+                "recall": 0.6452,
+                "f1": 0.7843,
+                "precision_ci95": [
+                  0.8389,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.4695,
+                  0.7888
+                ]
+              },
+              "0.5": {
+                "n": 31,
+                "tp": 19,
+                "fp": 1,
+                "fn": 12,
+                "precision": 0.95,
+                "recall": 0.6129,
+                "f1": 0.7451,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
+                ],
+                "recall_ci95": [
+                  0.4382,
+                  0.7627
+                ]
+              },
+              "0.7": {
+                "n": 31,
+                "tp": 16,
+                "fp": 4,
+                "fn": 15,
+                "precision": 0.8,
+                "recall": 0.5161,
+                "f1": 0.6275,
+                "precision_ci95": [
+                  0.584,
+                  0.9193
+                ],
+                "recall_ci95": [
+                  0.3484,
+                  0.6803
+                ]
+              }
+            },
+            "0.50": {
+              "0.3": {
+                "n": 31,
+                "tp": 17,
+                "fp": 0,
+                "fn": 14,
+                "precision": 1.0,
+                "recall": 0.5484,
+                "f1": 0.7083,
+                "precision_ci95": [
+                  0.8157,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.3777,
+                  0.7084
+                ]
+              },
+              "0.5": {
+                "n": 31,
+                "tp": 17,
+                "fp": 0,
+                "fn": 14,
+                "precision": 1.0,
+                "recall": 0.5484,
+                "f1": 0.7083,
+                "precision_ci95": [
+                  0.8157,
+                  1.0
+                ],
+                "recall_ci95": [
+                  0.3777,
+                  0.7084
+                ]
+              },
+              "0.7": {
+                "n": 31,
+                "tp": 14,
+                "fp": 3,
+                "fn": 17,
+                "precision": 0.8235,
+                "recall": 0.4516,
+                "f1": 0.5833,
+                "precision_ci95": [
+                  0.5897,
+                  0.9381
+                ],
+                "recall_ci95": [
+                  0.2916,
+                  0.6223
+                ]
+              }
+            }
+          }
+        },
+        "note": "GT=bbox(has_bbox=1&bbox_space=image)；IoU≥0.5 贪心匹配，单 GT/图；failed 计 FN；候选来自 PlateDetector(conf=0.10) 一次推理，阈值/IoU 离线枚举。"
+      }
+    }
+  },
+  "notes": [
+    "P4 20 行 = dev 14 + blind 6（外国车牌 VOC 框裁剪，crop 直通）；C7 外国车辆 31 行 = dev 21 + test 10（VOC 框，image 坐标；AMVD 检测组）。",
+    "AMVD 检测主口径为 top1/all @ DET_CONF=0.25, IoU=0.5；附 0.10/0.50 与 0.3/0.7 矩阵；AMVD 的 GT 文本为弱标签，检测 GT 框来自 VOC（dataset_analysis §6）。"
+  ]
+}

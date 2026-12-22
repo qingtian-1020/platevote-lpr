@@ -1,0 +1,1401 @@
+{
+  "experiment": "exp07",
+  "title": "新能源绿牌：P2（8 位车牌，仅裁剪识别；检测不可评估）",
+  "n_gt": 20,
+  "groups": {
+    "P2_green": {
+      "n": 20,
+      "n_scope": 20,
+      "recognition": {
+        "n": 20,
+        "whole": {
+          "correct": 10,
+          "n": 20,
+          "acc": 0.5,
+          "ci95": [
+            0.2993,
+            0.7007
+          ]
+        },
+        "char": {
+          "correct": 136,
+          "total": 160,
+          "acc_micro": 0.85,
+          "acc_macro": 0.85,
+          "ed_sum": 24
+        },
+        "per_position": [
+          {
+            "pos": 1,
+            "correct": 19,
+            "total": 20,
+            "acc": 0.95
+          },
+          {
+            "pos": 2,
+            "correct": 20,
+            "total": 20,
+            "acc": 1.0
+          },
+          {
+            "pos": 3,
+            "correct": 18,
+            "total": 20,
+            "acc": 0.9
+          },
+          {
+            "pos": 4,
+            "correct": 16,
+            "total": 20,
+            "acc": 0.8
+          },
+          {
+            "pos": 5,
+            "correct": 15,
+            "total": 20,
+            "acc": 0.75
+          },
+          {
+            "pos": 6,
+            "correct": 17,
+            "total": 20,
+            "acc": 0.85
+          },
+          {
+            "pos": 7,
+            "correct": 16,
+            "total": 20,
+            "acc": 0.8
+          },
+          {
+            "pos": 8,
+            "correct": 20,
+            "total": 20,
+            "acc": 1.0
+          }
+        ],
+        "by_len": {
+          "8": {
+            "n": 20,
+            "whole_correct": 10,
+            "ed_sum": 24,
+            "gt_chars": 160,
+            "whole_acc": 0.5,
+            "char_acc_micro": 0.85,
+            "char_correct": 136
+          }
+        },
+        "status_counts": {
+          "success": 12,
+          "warning": 8
+        },
+        "failed": 0
+      },
+      "status": {
+        "n": 20,
+        "status": {
+          "success": 12,
+          "warning": 8,
+          "failed": 0,
+          "error": 0
+        },
+        "status_all": {
+          "success": 12,
+          "warning": 8
+        }
+      },
+      "timing": {
+        "n": 20,
+        "total_ms": {
+          "n": 20,
+          "mean": 2.92,
+          "median": 2.54,
+          "p95": 4.27,
+          "max": 8.31,
+          "min": 2.05,
+          "std": 1.34
+        },
+        "detection_ms": {
+          "n": 20,
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0,
+          "min": 0.0,
+          "std": 0.0
+        },
+        "perspective_ms": {
+          "n": 20,
+          "mean": 0.11,
+          "median": 0.09,
+          "p95": 0.14,
+          "max": 0.49,
+          "min": 0.07,
+          "std": 0.09
+        },
+        "enhancement_ms": {
+          "n": 20,
+          "mean": 0.3,
+          "median": 0.02,
+          "p95": 0.37,
+          "max": 5.7,
+          "min": 0.01,
+          "std": 1.24
+        },
+        "recognition_ms": {
+          "n": 20,
+          "mean": 2.51,
+          "median": 2.35,
+          "p95": 3.55,
+          "max": 3.97,
+          "min": 1.97,
+          "std": 0.5
+        },
+        "quality_ms": {
+          "n": 20,
+          "mean": 1.63,
+          "median": 1.52,
+          "p95": 2.45,
+          "max": 2.55,
+          "min": 1.1,
+          "std": 0.41
+        },
+        "wall_ms": {
+          "n": 20,
+          "mean": 5.17,
+          "median": 4.7,
+          "p95": 7.25,
+          "max": 10.47,
+          "min": 3.73,
+          "std": 1.49
+        }
+      },
+      "crop_summary": {
+        "input_mode": {
+          "crop_passthrough": 20
+        },
+        "plate_crop": {
+          "true": 20
+        },
+        "source_mode": {
+          "crop_passthrough": 20
+        },
+        "rect_method": {
+          "crop_passthrough": 20
+        }
+      },
+      "enhancement": {
+        "n": 20,
+        "applied": 1,
+        "applied_rate": 0.05,
+        "methods": {
+          "gamma": 1
+        },
+        "fallback": 0,
+        "quality_score": {
+          "n": 1,
+          "before_mean": 0.762,
+          "after_mean": 0.878,
+          "delta_mean": -0.116
+        },
+        "brightness": {
+          "n": 1,
+          "before_mean": 65.085,
+          "after_mean": 110.006,
+          "delta_mean": -44.921
+        },
+        "contrast": {
+          "n": 1,
+          "before_mean": 45.941,
+          "after_mean": 49.066,
+          "delta_mean": -3.125
+        },
+        "sharpness": {
+          "n": 1,
+          "before_mean": 250.853,
+          "after_mean": 379.719,
+          "delta_mean": -128.866
+        },
+        "noise": {
+          "n": 1,
+          "before_mean": 2.321,
+          "after_mean": 2.984,
+          "delta_mean": -0.663
+        },
+        "after_quality_levels": {
+          "normal": 20
+        },
+        "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
+      },
+      "quality": {
+        "n": 20,
+        "quality_levels": {
+          "normal": 19,
+          "dark": 1
+        },
+        "plate_quality_levels": {
+          "normal": 19,
+          "dark": 1
+        },
+        "quality_score_mean": 0.892,
+        "brightness_mean": 109.372,
+        "contrast_mean": 56.289,
+        "sharpness_mean": 756.98,
+        "noise_mean": 3.332,
+        "plate_quality_score_mean": 0.873,
+        "plate_brightness_mean": 109.386
+      },
+      "recognition_splits": {
+        "dev": {
+          "n": 14,
+          "whole": {
+            "correct": 6,
+            "n": 14,
+            "acc": 0.4286,
+            "ci95": [
+              0.2138,
+              0.6741
+            ]
+          },
+          "char": {
+            "correct": 95,
+            "total": 112,
+            "acc_micro": 0.8482,
+            "acc_macro": 0.8482,
+            "ed_sum": 17
+          },
+          "per_position": [
+            {
+              "pos": 1,
+              "correct": 13,
+              "total": 14,
+              "acc": 0.9286
+            },
+            {
+              "pos": 2,
+              "correct": 14,
+              "total": 14,
+              "acc": 1.0
+            },
+            {
+              "pos": 3,
+              "correct": 13,
+              "total": 14,
+              "acc": 0.9286
+            },
+            {
+              "pos": 4,
+              "correct": 12,
+              "total": 14,
+              "acc": 0.8571
+            },
+            {
+              "pos": 5,
+              "correct": 10,
+              "total": 14,
+              "acc": 0.7143
+            },
+            {
+              "pos": 6,
+              "correct": 12,
+              "total": 14,
+              "acc": 0.8571
+            },
+            {
+              "pos": 7,
+              "correct": 11,
+              "total": 14,
+              "acc": 0.7857
+            },
+            {
+              "pos": 8,
+              "correct": 14,
+              "total": 14,
+              "acc": 1.0
+            }
+          ],
+          "by_len": {
+            "8": {
+              "n": 14,
+              "whole_correct": 6,
+              "ed_sum": 17,
+              "gt_chars": 112,
+              "whole_acc": 0.4286,
+              "char_acc_micro": 0.8482,
+              "char_correct": 95
+            }
+          },
+          "status_counts": {
+            "success": 8,
+            "warning": 6
+          },
+          "failed": 0
+        },
+        "test": {
+          "n": 0,
+          "n_with_gt": 0,
+          "whole": {
+            "correct": 0,
+            "n": 0,
+            "acc": null,
+            "ci95": null
+          },
+          "char": {
+            "correct": 0,
+            "total": 0,
+            "acc_micro": null,
+            "acc_macro": null,
+            "ed_sum": 0
+          },
+          "per_position": [],
+          "by_len": {},
+          "status_counts": {},
+          "failed": 0
+        },
+        "main": {
+          "n": 14,
+          "whole": {
+            "correct": 6,
+            "n": 14,
+            "acc": 0.4286,
+            "ci95": [
+              0.2138,
+              0.6741
+            ]
+          },
+          "char": {
+            "correct": 95,
+            "total": 112,
+            "acc_micro": 0.8482,
+            "acc_macro": 0.8482,
+            "ed_sum": 17
+          },
+          "per_position": [
+            {
+              "pos": 1,
+              "correct": 13,
+              "total": 14,
+              "acc": 0.9286
+            },
+            {
+              "pos": 2,
+              "correct": 14,
+              "total": 14,
+              "acc": 1.0
+            },
+            {
+              "pos": 3,
+              "correct": 13,
+              "total": 14,
+              "acc": 0.9286
+            },
+            {
+              "pos": 4,
+              "correct": 12,
+              "total": 14,
+              "acc": 0.8571
+            },
+            {
+              "pos": 5,
+              "correct": 10,
+              "total": 14,
+              "acc": 0.7143
+            },
+            {
+              "pos": 6,
+              "correct": 12,
+              "total": 14,
+              "acc": 0.8571
+            },
+            {
+              "pos": 7,
+              "correct": 11,
+              "total": 14,
+              "acc": 0.7857
+            },
+            {
+              "pos": 8,
+              "correct": 14,
+              "total": 14,
+              "acc": 1.0
+            }
+          ],
+          "by_len": {
+            "8": {
+              "n": 14,
+              "whole_correct": 6,
+              "ed_sum": 17,
+              "gt_chars": 112,
+              "whole_acc": 0.4286,
+              "char_acc_micro": 0.8482,
+              "char_correct": 95
+            }
+          },
+          "status_counts": {
+            "success": 8,
+            "warning": 6
+          },
+          "failed": 0
+        },
+        "blind": {
+          "n": 6,
+          "whole": {
+            "correct": 4,
+            "n": 6,
+            "acc": 0.6667,
+            "ci95": [
+              0.3,
+              0.9032
+            ]
+          },
+          "char": {
+            "correct": 41,
+            "total": 48,
+            "acc_micro": 0.8542,
+            "acc_macro": 0.8542,
+            "ed_sum": 7
+          },
+          "per_position": [
+            {
+              "pos": 1,
+              "correct": 6,
+              "total": 6,
+              "acc": 1.0
+            },
+            {
+              "pos": 2,
+              "correct": 6,
+              "total": 6,
+              "acc": 1.0
+            },
+            {
+              "pos": 3,
+              "correct": 5,
+              "total": 6,
+              "acc": 0.8333
+            },
+            {
+              "pos": 4,
+              "correct": 4,
+              "total": 6,
+              "acc": 0.6667
+            },
+            {
+              "pos": 5,
+              "correct": 5,
+              "total": 6,
+              "acc": 0.8333
+            },
+            {
+              "pos": 6,
+              "correct": 5,
+              "total": 6,
+              "acc": 0.8333
+            },
+            {
+              "pos": 7,
+              "correct": 5,
+              "total": 6,
+              "acc": 0.8333
+            },
+            {
+              "pos": 8,
+              "correct": 6,
+              "total": 6,
+              "acc": 1.0
+            }
+          ],
+          "by_len": {
+            "8": {
+              "n": 6,
+              "whole_correct": 4,
+              "ed_sum": 7,
+              "gt_chars": 48,
+              "whole_acc": 0.6667,
+              "char_acc_micro": 0.8542,
+              "char_correct": 41
+            }
+          },
+          "status_counts": {
+            "success": 4,
+            "warning": 2
+          },
+          "failed": 0
+        }
+      },
+      "status_splits": {
+        "dev": {
+          "n": 14,
+          "status": {
+            "success": 8,
+            "warning": 6,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "success": 8,
+            "warning": 6
+          }
+        },
+        "test": {
+          "n": 0,
+          "status": {
+            "success": 0,
+            "warning": 0,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {}
+        },
+        "main": {
+          "n": 14,
+          "status": {
+            "success": 8,
+            "warning": 6,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "success": 8,
+            "warning": 6
+          }
+        },
+        "blind": {
+          "n": 6,
+          "status": {
+            "success": 4,
+            "warning": 2,
+            "failed": 0,
+            "error": 0
+          },
+          "status_all": {
+            "success": 4,
+            "warning": 2
+          }
+        }
+      },
+      "samples": [
+        {
+          "id": "p031",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖AF07376",
+          "pred_norm": "皖AF07376",
+          "gt_norm": "皖AF07376",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": false,
+          "format_valid": true,
+          "plate_type": "新能源绿牌",
+          "status": "success",
+          "confidence": 0.8606,
+          "trust_score": 0.8822,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）"
+          ]
+        },
+        {
+          "id": "p032",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖ADT68",
+          "pred_norm": "皖ADT68",
+          "gt_norm": "皖AD16688",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": false,
+          "plate_type": "未知",
+          "status": "warning",
+          "confidence": 0.8691,
+          "trust_score": 0.7686,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 0,
+          "edit": 3,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+            "存在低置信度字符：第 4 位 'T'（0.37）（< 0.50），建议人工核对",
+            "车牌格式校验未通过：长度 6 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
+            "可信度评分 0.77 低于成功阈值 0.80，建议人工复核"
+          ]
+        },
+        {
+          "id": "p033",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖AD02",
+          "pred_norm": "皖AD02",
+          "gt_norm": "皖ADT0942",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": false,
+          "plate_type": "未知",
+          "status": "warning",
+          "confidence": 0.8197,
+          "trust_score": 0.7296,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 0,
+          "edit": 3,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+            "车牌格式校验未通过：长度 5 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
+            "可信度评分 0.73 低于成功阈值 0.80，建议人工复核"
+          ]
+        },
+        {
+          "id": "p034",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖AD1887",
+          "pred_norm": "皖AD1887",
+          "gt_norm": "皖AD18887",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": false,
+          "format_valid": true,
+          "plate_type": "绿牌",
+          "status": "success",
+          "confidence": 0.9985,
+          "trust_score": 0.9933,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 0,
+          "edit": 1,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）"
+          ]
+        },
+        {
+          "id": "p035",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖AKF1999",
+          "pred_norm": "皖AKF1999",
+          "gt_norm": "皖KF19999",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": false,
+          "plate_type": "新能源绿牌",
+          "status": "warning",
+          "confidence": 0.9523,
+          "trust_score": 0.8349,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 0,
+          "edit": 2,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+            "车牌格式校验未通过：8 位新能源号牌第 3 位或末位必须为 D/F（纯电/混动标识），当前均不是"
+          ]
+        },
+        {
+          "id": "p036",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖AA0706",
+          "pred_norm": "皖AA0706",
+          "gt_norm": "皖AD03406",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": false,
+          "format_valid": true,
+          "plate_type": "绿牌",
+          "status": "success",
+          "confidence": 0.8842,
+          "trust_score": 0.9025,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 0,
+          "edit": 3,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）"
+          ]
+        },
+        {
+          "id": "p037",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖AD12368",
+          "pred_norm": "皖AD12368",
+          "gt_norm": "皖AD12368",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": false,
+          "format_valid": true,
+          "plate_type": "新能源绿牌",
+          "status": "success",
+          "confidence": 0.9928,
+          "trust_score": 0.9862,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）"
+          ]
+        },
+        {
+          "id": "p038",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖AAD61828",
+          "pred_norm": "皖AAD61828",
+          "gt_norm": "沪AD61828",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": false,
+          "plate_type": "未知",
+          "status": "warning",
+          "confidence": 0.948,
+          "trust_score": 0.8305,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 0,
+          "edit": 2,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+            "车牌格式校验未通过：长度 9 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）"
+          ]
+        },
+        {
+          "id": "p039",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "blind",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖ADT1085",
+          "pred_norm": "皖ADT1085",
+          "gt_norm": "皖ADT1085",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": false,
+          "format_valid": true,
+          "plate_type": "新能源绿牌",
+          "status": "success",
+          "confidence": 0.9891,
+          "trust_score": 0.9692,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）"
+          ]
+        },
+        {
+          "id": "p040",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "blind",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖AD02822",
+          "pred_norm": "皖AD02822",
+          "gt_norm": "皖AD02822",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": false,
+          "format_valid": true,
+          "plate_type": "新能源绿牌",
+          "status": "success",
+          "confidence": 0.9779,
+          "trust_score": 0.9715,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）"
+          ]
+        },
+        {
+          "id": "p041",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "blind",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖A1F9",
+          "pred_norm": "皖A1F9",
+          "gt_norm": "皖AF05829",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": false,
+          "plate_type": "未知",
+          "status": "warning",
+          "confidence": 0.7494,
+          "trust_score": 0.6616,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 0,
+          "edit": 5,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+            "存在低置信度字符：第 3 位 '1'（0.48）（< 0.50），建议人工核对",
+            "车牌格式校验未通过：长度 5 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
+            "可信度评分 0.66 低于成功阈值 0.80，建议人工复核"
+          ]
+        },
+        {
+          "id": "p042",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "blind",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖AD11945",
+          "pred_norm": "皖AD11945",
+          "gt_norm": "皖AD11945",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": false,
+          "format_valid": true,
+          "plate_type": "新能源绿牌",
+          "status": "success",
+          "confidence": 0.9194,
+          "trust_score": 0.9315,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）"
+          ]
+        },
+        {
+          "id": "p043",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖A67D61338",
+          "pred_norm": "皖A67D61338",
+          "gt_norm": "皖AD61338",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": false,
+          "plate_type": "未知",
+          "status": "warning",
+          "confidence": 0.7504,
+          "trust_score": 0.6776,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 0,
+          "edit": 2,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+            "存在低置信度字符：第 3 位 '6'（0.29）、第 4 位 '7'（0.26）、第 9 位 '3'（0.48）（< 0.50），建议人工核对",
+            "车牌格式校验未通过：长度 10 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
+            "可信度评分 0.68 低于成功阈值 0.80，建议人工复核"
+          ]
+        },
+        {
+          "id": "p044",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖AD48585",
+          "pred_norm": "皖AD48585",
+          "gt_norm": "皖AD48585",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": true,
+          "plate_type": "新能源绿牌",
+          "status": "warning",
+          "confidence": 0.9499,
+          "trust_score": 0.9347,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "gamma"
+          ],
+          "quality_level": "dark",
+          "plate_quality_level": "dark",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+            "原车图画质：图像偏暗（平均亮度 65.1 < 70）",
+            "矫正车牌画质：图像偏暗（平均亮度 65.1 < 70）"
+          ]
+        },
+        {
+          "id": "p045",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖AD4198",
+          "pred_norm": "皖AD4198",
+          "gt_norm": "皖AD41988",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": false,
+          "format_valid": true,
+          "plate_type": "绿牌",
+          "status": "success",
+          "confidence": 0.8833,
+          "trust_score": 0.8912,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 0,
+          "edit": 1,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）"
+          ]
+        },
+        {
+          "id": "p046",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖AF12388",
+          "pred_norm": "皖AF12388",
+          "gt_norm": "皖AF12388",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": false,
+          "format_valid": true,
+          "plate_type": "新能源绿牌",
+          "status": "success",
+          "confidence": 0.8877,
+          "trust_score": 0.8903,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）"
+          ]
+        },
+        {
+          "id": "p047",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "blind",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖A1D98959",
+          "pred_norm": "皖A1D98959",
+          "gt_norm": "皖AD48959",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": true,
+          "format_valid": false,
+          "plate_type": "未知",
+          "status": "warning",
+          "confidence": 0.8334,
+          "trust_score": 0.7332,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 0,
+          "edit": 2,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）",
+            "存在低置信度字符：第 4 位 'D'（0.42）（< 0.50），建议人工核对",
+            "车牌格式校验未通过：长度 9 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
+            "可信度评分 0.73 低于成功阈值 0.80，建议人工复核"
+          ]
+        },
+        {
+          "id": "p048",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖ADT1060",
+          "pred_norm": "皖ADT1060",
+          "gt_norm": "皖ADT1060",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": false,
+          "format_valid": true,
+          "plate_type": "新能源绿牌",
+          "status": "success",
+          "confidence": 0.9958,
+          "trust_score": 0.9832,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）"
+          ]
+        },
+        {
+          "id": "p049",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "dev",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖AD06500",
+          "pred_norm": "皖AD06500",
+          "gt_norm": "皖AD06500",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": false,
+          "format_valid": true,
+          "plate_type": "新能源绿牌",
+          "status": "success",
+          "confidence": 0.9796,
+          "trust_score": 0.9784,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）"
+          ]
+        },
+        {
+          "id": "p050",
+          "cat_code": "P2",
+          "sub_name": "CCPD-Green 绿牌",
+          "eval_split": "blind",
+          "label_scope": "mainland_truth",
+          "input_mode": "crop_passthrough",
+          "plate_crop": true,
+          "source_mode": "crop_passthrough",
+          "pred_raw": "皖AD09799",
+          "pred_norm": "皖AD09799",
+          "gt_norm": "皖AD09799",
+          "expected_region": null,
+          "region_pred": "mainland",
+          "region_supported": true,
+          "region_match": null,
+          "pending_extension": false,
+          "needs_review": false,
+          "format_valid": true,
+          "plate_type": "新能源绿牌",
+          "status": "success",
+          "confidence": 0.908,
+          "trust_score": 0.9164,
+          "det_count": 0,
+          "detection_confidence": null,
+          "rect_method": "crop_passthrough",
+          "enhancement_applied": false,
+          "enhancement_methods": [],
+          "quality_level": "normal",
+          "plate_quality_level": "normal",
+          "whole_match": 1,
+          "edit": 0,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
+          "warnings": [
+            "裁剪图直通模式：跳过 YOLO 检测，检测置信度不计入可信度评分（权重已重归一为 识别 0.75 + 格式 0.125 + 画质 0.125）"
+          ]
+        }
+      ]
+    }
+  },
+  "spec": {
+    "gt_len": {
+      "8": 20
+    },
+    "plate_type_pred": {
+      "新能源绿牌": 11,
+      "未知": 6,
+      "绿牌": 3
+    },
+    "region_pred": {
+      "mainland": 20
+    },
+    "format_valid": 13,
+    "needs_review": 8
+  },
+  "detection_note": "P2 为车牌裁剪图（bbox_space=source_frame_crop_1.20x），没有 image 坐标 GT 框；且裁剪图按直通模式处理（不走/不依赖 YOLO 检测），故不报检测指标。",
+  "notes": [
+    "P2 20 行 = dev 14 + blind 6，全部 8 位新能源（D/F 标识），label_scope 全部 mainland_truth。",
+    "整牌正确需 8 位全对；by_len 的 '8' 指标与整牌一致；per_position 给出 1–8 位逐位准确率。"
+  ]
+}
