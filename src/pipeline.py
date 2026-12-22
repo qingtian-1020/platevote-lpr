@@ -1,0 +1,809 @@
+"""统一车牌识别流水线（Pipeline）。
+
+流程（对应工作流「统一接口」要求）：
+    原始图像
+      → 质量分析（原图，创新一：image_quality.analyze_quality）
+      → YOLOv11-Pose 检测（detector.PlateDetector）：检测框 + 四角点 + 检测置信度 + 检测耗时
+      → 透视矫正（perspective.rectify_with_fallback）：440×140 矫正车牌图 + 透视耗时
+      → 车牌质量分析 + 质量感知自适应增强（image_enhancement，可按开关/模式关闭或切换为固定增强）
+      → LPRNet 字符识别（recognizer.LPRRecognizer，沿用原字符映射/blank/CTC 解码）
+      → 车牌校验与可信度评分（plate_validator.validate_plate，创新二/三）
+      → 统一返回 dict（全部字段见 docs/architecture_contract.md §2）
+
+约束：
+    - 模型只加载一次；`get_pipeline()` 提供进程级缓存单例，供 GUI / 实验脚本复用。
+    - 所有耗时用 `time.perf_counter()` 测量；GPU 计时在模型模块内部做 `torch.cuda.synchronize()`。
+    - `total_inference_time_ms` = 检测 + 透视 + 增强 + 识别（核心推理链路），不含质量分析、
+      读图、画图与写盘；各分项耗时单独给出，质量分析耗时记入 `quality_time_ms`。
+    - 路径读写统一走 `visualize.imread_bgr / imwrite_bgr`，兼容中文路径。
+    - 单张失败不抛异常：返回 `status="failed"` 且 `error` 说明原因，便于批量任务继续。
+"""
+
+from __future__ import annotations
+
+import argparse
+import gc
+import json
+import os
+import time
+from datetime import datetime
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from src.config import (
+    CROP_PASSTHROUGH_MAX_HEIGHT,
+    CROP_PASSTHROUGH_MIN_ASPECT,
+    DET_CONF,
+    DET_IMGSZ,
+    DET_IOU,
+    LPR_WEIGHTS,
+    RECTIFY_H,
+    RECTIFY_W,
+    RECOGNIZER_CHANNEL_ORDER,
+    RESULTS_DIR,
+    YOLO_WEIGHTS,
+)
+from src.detector import PlateDetector
+from src.image_enhancement import adaptive_enhance, legacy_fixed_enhance
+from src.image_quality import analyze_quality
+from src.perspective import rectify_with_fallback, validate_corners
+from src.plate_validator import validate_detection, validate_plate
+from src.recognizer import LPRRecognizer
+from src.visualize import draw_overlay, imread_bgr, imwrite_bgr, make_enhancement_compare
+
+ENHANCEMENT_MODES = ("none", "adaptive", "legacy_fixed")
+
+
+def is_plate_crop_image(image) -> bool:
+    """按尺寸/宽高比自动判定输入是否“车牌裁剪图”（P1–P5 整图即车牌）。
+
+    规则（见 config.CROP_PASSTHROUGH_* 注释，基于数据集实测标定）：
+    图像高 <= 240 像素 且 宽/高 >= 1.8。
+    - 数据集车牌裁剪图：h=85–184、宽高比 2.3–3.5 → 命中；
+    - 车辆图：C1/C2/C3/C6 1160×720（竖图）、C4 1280×719–879（h>240）、C7 高 300–600
+      → 均不命中。
+    也可在 ``recognize_vehicle(..., plate_crop=True/False)`` 中显式覆盖。
+    """
+    if image is None or not isinstance(image, np.ndarray) or image.size == 0 or image.ndim < 2:
+        return False
+    h, w = int(image.shape[0]), int(image.shape[1])
+    if h <= 0 or w <= 0:
+        return False
+    return h <= CROP_PASSTHROUGH_MAX_HEIGHT and (w / float(h)) >= CROP_PASSTHROUGH_MIN_ASPECT
+
+
+def _fail_result(plate_text: str = "") -> dict:
+    """统一返回结构的初始模板（所有字段都存在）。"""
+    return {
+        "image_path": None,
+        "input_mode": "vehicle",
+        "plate_crop": False,
+        "source_mode": "detected",
+        "original_image": None,
+        "bbox": None,
+        "keypoints": None,
+        "rectified_image": None,
+        "cropped_plate": None,
+        "enhanced_image": None,
+        "plate_text": plate_text,
+        "confidence": 0.0,
+        "char_confidences": [],
+        "detection_confidence": None,
+        "trust_score": 0.0,
+        "status": "failed",
+        "region": "unknown",
+        "region_supported": False,
+        "plate_type": "未知",
+        "plate_type_cn": "未知",
+        "format_valid": False,
+        "issues": [],
+        "warnings": [],
+        "needs_review": True,
+        "suggestion": "",
+        "quality": None,
+        "plate_quality": None,
+        "enhancement": {
+            "mode": "none", "applied": False, "methods": [], "params": {},
+            "elapsed_ms": 0.0, "before_quality": None, "after_quality": None,
+            "note": "未执行增强",
+        },
+        "enhancement_mode": "none",
+        "detection_time_ms": 0.0,
+        "perspective_time_ms": 0.0,
+        "enhancement_time_ms": 0.0,
+        "recognition_time_ms": 0.0,
+        "quality_time_ms": 0.0,
+        "total_inference_time_ms": 0.0,
+        "detections": [],
+        "region_hint": None,
+        "error": None,
+        "saved_paths": {},
+        "logits": None,
+        "detection_validation": None,
+        "rectification": None,
+        "timestamp": datetime.now().isoformat(timespec="seconds"),
+    }
+
+
+class PlateRecognitionPipeline:
+    """YOLOv11-Pose + 透视矫正 + 质量感知增强 + LPRNet + 校验 的统一流水线。"""
+
+    def __init__(self, yolo_path=None, lpr_path=None, device: str = "auto",
+                 enable_enhancement: bool = True, enhancement_mode: str = "adaptive",
+                 det_conf: float = DET_CONF, det_iou: float = DET_IOU,
+                 imgsz: int = DET_IMGSZ, auto_warmup: bool = True,
+                 channel_order: str = RECOGNIZER_CHANNEL_ORDER):
+        if enhancement_mode not in ENHANCEMENT_MODES:
+            raise ValueError(f"enhancement_mode 必须是 {ENHANCEMENT_MODES} 之一，实际 {enhancement_mode!r}")
+        self.yolo_path = Path(yolo_path) if yolo_path is not None else Path(YOLO_WEIGHTS)
+        self.lpr_path = Path(lpr_path) if lpr_path is not None else Path(LPR_WEIGHTS)
+        self.device = device
+        self.enable_enhancement = bool(enable_enhancement)
+        self.enhancement_mode = enhancement_mode
+        self.detector = PlateDetector(model_path=self.yolo_path, device=device,
+                                      conf=det_conf, iou=det_iou, imgsz=imgsz)
+        self.recognizer = LPRRecognizer(model_path=self.lpr_path, device=device,
+                                        channel_order=channel_order)
+        self._loaded = False
+        self._warmed = False
+        self.load_info: dict = {}
+        if auto_warmup:
+            self.load()
+            self.warmup()
+
+    # ══════════════════════════════════════════════
+    # 生命周期
+    # ══════════════════════════════════════════════
+    def load(self) -> None:
+        """加载两个模型（幂等）；权重/结构不匹配时抛出明确异常。"""
+        if self._loaded:
+            return
+        self.detector.load()
+        det_info = dict(self.detector.load_info)
+        lpr_info = self.recognizer.load()
+        self.load_info = {
+            "device": self.detector.device,
+            "yolo": {k: v for k, v in det_info.items() if k != "names"} | {"names": det_info.get("names")},
+            "lpr": {k: v for k, v in lpr_info.items() if k != "checkpoint_keys"},
+        }
+        self._loaded = True
+
+    def warmup(self, runs: int = 3) -> None:
+        """预热检测与识别模型（默认 3 次；基准测试前建议 ≥20 次）。
+
+        cuDNN 首次构建卷积执行计划时，若共享 GPU 正被其他进程占用，偶发
+        ``CUDNN_STATUS_INTERNAL_ERROR`` / ``GET was unable to find an engine``（瞬时错误，
+        重试即可恢复）。这里对每轮预热最多重试 3 次（每次先清理显存缓存），仍失败才抛出
+        带明确原因的 RuntimeError。
+        """
+        if not self._loaded:
+            self.load()
+        synthetic_vehicle = np.full((720, 1280, 3), 96, dtype=np.uint8)
+        last_err: Exception | None = None
+        for attempt in range(3):
+            try:
+                self.detector.warmup(synthetic_vehicle, runs=runs)
+                self.recognizer.warmup(runs=runs)
+                self._warmed = True
+                return
+            except Exception as exc:  # noqa: BLE001 - 记录后重试
+                last_err = exc
+                try:
+                    import torch
+                    if torch.cuda.is_available():
+                        torch.cuda.empty_cache()
+                except Exception:
+                    pass
+                time.sleep(0.5)
+        raise RuntimeError(
+            f"模型预热失败（cuDNN/显卡资源竞争，已重试 3 次）：{last_err}"
+        ) from last_err
+
+    def close(self) -> None:
+        """释放模型与显存。"""
+        try:
+            self.detector.model = None
+        except Exception:
+            pass
+        try:
+            self.recognizer.model = None
+        except Exception:
+            pass
+        self._loaded = False
+        self._warmed = False
+        gc.collect()
+        try:
+            import torch
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+        except Exception:
+            pass
+
+    # ══════════════════════════════════════════════
+    # 内部工具
+    # ══════════════════════════════════════════════
+    def _resolve_mode(self, enable_enhancement, enhancement_mode) -> str:
+        """根据调用参数与流水线默认值解析增强模式。"""
+        if enhancement_mode is not None:
+            if enhancement_mode not in ENHANCEMENT_MODES:
+                raise ValueError(f"enhancement_mode 必须是 {ENHANCEMENT_MODES} 之一，实际 {enhancement_mode!r}")
+            mode = enhancement_mode
+            if enable_enhancement is False:
+                mode = "none"
+        elif enable_enhancement is None:
+            mode = self.enhancement_mode if self.enable_enhancement else "none"
+        elif enable_enhancement is False:
+            mode = "none"
+        else:  # enable_enhancement is True
+            mode = self.enhancement_mode or "adaptive"
+        if mode not in ENHANCEMENT_MODES:
+            mode = "adaptive"
+        return mode
+
+    @staticmethod
+    def _load_input(image) -> tuple[np.ndarray, str | None]:
+        """把 str/Path/ndarray 统一加载为 BGR ndarray；返回 (image, image_path)。"""
+        if isinstance(image, (str, os.PathLike)):
+            path = str(image)
+            img = imread_bgr(path)
+            return img, path
+        if isinstance(image, np.ndarray):
+            if image.size == 0:
+                raise ValueError("输入图像为空数组")
+            if image.ndim == 2:
+                img = cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
+            elif image.ndim == 3 and image.shape[2] == 3:
+                img = image
+            elif image.ndim == 3 and image.shape[2] == 4:
+                img = cv2.cvtColor(image, cv2.COLOR_BGRA2BGR)
+            else:
+                raise ValueError(f"输入图像形状不支持：{image.shape}")
+            if img.dtype != np.uint8:
+                img = np.clip(img, 0, 255).astype(np.uint8)
+            return img, None
+        raise TypeError(f"image 必须是路径或 BGR ndarray，实际类型 {type(image).__name__}")
+
+    def _finalize_failed(self, result: dict, message: str, *, detection=None,
+                         quality=None, region_hint=None, plate_bgr=None,
+                         plate_quality=None, source_mode: str | None = None) -> dict:
+        """用 validate_plate 生成一致的失败字段，并记录 error。
+
+        ``detection`` 为 validate_plate 约定的检测信息
+        ``{"bbox", "keypoints", "confidence", "image_shape"}``；未跑检测时传 None。
+        ``source_mode`` 缺省取 ``result["source_mode"]``（裁剪图直通时为 crop_passthrough）。
+        """
+        result["error"] = message
+        if source_mode is None:
+            source_mode = result.get("source_mode") or "detected"
+        try:
+            val = validate_plate(
+                "",
+                hint=region_hint,
+                detection_confidence=result.get("detection_confidence"),
+                recognition_score=0.0,
+                char_scores=[],
+                quality=quality,
+                detection=detection,
+                plate_bgr=plate_bgr,
+                plate_quality=plate_quality,
+                source_mode=source_mode,
+            )
+            result["status"] = "failed"
+            result["region"] = val.get("region", "unknown")
+            result["region_supported"] = bool(val.get("region_supported", False))
+            result["plate_type"] = val.get("plate_type", "未知")
+            result["plate_type_cn"] = val.get("plate_type_cn", val.get("plate_type", "未知"))
+            result["format_valid"] = bool(val.get("format_valid", False))
+            result["trust_score"] = float(val.get("trust_score", 0.0) or 0.0)
+            result["needs_review"] = True
+            result["suggestion"] = val.get("suggestion", "")
+            issues = list(val.get("issues") or [])
+            if message and message not in issues:
+                issues.insert(0, message)
+            result["issues"] = issues
+            warnings = list(val.get("warnings") or [])
+            result["warnings"] = warnings
+        except Exception as exc:  # 校验模块异常不应吞掉原始错误
+            result["issues"] = [message, f"校验模块异常：{exc}"]
+            result["warnings"] = []
+        result["plate_text"] = ""
+        result["confidence"] = 0.0
+        result["char_confidences"] = []
+        return result
+
+    def _enhance(self, rectified: np.ndarray, plate_quality, mode: str):
+        """执行增强；异常或空输出时回退到矫正图，不中断流程。
+
+        返回 (cropped_plate, enhanced_image|None, enhancement_info, elapsed_ms, fallback_warning|None)
+        """
+        info = {
+            "mode": mode, "applied": False, "methods": [], "params": {},
+            "elapsed_ms": 0.0, "before_quality": plate_quality, "after_quality": None,
+            "note": "",
+        }
+        if mode == "none":
+            info["note"] = "未启用增强，直接使用透视矫正图"
+            return rectified, None, info, 0.0, None
+        t0 = time.perf_counter()
+        try:
+            if mode == "adaptive":
+                enh, enh_info = adaptive_enhance(rectified, quality=plate_quality)
+            else:
+                enh, enh_info = legacy_fixed_enhance(rectified)
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            if not isinstance(enh_info, dict):
+                enh_info = {}
+            info.update(enh_info)
+            info["mode"] = mode
+            info["elapsed_ms"] = elapsed_ms
+            if enh is None or not isinstance(enh, np.ndarray) or enh.size == 0 or enh.shape[:2] != rectified.shape[:2]:
+                info["applied"] = False
+                info["note"] = "增强输出为空或尺寸异常，已回退至矫正图"
+                info["fallback"] = True
+                return rectified, None, info, elapsed_ms, "增强输出为空或尺寸异常，已回退至透视矫正图"
+            applied = bool(info.get("applied", True))
+            if not applied:
+                info["applied"] = False
+                info["after_quality"] = plate_quality
+                return rectified, None, info, elapsed_ms, None
+            info["applied"] = True
+            info["after_quality"] = info.get("after_quality") or analyze_quality(enh)
+            return enh, enh, info, elapsed_ms, None
+        except Exception as exc:
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            info.update({
+                "applied": False, "elapsed_ms": elapsed_ms, "fallback": True,
+                "note": f"增强异常，已回退至矫正图：{exc}",
+            })
+            return rectified, None, info, elapsed_ms, f"增强异常，已回退至透视矫正图：{exc}"
+
+    def _save_outputs(self, result: dict, save_dir, stem: str = "result") -> dict:
+        """保存结果图与元数据；返回 saved_paths（失败项不写入）。"""
+        save_dir = Path(save_dir)
+        save_dir.mkdir(parents=True, exist_ok=True)
+        paths: dict[str, str] = {}
+
+        def _try_save(key: str, filename: str, image):
+            if image is None:
+                return
+            try:
+                paths[key] = imwrite_bgr(save_dir / filename, image)
+            except Exception as exc:  # 写盘失败不应导致识别结果丢失
+                result.setdefault("warnings", []).append(f"保存 {filename} 失败：{exc}")
+
+        original = result.get("original_image")
+        rectified = result.get("rectified_image")
+        enhanced = result.get("enhanced_image")
+        _try_save("original", "original.jpg", original)
+        if original is not None and result.get("bbox") is not None:
+            try:
+                annotated = draw_overlay(
+                    original,
+                    bbox=result.get("bbox"),
+                    keypoints=result.get("keypoints"),
+                    detections=result.get("detections"),
+                    plate_text=result.get("plate_text") or None,
+                )
+                _try_save("annotated", "yolo_annotated.jpg", annotated)
+            except Exception as exc:
+                result.setdefault("warnings", []).append(f"绘制标注图失败：{exc}")
+        _try_save("rectified", "rectified_plate.jpg", rectified)
+        _try_save("enhanced", "enhanced_plate.jpg", enhanced)
+        _try_save("cropped", "cropped_plate.jpg", result.get("cropped_plate"))
+        if rectified is not None and enhanced is not None:
+            try:
+                compare = make_enhancement_compare(rectified, enhanced)
+                _try_save("enhanced_compare", "enhancement_compare.jpg", compare)
+            except Exception as exc:
+                result.setdefault("warnings", []).append(f"生成增强对比图失败：{exc}")
+
+        # 元数据（便于复现/报告引用；不含 ndarray）
+        meta = {
+            k: v for k, v in result.items()
+            if k not in ("original_image", "rectified_image", "cropped_plate", "enhanced_image", "logits")
+        }
+        try:
+            meta_path = save_dir / "result_meta.json"
+            meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+            paths["metadata"] = str(meta_path)
+        except Exception:
+            pass
+        return paths
+
+    # ══════════════════════════════════════════════
+    # 主入口
+    # ══════════════════════════════════════════════
+    def recognize_vehicle(self, image, *, enable_enhancement=None, enhancement_mode=None,
+                          region_hint: str | None = None, save_dir=None,
+                          save_prediction: bool = False, return_images: bool = True,
+                          plate_crop: bool | None = None) -> dict:
+        """识别单张车辆图像（或车牌裁剪图），返回统一结果 dict（见模块 docstring 与契约 §2）。
+
+        ``plate_crop``：``None``（默认）按图像尺寸自动判定是否车牌裁剪图
+        （见 ``is_plate_crop_image``：高<=240 且宽/高>=1.8 → 直通模式跳过 YOLO 检测，
+        原图直接缩放到 440×140 后进入质量分析/增强/LPRNet）；``True``/``False`` 显式指定。
+        结果新增 ``input_mode``（"vehicle"/"crop_passthrough"）、``plate_crop``、``source_mode``。
+        """
+        t_all = time.perf_counter()
+        if not self._loaded:
+            self.load()
+
+        result = _fail_result()
+        result["region_hint"] = region_hint if region_hint not in (None, "", "auto") else None
+        hint_used = result["region_hint"]
+
+        # 1) 读图
+        try:
+            img, image_path = self._load_input(image)
+        except Exception as exc:
+            result["image_path"] = str(image) if isinstance(image, (str, os.PathLike)) else None
+            result["total_inference_time_ms"] = (time.perf_counter() - t_all) * 1000.0
+            return self._finalize_failed(result, f"读取图片失败：{exc}")
+        result["image_path"] = image_path
+        result["original_image"] = img
+        stem = Path(image_path).stem if image_path else "image"
+
+        # 2) 原图质量分析（创新一；不参与 total_inference_time_ms，单独计时）
+        quality = None
+        quality_time = 0.0
+        try:
+            t0 = time.perf_counter()
+            quality = analyze_quality(img)
+            quality_time += (time.perf_counter() - t0) * 1000.0
+        except Exception as exc:
+            result["warnings"].append(f"原图质量分析失败：{exc}")
+        result["quality"] = quality
+
+        # 3) 输入模式判定：车辆图 → YOLOv11-Pose 检测；车牌裁剪图 → 直通（跳过检测）
+        auto_crop = bool(is_plate_crop_image(img))
+        passthrough = auto_crop if plate_crop is None else bool(plate_crop)
+        result["plate_crop"] = passthrough
+        result["input_mode"] = "crop_passthrough" if passthrough else "vehicle"
+        result["source_mode"] = "crop_passthrough" if passthrough else "detected"
+        det_for_validation = None
+        detection_confidence = None
+
+        if passthrough:
+            # 裁剪图直通：整图即车牌，跳过 YOLO 检测 / 角点校验 / 透视变换，直接缩放到矫正图尺寸
+            det_val = {"ok": True, "passthrough": True, "issues": [],
+                       "warnings": ["裁剪图直通：跳过 YOLO 检测（输入为车牌裁剪图）"]}
+            result["detection_validation"] = det_val
+            result["detections"] = []
+            result["bbox"] = None
+            result["keypoints"] = None
+            result["detection_confidence"] = None
+            result["detection_time_ms"] = 0.0
+            t0 = time.perf_counter()
+            rectified = None
+            rect_info = {
+                "method": "crop_passthrough", "warnings": [], "error": None,
+                "input_size": [int(img.shape[1]), int(img.shape[0])],
+                "output_size": [int(RECTIFY_W), int(RECTIFY_H)],
+            }
+            try:
+                if img.shape[1] == RECTIFY_W and img.shape[0] == RECTIFY_H:
+                    rectified = img.copy()
+                else:
+                    upscale = img.shape[1] < RECTIFY_W or img.shape[0] < RECTIFY_H
+                    interp = cv2.INTER_CUBIC if upscale else cv2.INTER_AREA
+                    rectified = cv2.resize(img, (RECTIFY_W, RECTIFY_H), interpolation=interp)
+            except Exception as exc:
+                rect_info["method"] = "failed"
+                rect_info["error"] = str(exc)
+            result["perspective_time_ms"] = (time.perf_counter() - t0) * 1000.0
+            result["rectification"] = rect_info
+            if rectified is None:
+                result["quality_time_ms"] = quality_time
+                result["total_inference_time_ms"] = (time.perf_counter() - t_all) * 1000.0
+                result["saved_paths"] = self._maybe_save(result, save_dir, save_prediction, stem)
+                return self._finalize_failed(
+                    result, f"裁剪图直通缩放失败：{rect_info.get('error') or '未知原因'}",
+                    quality=quality, region_hint=hint_used, source_mode="crop_passthrough",
+                )
+            result["rectified_image"] = rectified
+        else:
+            # 3) YOLOv11-Pose 检测
+            try:
+                det_res = self.detector.detect(img)
+            except Exception as exc:
+                result["quality_time_ms"] = quality_time
+                result["total_inference_time_ms"] = (time.perf_counter() - t_all) * 1000.0
+                result["saved_paths"] = self._maybe_save(result, save_dir, save_prediction, stem)
+                return self._finalize_failed(result, f"车牌检测失败：{exc}", quality=quality,
+                                             region_hint=hint_used)
+            detections = det_res.get("detections") or []
+            result["detections"] = detections
+            result["detection_time_ms"] = float(det_res.get("elapsed_ms", 0.0))
+
+            if not detections:
+                result["quality_time_ms"] = quality_time
+                result["total_inference_time_ms"] = (time.perf_counter() - t_all) * 1000.0
+                result["saved_paths"] = self._maybe_save(result, save_dir, save_prediction, stem)
+                return self._finalize_failed(
+                    result, "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+                    detection={"bbox": None, "keypoints": None, "confidence": None,
+                               "image_shape": tuple(img.shape[:2])},
+                    quality=quality, region_hint=hint_used)
+
+            best = detections[0]
+            bbox = best.get("bbox")
+            keypoints = best.get("keypoints")
+            detection_confidence = float(best.get("confidence", 0.0))
+            result["bbox"] = bbox
+            result["keypoints"] = keypoints
+            result["detection_confidence"] = detection_confidence
+
+            # 3.1) 检测结果校验（框/角点/置信度）
+            try:
+                det_val = validate_detection(bbox, keypoints, img.shape[:2], detection_confidence)
+            except Exception as exc:
+                det_val = {"ok": False, "issues": [], "warnings": [f"检测校验异常：{exc}"]}
+            result["detection_validation"] = det_val
+            # validate_plate 的 detection 约定：{"bbox","keypoints","confidence","image_shape"}
+            det_for_validation = {
+                "bbox": bbox, "keypoints": keypoints,
+                "confidence": detection_confidence, "image_shape": tuple(img.shape[:2]),
+            }
+
+            # 4) 透视矫正（角点校验 + 关键点矫正，失败回退检测框四角）
+            t0 = time.perf_counter()
+            rectified = None
+            rect_info = None
+            try:
+                corner_check = validate_corners(keypoints, img.shape[:2])
+                if not corner_check.get("ok", True):
+                    det_val.setdefault("warnings", []).extend(corner_check.get("warnings") or [])
+                rectified, rect_info = rectify_with_fallback(img, keypoints, bbox)
+            except Exception as exc:
+                rect_info = {"method": "failed", "warnings": [], "error": str(exc)}
+            perspective_time = (time.perf_counter() - t0) * 1000.0
+            result["perspective_time_ms"] = perspective_time
+            result["rectification"] = rect_info
+            if rectified is None:
+                result["quality_time_ms"] = quality_time
+                result["total_inference_time_ms"] = (time.perf_counter() - t_all) * 1000.0
+                result["saved_paths"] = self._maybe_save(result, save_dir, save_prediction, stem)
+                return self._finalize_failed(
+                    result,
+                    f"透视矫正失败：{(rect_info or {}).get('error') or '未知原因'}",
+                    detection=det_for_validation, quality=quality, region_hint=hint_used,
+                )
+            result["rectified_image"] = rectified
+            if rect_info:
+                for w in rect_info.get("warnings") or []:
+                    det_val.setdefault("warnings", []).append(w)
+
+        # 5) 矫正后车牌质量分析（增强前）
+        plate_quality = None
+        try:
+            t0 = time.perf_counter()
+            plate_quality = analyze_quality(rectified)
+            quality_time += (time.perf_counter() - t0) * 1000.0
+        except Exception as exc:
+            result["warnings"].append(f"车牌质量分析失败：{exc}")
+        result["plate_quality"] = plate_quality
+        result["quality_time_ms"] = quality_time
+
+        # 6) 质量感知自适应增强 / 固定增强 / 不增强
+        mode = self._resolve_mode(enable_enhancement, enhancement_mode)
+        result["enhancement_mode"] = mode
+        cropped, enhanced, enh_info, enh_ms, enh_warning = self._enhance(rectified, plate_quality, mode)
+        result["cropped_plate"] = cropped
+        result["enhanced_image"] = enhanced
+        result["enhancement"] = enh_info
+        result["enhancement_time_ms"] = float(enh_ms)
+        if enh_warning:
+            result["warnings"].append(enh_warning)
+
+        # 7) LPRNet 字符识别
+        try:
+            rec = self.recognizer.recognize(cropped)
+        except Exception as exc:
+            result["recognition_time_ms"] = 0.0
+            result["total_inference_time_ms"] = (
+                result["detection_time_ms"] + result["perspective_time_ms"]
+                + result["enhancement_time_ms"] + result["recognition_time_ms"]
+            )
+            result["saved_paths"] = self._maybe_save(result, save_dir, save_prediction, stem)
+            return self._finalize_failed(
+                result, f"LPRNet 字符识别失败：{exc}",
+                detection=det_for_validation, quality=quality, region_hint=hint_used,
+                plate_bgr=rectified, plate_quality=plate_quality,
+                source_mode=result["source_mode"],
+            )
+        plate_text = str(rec.get("plate_text", ""))
+        confidence = float(rec.get("confidence", 0.0))
+        char_confs = [float(v) for v in (rec.get("char_confidences") or [])]
+        result["plate_text"] = plate_text
+        result["confidence"] = confidence
+        result["char_confidences"] = char_confs
+        result["recognition_time_ms"] = float(rec.get("recognition_time_ms", 0.0))
+        result["logits"] = rec.get("logits")
+        result["total_inference_time_ms"] = float(
+            result["detection_time_ms"] + result["perspective_time_ms"]
+            + result["enhancement_time_ms"] + result["recognition_time_ms"]
+        )
+
+        # 8) 车牌校验 + 可信度评分（创新二/三：地区/格式/空/低置信/框异常）
+        try:
+            val = validate_plate(
+                plate_text,
+                hint=hint_used,
+                detection_confidence=None if passthrough else detection_confidence,
+                recognition_score=confidence,
+                char_scores=char_confs,
+                quality=quality,
+                detection=None if passthrough else det_for_validation,
+                plate_bgr=rectified,
+                plate_quality=plate_quality,
+                source_mode=result["source_mode"],
+            )
+        except Exception as exc:
+            val = None
+            result["warnings"].append(f"车牌校验模块异常：{exc}")
+        if isinstance(val, dict):
+            result["status"] = val.get("status", "warning")
+            result["region"] = val.get("region", "unknown")
+            result["region_supported"] = bool(val.get("region_supported", False))
+            result["plate_type"] = val.get("plate_type", "未知")
+            result["plate_type_cn"] = val.get("plate_type_cn", val.get("plate_type", "未知"))
+            result["format_valid"] = bool(val.get("format_valid", False))
+            result["trust_score"] = float(val.get("trust_score", 0.0) or 0.0)
+            result["needs_review"] = bool(val.get("needs_review", result["status"] != "success"))
+            result["suggestion"] = val.get("suggestion", "")
+            result["issues"] = list(val.get("issues") or [])
+            result["warnings"] = list(result["warnings"]) + [
+                w for w in (val.get("warnings") or []) if w not in result["warnings"]
+            ]
+            # 校验模块若给出更精确的识别评分，以它为准（默认等于 confidence）
+            if val.get("recognition_score") is not None:
+                result["confidence"] = float(val["recognition_score"])
+        else:
+            # 校验模块不可用时的保守兜底：非空且长度合理给 warning，避免误报成功
+            if plate_text:
+                result["status"] = "warning"
+                result["needs_review"] = True
+                det_fallback = 0.0 if passthrough else float(detection_confidence or 0.0)
+                result["trust_score"] = round(0.6 * confidence + 0.2 * det_fallback, 4)
+
+        # 9) 保存结果
+        result["saved_paths"] = self._maybe_save(result, save_dir, save_prediction, stem)
+
+        # 10) 内存优化：不需要图像时释放大数组（必须在保存之后）
+        if not return_images:
+            result["original_image"] = None
+            result["rectified_image"] = None
+            result["cropped_plate"] = None
+            result["enhanced_image"] = None
+            result["logits"] = None
+        return result
+
+    def _maybe_save(self, result: dict, save_dir, save_prediction: bool, stem: str) -> dict:
+        if save_dir is None and save_prediction:
+            ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+            save_dir = Path(RESULTS_DIR) / "predictions" / f"{ts}_{stem}"
+        if save_dir is None:
+            return result.get("saved_paths") or {}
+        try:
+            paths = self._save_outputs(result, save_dir, stem)
+            # 保存时把增强对比图路径等追加到 saved_paths；同时修正 meta 中的 saved_paths
+            result["saved_paths"] = paths
+            return paths
+        except Exception as exc:
+            result.setdefault("warnings", []).append(f"保存结果失败：{exc}")
+            return result.get("saved_paths") or {}
+
+
+# ══════════════════════════════════════════════════
+# 进程级单例 & 统一入口
+# ══════════════════════════════════════════════════
+_PIPELINE_CACHE: dict[tuple, PlateRecognitionPipeline] = {}
+
+
+def _cache_key(kwargs: dict) -> tuple:
+    def _hashable(v):
+        if isinstance(v, (list, tuple)):
+            return tuple(_hashable(x) for x in v)
+        if isinstance(v, dict):
+            return tuple(sorted((k, _hashable(x)) for k, x in v.items()))
+        if isinstance(v, Path):
+            return str(v)
+        return v
+    return tuple(sorted((k, _hashable(v)) for k, v in kwargs.items()))
+
+
+def get_pipeline(**kwargs) -> PlateRecognitionPipeline:
+    """获取进程级缓存的 Pipeline（相同构造参数只加载一次模型）。"""
+    key = _cache_key(kwargs)
+    pipe = _PIPELINE_CACHE.get(key)
+    if pipe is None:
+        pipe = PlateRecognitionPipeline(**kwargs)
+        _PIPELINE_CACHE[key] = pipe
+    return pipe
+
+
+def close_pipeline() -> None:
+    """关闭并清空所有缓存 Pipeline。"""
+    for pipe in list(_PIPELINE_CACHE.values()):
+        try:
+            pipe.close()
+        except Exception:
+            pass
+    _PIPELINE_CACHE.clear()
+
+
+def recognize_vehicle(image, *, pipeline: PlateRecognitionPipeline | None = None, **kwargs) -> dict:
+    """统一识别入口：`recognize_vehicle(image, ...)`。
+
+    - 未传 pipeline 时使用 `get_pipeline()` 单例（默认配置，自动预热一次）；
+    - 其余关键字参数透传给 `PlateRecognitionPipeline.recognize_vehicle`；
+    - 车辆图与车牌裁剪图（P1–P5）都走此入口：裁剪图按尺寸自动判定走直通模式
+      （跳过 YOLO），也可传 ``plate_crop=True/False`` 显式指定。
+    """
+    if pipeline is None:
+        pipeline = get_pipeline()
+    return pipeline.recognize_vehicle(image, **kwargs)
+
+
+def recognize_plate_crop(image, *, pipeline: PlateRecognitionPipeline | None = None, **kwargs) -> dict:
+    """车牌裁剪图便捷入口：强制直通模式（跳过 YOLO 检测），其余参数同 ``recognize_vehicle``。"""
+    kwargs.setdefault("plate_crop", True)
+    if pipeline is None:
+        pipeline = get_pipeline()
+    return pipeline.recognize_vehicle(image, **kwargs)
+
+
+# ══════════════════════════════════════════════════
+# 命令行自检：python -m src.pipeline <图片> [--mode ...] [--save-dir ...]
+# ══════════════════════════════════════════════════
+def _summary(result: dict) -> dict:
+    keys = [
+        "image_path", "input_mode", "plate_crop", "source_mode",
+        "plate_text", "confidence", "trust_score", "status", "region",
+        "region_supported", "plate_type", "format_valid", "needs_review",
+        "bbox", "keypoints", "detection_confidence", "issues", "warnings",
+        "detection_time_ms", "perspective_time_ms", "enhancement_time_ms",
+        "recognition_time_ms", "quality_time_ms", "total_inference_time_ms",
+        "enhancement_mode", "saved_paths", "error",
+    ]
+    out = {k: result.get(k) for k in keys}
+    enh = result.get("enhancement") or {}
+    out["enhancement"] = {k: enh.get(k) for k in ("mode", "applied", "methods", "elapsed_ms", "note")}
+    q = result.get("quality") or {}
+    out["quality"] = {k: q.get(k) for k in ("level", "brightness", "contrast", "sharpness", "noise", "quality_score", "issues")}
+    pq = result.get("plate_quality") or {}
+    out["plate_quality"] = {k: pq.get(k) for k in ("level", "brightness", "contrast", "sharpness", "noise", "quality_score", "issues")}
+    return out
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="车牌识别流水线单张测试")
+    parser.add_argument("image", help="输入车辆图片路径（支持中文路径）")
+    parser.add_argument("--mode", choices=ENHANCEMENT_MODES, default=None, help="增强模式（默认按 Pipeline 配置 adaptive）")
+    parser.add_argument("--no-enhance", action="store_true", help="关闭增强")
+    parser.add_argument("--region-hint", default=None, help="地区提示：mainland/hongkong/macau/foreign")
+    parser.add_argument("--save-dir", default=None, help="结果保存目录")
+    parser.add_argument("--device", default="auto", help="auto/cpu/cuda:0")
+    parser.add_argument("--no-warmup", action="store_true", help="跳过预热")
+    parser.add_argument("--plate-crop", choices=["auto", "on", "off"], default="auto",
+                        help="车牌裁剪图直通模式：auto=按尺寸自动判定（默认）/on=强制直通/off=强制走检测")
+    args = parser.parse_args(argv)
+
+    plate_crop = {"auto": None, "on": True, "off": False}[args.plate_crop]
+    pipe = get_pipeline(device=args.device, auto_warmup=not args.no_warmup)
+    result = pipe.recognize_vehicle(
+        args.image,
+        enable_enhancement=False if args.no_enhance else None,
+        enhancement_mode=args.mode,
+        region_hint=args.region_hint,
+        save_dir=args.save_dir,
+        plate_crop=plate_crop,
+    )
+    print(json.dumps(_summary(result), ensure_ascii=False, indent=2, default=str))
+    return 0 if result.get("status") != "failed" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
