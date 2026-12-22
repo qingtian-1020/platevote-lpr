@@ -231,6 +231,12 @@ class RecognitionWorker(QThread):
         result["region_hint_used"] = self.region_hint
         if self.save_dir:
             result["save_dir"] = self.save_dir
+        # 端到端 wall：从读图前开始到结果返回（含原图质量分析、推理、校验与保存落盘）。
+        # 若 pipeline 也返回 wall 字段，另存 pipeline_wall_ms 供诊断；统一口径由
+        # gui.records.derive_timings 选取 wall_ms（worker 实测）作为「端到端耗时」。
+        result["pipeline_wall_ms"] = result.get("wall_time_ms", result.get("e2e_time_ms"))
+        result["wall_ms"] = round((time.perf_counter() - started) * 1000.0, 3)
+        result["wall_source"] = "gui_worker"
         if self.isInterruptionRequested():
             return
         self.result_ready.emit(result)
@@ -302,6 +308,10 @@ class BatchWorker(QThread):
         result["batch_id"] = self.batch_id
         result["enhance_enabled"] = self.enhance
         result["region_hint_used"] = self.region_hint
+        # 端到端 wall（读图 → 结果返回，含该张落盘）；见 RecognitionWorker 同名字段说明
+        result["pipeline_wall_ms"] = result.get("wall_time_ms", result.get("e2e_time_ms"))
+        result["wall_ms"] = round((time.perf_counter() - started) * 1000.0, 3)
+        result["wall_source"] = "gui_worker"
         return result
 
     def run(self) -> None:
@@ -382,6 +392,7 @@ class SaveWorker(QThread):
         self.request_id = int(request_id)
 
     def run(self) -> None:
+        started = time.perf_counter()
         try:
             if self.isInterruptionRequested():
                 return
@@ -401,6 +412,10 @@ class SaveWorker(QThread):
             result["enhance_enabled"] = self.enhance
             result["region_hint_used"] = self.region_hint
             result["save_dir"] = self.save_dir
+            # 保存动作的端到端 wall（含重跑识别 + 落盘）；主线程据此刷新该记录的耗时
+            result["pipeline_wall_ms"] = result.get("wall_time_ms", result.get("e2e_time_ms"))
+            result["wall_ms"] = round((time.perf_counter() - started) * 1000.0, 3)
+            result["wall_source"] = "gui_worker"
             self.saved.emit(result)
         except Exception as exc:  # noqa: BLE001 - 线程内兜底
             traceback.print_exc()

@@ -9,63 +9,63 @@
   "per_channel": {
     "rgb": {
       "whole": {
-        "correct": 125,
+        "correct": 142,
         "n": 175,
-        "acc": 0.7143,
+        "acc": 0.8114,
         "ci95": [
-          0.6433,
-          0.7761
+          0.747,
+          0.8625
         ]
       },
       "char": {
-        "correct": 1087,
+        "correct": 1182,
         "total": 1239,
-        "acc_micro": 0.8773,
-        "acc_macro": 0.8777,
-        "ed_sum": 152
+        "acc_micro": 0.954,
+        "acc_macro": 0.9552,
+        "ed_sum": 57
       },
       "per_position": [
         {
           "pos": 1,
-          "correct": 160,
+          "correct": 164,
           "total": 175,
-          "acc": 0.9143
+          "acc": 0.9371
         },
         {
           "pos": 2,
-          "correct": 166,
+          "correct": 173,
           "total": 175,
-          "acc": 0.9486
+          "acc": 0.9886
         },
         {
           "pos": 3,
-          "correct": 158,
+          "correct": 171,
           "total": 175,
-          "acc": 0.9029
+          "acc": 0.9771
         },
         {
           "pos": 4,
-          "correct": 157,
+          "correct": 171,
           "total": 175,
-          "acc": 0.8971
+          "acc": 0.9771
         },
         {
           "pos": 5,
-          "correct": 149,
+          "correct": 168,
           "total": 175,
-          "acc": 0.8514
+          "acc": 0.96
         },
         {
           "pos": 6,
-          "correct": 151,
+          "correct": 169,
           "total": 175,
-          "acc": 0.8629
+          "acc": 0.9657
         },
         {
           "pos": 7,
-          "correct": 147,
+          "correct": 162,
           "total": 175,
-          "acc": 0.84
+          "acc": 0.9257
         },
         {
           "pos": 8,
@@ -77,12 +77,12 @@
       "by_len": {
         "7": {
           "n": 161,
-          "whole_correct": 119,
-          "ed_sum": 135,
+          "whole_correct": 136,
+          "ed_sum": 40,
           "gt_chars": 1127,
-          "whole_acc": 0.7391,
-          "char_acc_micro": 0.8802,
-          "char_correct": 992
+          "whole_acc": 0.8447,
+          "char_acc_micro": 0.9645,
+          "char_correct": 1087
         },
         "8": {
           "n": 14,
@@ -97,63 +97,63 @@
       "recognition": {
         "n": 175,
         "whole": {
-          "correct": 125,
+          "correct": 142,
           "n": 175,
-          "acc": 0.7143,
+          "acc": 0.8114,
           "ci95": [
-            0.6433,
-            0.7761
+            0.747,
+            0.8625
           ]
         },
         "char": {
-          "correct": 1087,
+          "correct": 1182,
           "total": 1239,
-          "acc_micro": 0.8773,
-          "acc_macro": 0.8777,
-          "ed_sum": 152
+          "acc_micro": 0.954,
+          "acc_macro": 0.9552,
+          "ed_sum": 57
         },
         "per_position": [
           {
             "pos": 1,
-            "correct": 160,
+            "correct": 164,
             "total": 175,
-            "acc": 0.9143
+            "acc": 0.9371
           },
           {
             "pos": 2,
-            "correct": 166,
+            "correct": 173,
             "total": 175,
-            "acc": 0.9486
+            "acc": 0.9886
           },
           {
             "pos": 3,
-            "correct": 158,
+            "correct": 171,
             "total": 175,
-            "acc": 0.9029
+            "acc": 0.9771
           },
           {
             "pos": 4,
-            "correct": 157,
+            "correct": 171,
             "total": 175,
-            "acc": 0.8971
+            "acc": 0.9771
           },
           {
             "pos": 5,
-            "correct": 149,
+            "correct": 168,
             "total": 175,
-            "acc": 0.8514
+            "acc": 0.96
           },
           {
             "pos": 6,
-            "correct": 151,
+            "correct": 169,
             "total": 175,
-            "acc": 0.8629
+            "acc": 0.9657
           },
           {
             "pos": 7,
-            "correct": 147,
+            "correct": 162,
             "total": 175,
-            "acc": 0.84
+            "acc": 0.9257
           },
           {
             "pos": 8,
@@ -165,12 +165,12 @@
         "by_len": {
           "7": {
             "n": 161,
-            "whole_correct": 119,
-            "ed_sum": 135,
+            "whole_correct": 136,
+            "ed_sum": 40,
             "gt_chars": 1127,
-            "whole_acc": 0.7391,
-            "char_acc_micro": 0.8802,
-            "char_correct": 992
+            "whole_acc": 0.8447,
+            "char_acc_micro": 0.9645,
+            "char_correct": 1087
           },
           "8": {
             "n": 14,
@@ -183,109 +183,107 @@
           }
         },
         "status_counts": {
-          "warning": 109,
-          "success": 62,
-          "failed": 4
+          "success": 60,
+          "warning": 115
         },
-        "failed": 4
+        "failed": 0
       },
       "recognition_cars_133": {
         "n": 133,
         "whole": {
-          "correct": 99,
+          "correct": 115,
           "n": 133,
-          "acc": 0.7444,
+          "acc": 0.8647,
           "ci95": [
-            0.6641,
-            0.8109
+            0.7962,
+            0.9126
           ]
         },
         "char": {
-          "correct": 810,
+          "correct": 904,
           "total": 931,
-          "acc_micro": 0.87,
-          "acc_macro": 0.87,
-          "ed_sum": 121
+          "acc_micro": 0.971,
+          "acc_macro": 0.971,
+          "ed_sum": 27
         },
         "per_position": [
           {
             "pos": 1,
-            "correct": 122,
+            "correct": 126,
             "total": 133,
-            "acc": 0.9173
+            "acc": 0.9474
           },
           {
             "pos": 2,
-            "correct": 125,
+            "correct": 132,
             "total": 133,
-            "acc": 0.9398
+            "acc": 0.9925
           },
           {
             "pos": 3,
-            "correct": 119,
+            "correct": 132,
             "total": 133,
-            "acc": 0.8947
+            "acc": 0.9925
           },
           {
             "pos": 4,
-            "correct": 117,
+            "correct": 131,
             "total": 133,
-            "acc": 0.8797
+            "acc": 0.985
           },
           {
             "pos": 5,
-            "correct": 112,
+            "correct": 131,
             "total": 133,
-            "acc": 0.8421
+            "acc": 0.985
           },
           {
             "pos": 6,
-            "correct": 112,
+            "correct": 130,
             "total": 133,
-            "acc": 0.8421
+            "acc": 0.9774
           },
           {
             "pos": 7,
-            "correct": 110,
+            "correct": 125,
             "total": 133,
-            "acc": 0.8271
+            "acc": 0.9398
           }
         ],
         "by_len": {
           "7": {
             "n": 133,
-            "whole_correct": 99,
-            "ed_sum": 121,
+            "whole_correct": 115,
+            "ed_sum": 27,
             "gt_chars": 931,
-            "whole_acc": 0.7444,
-            "char_acc_micro": 0.87,
-            "char_correct": 810
+            "whole_acc": 0.8647,
+            "char_acc_micro": 0.971,
+            "char_correct": 904
           }
         },
         "status_counts": {
-          "warning": 92,
-          "success": 37,
-          "failed": 4
+          "success": 36,
+          "warning": 97
         },
-        "failed": 4
+        "failed": 0
       },
       "recognition_crops_42": {
         "n": 42,
         "whole": {
-          "correct": 26,
+          "correct": 27,
           "n": 42,
-          "acc": 0.619,
+          "acc": 0.6429,
           "ci95": [
-            0.4681,
-            0.75
+            0.4917,
+            0.7701
           ]
         },
         "char": {
-          "correct": 277,
+          "correct": 278,
           "total": 308,
-          "acc_micro": 0.8994,
-          "acc_macro": 0.9018,
-          "ed_sum": 31
+          "acc_micro": 0.9026,
+          "acc_macro": 0.9052,
+          "ed_sum": 30
         },
         "per_position": [
           {
@@ -340,12 +338,12 @@
         "by_len": {
           "7": {
             "n": 28,
-            "whole_correct": 20,
-            "ed_sum": 14,
+            "whole_correct": 21,
+            "ed_sum": 13,
             "gt_chars": 196,
-            "whole_acc": 0.7143,
-            "char_acc_micro": 0.9286,
-            "char_correct": 182
+            "whole_acc": 0.75,
+            "char_acc_micro": 0.9337,
+            "char_correct": 183
           },
           "8": {
             "n": 14,
@@ -358,8 +356,8 @@
           }
         },
         "status_counts": {
-          "success": 25,
-          "warning": 17
+          "success": 24,
+          "warning": 18
         },
         "failed": 0
       },
@@ -438,145 +436,144 @@
             }
           },
           "status_counts": {
-            "warning": 6,
-            "success": 29
+            "success": 32,
+            "warning": 3
           },
           "failed": 0
         },
         "C2": {
           "n": 35,
           "whole": {
-            "correct": 15,
+            "correct": 26,
             "n": 35,
-            "acc": 0.4286,
+            "acc": 0.7429,
             "ci95": [
-              0.2798,
-              0.5914
+              0.5793,
+              0.8584
             ]
           },
           "char": {
-            "correct": 159,
+            "correct": 228,
             "total": 245,
-            "acc_micro": 0.649,
-            "acc_macro": 0.649,
-            "ed_sum": 86
+            "acc_micro": 0.9306,
+            "acc_macro": 0.9306,
+            "ed_sum": 17
           },
           "per_position": [
             {
               "pos": 1,
-              "correct": 27,
+              "correct": 30,
               "total": 35,
-              "acc": 0.7714
+              "acc": 0.8571
             },
             {
               "pos": 2,
-              "correct": 28,
+              "correct": 34,
               "total": 35,
-              "acc": 0.8
+              "acc": 0.9714
             },
             {
               "pos": 3,
-              "correct": 25,
+              "correct": 34,
               "total": 35,
-              "acc": 0.7143
+              "acc": 0.9714
             },
             {
               "pos": 4,
-              "correct": 23,
+              "correct": 34,
               "total": 35,
-              "acc": 0.6571
+              "acc": 0.9714
             },
             {
               "pos": 5,
-              "correct": 21,
+              "correct": 34,
               "total": 35,
-              "acc": 0.6
+              "acc": 0.9714
             },
             {
               "pos": 6,
-              "correct": 20,
+              "correct": 33,
               "total": 35,
-              "acc": 0.5714
+              "acc": 0.9429
             },
             {
               "pos": 7,
-              "correct": 19,
+              "correct": 30,
               "total": 35,
-              "acc": 0.5429
+              "acc": 0.8571
             }
           ],
           "by_len": {
             "7": {
               "n": 35,
-              "whole_correct": 15,
-              "ed_sum": 86,
+              "whole_correct": 26,
+              "ed_sum": 17,
               "gt_chars": 245,
-              "whole_acc": 0.4286,
-              "char_acc_micro": 0.649,
-              "char_correct": 159
+              "whole_acc": 0.7429,
+              "char_acc_micro": 0.9306,
+              "char_correct": 228
             }
           },
           "status_counts": {
-            "failed": 3,
-            "warning": 26,
-            "success": 6
+            "warning": 32,
+            "success": 3
           },
-          "failed": 3
+          "failed": 0
         },
         "C3": {
           "n": 14,
           "whole": {
-            "correct": 10,
+            "correct": 12,
             "n": 14,
-            "acc": 0.7143,
+            "acc": 0.8571,
             "ci95": [
-              0.4535,
-              0.8828
+              0.6006,
+              0.9599
             ]
           },
           "char": {
-            "correct": 88,
+            "correct": 96,
             "total": 98,
-            "acc_micro": 0.898,
-            "acc_macro": 0.898,
-            "ed_sum": 10
+            "acc_micro": 0.9796,
+            "acc_macro": 0.9796,
+            "ed_sum": 2
           },
           "per_position": [
             {
               "pos": 1,
-              "correct": 12,
+              "correct": 13,
               "total": 14,
-              "acc": 0.8571
+              "acc": 0.9286
             },
             {
               "pos": 2,
-              "correct": 13,
+              "correct": 14,
               "total": 14,
-              "acc": 0.9286
+              "acc": 1.0
             },
             {
               "pos": 3,
-              "correct": 13,
+              "correct": 14,
               "total": 14,
-              "acc": 0.9286
+              "acc": 1.0
             },
             {
               "pos": 4,
-              "correct": 13,
+              "correct": 14,
               "total": 14,
-              "acc": 0.9286
+              "acc": 1.0
             },
             {
               "pos": 5,
-              "correct": 12,
+              "correct": 14,
               "total": 14,
-              "acc": 0.8571
+              "acc": 1.0
             },
             {
               "pos": 6,
-              "correct": 12,
+              "correct": 14,
               "total": 14,
-              "acc": 0.8571
+              "acc": 1.0
             },
             {
               "pos": 7,
@@ -588,37 +585,36 @@
           "by_len": {
             "7": {
               "n": 14,
-              "whole_correct": 10,
-              "ed_sum": 10,
+              "whole_correct": 12,
+              "ed_sum": 2,
               "gt_chars": 98,
-              "whole_acc": 0.7143,
-              "char_acc_micro": 0.898,
-              "char_correct": 88
+              "whole_acc": 0.8571,
+              "char_acc_micro": 0.9796,
+              "char_correct": 96
             }
           },
           "status_counts": {
-            "warning": 13,
-            "failed": 1
+            "warning": 14
           },
-          "failed": 1
+          "failed": 0
         },
         "C5": {
           "n": 28,
           "whole": {
-            "correct": 21,
+            "correct": 24,
             "n": 28,
-            "acc": 0.75,
+            "acc": 0.8571,
             "ci95": [
-              0.5664,
-              0.8732
+              0.6851,
+              0.943
             ]
           },
           "char": {
-            "correct": 183,
+            "correct": 191,
             "total": 196,
-            "acc_micro": 0.9337,
-            "acc_macro": 0.9337,
-            "ed_sum": 13
+            "acc_micro": 0.9745,
+            "acc_macro": 0.9745,
+            "ed_sum": 5
           },
           "per_position": [
             {
@@ -635,44 +631,44 @@
             },
             {
               "pos": 3,
-              "correct": 27,
+              "correct": 28,
               "total": 28,
-              "acc": 0.9643
+              "acc": 1.0
             },
             {
               "pos": 4,
+              "correct": 28,
+              "total": 28,
+              "acc": 1.0
+            },
+            {
+              "pos": 5,
               "correct": 27,
               "total": 28,
               "acc": 0.9643
             },
             {
-              "pos": 5,
-              "correct": 25,
-              "total": 28,
-              "acc": 0.8929
-            },
-            {
               "pos": 6,
-              "correct": 26,
+              "correct": 27,
               "total": 28,
-              "acc": 0.9286
+              "acc": 0.9643
             },
             {
               "pos": 7,
-              "correct": 24,
+              "correct": 26,
               "total": 28,
-              "acc": 0.8571
+              "acc": 0.9286
             }
           ],
           "by_len": {
             "7": {
               "n": 28,
-              "whole_correct": 21,
-              "ed_sum": 13,
+              "whole_correct": 24,
+              "ed_sum": 5,
               "gt_chars": 196,
-              "whole_acc": 0.75,
-              "char_acc_micro": 0.9337,
-              "char_correct": 183
+              "whole_acc": 0.8571,
+              "char_acc_micro": 0.9745,
+              "char_correct": 191
             }
           },
           "status_counts": {
@@ -692,11 +688,11 @@
             ]
           },
           "char": {
-            "correct": 135,
+            "correct": 144,
             "total": 147,
-            "acc_micro": 0.9184,
-            "acc_macro": 0.9184,
-            "ed_sum": 12
+            "acc_micro": 0.9796,
+            "acc_macro": 0.9796,
+            "ed_sum": 3
           },
           "per_position": [
             {
@@ -713,69 +709,69 @@
             },
             {
               "pos": 3,
-              "correct": 19,
+              "correct": 21,
               "total": 21,
-              "acc": 0.9048
+              "acc": 1.0
             },
             {
               "pos": 4,
-              "correct": 19,
+              "correct": 20,
               "total": 21,
-              "acc": 0.9048
+              "acc": 0.9524
             },
             {
               "pos": 5,
-              "correct": 19,
+              "correct": 21,
               "total": 21,
-              "acc": 0.9048
+              "acc": 1.0
             },
             {
               "pos": 6,
-              "correct": 19,
+              "correct": 21,
               "total": 21,
-              "acc": 0.9048
+              "acc": 1.0
             },
             {
               "pos": 7,
-              "correct": 19,
+              "correct": 21,
               "total": 21,
-              "acc": 0.9048
+              "acc": 1.0
             }
           ],
           "by_len": {
             "7": {
               "n": 21,
               "whole_correct": 18,
-              "ed_sum": 12,
+              "ed_sum": 3,
               "gt_chars": 147,
               "whole_acc": 0.8571,
-              "char_acc_micro": 0.9184,
-              "char_correct": 135
+              "char_acc_micro": 0.9796,
+              "char_correct": 144
             }
           },
           "status_counts": {
-            "warning": 19,
-            "success": 2
+            "warning": 20,
+            "success": 1
           },
           "failed": 0
         },
         "P1": {
           "n": 21,
           "whole": {
-            "correct": 17,
+            "correct": 18,
             "n": 21,
-            "acc": 0.8095,
+            "acc": 0.8571,
             "ci95": [
-              0.6,
-              0.9233
+              0.6536,
+              0.9502
             ]
           },
           "char": {
-            "correct": 142,
+            "correct": 143,
             "total": 147,
-            "acc_micro": 0.966,
-            "acc_macro": 0.966,
-            "ed_sum": 5
+            "acc_micro": 0.9728,
+            "acc_macro": 0.9728,
+            "ed_sum": 4
           },
           "per_position": [
             {
@@ -824,17 +820,17 @@
           "by_len": {
             "7": {
               "n": 21,
-              "whole_correct": 17,
-              "ed_sum": 5,
+              "whole_correct": 18,
+              "ed_sum": 4,
               "gt_chars": 147,
-              "whole_acc": 0.8095,
-              "char_acc_micro": 0.966,
-              "char_correct": 142
+              "whole_acc": 0.8571,
+              "char_acc_micro": 0.9728,
+              "char_correct": 143
             }
           },
           "status_counts": {
-            "success": 17,
-            "warning": 4
+            "success": 16,
+            "warning": 5
           },
           "failed": 0
         },
@@ -1005,15 +1001,14 @@
       "status": {
         "n": 175,
         "status": {
-          "success": 62,
-          "warning": 109,
-          "failed": 4,
+          "success": 60,
+          "warning": 115,
+          "failed": 0,
           "error": 0
         },
         "status_all": {
-          "warning": 109,
-          "success": 62,
-          "failed": 4
+          "success": 60,
+          "warning": 115
         }
       },
       "crop_summary": {
@@ -1034,101 +1029,101 @@
         "n": 175,
         "total_ms": {
           "n": 175,
-          "mean": 103.83,
-          "median": 128.03,
-          "p95": 162.67,
-          "max": 175.99,
-          "min": 1.86,
-          "std": 59.93
+          "mean": 5.91,
+          "median": 6.64,
+          "p95": 10.36,
+          "max": 12.2,
+          "min": 0.69,
+          "std": 3.0
         },
         "detection_ms": {
           "n": 175,
-          "mean": 9.59,
-          "median": 11.26,
-          "p95": 15.43,
-          "max": 48.15,
+          "mean": 2.88,
+          "median": 3.74,
+          "p95": 3.97,
+          "max": 4.16,
           "min": 0.0,
-          "std": 6.21
+          "std": 1.62
         },
         "perspective_ms": {
           "n": 175,
-          "mean": 89.32,
-          "median": 112.97,
-          "p95": 140.99,
-          "max": 150.24,
-          "min": 0.0,
-          "std": 54.11
+          "mean": 1.42,
+          "median": 1.5,
+          "p95": 3.01,
+          "max": 3.44,
+          "min": 0.08,
+          "std": 0.87
         },
         "recognition_ms": {
           "n": 175,
-          "mean": 2.64,
-          "median": 2.6,
-          "p95": 3.43,
-          "max": 4.44,
-          "min": 0.0,
-          "std": 0.6
+          "mean": 0.95,
+          "median": 0.92,
+          "p95": 1.82,
+          "max": 2.24,
+          "min": 0.58,
+          "std": 0.36
         }
       }
     },
     "bgr": {
       "whole": {
-        "correct": 30,
+        "correct": 34,
         "n": 175,
-        "acc": 0.1714,
+        "acc": 0.1943,
         "ci95": [
-          0.1228,
-          0.2342
+          0.1425,
+          0.2592
         ]
       },
       "char": {
-        "correct": 705,
+        "correct": 764,
         "total": 1239,
-        "acc_micro": 0.569,
-        "acc_macro": 0.5652,
-        "ed_sum": 534
+        "acc_micro": 0.6166,
+        "acc_macro": 0.6134,
+        "ed_sum": 475
       },
       "per_position": [
         {
           "pos": 1,
+          "correct": 157,
+          "total": 175,
+          "acc": 0.8971
+        },
+        {
+          "pos": 2,
           "correct": 154,
           "total": 175,
           "acc": 0.88
         },
         {
-          "pos": 2,
-          "correct": 150,
-          "total": 175,
-          "acc": 0.8571
-        },
-        {
           "pos": 3,
-          "correct": 73,
+          "correct": 76,
           "total": 175,
-          "acc": 0.4171
+          "acc": 0.4343
         },
         {
           "pos": 4,
-          "correct": 89,
+          "correct": 97,
           "total": 175,
-          "acc": 0.5086
+          "acc": 0.5543
         },
         {
           "pos": 5,
-          "correct": 87,
+          "correct": 99,
           "total": 175,
-          "acc": 0.4971
+          "acc": 0.5657
         },
         {
           "pos": 6,
-          "correct": 80,
+          "correct": 97,
           "total": 175,
-          "acc": 0.4571
+          "acc": 0.5543
         },
         {
           "pos": 7,
-          "correct": 84,
+          "correct": 96,
           "total": 175,
-          "acc": 0.48
+          "acc": 0.5486
         },
         {
           "pos": 8,
@@ -1140,12 +1135,12 @@
       "by_len": {
         "7": {
           "n": 161,
-          "whole_correct": 23,
-          "ed_sum": 523,
+          "whole_correct": 27,
+          "ed_sum": 464,
           "gt_chars": 1127,
-          "whole_acc": 0.1429,
-          "char_acc_micro": 0.5359,
-          "char_correct": 604
+          "whole_acc": 0.1677,
+          "char_acc_micro": 0.5883,
+          "char_correct": 663
         },
         "8": {
           "n": 14,
@@ -1160,63 +1155,63 @@
       "recognition": {
         "n": 175,
         "whole": {
-          "correct": 30,
+          "correct": 34,
           "n": 175,
-          "acc": 0.1714,
+          "acc": 0.1943,
           "ci95": [
-            0.1228,
-            0.2342
+            0.1425,
+            0.2592
           ]
         },
         "char": {
-          "correct": 705,
+          "correct": 764,
           "total": 1239,
-          "acc_micro": 0.569,
-          "acc_macro": 0.5652,
-          "ed_sum": 534
+          "acc_micro": 0.6166,
+          "acc_macro": 0.6134,
+          "ed_sum": 475
         },
         "per_position": [
           {
             "pos": 1,
+            "correct": 157,
+            "total": 175,
+            "acc": 0.8971
+          },
+          {
+            "pos": 2,
             "correct": 154,
             "total": 175,
             "acc": 0.88
           },
           {
-            "pos": 2,
-            "correct": 150,
-            "total": 175,
-            "acc": 0.8571
-          },
-          {
             "pos": 3,
-            "correct": 73,
+            "correct": 76,
             "total": 175,
-            "acc": 0.4171
+            "acc": 0.4343
           },
           {
             "pos": 4,
-            "correct": 89,
+            "correct": 97,
             "total": 175,
-            "acc": 0.5086
+            "acc": 0.5543
           },
           {
             "pos": 5,
-            "correct": 87,
+            "correct": 99,
             "total": 175,
-            "acc": 0.4971
+            "acc": 0.5657
           },
           {
             "pos": 6,
-            "correct": 80,
+            "correct": 97,
             "total": 175,
-            "acc": 0.4571
+            "acc": 0.5543
           },
           {
             "pos": 7,
-            "correct": 84,
+            "correct": 96,
             "total": 175,
-            "acc": 0.48
+            "acc": 0.5486
           },
           {
             "pos": 8,
@@ -1228,12 +1223,12 @@
         "by_len": {
           "7": {
             "n": 161,
-            "whole_correct": 23,
-            "ed_sum": 523,
+            "whole_correct": 27,
+            "ed_sum": 464,
             "gt_chars": 1127,
-            "whole_acc": 0.1429,
-            "char_acc_micro": 0.5359,
-            "char_correct": 604
+            "whole_acc": 0.1677,
+            "char_acc_micro": 0.5883,
+            "char_correct": 663
           },
           "8": {
             "n": 14,
@@ -1246,91 +1241,89 @@
           }
         },
         "status_counts": {
-          "warning": 161,
-          "failed": 4,
-          "success": 10
+          "warning": 164,
+          "success": 11
         },
-        "failed": 4
+        "failed": 0
       },
       "recognition_cars_133": {
         "n": 133,
         "whole": {
-          "correct": 22,
+          "correct": 26,
           "n": 133,
-          "acc": 0.1654,
+          "acc": 0.1955,
           "ci95": [
-            0.1118,
-            0.2378
+            0.137,
+            0.271
           ]
         },
         "char": {
-          "correct": 531,
+          "correct": 589,
           "total": 931,
-          "acc_micro": 0.5704,
-          "acc_macro": 0.5704,
-          "ed_sum": 400
+          "acc_micro": 0.6327,
+          "acc_macro": 0.6327,
+          "ed_sum": 342
         },
         "per_position": [
           {
             "pos": 1,
+            "correct": 119,
+            "total": 133,
+            "acc": 0.8947
+          },
+          {
+            "pos": 2,
             "correct": 116,
             "total": 133,
             "acc": 0.8722
           },
           {
-            "pos": 2,
-            "correct": 112,
-            "total": 133,
-            "acc": 0.8421
-          },
-          {
             "pos": 3,
-            "correct": 56,
+            "correct": 59,
             "total": 133,
-            "acc": 0.4211
+            "acc": 0.4436
           },
           {
             "pos": 4,
-            "correct": 70,
+            "correct": 78,
             "total": 133,
-            "acc": 0.5263
+            "acc": 0.5865
           },
           {
             "pos": 5,
-            "correct": 68,
+            "correct": 80,
             "total": 133,
-            "acc": 0.5113
+            "acc": 0.6015
           },
           {
             "pos": 6,
-            "correct": 63,
+            "correct": 80,
             "total": 133,
-            "acc": 0.4737
+            "acc": 0.6015
           },
           {
             "pos": 7,
-            "correct": 65,
+            "correct": 76,
             "total": 133,
-            "acc": 0.4887
+            "acc": 0.5714
           }
         ],
         "by_len": {
           "7": {
             "n": 133,
-            "whole_correct": 22,
-            "ed_sum": 400,
+            "whole_correct": 26,
+            "ed_sum": 342,
             "gt_chars": 931,
-            "whole_acc": 0.1654,
-            "char_acc_micro": 0.5704,
-            "char_correct": 531
+            "whole_acc": 0.1955,
+            "char_acc_micro": 0.6327,
+            "char_correct": 589
           }
         },
         "status_counts": {
-          "warning": 128,
-          "failed": 4,
-          "success": 1
+          "warning": 131,
+          "success": 2
         },
-        "failed": 4
+        "failed": 0
       },
       "recognition_crops_42": {
         "n": 42,
@@ -1344,11 +1337,11 @@
           ]
         },
         "char": {
-          "correct": 174,
+          "correct": 175,
           "total": 308,
-          "acc_micro": 0.5649,
-          "acc_macro": 0.5489,
-          "ed_sum": 134
+          "acc_micro": 0.5682,
+          "acc_macro": 0.5523,
+          "ed_sum": 133
         },
         "per_position": [
           {
@@ -1389,9 +1382,9 @@
           },
           {
             "pos": 7,
-            "correct": 19,
+            "correct": 20,
             "total": 42,
-            "acc": 0.4524
+            "acc": 0.4762
           },
           {
             "pos": 8,
@@ -1404,11 +1397,11 @@
           "7": {
             "n": 28,
             "whole_correct": 1,
-            "ed_sum": 123,
+            "ed_sum": 122,
             "gt_chars": 196,
             "whole_acc": 0.0357,
-            "char_acc_micro": 0.3724,
-            "char_correct": 73
+            "char_acc_micro": 0.3776,
+            "char_correct": 74
           },
           "8": {
             "n": 14,
@@ -1439,11 +1432,11 @@
             ]
           },
           "char": {
-            "correct": 111,
+            "correct": 115,
             "total": 245,
-            "acc_micro": 0.4531,
-            "acc_macro": 0.4531,
-            "ed_sum": 134
+            "acc_micro": 0.4694,
+            "acc_macro": 0.4694,
+            "ed_sum": 130
           },
           "per_position": [
             {
@@ -1454,33 +1447,33 @@
             },
             {
               "pos": 2,
-              "correct": 31,
+              "correct": 32,
               "total": 35,
-              "acc": 0.8857
+              "acc": 0.9143
             },
             {
               "pos": 3,
-              "correct": 5,
+              "correct": 4,
               "total": 35,
-              "acc": 0.1429
+              "acc": 0.1143
             },
             {
               "pos": 4,
-              "correct": 12,
-              "total": 35,
-              "acc": 0.3429
-            },
-            {
-              "pos": 5,
               "correct": 11,
               "total": 35,
               "acc": 0.3143
             },
             {
-              "pos": 6,
-              "correct": 12,
+              "pos": 5,
+              "correct": 13,
               "total": 35,
-              "acc": 0.3429
+              "acc": 0.3714
+            },
+            {
+              "pos": 6,
+              "correct": 14,
+              "total": 35,
+              "acc": 0.4
             },
             {
               "pos": 7,
@@ -1493,11 +1486,90 @@
             "7": {
               "n": 35,
               "whole_correct": 0,
-              "ed_sum": 134,
+              "ed_sum": 130,
               "gt_chars": 245,
               "whole_acc": 0.0,
-              "char_acc_micro": 0.4531,
-              "char_correct": 111
+              "char_acc_micro": 0.4694,
+              "char_correct": 115
+            }
+          },
+          "status_counts": {
+            "warning": 33,
+            "success": 2
+          },
+          "failed": 0
+        },
+        "C2": {
+          "n": 35,
+          "whole": {
+            "correct": 7,
+            "n": 35,
+            "acc": 0.2,
+            "ci95": [
+              0.1004,
+              0.3589
+            ]
+          },
+          "char": {
+            "correct": 147,
+            "total": 245,
+            "acc_micro": 0.6,
+            "acc_macro": 0.6,
+            "ed_sum": 98
+          },
+          "per_position": [
+            {
+              "pos": 1,
+              "correct": 29,
+              "total": 35,
+              "acc": 0.8286
+            },
+            {
+              "pos": 2,
+              "correct": 28,
+              "total": 35,
+              "acc": 0.8
+            },
+            {
+              "pos": 3,
+              "correct": 19,
+              "total": 35,
+              "acc": 0.5429
+            },
+            {
+              "pos": 4,
+              "correct": 20,
+              "total": 35,
+              "acc": 0.5714
+            },
+            {
+              "pos": 5,
+              "correct": 20,
+              "total": 35,
+              "acc": 0.5714
+            },
+            {
+              "pos": 6,
+              "correct": 19,
+              "total": 35,
+              "acc": 0.5429
+            },
+            {
+              "pos": 7,
+              "correct": 19,
+              "total": 35,
+              "acc": 0.5429
+            }
+          ],
+          "by_len": {
+            "7": {
+              "n": 35,
+              "whole_correct": 7,
+              "ed_sum": 98,
+              "gt_chars": 245,
+              "whole_acc": 0.2,
+              "char_acc_micro": 0.6,
+              "char_correct": 147
             }
           },
           "status_counts": {
@@ -1505,103 +1577,23 @@
           },
           "failed": 0
         },
-        "C2": {
-          "n": 35,
-          "whole": {
-            "correct": 3,
-            "n": 35,
-            "acc": 0.0857,
-            "ci95": [
-              0.0296,
-              0.2238
-            ]
-          },
-          "char": {
-            "correct": 107,
-            "total": 245,
-            "acc_micro": 0.4367,
-            "acc_macro": 0.4367,
-            "ed_sum": 138
-          },
-          "per_position": [
-            {
-              "pos": 1,
-              "correct": 26,
-              "total": 35,
-              "acc": 0.7429
-            },
-            {
-              "pos": 2,
-              "correct": 24,
-              "total": 35,
-              "acc": 0.6857
-            },
-            {
-              "pos": 3,
-              "correct": 12,
-              "total": 35,
-              "acc": 0.3429
-            },
-            {
-              "pos": 4,
-              "correct": 15,
-              "total": 35,
-              "acc": 0.4286
-            },
-            {
-              "pos": 5,
-              "correct": 12,
-              "total": 35,
-              "acc": 0.3429
-            },
-            {
-              "pos": 6,
-              "correct": 10,
-              "total": 35,
-              "acc": 0.2857
-            },
-            {
-              "pos": 7,
-              "correct": 11,
-              "total": 35,
-              "acc": 0.3143
-            }
-          ],
-          "by_len": {
-            "7": {
-              "n": 35,
-              "whole_correct": 3,
-              "ed_sum": 138,
-              "gt_chars": 245,
-              "whole_acc": 0.0857,
-              "char_acc_micro": 0.4367,
-              "char_correct": 107
-            }
-          },
-          "status_counts": {
-            "failed": 3,
-            "warning": 31,
-            "success": 1
-          },
-          "failed": 3
-        },
         "C3": {
           "n": 14,
           "whole": {
-            "correct": 6,
+            "correct": 5,
             "n": 14,
-            "acc": 0.4286,
+            "acc": 0.3571,
             "ci95": [
-              0.2138,
-              0.6741
+              0.1634,
+              0.6124
             ]
           },
           "char": {
-            "correct": 77,
+            "correct": 79,
             "total": 98,
-            "acc_micro": 0.7857,
-            "acc_macro": 0.7857,
-            "ed_sum": 21
+            "acc_micro": 0.8061,
+            "acc_macro": 0.8061,
+            "ed_sum": 19
           },
           "per_position": [
             {
@@ -1618,21 +1610,21 @@
             },
             {
               "pos": 3,
-              "correct": 11,
+              "correct": 10,
               "total": 14,
-              "acc": 0.7857
+              "acc": 0.7143
             },
             {
               "pos": 4,
-              "correct": 11,
+              "correct": 12,
               "total": 14,
-              "acc": 0.7857
+              "acc": 0.8571
             },
             {
               "pos": 5,
-              "correct": 11,
+              "correct": 10,
               "total": 14,
-              "acc": 0.7857
+              "acc": 0.7143
             },
             {
               "pos": 6,
@@ -1650,37 +1642,36 @@
           "by_len": {
             "7": {
               "n": 14,
-              "whole_correct": 6,
-              "ed_sum": 21,
+              "whole_correct": 5,
+              "ed_sum": 19,
               "gt_chars": 98,
-              "whole_acc": 0.4286,
-              "char_acc_micro": 0.7857,
-              "char_correct": 77
+              "whole_acc": 0.3571,
+              "char_acc_micro": 0.8061,
+              "char_correct": 79
             }
           },
           "status_counts": {
-            "warning": 13,
-            "failed": 1
+            "warning": 14
           },
-          "failed": 1
+          "failed": 0
         },
         "C5": {
           "n": 28,
           "whole": {
-            "correct": 9,
+            "correct": 13,
             "n": 28,
-            "acc": 0.3214,
+            "acc": 0.4643,
             "ci95": [
-              0.1793,
-              0.5066
+              0.2953,
+              0.6419
             ]
           },
           "char": {
-            "correct": 152,
+            "correct": 157,
             "total": 196,
-            "acc_micro": 0.7755,
-            "acc_macro": 0.7755,
-            "ed_sum": 44
+            "acc_micro": 0.801,
+            "acc_macro": 0.801,
+            "ed_sum": 39
           },
           "per_position": [
             {
@@ -1691,50 +1682,50 @@
             },
             {
               "pos": 2,
-              "correct": 28,
+              "correct": 27,
               "total": 28,
-              "acc": 1.0
+              "acc": 0.9643
             },
             {
               "pos": 3,
-              "correct": 20,
+              "correct": 19,
               "total": 28,
-              "acc": 0.7143
+              "acc": 0.6786
             },
             {
               "pos": 4,
-              "correct": 22,
+              "correct": 23,
               "total": 28,
-              "acc": 0.7857
+              "acc": 0.8214
             },
             {
               "pos": 5,
-              "correct": 20,
+              "correct": 21,
               "total": 28,
-              "acc": 0.7143
+              "acc": 0.75
             },
             {
               "pos": 6,
-              "correct": 20,
+              "correct": 24,
               "total": 28,
-              "acc": 0.7143
+              "acc": 0.8571
             },
             {
               "pos": 7,
-              "correct": 17,
+              "correct": 19,
               "total": 28,
-              "acc": 0.6071
+              "acc": 0.6786
             }
           ],
           "by_len": {
             "7": {
               "n": 28,
-              "whole_correct": 9,
-              "ed_sum": 44,
+              "whole_correct": 13,
+              "ed_sum": 39,
               "gt_chars": 196,
-              "whole_acc": 0.3214,
-              "char_acc_micro": 0.7755,
-              "char_correct": 152
+              "whole_acc": 0.4643,
+              "char_acc_micro": 0.801,
+              "char_correct": 157
             }
           },
           "status_counts": {
@@ -1745,20 +1736,20 @@
         "C6": {
           "n": 21,
           "whole": {
-            "correct": 4,
+            "correct": 1,
             "n": 21,
-            "acc": 0.1905,
+            "acc": 0.0476,
             "ci95": [
-              0.0767,
-              0.4
+              0.0085,
+              0.2267
             ]
           },
           "char": {
-            "correct": 84,
+            "correct": 91,
             "total": 147,
-            "acc_micro": 0.5714,
-            "acc_macro": 0.5714,
-            "ed_sum": 63
+            "acc_micro": 0.619,
+            "acc_macro": 0.619,
+            "ed_sum": 56
           },
           "per_position": [
             {
@@ -1775,44 +1766,44 @@
             },
             {
               "pos": 3,
-              "correct": 8,
+              "correct": 7,
               "total": 21,
-              "acc": 0.381
+              "acc": 0.3333
             },
             {
               "pos": 4,
-              "correct": 10,
+              "correct": 12,
               "total": 21,
-              "acc": 0.4762
+              "acc": 0.5714
             },
             {
               "pos": 5,
-              "correct": 14,
+              "correct": 16,
               "total": 21,
-              "acc": 0.6667
+              "acc": 0.7619
             },
             {
               "pos": 6,
-              "correct": 10,
+              "correct": 12,
               "total": 21,
-              "acc": 0.4762
+              "acc": 0.5714
             },
             {
               "pos": 7,
-              "correct": 13,
+              "correct": 14,
               "total": 21,
-              "acc": 0.619
+              "acc": 0.6667
             }
           ],
           "by_len": {
             "7": {
               "n": 21,
-              "whole_correct": 4,
-              "ed_sum": 63,
+              "whole_correct": 1,
+              "ed_sum": 56,
               "gt_chars": 147,
-              "whole_acc": 0.1905,
-              "char_acc_micro": 0.5714,
-              "char_correct": 84
+              "whole_acc": 0.0476,
+              "char_acc_micro": 0.619,
+              "char_correct": 91
             }
           },
           "status_counts": {
@@ -1995,11 +1986,11 @@
             ]
           },
           "char": {
-            "correct": 27,
+            "correct": 28,
             "total": 49,
-            "acc_micro": 0.551,
-            "acc_macro": 0.551,
-            "ed_sum": 22
+            "acc_micro": 0.5714,
+            "acc_macro": 0.5714,
+            "ed_sum": 21
           },
           "per_position": [
             {
@@ -2040,20 +2031,20 @@
             },
             {
               "pos": 7,
-              "correct": 5,
+              "correct": 6,
               "total": 7,
-              "acc": 0.7143
+              "acc": 0.8571
             }
           ],
           "by_len": {
             "7": {
               "n": 7,
               "whole_correct": 1,
-              "ed_sum": 22,
+              "ed_sum": 21,
               "gt_chars": 49,
               "whole_acc": 0.1429,
-              "char_acc_micro": 0.551,
-              "char_correct": 27
+              "char_acc_micro": 0.5714,
+              "char_correct": 28
             }
           },
           "status_counts": {
@@ -2065,15 +2056,14 @@
       "status": {
         "n": 175,
         "status": {
-          "success": 10,
-          "warning": 161,
-          "failed": 4,
+          "success": 11,
+          "warning": 164,
+          "failed": 0,
           "error": 0
         },
         "status_all": {
-          "warning": 161,
-          "failed": 4,
-          "success": 10
+          "warning": 164,
+          "success": 11
         }
       },
       "crop_summary": {
@@ -2094,62 +2084,62 @@
         "n": 175,
         "total_ms": {
           "n": 175,
-          "mean": 106.44,
-          "median": 128.77,
-          "p95": 170.3,
-          "max": 181.33,
-          "min": 1.88,
-          "std": 61.88
+          "mean": 6.29,
+          "median": 6.82,
+          "p95": 11.45,
+          "max": 14.25,
+          "min": 0.8,
+          "std": 3.16
         },
         "detection_ms": {
           "n": 175,
-          "mean": 9.59,
-          "median": 11.37,
-          "p95": 16.16,
-          "max": 18.46,
+          "mean": 3.12,
+          "median": 3.71,
+          "p95": 6.61,
+          "max": 9.15,
           "min": 0.0,
-          "std": 5.65
+          "std": 2.04
         },
         "perspective_ms": {
           "n": 175,
-          "mean": 92.16,
-          "median": 113.37,
-          "p95": 146.66,
-          "max": 158.9,
-          "min": 0.0,
-          "std": 56.23
+          "mean": 1.42,
+          "median": 1.48,
+          "p95": 3.0,
+          "max": 4.23,
+          "min": 0.07,
+          "std": 0.9
         },
         "recognition_ms": {
           "n": 175,
-          "mean": 2.67,
-          "median": 2.65,
-          "p95": 3.42,
-          "max": 4.1,
-          "min": 0.0,
-          "std": 0.56
+          "mean": 1.1,
+          "median": 0.91,
+          "p95": 1.89,
+          "max": 5.33,
+          "min": 0.63,
+          "std": 0.63
         }
       }
     }
   },
   "paired_bgr_vs_rgb": {
     "n": 175,
-    "bgr_correct": 30,
-    "rgb_correct": 125,
-    "both_correct": 27,
-    "bgr_only_correct": 3,
-    "rgb_only_correct": 98,
-    "neither_correct": 47,
-    "discordant": 101,
+    "bgr_correct": 34,
+    "rgb_correct": 142,
+    "both_correct": 32,
+    "bgr_only_correct": 2,
+    "rgb_only_correct": 110,
+    "neither_correct": 31,
+    "discordant": 112,
     "mcnemar_exact_p": 0.0,
-    "edit_sum_bgr": 534,
-    "edit_sum_rgb": 152,
+    "edit_sum_bgr": 475,
+    "edit_sum_rgb": 57,
     "changed": [
       {
         "id": "v001",
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AM195A",
-        "pred_a": "皖AF39",
+        "pred_a": "皖AF9",
         "pred_b": "皖AM195A",
         "whole_a": 0,
         "whole_b": 1,
@@ -2161,11 +2151,11 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AU101K",
-        "pred_a": "皖A2096",
+        "pred_a": "皖A2828",
         "pred_b": "皖AU101K",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 4,
+        "edit_a": 5,
         "edit_b": 0
       },
       {
@@ -2173,11 +2163,11 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AA5V29",
-        "pred_a": "皖AA52J",
+        "pred_a": "皖AA5V2J",
         "pred_b": "皖AA5V29",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 2,
+        "edit_a": 1,
         "edit_b": 0
       },
       {
@@ -2185,7 +2175,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AW179D",
-        "pred_a": "皖AW1790",
+        "pred_a": "皖AW1879D",
         "pred_b": "皖AW179D",
         "whole_a": 0,
         "whole_b": 1,
@@ -2197,11 +2187,11 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖APU730",
-        "pred_a": "皖AFF2FF8",
+        "pred_a": "皖A92FF0",
         "pred_b": "皖APU730",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 6,
+        "edit_a": 4,
         "edit_b": 0
       },
       {
@@ -2221,11 +2211,11 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖A03222",
-        "pred_a": "皖AF2522",
+        "pred_a": "皖AF052",
         "pred_b": "皖A03222",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 3,
+        "edit_a": 4,
         "edit_b": 0
       },
       {
@@ -2233,11 +2223,11 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖EZX257",
-        "pred_a": "皖AJJ2JFJ",
+        "pred_a": "皖AJ25JV",
         "pred_b": "皖EZX257",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 6,
+        "edit_a": 5,
         "edit_b": 0
       },
       {
@@ -2245,7 +2235,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AK8566",
-        "pred_a": "皖A97220",
+        "pred_a": "皖A92220",
         "pred_b": "皖AK8566",
         "whole_a": 0,
         "whole_b": 1,
@@ -2257,7 +2247,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AS2593",
-        "pred_a": "皖A82J",
+        "pred_a": "皖A52J",
         "pred_b": "皖AS2593",
         "whole_a": 0,
         "whole_b": 1,
@@ -2269,11 +2259,11 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AEC079",
-        "pred_a": "皖AF68FJ",
+        "pred_a": "皖AF80FJ",
         "pred_b": "皖AEC079",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 5,
+        "edit_a": 4,
         "edit_b": 0
       },
       {
@@ -2281,7 +2271,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AL0U66",
-        "pred_a": "皖AF5F",
+        "pred_a": "皖AY2Y",
         "pred_b": "皖AL0U66",
         "whole_a": 0,
         "whole_b": 1,
@@ -2293,7 +2283,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AZ9E33",
-        "pred_a": "皖A2X2",
+        "pred_a": "皖AF2",
         "pred_b": "皖AZ9E33",
         "whole_a": 0,
         "whole_b": 1,
@@ -2305,7 +2295,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AX696V",
-        "pred_a": "皖A6F",
+        "pred_a": "皖A62",
         "pred_b": "皖AX696V",
         "whole_a": 0,
         "whole_b": 1,
@@ -2317,7 +2307,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AY717W",
-        "pred_a": "皖A62",
+        "pred_a": "皖A69",
         "pred_b": "皖AY717W",
         "whole_a": 0,
         "whole_b": 1,
@@ -2329,11 +2319,11 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AAU727",
-        "pred_a": "皖AC264",
+        "pred_a": "皖A0C2V7",
         "pred_b": "皖AAU727",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 5,
+        "edit_a": 4,
         "edit_b": 0
       },
       {
@@ -2341,7 +2331,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖A70Q49",
-        "pred_a": "皖A26W2",
+        "pred_a": "皖A2262",
         "pred_b": "皖A70Q49",
         "whole_a": 0,
         "whole_b": 1,
@@ -2365,7 +2355,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AW3L81",
-        "pred_a": "皖A8F",
+        "pred_a": "皖AF8F",
         "pred_b": "皖AW3L81",
         "whole_a": 0,
         "whole_b": 1,
@@ -2377,11 +2367,11 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AW2W03",
-        "pred_a": "皖A61F205",
+        "pred_a": "皖A2F205",
         "pred_b": "皖AW2W03",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 5,
+        "edit_a": 4,
         "edit_b": 0
       },
       {
@@ -2389,7 +2379,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AH0V03",
-        "pred_a": "皖AN0V03",
+        "pred_a": "皖AF0V03",
         "pred_b": "皖AH0V03",
         "whole_a": 0,
         "whole_b": 1,
@@ -2401,11 +2391,11 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖A67T95",
-        "pred_a": "皖AJF",
+        "pred_a": "皖A92",
         "pred_b": "皖A67T95",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 5,
+        "edit_a": 4,
         "edit_b": 0
       },
       {
@@ -2413,11 +2403,11 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖A03939",
-        "pred_a": "皖A003959",
+        "pred_a": "皖A00392",
         "pred_b": "皖A03939",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 2,
+        "edit_a": 3,
         "edit_b": 0
       },
       {
@@ -2425,7 +2415,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖A7W402",
-        "pred_a": "皖A92F02",
+        "pred_a": "皖A9F02",
         "pred_b": "皖A7W402",
         "whole_a": 0,
         "whole_b": 1,
@@ -2437,7 +2427,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AXQ599",
-        "pred_a": "皖A2529",
+        "pred_a": "皖A259",
         "pred_b": "皖AXQ599",
         "whole_a": 0,
         "whole_b": 1,
@@ -2449,7 +2439,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AD654W",
-        "pred_a": "皖A9165W",
+        "pred_a": "皖A65X1",
         "pred_b": "皖AD654W",
         "whole_a": 0,
         "whole_b": 1,
@@ -2461,11 +2451,11 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖HHY782",
-        "pred_a": "皖A99F6FJ",
+        "pred_a": "皖A9R6J",
         "pred_b": "皖HHY782",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 7,
+        "edit_a": 6,
         "edit_b": 0
       },
       {
@@ -2473,7 +2463,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AC0D85",
-        "pred_a": "皖A80D85",
+        "pred_a": "皖AG0D85",
         "pred_b": "皖AC0D85",
         "whole_a": 0,
         "whole_b": 1,
@@ -2485,7 +2475,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AC4736",
-        "pred_a": "皖AF29J",
+        "pred_a": "皖A2YFXJ",
         "pred_b": "皖AC4736",
         "whole_a": 0,
         "whole_b": 1,
@@ -2509,7 +2499,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AHK282",
-        "pred_a": "皖AHK9282",
+        "pred_a": "皖AK282",
         "pred_b": "皖AHK282",
         "whole_a": 0,
         "whole_b": 1,
@@ -2521,7 +2511,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖A61M16",
-        "pred_a": "皖A29J",
+        "pred_a": "皖AJ92",
         "pred_b": "皖A61M16",
         "whole_a": 0,
         "whole_b": 1,
@@ -2533,11 +2523,11 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AH2C30",
-        "pred_a": "皖A0",
+        "pred_a": "皖A",
         "pred_b": "皖AH2C30",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 4,
+        "edit_a": 5,
         "edit_b": 0
       },
       {
@@ -2545,11 +2535,11 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖AW2J79",
-        "pred_a": "皖AF2UV9",
+        "pred_a": "皖AFWR2UV79",
         "pred_b": "皖AW2J79",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 3,
+        "edit_a": 4,
         "edit_b": 0
       },
       {
@@ -2557,7 +2547,7 @@
         "cat_code": "C1",
         "sub_name": "CCPD-Base 正常光照正面",
         "gt_norm": "皖A2H287",
-        "pred_a": "皖AFFVJ",
+        "pred_a": "皖ARVJ",
         "pred_b": "皖A2H287",
         "whole_a": 0,
         "whole_b": 1,
@@ -2565,39 +2555,51 @@
         "edit_b": 0
       },
       {
+        "id": "v051",
+        "cat_code": "C2",
+        "sub_name": "CCPD-Rotate 旋转",
+        "gt_norm": "皖ABP090",
+        "pred_a": "皖A8BRU99",
+        "pred_b": "皖ABP090W",
+        "whole_a": 0,
+        "whole_b": 0,
+        "edit_a": 4,
+        "edit_b": 1
+      },
+      {
         "id": "v052",
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "浙CP33E2",
-        "pred_a": "皖AXY80",
-        "pred_b": "皖CY336",
+        "pred_a": "皖AY52",
+        "pred_b": "皖A22C66",
         "whole_a": 0,
         "whole_b": 0,
-        "edit_a": 7,
-        "edit_b": 4
+        "edit_a": 6,
+        "edit_b": 7
       },
       {
         "id": "v053",
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "皖ALS978",
-        "pred_a": "皖AY2",
-        "pred_b": "皖A36H62",
+        "pred_a": "皖A",
+        "pred_b": "皖ALS978",
         "whole_a": 0,
-        "whole_b": 0,
+        "whole_b": 1,
         "edit_a": 5,
-        "edit_b": 5
+        "edit_b": 0
       },
       {
         "id": "v054",
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "皖A39289",
-        "pred_a": "皖AFJ3928W",
+        "pred_a": "皖AF39288",
         "pred_b": "皖A39289",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 3,
+        "edit_a": 2,
         "edit_b": 0
       },
       {
@@ -2605,23 +2607,11 @@
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "皖AZ079M",
-        "pred_a": "皖AZ0790",
-        "pred_b": "皖AZ019H",
-        "whole_a": 0,
-        "whole_b": 0,
-        "edit_a": 1,
-        "edit_b": 2
-      },
-      {
-        "id": "v056",
-        "cat_code": "C2",
-        "sub_name": "CCPD-Rotate 旋转",
-        "gt_norm": "皖AR3305",
-        "pred_a": "皖A282",
-        "pred_b": "皖AR3305",
+        "pred_a": "皖A4Z079M",
+        "pred_b": "皖AZ079M",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 5,
+        "edit_a": 1,
         "edit_b": 0
       },
       {
@@ -2629,7 +2619,7 @@
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "皖AZX531",
-        "pred_a": "皖A6X531",
+        "pred_a": "皖AX531",
         "pred_b": "皖AZX531",
         "whole_a": 0,
         "whole_b": 1,
@@ -2641,7 +2631,7 @@
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "皖H33066",
-        "pred_a": "皖AF305",
+        "pred_a": "皖A30",
         "pred_b": "皖H33066",
         "whole_a": 0,
         "whole_b": 1,
@@ -2653,23 +2643,23 @@
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "鲁A1500W",
-        "pred_a": "皖A500WX",
-        "pred_b": "皖A1500DW",
+        "pred_a": "皖AR150DW",
+        "pred_b": "皖A1500W",
         "whole_a": 0,
         "whole_b": 0,
         "edit_a": 3,
-        "edit_b": 2
+        "edit_b": 1
       },
       {
         "id": "v061",
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "皖A985C0",
-        "pred_a": "皖A98590",
+        "pred_a": "皖AH8580",
         "pred_b": "皖A985C0",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 1,
+        "edit_a": 2,
         "edit_b": 0
       },
       {
@@ -2677,19 +2667,19 @@
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "皖MHR788",
-        "pred_a": "皖A",
-        "pred_b": "皖A6F993",
+        "pred_a": "皖A2",
+        "pred_b": "皖MHR788",
         "whole_a": 0,
-        "whole_b": 0,
+        "whole_b": 1,
         "edit_a": 6,
-        "edit_b": 6
+        "edit_b": 0
       },
       {
         "id": "v063",
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "皖AH650C",
-        "pred_a": "皖AJF",
+        "pred_a": "皖A51R9",
         "pred_b": "皖AH650C",
         "whole_a": 0,
         "whole_b": 1,
@@ -2701,47 +2691,35 @@
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "闽AB3635",
-        "pred_a": "皖A",
-        "pred_b": "皖A665536",
+        "pred_a": "皖A9Y27",
+        "pred_b": "皖AB3635",
         "whole_a": 0,
         "whole_b": 0,
         "edit_a": 6,
-        "edit_b": 6
+        "edit_b": 1
       },
       {
         "id": "v065",
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "皖AB911T",
-        "pred_a": "皖A2",
-        "pred_b": "皖A99777",
+        "pred_a": "皖A3W8",
+        "pred_b": "皖AB9111",
         "whole_a": 0,
         "whole_b": 0,
         "edit_a": 5,
-        "edit_b": 4
-      },
-      {
-        "id": "v066",
-        "cat_code": "C2",
-        "sub_name": "CCPD-Rotate 旋转",
-        "gt_norm": "皖ARP285",
-        "pred_a": "皖AD055",
-        "pred_b": "皖AR",
-        "whole_a": 0,
-        "whole_b": 0,
-        "edit_a": 4,
-        "edit_b": 4
+        "edit_b": 1
       },
       {
         "id": "v068",
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "皖ABY846",
-        "pred_a": "皖A3J9",
+        "pred_a": "皖A2F86J",
         "pred_b": "皖ABY846",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 5,
+        "edit_a": 4,
         "edit_b": 0
       },
       {
@@ -2749,59 +2727,71 @@
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "皖A78D17",
-        "pred_a": "皖A",
-        "pred_b": "皖A8999",
+        "pred_a": "皖AF8D7",
+        "pred_b": "皖A78D17",
         "whole_a": 0,
-        "whole_b": 0,
-        "edit_a": 5,
-        "edit_b": 4
+        "whole_b": 1,
+        "edit_a": 2,
+        "edit_b": 0
       },
       {
         "id": "v071",
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "皖AWT683",
-        "pred_a": "皖AJ",
-        "pred_b": "皖AZ667",
+        "pred_a": "皖AJ6",
+        "pred_b": "皖AWT68",
         "whole_a": 0,
         "whole_b": 0,
-        "edit_a": 5,
-        "edit_b": 4
+        "edit_a": 4,
+        "edit_b": 1
       },
       {
         "id": "v073",
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "皖ASH145",
-        "pred_a": "皖A",
-        "pred_b": "皖ABSH1",
+        "pred_a": "皖ASF45",
+        "pred_b": "皖ASH145",
         "whole_a": 0,
-        "whole_b": 0,
-        "edit_a": 5,
-        "edit_b": 3
+        "whole_b": 1,
+        "edit_a": 2,
+        "edit_b": 0
       },
       {
         "id": "v074",
         "cat_code": "C2",
         "sub_name": "CCPD-Rotate 旋转",
         "gt_norm": "皖M3B488",
-        "pred_a": "皖A222",
-        "pred_b": "皖AM3P488",
-        "whole_a": 0,
-        "whole_b": 0,
-        "edit_a": 6,
-        "edit_b": 2
-      },
-      {
-        "id": "v078",
-        "cat_code": "C2",
-        "sub_name": "CCPD-Tilt 倾斜",
-        "gt_norm": "皖A9A093",
-        "pred_a": "皖A9A083",
-        "pred_b": "皖A9A093",
+        "pred_a": "皖A63K968K",
+        "pred_b": "皖M3B488",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 1,
+        "edit_a": 6,
+        "edit_b": 0
+      },
+      {
+        "id": "v075",
+        "cat_code": "C2",
+        "sub_name": "CCPD-Rotate 旋转",
+        "gt_norm": "皖AR552Y",
+        "pred_a": "皖A2",
+        "pred_b": "皖AR552Y",
+        "whole_a": 0,
+        "whole_b": 1,
+        "edit_a": 4,
+        "edit_b": 0
+      },
+      {
+        "id": "v079",
+        "cat_code": "C2",
+        "sub_name": "CCPD-Tilt 倾斜",
+        "gt_norm": "皖A6W961",
+        "pred_a": "皖A669",
+        "pred_b": "皖A6W961",
+        "whole_a": 0,
+        "whole_b": 1,
+        "edit_a": 3,
         "edit_b": 0
       },
       {
@@ -2809,47 +2799,35 @@
         "cat_code": "C2",
         "sub_name": "CCPD-Tilt 倾斜",
         "gt_norm": "皖AX8W51",
-        "pred_a": "皖AJ851",
+        "pred_a": "皖A8",
         "pred_b": "皖AX8W51",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 2,
-        "edit_b": 0
-      },
-      {
-        "id": "v082",
-        "cat_code": "C2",
-        "sub_name": "CCPD-Tilt 倾斜",
-        "gt_norm": "皖A84X11",
-        "pred_a": "皖A8H2",
-        "pred_b": "皖A8YF2",
-        "whole_a": 0,
-        "whole_b": 0,
         "edit_a": 4,
-        "edit_b": 4
+        "edit_b": 0
       },
       {
         "id": "v083",
         "cat_code": "C2",
         "sub_name": "CCPD-Tilt 倾斜",
         "gt_norm": "渝F288K3",
-        "pred_a": "皖A462",
-        "pred_b": "皖286R3",
+        "pred_a": "皖8288K3J",
+        "pred_b": "渝F288K3",
         "whole_a": 0,
-        "whole_b": 0,
-        "edit_a": 7,
-        "edit_b": 4
+        "whole_b": 1,
+        "edit_a": 3,
+        "edit_b": 0
       },
       {
         "id": "v084",
         "cat_code": "C2",
         "sub_name": "CCPD-Tilt 倾斜",
         "gt_norm": "晋EXY259",
-        "pred_a": "晋BXY259",
+        "pred_a": "晋BXY255",
         "pred_b": "晋EXY259",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 1,
+        "edit_a": 2,
         "edit_b": 0
       },
       {
@@ -2857,23 +2835,35 @@
         "cat_code": "C2",
         "sub_name": "CCPD-Tilt 倾斜",
         "gt_norm": "浙AR6R01",
-        "pred_a": "皖A6",
-        "pred_b": "皖AR6R01",
+        "pred_a": "皖A7X",
+        "pred_b": "皖AR6R14",
         "whole_a": 0,
         "whole_b": 0,
-        "edit_a": 5,
-        "edit_b": 1
+        "edit_a": 6,
+        "edit_b": 3
+      },
+      {
+        "id": "v088",
+        "cat_code": "C2",
+        "sub_name": "CCPD-Tilt 倾斜",
+        "gt_norm": "皖A657L7",
+        "pred_a": "皖A6577",
+        "pred_b": "皖A657L7",
+        "whole_a": 0,
+        "whole_b": 1,
+        "edit_a": 1,
+        "edit_b": 0
       },
       {
         "id": "v093",
         "cat_code": "C2",
         "sub_name": "CCPD-Tilt 倾斜",
         "gt_norm": "皖AW5N86",
-        "pred_a": "皖A51N",
+        "pred_a": "皖AW5K86",
         "pred_b": "皖AW5N86",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 4,
+        "edit_a": 1,
         "edit_b": 0
       },
       {
@@ -2881,24 +2871,12 @@
         "cat_code": "C2",
         "sub_name": "CCPD-Tilt 倾斜",
         "gt_norm": "皖HA525A",
-        "pred_a": "皖AXX",
-        "pred_b": "皖AFAG6",
+        "pred_a": "皖A",
+        "pred_b": "皖HA5254",
         "whole_a": 0,
         "whole_b": 0,
         "edit_a": 5,
-        "edit_b": 5
-      },
-      {
-        "id": "v095",
-        "cat_code": "C2",
-        "sub_name": "CCPD-Tilt 倾斜",
-        "gt_norm": "皖AAF308",
-        "pred_a": "皖AJ",
-        "pred_b": "皖A716",
-        "whole_a": 0,
-        "whole_b": 0,
-        "edit_a": 5,
-        "edit_b": 5
+        "edit_b": 1
       },
       {
         "id": "v099",
@@ -2906,18 +2884,18 @@
         "sub_name": "CCPD-Tilt 倾斜",
         "gt_norm": "鲁R689A5",
         "pred_a": "皖R689A5",
-        "pred_b": "鲁R689A5",
+        "pred_b": "粤R689A5",
         "whole_a": 0,
-        "whole_b": 1,
+        "whole_b": 0,
         "edit_a": 1,
-        "edit_b": 0
+        "edit_b": 1
       },
       {
         "id": "v102",
         "cat_code": "C3",
         "sub_name": "CCPD-DB 极暗光",
         "gt_norm": "津NW3731",
-        "pred_a": "津ANW3731",
+        "pred_a": "皖NW3731",
         "pred_b": "津NW3731",
         "whole_a": 0,
         "whole_b": 1,
@@ -2929,19 +2907,19 @@
         "cat_code": "C3",
         "sub_name": "CCPD-DB 极暗光",
         "gt_norm": "皖AG569X",
-        "pred_a": "皖AG569X",
-        "pred_b": "皖AG549X",
-        "whole_a": 1,
-        "whole_b": 0,
-        "edit_a": 0,
-        "edit_b": 1
+        "pred_a": "皖AG599X",
+        "pred_b": "皖AG569X",
+        "whole_a": 0,
+        "whole_b": 1,
+        "edit_a": 1,
+        "edit_b": 0
       },
       {
         "id": "v110",
         "cat_code": "C3",
         "sub_name": "CCPD-DB 极暗光",
         "gt_norm": "皖HJW650",
-        "pred_a": "皖HF55580",
+        "pred_a": "皖AH5680",
         "pred_b": "皖HJW650",
         "whole_a": 0,
         "whole_b": 1,
@@ -2953,11 +2931,11 @@
         "cat_code": "C3",
         "sub_name": "CCPD-DB 极暗光",
         "gt_norm": "闽C8521U",
-        "pred_a": "皖C85219",
+        "pred_a": "皖85218",
         "pred_b": "浙C8521U",
         "whole_a": 0,
         "whole_b": 0,
-        "edit_a": 2,
+        "edit_a": 3,
         "edit_b": 1
       },
       {
@@ -2965,11 +2943,11 @@
         "cat_code": "C3",
         "sub_name": "CCPD-DB 极暗光",
         "gt_norm": "皖A717E3",
-        "pred_a": "皖A753",
+        "pred_a": "皖A71783",
         "pred_b": "皖A717E3",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 3,
+        "edit_a": 1,
         "edit_b": 0
       },
       {
@@ -2977,19 +2955,19 @@
         "cat_code": "C3",
         "sub_name": "CCPD-DB 极暗光",
         "gt_norm": "皖A751P8",
-        "pred_a": "皖A75698",
-        "pred_b": "皖A751F8",
+        "pred_a": "皖AX58",
+        "pred_b": "皖A751P8",
         "whole_a": 0,
-        "whole_b": 0,
-        "edit_a": 2,
-        "edit_b": 1
+        "whole_b": 1,
+        "edit_a": 3,
+        "edit_b": 0
       },
       {
         "id": "v117",
         "cat_code": "C3",
         "sub_name": "CCPD-DB 极暗光",
         "gt_norm": "皖A68P79",
-        "pred_a": "皖A68PR79",
+        "pred_a": "皖A68R79",
         "pred_b": "皖A68P79",
         "whole_a": 0,
         "whole_b": 1,
@@ -2997,11 +2975,23 @@
         "edit_b": 0
       },
       {
+        "id": "v119",
+        "cat_code": "C3",
+        "sub_name": "CCPD-DB 极暗光",
+        "gt_norm": "皖A92L20",
+        "pred_a": "皖A0782",
+        "pred_b": "皖A92L2",
+        "whole_a": 0,
+        "whole_b": 0,
+        "edit_a": 4,
+        "edit_b": 1
+      },
+      {
         "id": "v120",
         "cat_code": "C3",
         "sub_name": "CCPD-DB 极暗光",
         "gt_norm": "皖A04580",
-        "pred_a": "皖04580",
+        "pred_a": "皖AD4580",
         "pred_b": "皖A04580",
         "whole_a": 0,
         "whole_b": 1,
@@ -3013,23 +3003,23 @@
         "cat_code": "C5",
         "sub_name": "CCPD-Blur 模糊",
         "gt_norm": "皖AY8L29",
-        "pred_a": "皖A1Y8387",
-        "pred_b": "皖AA9Y381L",
+        "pred_a": "皖AY83L",
+        "pred_b": "皖AY8L",
         "whole_a": 0,
         "whole_b": 0,
-        "edit_a": 4,
-        "edit_b": 6
+        "edit_a": 3,
+        "edit_b": 2
       },
       {
         "id": "v185",
         "cat_code": "C5",
         "sub_name": "CCPD-Blur 模糊",
         "gt_norm": "皖A32S30",
-        "pred_a": "皖AFF3XF",
+        "pred_a": "皖AF930",
         "pred_b": "皖A32S30",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 5,
+        "edit_a": 3,
         "edit_b": 0
       },
       {
@@ -3037,7 +3027,7 @@
         "cat_code": "C5",
         "sub_name": "CCPD-Blur 模糊",
         "gt_norm": "皖ACZ996",
-        "pred_a": "皖AGZ996",
+        "pred_a": "皖ABZ996",
         "pred_b": "皖ACZ996",
         "whole_a": 0,
         "whole_b": 1,
@@ -3045,27 +3035,15 @@
         "edit_b": 0
       },
       {
-        "id": "v188",
-        "cat_code": "C5",
-        "sub_name": "CCPD-Blur 模糊",
-        "gt_norm": "皖AB373L",
-        "pred_a": "皖AB3730",
-        "pred_b": "皖AB373U",
-        "whole_a": 0,
-        "whole_b": 0,
-        "edit_a": 1,
-        "edit_b": 1
-      },
-      {
         "id": "v190",
         "cat_code": "C5",
         "sub_name": "CCPD-Blur 模糊",
         "gt_norm": "皖AL517E",
-        "pred_a": "皖A3",
+        "pred_a": "皖A5",
         "pred_b": "皖AL517E",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 5,
+        "edit_a": 4,
         "edit_b": 0
       },
       {
@@ -3073,11 +3051,11 @@
         "cat_code": "C5",
         "sub_name": "CCPD-Blur 模糊",
         "gt_norm": "皖ARA752",
-        "pred_a": "皖AR5J1",
+        "pred_a": "皖AR75J",
         "pred_b": "皖ARA752",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 4,
+        "edit_a": 2,
         "edit_b": 0
       },
       {
@@ -3085,23 +3063,23 @@
         "cat_code": "C5",
         "sub_name": "CCPD-Blur 模糊",
         "gt_norm": "皖A4N466",
-        "pred_a": "皖AF6106",
-        "pred_b": "皖ANA66",
+        "pred_a": "皖A893288",
+        "pred_b": "皖A4NA66",
         "whole_a": 0,
         "whole_b": 0,
-        "edit_a": 4,
-        "edit_b": 2
+        "edit_a": 6,
+        "edit_b": 1
       },
       {
         "id": "v195",
         "cat_code": "C5",
         "sub_name": "CCPD-Blur 模糊",
         "gt_norm": "皖ALY966",
-        "pred_a": "皖ALY855",
+        "pred_a": "皖ALY860",
         "pred_b": "皖ALY968",
         "whole_a": 0,
         "whole_b": 0,
-        "edit_a": 3,
+        "edit_a": 2,
         "edit_b": 1
       },
       {
@@ -3109,8 +3087,8 @@
         "cat_code": "C5",
         "sub_name": "CCPD-Blur 模糊",
         "gt_norm": "皖ATY756",
-        "pred_a": "皖AX1756",
-        "pred_b": "皖ATY736",
+        "pred_a": "皖A3YY756",
+        "pred_b": "皖A3TY756",
         "whole_a": 0,
         "whole_b": 0,
         "edit_a": 2,
@@ -3121,44 +3099,20 @@
         "cat_code": "C5",
         "sub_name": "CCPD-Blur 模糊",
         "gt_norm": "皖AH5G88",
-        "pred_a": "皖AF5582",
+        "pred_a": "皖A55X",
         "pred_b": "皖AH5G88",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 3,
+        "edit_a": 4,
         "edit_b": 0
       },
       {
-        "id": "v203",
+        "id": "v200",
         "cat_code": "C5",
-        "sub_name": "CCPD-FN 远距离小牌",
-        "gt_norm": "皖AMM673",
-        "pred_a": "皖AMAM673",
-        "pred_b": "皖AMM673",
-        "whole_a": 0,
-        "whole_b": 1,
-        "edit_a": 1,
-        "edit_b": 0
-      },
-      {
-        "id": "v206",
-        "cat_code": "C5",
-        "sub_name": "CCPD-FN 远距离小牌",
-        "gt_norm": "皖AF961X",
-        "pred_a": "皖AF96X",
-        "pred_b": "皖AF961X",
-        "whole_a": 0,
-        "whole_b": 1,
-        "edit_a": 1,
-        "edit_b": 0
-      },
-      {
-        "id": "v210",
-        "cat_code": "C5",
-        "sub_name": "CCPD-FN 远距离小牌",
-        "gt_norm": "皖A633Q9",
-        "pred_a": "皖A63309",
-        "pred_b": "皖A633Q9",
+        "sub_name": "CCPD-Blur 模糊",
+        "gt_norm": "皖AK855L",
+        "pred_a": "皖K855L",
+        "pred_b": "皖AK855L",
         "whole_a": 0,
         "whole_b": 1,
         "edit_a": 1,
@@ -3169,23 +3123,23 @@
         "cat_code": "C5",
         "sub_name": "CCPD-FN 远距离小牌",
         "gt_norm": "皖AL7G29",
-        "pred_a": "皖A7921",
-        "pred_b": "皖AL7B29",
+        "pred_a": "皖AJ921",
+        "pred_b": "皖AL7G29",
         "whole_a": 0,
-        "whole_b": 0,
-        "edit_a": 3,
-        "edit_b": 1
+        "whole_b": 1,
+        "edit_a": 4,
+        "edit_b": 0
       },
       {
         "id": "v212",
         "cat_code": "C5",
         "sub_name": "CCPD-FN 远距离小牌",
         "gt_norm": "皖AW756C",
-        "pred_a": "皖AWF568",
+        "pred_a": "皖AF568",
         "pred_b": "皖AW756C",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 2,
+        "edit_a": 3,
         "edit_b": 0
       },
       {
@@ -3193,11 +3147,11 @@
         "cat_code": "C5",
         "sub_name": "CCPD-FN 远距离小牌",
         "gt_norm": "皖AY966M",
-        "pred_a": "皖AY9661",
+        "pred_a": "皖AY966F1",
         "pred_b": "皖AY966M",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 1,
+        "edit_a": 2,
         "edit_b": 0
       },
       {
@@ -3241,11 +3195,23 @@
         "cat_code": "C6",
         "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
         "gt_norm": "皖AXR827",
-        "pred_a": "皖A9XR8F7",
+        "pred_a": "皖AXRB27",
         "pred_b": "皖AXR827",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 2,
+        "edit_a": 1,
+        "edit_b": 0
+      },
+      {
+        "id": "v223",
+        "cat_code": "C6",
+        "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+        "gt_norm": "皖A08710",
+        "pred_a": "皖A0871D",
+        "pred_b": "皖A08710",
+        "whole_a": 0,
+        "whole_b": 1,
+        "edit_a": 1,
         "edit_b": 0
       },
       {
@@ -3253,11 +3219,11 @@
         "cat_code": "C6",
         "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
         "gt_norm": "苏D887HV",
-        "pred_a": "皖A00879V9",
+        "pred_a": "皖A0879V",
         "pred_b": "苏D887HV",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 6,
+        "edit_a": 4,
         "edit_b": 0
       },
       {
@@ -3265,11 +3231,11 @@
         "cat_code": "C6",
         "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
         "gt_norm": "浙FLF521",
-        "pred_a": "皖98F021",
+        "pred_a": "皖HF521",
         "pred_b": "浙FLF521",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 4,
+        "edit_a": 3,
         "edit_b": 0
       },
       {
@@ -3277,11 +3243,11 @@
         "cat_code": "C6",
         "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
         "gt_norm": "皖A861X6",
-        "pred_a": "皖A856",
+        "pred_a": "皖A866",
         "pred_b": "皖A861X6",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 3,
+        "edit_a": 2,
         "edit_b": 0
       },
       {
@@ -3289,19 +3255,19 @@
         "cat_code": "C6",
         "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
         "gt_norm": "皖AG545G",
-        "pred_a": "皖A2",
-        "pred_b": "皖A06227",
+        "pred_a": "皖AG5XU5G",
+        "pred_b": "皖AG545G",
         "whole_a": 0,
-        "whole_b": 0,
-        "edit_a": 5,
-        "edit_b": 5
+        "whole_b": 1,
+        "edit_a": 2,
+        "edit_b": 0
       },
       {
         "id": "v231",
         "cat_code": "C6",
         "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
         "gt_norm": "皖A159V7",
-        "pred_a": "皖A8F9XF",
+        "pred_a": "皖AFF99F",
         "pred_b": "皖A159V7",
         "whole_a": 0,
         "whole_b": 1,
@@ -3313,19 +3279,19 @@
         "cat_code": "C6",
         "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
         "gt_norm": "皖AHS091",
-        "pred_a": "皖A707X",
-        "pred_b": "皖AHS091",
+        "pred_a": "皖A203X",
+        "pred_b": "皖AH8091",
         "whole_a": 0,
-        "whole_b": 1,
+        "whole_b": 0,
         "edit_a": 4,
-        "edit_b": 0
+        "edit_b": 1
       },
       {
         "id": "v236",
         "cat_code": "C6",
         "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
         "gt_norm": "皖A863D2",
-        "pred_a": "皖A86J7",
+        "pred_a": "皖A8630C0",
         "pred_b": "皖A863D2",
         "whole_a": 0,
         "whole_b": 1,
@@ -3337,11 +3303,11 @@
         "cat_code": "C6",
         "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
         "gt_norm": "苏B023QW",
-        "pred_a": "皖A7023R",
+        "pred_a": "皖AR823R",
         "pred_b": "苏B023QW",
         "whole_a": 0,
         "whole_b": 1,
-        "edit_a": 5,
+        "edit_a": 6,
         "edit_b": 0
       },
       {
@@ -3349,11 +3315,11 @@
         "cat_code": "C6",
         "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
         "gt_norm": "浙JNC535",
-        "pred_a": "皖A535",
+        "pred_a": "皖A565",
         "pred_b": "浙J1NC535",
         "whole_a": 0,
         "whole_b": 0,
-        "edit_a": 4,
+        "edit_a": 5,
         "edit_b": 1
       },
       {
@@ -3361,7 +3327,7 @@
         "cat_code": "C6",
         "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
         "gt_norm": "皖A30062",
-        "pred_a": "皖AJ902",
+        "pred_a": "皖A02",
         "pred_b": "皖A30062",
         "whole_a": 0,
         "whole_b": 1,
@@ -3369,11 +3335,23 @@
         "edit_b": 0
       },
       {
+        "id": "v243",
+        "cat_code": "C6",
+        "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+        "gt_norm": "皖AQ8288",
+        "pred_a": "皖AN8288",
+        "pred_b": "皖AQ8288",
+        "whole_a": 0,
+        "whole_b": 1,
+        "edit_a": 1,
+        "edit_b": 0
+      },
+      {
         "id": "v244",
         "cat_code": "C6",
         "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
         "gt_norm": "皖ABT836",
-        "pred_a": "皖A8838",
+        "pred_a": "皖A7838",
         "pred_b": "皖ABT836",
         "whole_a": 0,
         "whole_b": 1,
@@ -3397,7 +3375,7 @@
         "cat_code": "C6",
         "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
         "gt_norm": "皖AUN926",
-        "pred_a": "皖AW8F",
+        "pred_a": "皖AW77Y",
         "pred_b": "皖AUN926",
         "whole_a": 0,
         "whole_b": 1,
@@ -3409,7 +3387,7 @@
         "cat_code": "C6",
         "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
         "gt_norm": "皖A1E499",
-        "pred_a": "皖AF499",
+        "pred_a": "皖AJF499",
         "pred_b": "皖A1E499",
         "whole_a": 0,
         "whole_b": 1,
@@ -3417,16 +3395,16 @@
         "edit_b": 0
       },
       {
-        "id": "v250",
+        "id": "v249",
         "cat_code": "C6",
         "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
-        "gt_norm": "冀A09370",
-        "pred_a": "皖A22",
-        "pred_b": "皖A2899",
+        "gt_norm": "皖AYN534",
+        "pred_a": "皖A534",
+        "pred_b": "皖AYN534",
         "whole_a": 0,
-        "whole_b": 0,
-        "edit_a": 6,
-        "edit_b": 6
+        "whole_b": 1,
+        "edit_a": 2,
+        "edit_b": 0
       },
       {
         "id": "p001",
@@ -3458,11 +3436,11 @@
         "sub_name": "CCPD-Base 蓝牌",
         "gt_norm": "皖A78S92",
         "pred_a": "皖A6",
-        "pred_b": "皖A78S92F",
+        "pred_b": "皖A78S92",
         "whole_a": 0,
-        "whole_b": 0,
+        "whole_b": 1,
         "edit_a": 5,
-        "edit_b": 1
+        "edit_b": 0
       },
       {
         "id": "p004",
@@ -3541,7 +3519,7 @@
         "cat_code": "P1",
         "sub_name": "CCPD-Base 蓝牌",
         "gt_norm": "皖A44880",
-        "pred_a": "皖AY225",
+        "pred_a": "皖AY25",
         "pred_b": "皖A44880",
         "whole_a": 0,
         "whole_b": 1,
@@ -3817,11 +3795,11 @@
         "cat_code": "P5",
         "sub_name": "CCPD-Rotate 特殊角度",
         "gt_norm": "皖A12C19",
-        "pred_a": "皖A56",
+        "pred_a": "皖A39",
         "pred_b": "皖A12897",
         "whole_a": 0,
         "whole_b": 0,
-        "edit_a": 5,
+        "edit_a": 4,
         "edit_b": 3
       },
       {
@@ -3852,26 +3830,26 @@
     "by_group": {
       "cars_133": {
         "n": 133,
-        "both_correct": 21,
-        "a_only_correct": 1,
-        "b_only_correct": 78,
-        "neither_correct": 33,
-        "discordant": 79,
+        "both_correct": 26,
+        "a_only_correct": 0,
+        "b_only_correct": 89,
+        "neither_correct": 18,
+        "discordant": 89,
         "mcnemar_exact_p": 0.0,
-        "edit_sum_a": 400,
-        "edit_sum_b": 121,
-        "changed_n": 107
+        "edit_sum_a": 342,
+        "edit_sum_b": 27,
+        "changed_n": 106
       },
       "crops_42": {
         "n": 42,
         "both_correct": 6,
         "a_only_correct": 2,
-        "b_only_correct": 20,
-        "neither_correct": 14,
-        "discordant": 22,
+        "b_only_correct": 21,
+        "neither_correct": 13,
+        "discordant": 23,
         "mcnemar_exact_p": 0.0001,
-        "edit_sum_a": 134,
-        "edit_sum_b": 31,
+        "edit_sum_a": 133,
+        "edit_sum_b": 30,
         "changed_n": 35
       }
     },
@@ -3884,68 +3862,68 @@
         "neither_correct": 0,
         "discordant": 35,
         "mcnemar_exact_p": 0.0,
-        "edit_sum_a": 134,
+        "edit_sum_a": 130,
         "edit_sum_b": 0,
         "changed_n": 35
       },
       "C2": {
         "n": 35,
-        "both_correct": 3,
+        "both_correct": 7,
         "a_only_correct": 0,
-        "b_only_correct": 12,
-        "neither_correct": 20,
-        "discordant": 12,
-        "mcnemar_exact_p": 0.0005,
-        "edit_sum_a": 138,
-        "edit_sum_b": 86,
-        "changed_n": 29
+        "b_only_correct": 19,
+        "neither_correct": 9,
+        "discordant": 19,
+        "mcnemar_exact_p": 0.0,
+        "edit_sum_a": 98,
+        "edit_sum_b": 17,
+        "changed_n": 28
       },
       "C3": {
         "n": 14,
         "both_correct": 5,
-        "a_only_correct": 1,
-        "b_only_correct": 5,
-        "neither_correct": 3,
-        "discordant": 6,
-        "mcnemar_exact_p": 0.2188,
-        "edit_sum_a": 21,
-        "edit_sum_b": 10,
-        "changed_n": 8
+        "a_only_correct": 0,
+        "b_only_correct": 7,
+        "neither_correct": 2,
+        "discordant": 7,
+        "mcnemar_exact_p": 0.0156,
+        "edit_sum_a": 19,
+        "edit_sum_b": 2,
+        "changed_n": 9
       },
       "C5": {
         "n": 28,
-        "both_correct": 9,
+        "both_correct": 13,
         "a_only_correct": 0,
-        "b_only_correct": 12,
-        "neither_correct": 7,
-        "discordant": 12,
-        "mcnemar_exact_p": 0.0005,
-        "edit_sum_a": 44,
-        "edit_sum_b": 13,
-        "changed_n": 18
+        "b_only_correct": 11,
+        "neither_correct": 4,
+        "discordant": 11,
+        "mcnemar_exact_p": 0.001,
+        "edit_sum_a": 39,
+        "edit_sum_b": 5,
+        "changed_n": 15
       },
       "C6": {
         "n": 21,
-        "both_correct": 4,
+        "both_correct": 1,
         "a_only_correct": 0,
-        "b_only_correct": 14,
+        "b_only_correct": 17,
         "neither_correct": 3,
-        "discordant": 14,
-        "mcnemar_exact_p": 0.0001,
-        "edit_sum_a": 63,
-        "edit_sum_b": 12,
-        "changed_n": 17
+        "discordant": 17,
+        "mcnemar_exact_p": 0.0,
+        "edit_sum_a": 56,
+        "edit_sum_b": 3,
+        "changed_n": 19
       },
       "P1": {
         "n": 21,
         "both_correct": 0,
         "a_only_correct": 0,
-        "b_only_correct": 17,
-        "neither_correct": 4,
-        "discordant": 17,
+        "b_only_correct": 18,
+        "neither_correct": 3,
+        "discordant": 18,
         "mcnemar_exact_p": 0.0,
         "edit_sum_a": 101,
-        "edit_sum_b": 5,
+        "edit_sum_b": 4,
         "changed_n": 21
       },
       "P2": {
@@ -3968,22 +3946,22 @@
         "neither_correct": 4,
         "discordant": 2,
         "mcnemar_exact_p": 0.5,
-        "edit_sum_a": 22,
+        "edit_sum_a": 21,
         "edit_sum_b": 9,
         "changed_n": 6
       }
     }
   },
   "conclusion": {
-    "bgr_whole_correct": 30,
-    "rgb_whole_correct": 125,
-    "bgr_whole_acc": 0.1714,
-    "rgb_whole_acc": 0.7143,
-    "bgr_char_acc_micro": 0.569,
-    "rgb_char_acc_micro": 0.8773,
-    "bgr_char_correct": 705,
+    "bgr_whole_correct": 34,
+    "rgb_whole_correct": 142,
+    "bgr_whole_acc": 0.1943,
+    "rgb_whole_acc": 0.8114,
+    "bgr_char_acc_micro": 0.6166,
+    "rgb_char_acc_micro": 0.954,
+    "bgr_char_correct": 764,
     "bgr_char_total": 1239,
-    "rgb_char_correct": 1087,
+    "rgb_char_correct": 1182,
     "rgb_char_total": 1239,
     "rgb_only_correct_ids": [
       "v001",
@@ -4021,21 +3999,30 @@
       "v048",
       "v049",
       "v050",
+      "v053",
       "v054",
-      "v056",
+      "v055",
       "v057",
       "v058",
       "v061",
+      "v062",
       "v063",
       "v068",
-      "v078",
+      "v070",
+      "v073",
+      "v074",
+      "v075",
+      "v079",
       "v080",
+      "v083",
       "v084",
+      "v088",
       "v093",
-      "v099",
       "v102",
+      "v105",
       "v110",
       "v112",
+      "v113",
       "v117",
       "v120",
       "v185",
@@ -4043,29 +4030,32 @@
       "v190",
       "v191",
       "v197",
-      "v203",
-      "v206",
-      "v210",
+      "v200",
+      "v211",
       "v212",
       "v215",
       "v216",
       "v220",
       "v221",
       "v222",
+      "v223",
       "v224",
       "v226",
       "v228",
+      "v230",
       "v231",
-      "v232",
       "v236",
       "v238",
       "v242",
+      "v243",
       "v244",
       "v245",
       "v246",
       "v248",
+      "v249",
       "p001",
       "p002",
+      "p003",
       "p004",
       "p006",
       "p008",
@@ -4086,7 +4076,6 @@
       "p097"
     ],
     "bgr_only_correct_ids": [
-      "v105",
       "p032",
       "p033"
     ],
@@ -4126,11 +4115,11 @@
       "v048",
       "v049",
       "v050",
+      "v051",
       "v052",
       "v053",
       "v054",
       "v055",
-      "v056",
       "v057",
       "v058",
       "v060",
@@ -4139,21 +4128,20 @@
       "v063",
       "v064",
       "v065",
-      "v066",
       "v068",
       "v070",
       "v071",
       "v073",
       "v074",
-      "v078",
+      "v075",
+      "v079",
       "v080",
-      "v082",
       "v083",
       "v084",
       "v087",
+      "v088",
       "v093",
       "v094",
-      "v095",
       "v099",
       "v102",
       "v105",
@@ -4162,20 +4150,18 @@
       "v112",
       "v113",
       "v117",
+      "v119",
       "v120",
       "v184",
       "v185",
       "v186",
-      "v188",
       "v190",
       "v191",
       "v193",
       "v195",
       "v196",
       "v197",
-      "v203",
-      "v206",
-      "v210",
+      "v200",
       "v211",
       "v212",
       "v215",
@@ -4183,6 +4169,7 @@
       "v220",
       "v221",
       "v222",
+      "v223",
       "v224",
       "v226",
       "v228",
@@ -4193,11 +4180,12 @@
       "v238",
       "v240",
       "v242",
+      "v243",
       "v244",
       "v245",
       "v246",
       "v248",
-      "v250",
+      "v249",
       "p001",
       "p002",
       "p003",

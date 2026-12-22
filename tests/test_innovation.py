@@ -1944,13 +1944,32 @@ class TestValidatePlate:
         assert "可直接使用" in r["suggestion"] and "启发式" in r["suggestion"]
 
     def test_success_new_energy(self):
-        r = _run("皖AD12345")
+        """绿色新能源牌 + 8 位字符（D/F 规则合法）→ success（8 位须有绿色证据，见下）。"""
+        green = _solid_plate((60, 170, 70))
+        r = _run("皖AD12345", plate_bgr=green)
         assert r["status"] == "success"
         assert r["region"] == "mainland" and r["region_supported"] is True
-        assert r["plate_type"] == "8 位新能源车牌"
+        assert r["plate_type"] == "新能源绿牌"
         assert r["format_valid"] is True and r["length_ok"] is True
         assert r["trust_score"] == pytest.approx(0.89, abs=1e-9)
         assert r["issues"] == [] and r["warnings"] == []
+
+    def test_non_green_8_char_rejected(self):
+        """8 位新能源必须有绿色证据：无颜色图 / 蓝牌 / 灰牌 8 位一律 warning 且 format_valid=False。"""
+        blue = _solid_plate((200, 60, 30))
+        gray = _solid_plate((128, 128, 128))
+        for text in ("皖AD12345", "皖A12345D"):
+            for extra in ({}, {"plate_bgr": blue}, {"plate_bgr": gray}, {"hint": "mainland"}):
+                r = _run(text, **extra)
+                tag = f"{text} {extra.keys()}"
+                assert r["status"] == "warning", tag
+                assert r["format_valid"] is False, tag
+                assert r["region"] == "mainland" and r["plate_type"] == "8 位新能源车牌", tag
+                assert r["trust_score"] == pytest.approx(0.79, abs=1e-9), tag  # .54+.16+0+.09
+                assert any("8 位新能源号牌仅接受绿色新能源车牌" in s for s in r["warnings"]), tag
+                assert any("车牌格式校验未通过" in s for s in r["warnings"]), tag
+                assert "不符合车牌格式" in r["suggestion"], tag
+                assert r["needs_review"] is True, tag
 
     def test_lowercase_and_separators_normalized(self):
         """小写/间隔号规范化后按合法文本处理（不规范字符不罚分）。"""
@@ -2293,14 +2312,38 @@ class TestValidatePlate:
         assert r["plate_type"] == "绿牌"
         r = _run("皖AD12345", plate_bgr=green)
         assert r["plate_type"] == "新能源绿牌"
-        r = _run("皖AD12345")  # 无颜色图 → 退回长度/规则类型
+        r = _run("皖AD12345")  # 无颜色图 → 退回长度/规则类型；无绿色证据 → 格式不符 warning
         assert r["plate_type"] == "8 位新能源车牌"
+        assert r["status"] == "warning" and r["format_valid"] is False
         r = _run("皖A12345", plate_bgr=_solid_plate((128, 128, 128)))
         assert r["plate_type"] == "7 位普通车牌"
-        # 颜色不影响状态机与可信度（非法 8 位仍 warning）
+        # 8 位新能源仅绿色新能源牌接受：蓝牌 + 8 位 → warning / format_valid=False（trust .79）
+        r = _run("皖AD12345", plate_bgr=blue)
+        assert r["status"] == "warning" and r["plate_type"] == "8 位新能源车牌"
+        assert r["format_valid"] is False
+        assert r["trust_score"] == pytest.approx(0.79, abs=1e-9)  # .54+.16+0+.09
+        # 绿牌但 8 位 D/F 规则非法仍 warning（格式非法优先，颜色不救）
         r = _run("粤B123456", plate_bgr=green, detection_confidence=0.9, detection=_det(conf=0.9))
         assert r["status"] == "warning" and r["plate_type"] == "新能源绿牌"
         assert r["trust_score"] == pytest.approx(0.81, abs=1e-9)
+
+    def test_unsupported_region_hint_blocks_even_green_8_char(self):
+        """港澳/外国 hint 下即使文本本身合法（含绿牌 8 位）也必须 warning（C7 假通过防线）。"""
+        green = _solid_plate((60, 170, 70))
+        cases = (
+            ("foreign", "皖AD12345", "foreign"),
+            ("foreign", "皖A12345", "foreign"),
+            ("hongkong", "AB1234", "hongkong"),
+            ("macau", "MP2622", "macau"),
+            ("hk_macau", "MP-26-22", "macau"),
+        )
+        for hint, text, expect_region in cases:
+            r = _run(text, hint=hint, plate_bgr=green, detection_confidence=0.9, detection=_det(conf=0.9))
+            assert r["status"] == "warning", (hint, text)
+            assert r["region"] == expect_region, (hint, text)
+            assert r["region_supported"] is False and r["needs_review"] is True, (hint, text)
+            assert any("地区不支持" in s for s in r["issues"]), (hint, text)
+            assert "该地区/类型车牌暂不支持" in r["suggestion"], (hint, text)
 
     # ── 异常输入 ──────────────────────────────────────────
     def test_bad_hint(self):
@@ -2428,16 +2471,26 @@ class TestValidatePlateCropPassthrough:
         assert r["issues"] == []
         assert r["warnings"] == [self.DIRECT_WARN]
 
-    def test_quality_issues_still_warn(self):
+    def test_original_quality_issues_do_not_trigger(self):
+        """原车图画质仅作非触发提示：高可信直通结果不再因"原车图画质"单独变黄（C1 6 张修复）。"""
         r = validator.validate_plate(
             "皖A12345", recognition_score=0.9,
             quality={"quality_score": 0.95, "issues": ["图像偏暗（平均亮度 40.0 < 70）"]},
             source_mode="crop_passthrough",
         )
-        assert r["status"] == "warning"
+        assert r["status"] == "success"
         # .75*.9 + .125*1 + .125*.95 = .675+.125+.11875
         assert r["trust_score"] == pytest.approx(0.91875, abs=1e-9)
         assert r["warnings"] == [self.DIRECT_WARN, "原车图画质：图像偏暗（平均亮度 40.0 < 70）"]
+        assert "可直接使用" in r["suggestion"]
+        # 矫正车牌画质（plate_quality）issues 仍触发黄灯
+        r = validator.validate_plate(
+            "皖A12345", recognition_score=0.9, quality=GOOD_Q,
+            plate_quality={"quality_score": 0.5, "issues": ["图像偏模糊（拉普拉斯方差 50.0 < 100）"]},
+            source_mode="crop_passthrough",
+        )
+        assert r["status"] == "warning"
+        assert any("矫正车牌画质" in w for w in r["warnings"])
         assert "画质或检测异常" in r["suggestion"]
 
     def test_source_mode_normalization_and_errors(self):
@@ -2470,7 +2523,8 @@ class TestTrustScoreFormula:
         "recog, det_conf, q, text, format_score",
         [
             (0.9, 0.8, 0.9, "皖A12345", 1.0),
-            (0.7, 0.6, 0.8, "皖AD12345", 1.0),
+            (0.7, 0.6, 0.8, "皖AD12345", 1.0),    # 8 位 + 绿色新能源牌 → 1.0
+            (0.9, 0.9, 0.9, "皖A12345D", 0.0),    # 8 位但无绿色证据 → 0.0
             (0.95, 0.9, 0.9, "MP2622", 0.4),      # 澳门：地区不支持 → 0.4
             (0.95, 0.9, 0.9, "AB1234", 0.4),      # 香港：0.4
             (0.95, 0.9, 0.9, "GIBEON", 0.4),      # 外国：0.4
@@ -2484,18 +2538,39 @@ class TestTrustScoreFormula:
         ],
     )
     def test_detected_mode_values(self, recog, det_conf, q, text, format_score):
+        kw = {}
+        if text == "皖AD12345":  # 8 位新能源合法需绿色新能源牌证据 → format_score=1.0
+            kw["plate_bgr"] = _solid_plate((60, 170, 70))
         r = validator.validate_plate(
             text, recognition_score=recog, detection_confidence=det_conf,
-            quality={"quality_score": q, "issues": []}, detection=_det(conf=det_conf),
+            quality={"quality_score": q, "issues": []}, detection=_det(conf=det_conf), **kw,
         )
         expected = 0.60 * recog + 0.20 * det_conf + 0.10 * format_score + 0.10 * q
         assert r["trust_score"] == pytest.approx(expected, abs=1e-9), f"{text!r}: {r}"
+
+    def test_trust_boundary_080_is_success(self):
+        """0.80 边界：浮点误差级 0.7999997（差 3e-7 < eps=1e-6）视为达到成功阈值 → success。"""
+        r = _run("皖A12345", recognition_score=0.8499995, detection_confidence=0.5, detection=_det(conf=0.5))
+        # .60*.8499995 + .20*.5 + .10*1 + .10*.9 = 0.7999997
+        assert r["trust_score"] == pytest.approx(0.7999997, abs=1e-9)
+        assert r["status"] == "success", r
+        assert not any("低于成功阈值" in w for w in r["warnings"])
+        assert "可直接使用" in r["suggestion"]
+        # 真低于阈值（0.799994，差 6e-6 > eps）仍 warning
+        r = _run("皖A12345", recognition_score=0.84999, detection_confidence=0.5, detection=_det(conf=0.5))
+        # .60*.84999 + .20*.5 + .10*1 + .10*.9 = 0.799994
+        assert r["trust_score"] == pytest.approx(0.799994, abs=1e-9)
+        assert r["status"] == "warning", r
+        assert any("低于成功阈值 0.80" in w for w in r["warnings"])
+        assert "未达成功阈值" in r["suggestion"]
 
     @pytest.mark.parametrize(
         "recog, q, text, format_score",
         [
             (0.9, 0.9, "皖A12345", 1.0),
             (0.6, 0.9, "皖A12345", 1.0),
+            (0.9, 0.9, "皖AD12345", 0.0),        # 8 位但无绿色证据 → 0.0
+            (0.9, 0.9, "皖A12345D", 0.0),        # 8 位但无绿色证据 → 0.0
             (0.9, 0.9, "粤B123456", 0.0),
             (0.9, 0.9, "MP2622", 0.4),
             (0.95, 0.9, "AB1234", 0.4),
@@ -2623,3 +2698,70 @@ class TestCompareCorrection:
             validator.compare_correction(123, "x")  # type: ignore[arg-type]
         with pytest.raises(TypeError, match="corrected_text 必须为 str 或 None"):
             validator.compare_correction("皖A12345", 123)  # type: ignore[arg-type]
+
+
+# ════════════════════════════════════════════════════════════════════
+# 9. TTA（测试时增强，§9.4）：候选择优纯函数 + 接口兼容性
+# ════════════════════════════════════════════════════════════════════
+class TestTTA:
+    """TTA 候选择优规则与接口兼容性（不加载模型，纯函数/签名断言）。"""
+
+    def test_constants(self):
+        from src.recognizer import TTA_GAMMA, TTA_MARGIN
+
+        assert TTA_GAMMA == 1.5
+        assert TTA_MARGIN == 0.02
+
+    def test_select_adopts_alt_only_when_clearly_higher(self):
+        from src.recognizer import select_tta_candidate
+
+        base = {"plate_text": "皖A12345", "confidence": 0.90}
+        # 明显更高 → 采用备用候选
+        alt = {"plate_text": "皖A12346", "confidence": 0.95}
+        assert select_tta_candidate(base, alt) is alt
+        # 恰好高出 margin（浮点边界 1e-9 容差）→ 视为未显著更高，保留基础候选
+        assert select_tta_candidate(base, {"confidence": 0.92}) is base
+        assert select_tta_candidate(base, {"confidence": 0.9199}) is base
+        # 仅高出 1e-6 以上 → 采用
+        assert select_tta_candidate(base, {"confidence": 0.920001})["confidence"] == 0.920001
+        # 更低或相等 → 保留基础候选
+        assert select_tta_candidate(base, {"confidence": 0.90}) is base
+        assert select_tta_candidate(base, {"confidence": 0.50}) is base
+
+    def test_select_none_and_missing_confidence(self):
+        from src.recognizer import select_tta_candidate
+
+        base = {"plate_text": "皖A12345", "confidence": 0.80}
+        assert select_tta_candidate(base, None) is base
+        # 备用缺 confidence → 按 0 处理，不替换
+        assert select_tta_candidate(base, {"plate_text": "x"}) is base
+        # 基础缺 confidence → 按 0 处理，备用正常即替换
+        alt = {"plate_text": "x", "confidence": 0.5}
+        assert select_tta_candidate({}, alt) is alt
+        # 自定义 margin
+        assert select_tta_candidate(base, {"confidence": 0.85}, margin=0.01)["confidence"] == 0.85
+
+    def test_tta_usable_requires_different_valid_image(self):
+        from src.recognizer import _tta_usable
+
+        raw = np.zeros((140, 440, 3), dtype=np.uint8)
+        eraw = np.full((140, 440, 3), 200, dtype=np.uint8)
+        assert _tta_usable(None, raw) is False
+        assert _tta_usable(raw, raw) is False
+        assert _tta_usable(raw.copy(), raw) is False           # 同内容（直通/未增强）
+        assert _tta_usable(eraw, raw) is True                  # 内容不同（确实增强过）
+        assert _tta_usable(np.zeros((140, 440, 3), np.uint8), np.zeros((140, 200, 3), np.uint8)) is False
+        assert _tta_usable([], raw) is False                   # type: ignore[arg-type]
+        assert _tta_usable(np.zeros((0, 440, 3), np.uint8), np.zeros((0, 440, 3), np.uint8)) is False
+
+    def test_recognize_signature_keeps_old_call_compatible(self):
+        import inspect
+
+        from src.recognizer import LPRRecognizer
+
+        params = inspect.signature(LPRRecognizer.recognize).parameters
+        assert "plate_bgr" in params
+        assert "raw_bgr" in params and params["raw_bgr"].default is None
+        # 位置参数顺序不变：旧调用 recognize(crop) / recognize(crop, raw) 均可用
+        names = list(params)
+        assert names[:2] == ["self", "plate_bgr"]

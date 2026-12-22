@@ -57,9 +57,11 @@ from .records import (  # noqa: E402
     STATUS_FULL_LABELS,
     HistoryRecord,
     count_records,
+    derive_timings,
     export_records_csv as write_records_csv,
     now_iso,
     record_from_result,
+    summarize_timings,
     timestamp_tag,
 )
 from .theme import (  # noqa: E402
@@ -101,8 +103,9 @@ DEFAULT_CSV_PATH = _ROOT / "results" / "gui_records.csv"
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 IMAGE_FILTER = "图片文件 (*.jpg *.jpeg *.png *.bmp *.webp);;所有文件 (*)"
 
-TABLE_HEADERS = ["序号", "文件名", "车牌号码", "原始识别", "状态", "类别", "评分", "总耗时", "时间"]
-TABLE_COL_WIDTHS = {0: 52, 2: 118, 3: 118, 4: 86, 5: 104, 6: 76, 7: 96, 8: 136}
+# 历史表列：推理耗时（检测+透视+增强+识别）与端到端耗时（wall，含读图/原图质量/保存）分列展示
+TABLE_HEADERS = ["序号", "文件名", "车牌号码", "原始识别", "状态", "类别", "评分", "推理耗时", "端到端耗时", "时间"]
+TABLE_COL_WIDTHS = {0: 52, 2: 118, 3: 118, 4: 86, 5: 104, 6: 76, 7: 92, 8: 104, 9: 136}
 
 STATUS_COLORS = {
     "success": "#6ee7b7",
@@ -567,22 +570,30 @@ class MainWindow(QMainWindow):
         self.issues_label.setStyleSheet("color: #fcd34d; font-size: 12px; background: transparent;")
         card.add_widget(self.issues_label)
 
-        # 各阶段耗时
+        # 各阶段耗时（分项）：检测 / 透视 / 质量分析 / 增强 / 识别
+        # 注意：质量分析（原图+矫正车牌）不计入「推理耗时」，但计入「端到端耗时」。
         timing_row = QHBoxLayout()
         timing_row.setContentsMargins(0, 0, 0, 0)
         timing_row.setSpacing(6)
         self.timing_chips: dict[str, MetricChip] = {}
         for key, name, tip in (
-            ("detect", "检测 YOLO", "YOLOv11-Pose 车牌检测耗时"),
-            ("perspective", "透视矫正", "四角点透视变换与车牌裁剪耗时"),
-            ("enhance", "质量增强", "图像质量评估 + 增强耗时（未启用增强时为 0）"),
-            ("recognition", "LPRNet 识别", "LPRNet 字符识别耗时"),
-            ("total", "总耗时", "总推理耗时（不含读图与落盘）"),
+            ("detect", "检测 YOLO", "YOLOv11-Pose 车牌检测耗时（detection_time_ms）"),
+            ("perspective", "透视矫正", "角点排序 + 透视变换 + 车牌裁剪耗时（perspective_time_ms）"),
+            ("quality", "质量分析", "原图 + 矫正车牌质量分析耗时（quality_time_ms）；不计入推理耗时，计入端到端耗时"),
+            ("enhance", "质量增强", "质量感知增强耗时（enhancement_time_ms；未启用/未触发增强时为 0）"),
+            ("recognition", "LPRNet 识别", "LPRNet 预处理 + 前向 + 解码耗时（recognition_time_ms）"),
         ):
             chip = MetricChip(name, tooltip=tip)
             self.timing_chips[key] = chip
             timing_row.addWidget(chip, 1)
         card.add_layout(timing_row)
+
+        # 汇总行：明确区分「推理耗时」与「端到端耗时」（避免把失败路径 wall 误读为识别耗时）
+        self.timing_summary_label = QLabel("")
+        self.timing_summary_label.setObjectName("timingSummary")
+        self.timing_summary_label.setWordWrap(False)
+        card.add_widget(self.timing_summary_label)
+        self._set_timing_summary(None, None)
         return card
 
     # ---- 底部历史卡 -------------------------------------------------------
@@ -626,7 +637,7 @@ class MainWindow(QMainWindow):
         for col, width in TABLE_COL_WIDTHS.items():
             table.setColumnWidth(col, width)
         table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-        for col in (0, 2, 3, 4, 5, 6, 7, 8):
+        for col in (0, 2, 3, 4, 5, 6, 7, 8, 9):
             table.horizontalHeader().setSectionResizeMode(col, QHeaderView.ResizeMode.Fixed)
         for col, tip in {
             0: "记录序号（按识别完成顺序递增）",
@@ -636,8 +647,9 @@ class MainWindow(QMainWindow):
             4: "成功 / 待复核 / 失败 / 已复核",
             5: "车牌类别（蓝牌 / 新能源绿牌 / 黄牌 / 香港车牌 / 澳门车牌 / 外国车牌 / 未知）",
             6: "可信度评分（启发式评分，非校准概率）",
-            7: "总推理耗时（ms）",
-            8: "识别时间（悬停查看完整时间与复核时间）",
+            7: "推理耗时（ms）= 检测 + 透视 + 增强 + 识别；不含读图/原图质量分析/保存",
+            8: "端到端耗时（ms）= 读图 → 结果返回的 wall（含原图质量分析、推理、校验与保存落盘；失败行仅含已执行阶段）",
+            9: "识别时间（悬停查看完整时间与复核时间）",
         }.items():
             item = table.horizontalHeaderItem(col)
             if item is not None:
@@ -1020,7 +1032,9 @@ class MainWindow(QMainWindow):
             self._set_status("正在处理中，请稍候再导入图片。", level="warning")
             return False
         selected: list[str]
-        if paths is None:
+        if paths is None or isinstance(paths, bool):
+            # Qt 的 clicked 信号会把按钮的 checked 状态(bool)作为参数传进来，
+            # 此时应弹出文件选择框，而不是把 bool 当路径列表遍历。
             start_dir = _ROOT / "dataset" / "vehicles"
             if not start_dir.is_dir():
                 start_dir = _ROOT
@@ -1080,6 +1094,7 @@ class MainWindow(QMainWindow):
         self.det_conf_bar.set_value(None)
         for chip in self.timing_chips.values():
             chip.set_value(None)
+        self._set_timing_summary(None, None)
         self._set_alert("", "")
         self._set_issues("")
 
@@ -1155,9 +1170,10 @@ class MainWindow(QMainWindow):
         self.det_conf_bar.set_value(record.detection_confidence)
         self.timing_chips["detect"].set_value(record.detect_ms)
         self.timing_chips["perspective"].set_value(record.perspective_ms)
+        self.timing_chips["quality"].set_value(record.quality_ms)
         self.timing_chips["enhance"].set_value(record.enhancement_ms)
         self.timing_chips["recognition"].set_value(record.recognition_ms)
-        self.timing_chips["total"].set_value(record.total_ms)
+        self._set_timing_summary(record.total_ms, record.wall_ms, record=record)
 
         # 7) 提示条与问题列表
         self._update_alerts(record)
@@ -1182,13 +1198,18 @@ class MainWindow(QMainWindow):
             self._set_alert("warning", f"待人工复核：{reason}")
             self._set_issues(f"问题：{issues}" if issues and issues != warnings else "")
             return
-        # success
+        # success：可能带「仅提示」类预警（如原车图画质偏暗/偏模糊：pipeline 判定不阻断自动通过）
+        # 或校验问题；均以 info 提示条展示，不改变绿色「识别成功」徽章与成功计数。
+        hint_parts: list[str] = []
+        if warnings:
+            hint_parts.append(warnings)
         if issues:
-            self._set_alert("warning", f"提示：{issues}")
-            self._set_issues("")
+            hint_parts.append(issues)
+        if hint_parts:
+            self._set_alert("info", f"提示：{'；'.join(hint_parts)}")
         else:
             self._set_alert("", "")
-            self._set_issues("")
+        self._set_issues("")
 
     def _present_record(self, record: HistoryRecord) -> None:
         """显示一条历史记录：画布 + 右侧结果 + 历史表选中 + 控件状态。"""
@@ -1238,7 +1259,8 @@ class MainWindow(QMainWindow):
             )
         else:
             self._set_status(
-                f"回看第 {record.index} 条：{record.final_plate or '—'} · {record.status_full_label} · 总耗时 {self._fmt_ms(record.total_ms)}",
+                f"回看第 {record.index} 条：{record.final_plate or '—'} · {record.status_full_label} · "
+                f"推理 {self._fmt_ms(record.total_ms)} · 端到端 {self._fmt_ms(record.wall_ms)}",
                 level={
                     "reviewed": "info",
                     "success": "success",
@@ -1260,6 +1282,65 @@ class MainWindow(QMainWindow):
     @staticmethod
     def _fmt_ms(value: float | None) -> str:
         return "—" if value is None else f"{float(value):.1f} ms"
+
+    # ---- 耗时口径展示（推理耗时 vs 端到端耗时） ---------------------------
+    @staticmethod
+    def _fmt_opt_ms(value: float | None) -> str:
+        return "—" if value is None else f"{float(value):.1f} ms"
+
+    def _timing_summary_text(self, inference: float | None, wall: float | None) -> str:
+        """结果卡汇总行文案：推理耗时（四项合计）与端到端耗时（wall）分开口径。"""
+        return (
+            f"推理耗时 {self._fmt_opt_ms(inference)}（检测+透视+增强+识别）"
+            f"　·　端到端耗时 {self._fmt_opt_ms(wall)}（读图+原图质量+保存）"
+        )
+
+    def _set_timing_summary(
+        self, inference: float | None, wall: float | None, *, record: HistoryRecord | None = None
+    ) -> None:
+        self.timing_summary_label.setText(self._timing_summary_text(inference, wall))
+        if record is None:
+            self.timing_summary_label.setToolTip(
+                "推理耗时 = 检测 + 透视 + 增强 + 识别（四项分项之和；不含读图、原图质量分析、保存落盘）\n"
+                "端到端耗时 = 从读图到结果返回的 wall（含读图、原图质量分析、推理、校验与保存落盘；失败行仅含已执行阶段）"
+            )
+            return
+        parts = [
+            "推理耗时 "
+            f"{self._fmt_opt_ms(record.total_ms)} = 检测 {self._fmt_opt_ms(record.detect_ms)} + "
+            f"透视 {self._fmt_opt_ms(record.perspective_ms)} + 增强 {self._fmt_opt_ms(record.enhancement_ms)} + "
+            f"识别 {self._fmt_opt_ms(record.recognition_ms)}"
+        ]
+        parts.append(
+            f"端到端耗时 {self._fmt_opt_ms(record.wall_ms)}：读图 + 原图质量 {self._fmt_opt_ms(record.quality_ms)} + "
+            "推理 + 校验 + 保存落盘（失败行仅含已执行阶段）"
+        )
+        if (
+            record.pipeline_total_ms is not None
+            and record.total_ms is not None
+            and abs(float(record.pipeline_total_ms) - float(record.total_ms)) > 0.5
+        ):
+            parts.append(
+                f"注：pipeline 返回的 total_inference_time_ms = {float(record.pipeline_total_ms):.1f} ms"
+                "（失败路径旧口径可能含 wall）；界面/CSV 的「推理耗时」按四项分项之和计。"
+            )
+        self.timing_summary_label.setToolTip("\n".join(parts))
+
+    @staticmethod
+    def _apply_timings(record: HistoryRecord, result: dict[str, Any]) -> None:
+        """保存/重跑后，用最新一次执行结果刷新记录的计时字段（口径同 ``derive_timings``）。"""
+        timings = derive_timings(result)
+        if timings["inference_ms"] is not None:
+            record.total_ms = timings["inference_ms"]
+        if timings["wall_ms"] is not None:
+            record.wall_ms = timings["wall_ms"]
+        for key in ("detect_ms", "perspective_ms", "enhancement_ms", "recognition_ms", "quality_ms"):
+            if timings[key] is not None:
+                setattr(record, key, timings[key])
+        if timings["reported_total_ms"] is not None:
+            record.pipeline_total_ms = timings["reported_total_ms"]
+        record.inference_source = timings["inference_source"]
+        record.wall_source = timings["wall_source"]
 
     def _make_item(
         self,
@@ -1306,6 +1387,15 @@ class MainWindow(QMainWindow):
                     tip_lines.append(f"复核时间：{record.review_time}")
                 if record.correction_note:
                     tip_lines.append(f"修正说明：{record.correction_note}")
+                tip_lines.append(
+                    f"推理耗时：{self._fmt_ms(record.total_ms)}（检测 {self._fmt_ms(record.detect_ms)} + "
+                    f"透视 {self._fmt_ms(record.perspective_ms)} + 增强 {self._fmt_ms(record.enhancement_ms)} + "
+                    f"识别 {self._fmt_ms(record.recognition_ms)}）"
+                )
+                tip_lines.append(
+                    f"端到端耗时：{self._fmt_ms(record.wall_ms)}（含读图、原图质量 {self._fmt_ms(record.quality_ms)}、"
+                    "推理、校验与保存落盘）"
+                )
                 tip = "\n".join(tip_lines)
 
                 items = [
@@ -1354,7 +1444,22 @@ class MainWindow(QMainWindow):
                         color=COLORS["text_dim"],
                         mono=True,
                         align=center,
-                        tooltip="总推理耗时（ms）",
+                        tooltip=(
+                            "推理耗时（ms）= 检测 + 透视 + 增强 + 识别\n"
+                            f"检测 {self._fmt_ms(record.detect_ms)} + 透视 {self._fmt_ms(record.perspective_ms)} + "
+                            f"增强 {self._fmt_ms(record.enhancement_ms)} + 识别 {self._fmt_ms(record.recognition_ms)}"
+                        ),
+                    ),
+                    self._make_item(
+                        "—" if record.wall_ms is None else f"{record.wall_ms:.1f} ms",
+                        color=COLORS["text_dim"],
+                        mono=True,
+                        align=center,
+                        tooltip=(
+                            "端到端耗时（ms）= 读图 → 结果返回的 wall（含原图质量分析、推理、校验与保存落盘；失败行仅含已执行阶段）\n"
+                            f"原图质量分析 {self._fmt_ms(record.quality_ms)}；是否已落盘："
+                            f"{'是' if record.saved_paths else '否'}"
+                        ),
                     ),
                     self._make_item(
                         time_text or "—",
@@ -1439,11 +1544,13 @@ class MainWindow(QMainWindow):
             )
         if record.raw_status == "warning":
             return (
-                f"待人工复核：{record.final_plate or '—'}（{record.region_label}）· 总耗时 {self._fmt_ms(record.total_ms)}",
+                f"待人工复核：{record.final_plate or '—'}（{record.region_label}）· "
+                f"推理 {self._fmt_ms(record.total_ms)} · 端到端 {self._fmt_ms(record.wall_ms)}",
                 "warning",
             )
         return (
-            f"识别成功：{record.final_plate or '—'} · 总耗时 {self._fmt_ms(record.total_ms)}",
+            f"识别成功：{record.final_plate or '—'} · 推理 {self._fmt_ms(record.total_ms)} · "
+            f"端到端 {self._fmt_ms(record.wall_ms)}",
             "success",
         )
 
@@ -1533,8 +1640,12 @@ class MainWindow(QMainWindow):
     # =====================================================================
     # 批量识别
     # =====================================================================
-    def start_batch(self) -> bool:
-        """按队列批量识别（后台线程逐张回传）。"""
+    def start_batch(self, batch_id: str | None = None) -> bool:
+        """按队列批量识别（后台线程逐张回传）。
+
+        ``batch_id`` 为可选显式批量 ID（如基准测试用 ``batch_dev210_<时间戳>``，落盘到
+        ``results/predictions/batch_dev210_*/``）；缺省自动生成 ``batch_<时间戳>_<序号>``。
+        """
         if self._busy:
             return False
         if self._model_state != "ready":
@@ -1550,8 +1661,14 @@ class MainWindow(QMainWindow):
             return False
 
         total = len(self._image_paths)
-        self._batch_serial += 1
-        batch_id = f"batch_{timestamp_tag()}_{self._batch_serial:02d}"
+        if batch_id:
+            # 显式批量 ID：仅保留 ASCII 字母/数字/下划线/连字符，避免路径穿越或非法目录名
+            raw = str(batch_id).strip()
+            safe = "".join(ch if (ch.isascii() and (ch.isalnum() or ch in "-_")) else "_" for ch in raw).strip("_")
+            batch_id = safe or "batch"
+        else:
+            self._batch_serial += 1
+            batch_id = f"batch_{timestamp_tag()}_{self._batch_serial:02d}"
         save_dir = PREDICTIONS_DIR / batch_id
         self._batch_id = batch_id
         self._batch_save_dir = str(save_dir)
@@ -1590,26 +1707,37 @@ class MainWindow(QMainWindow):
     def _on_batch_item_started(self, order: int, total: int, path: str) -> None:
         if self._closing or not self._busy or self._busy_kind != "batch":
             return
+        # 批量期间主线程不做重活：不重新解码原图（C3/C4 可达 24MP）、不重建历史表、
+        # 不做 QImage 转换/画布重绘；只更新队列索引、徽章、进度与状态栏，
+        # 避免主线程与后台推理线程争抢 CPU（此前逐张重活导致 det 被拖慢 3–5 倍）。
         if path in self._image_paths:
             self._queue_index = self._image_paths.index(path)
         self._current_record = None
         self._selected_record_index = None
-        self._reset_result_widgets()
         self.status_badge.set_state("running")
-        self._load_canvas_for_path(path)
-        self._refresh_history()
-        self._sync_controls()
+        self.progress_bar.setRange(0, max(1, int(total)))
+        self.progress_bar.setValue(max(0, min(int(order) - 1, int(total))))
+        self.progress_bar.setFormat("%v / %v")
+        self._set_status(f"批量识别：{order}/{total} … {Path(path).name}", level="accent")
 
     def _on_batch_item_done(self, order: int, total: int, result: object) -> None:
         if self._closing or not self._busy or self._busy_kind != "batch":
             return
         if not isinstance(result, dict):
             return
+        # 批量期间只做轻量工作：记录追加到内存列表 + 计数/页脚/进度/状态栏；
+        # 历史表整表刷新、画布与结果区渲染、控件状态统一推迟到 _on_batch_finished 一次完成
+        # （避免逐张重建 210 行 QTableWidgetItem 的 O(n²) 与 24MP 原图重复解码）。
         record = self._append_record(result)
-        self._present_record(record)
+        self._update_counters()
+        self._refresh_footer()
         self.progress_bar.setRange(0, max(1, int(total)))
         self.progress_bar.setValue(max(0, min(int(order), int(total))))
         self.progress_bar.setFormat("%v / %v")
+        self._set_status(
+            f"批量识别：{order}/{total} 完成 · {record.final_plate or '—'}（{record.status_table_label}）",
+            level="accent",
+        )
 
     def _on_batch_progress(self, done: int, total: int, message: str) -> None:
         if self._closing or not self._busy or self._busy_kind != "batch":
@@ -1624,7 +1752,6 @@ class MainWindow(QMainWindow):
         if self._closing:
             return
         data = dict(summary) if isinstance(summary, dict) else {}
-        self._batch_summary = data
         total = int(data.get("total") or 0)
         processed = int(data.get("processed") or 0)
         self.progress_bar.setRange(0, max(1, total))
@@ -1641,28 +1768,116 @@ class MainWindow(QMainWindow):
                 counts[key] = 0
         saved_dir = str(data.get("save_dir") or self._batch_save_dir or "")
         cancelled = bool(data.get("cancelled"))
+
+        # 批量耗时统计：按 batch_id 取本次批量入表的记录（排除单张识别记录），
+        # 给出推理耗时 / 端到端耗时的均值、中位、P95 与分项均值，并按状态分组。
+        batch_id = str(data.get("batch_id") or self._batch_id or "")
+        if batch_id:
+            batch_records = [r for r in self._records if (r.batch_id or "") == batch_id]
+        else:
+            batch_records = list(self._records[-processed:]) if processed else []
+        timing = summarize_timings(batch_records)
+        data["timing"] = timing
+        self._batch_summary = data
+
+        inf_mean = timing["inference"]["mean"]
+        wall_mean = timing["wall"]["mean"]
+        stats_text = ""
+        if inf_mean is not None or wall_mean is not None:
+            stats_text = f" · 推理均值 {self._fmt_ms(inf_mean)} · 端到端均值 {self._fmt_ms(wall_mean)}"
         if cancelled:
             level = "warning"
             text = (
                 f"批量识别已中断：完成 {processed}/{total} 张 · 成功 {counts['success']} · "
-                f"待复核 {counts['warning']} · 失败 {counts['failed']}"
+                f"待复核 {counts['warning']} · 失败 {counts['failed']}" + stats_text
             )
         else:
             level = "warning" if counts["failed"] > 0 else "success"
             text = (
                 f"批量完成：共 {processed} 张 · 成功 {counts['success']} · "
-                f"待复核 {counts['warning']} · 失败 {counts['failed']}"
+                f"待复核 {counts['warning']} · 失败 {counts['failed']}" + stats_text
             )
-        if saved_dir and processed:
-            text += f" · 已保存至 {saved_dir}"
         errors = data.get("errors") or []
-        if errors:
-            self._set_status(text, level=level)
-            self.status_label.setToolTip(text + "\n" + "\n".join(str(e) for e in errors[:5]))
+        self._set_status(text, level=level)
+        # 状态栏放「均值」；完整统计（中位/P95/分项均值/按状态/保存目录/错误）放 tooltip
+        self.status_label.setToolTip(self._batch_tooltip(data, timing, saved_dir, errors, text))
+        # 批量结束：一次性刷新历史表并展示代表性记录（优先「待复核 + 中国大陆」，其次 warning/failed，
+        # 否则最后一条）。批量期间跳过的画布/结果区渲染只在这里做一次；历史表全量可点选回看
+        # （点选时由 _on_table_selection_changed → _select_record → _present_record 按需渲染）。
+        rep: HistoryRecord | None = None
+        for _rec in batch_records:
+            if _rec.effective_status == "warning" and _rec.region == "mainland":
+                rep = _rec
+                break
+        if rep is None:
+            for _rec in batch_records:
+                if _rec.effective_status in ("warning", "failed"):
+                    rep = _rec
+                    break
+        if rep is None and batch_records:
+            rep = batch_records[-1]
+        if rep is not None:
+            # _present_record 内部会 _refresh_history（整表一次）、_refresh_footer、_sync_controls，
+            # 且不修改状态栏，因此「批量完成：…」汇总文案与 tooltip 保留。
+            self._present_record(rep)
         else:
-            self._set_status(text, level=level)
-        self._refresh_footer()
-        self._sync_controls()
+            self._refresh_history()
+            self._refresh_footer()
+            self._sync_controls()
+
+    def _batch_tooltip(
+        self,
+        data: dict[str, Any],
+        timing: dict[str, Any],
+        saved_dir: str,
+        errors: Any,
+        headline: str,
+    ) -> str:
+        """批量完成摘要的详细 tooltip：均值/中位/P95 + 分项均值 + 按状态 + 保存目录 + 错误。"""
+        lines = [headline]
+        inf = timing.get("inference") or {}
+        wall = timing.get("wall") or {}
+        if inf.get("n"):
+            lines.append(
+                f"推理耗时（检测+透视+增强+识别）：均值 {inf['mean']:.1f} ms · 中位 {inf['median']:.1f} ms · "
+                f"P95 {inf['p95']:.1f} ms · 最大 {inf['max']:.1f} ms（n={inf['n']}）"
+            )
+        if wall.get("n"):
+            lines.append(
+                f"端到端耗时（读图+原图质量+保存）：均值 {wall['mean']:.1f} ms · 中位 {wall['median']:.1f} ms · "
+                f"P95 {wall['p95']:.1f} ms · 最大 {wall['max']:.1f} ms（n={wall['n']}）"
+            )
+        comps = timing.get("components") or {}
+        comp_labels = (
+            ("detect", "检测"),
+            ("perspective", "透视"),
+            ("quality", "质量分析"),
+            ("enhancement", "增强"),
+            ("recognition", "识别"),
+        )
+        comp_parts = [
+            f"{label} {comps[key]['mean']:.1f}" for key, label in comp_labels if (comps.get(key) or {}).get("n")
+        ]
+        if comp_parts:
+            lines.append("分项均值（ms）：" + " · ".join(comp_parts))
+        by = timing.get("by_status") or {}
+        status_parts: list[str] = []
+        for key, label in (("success", "成功"), ("warning", "待复核"), ("failed", "失败")):
+            grp = by.get(key) or {}
+            if grp.get("count"):
+                status_parts.append(
+                    f"{label} {grp['count']} 张：推理均值 {self._fmt_ms((grp.get('inference') or {}).get('mean'))} / "
+                    f"端到端均值 {self._fmt_ms((grp.get('wall') or {}).get('mean'))}"
+                )
+        if status_parts:
+            lines.append("按状态：" + "；".join(status_parts))
+        if saved_dir and int(data.get("processed") or 0):
+            lines.append(f"保存目录：{saved_dir}")
+        if errors:
+            shown = [str(e) for e in errors[:8]]
+            more = f"（其余 {len(errors) - len(shown)} 条略）" if len(errors) > len(shown) else ""
+            lines.append("错误：" + "；".join(shown) + more)
+        return "\n".join(lines)
 
     def _on_batch_thread_finished(self, worker: BatchWorker) -> None:
         if self._batch_worker is worker:
@@ -1856,6 +2071,9 @@ class MainWindow(QMainWindow):
                     target.result = result
                 if result.get("image_path"):
                     target.image_path = str(result["image_path"])
+            # 保存动作会带落盘重跑一次识别：刷新该记录的推理/端到端耗时（端到端含保存落盘）
+            if isinstance(result, dict):
+                self._apply_timings(target, result)
             eff_dir = self._saved_dir_for(target) or save_dir
             ok = self._write_record_sidecar(target, eff_dir) if eff_dir else False
             if not ok:

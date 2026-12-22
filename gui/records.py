@@ -16,6 +16,8 @@
 from __future__ import annotations
 
 import csv
+import math
+import statistics
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -43,6 +45,8 @@ CSV_FIELDS: list[str] = [
     "增强耗时ms",
     "识别耗时ms",
     "总耗时ms",
+    "端到端耗时ms",
+    "原图质量耗时ms",
     "复核状态",
     "复核时间",
     "识别时间",
@@ -214,6 +218,140 @@ def _image_hw(image: Any) -> tuple[int, int]:
     return 0, 0
 
 
+# ---------------------------------------------------------------------------
+# 计时口径（推理耗时 vs 端到端耗时）
+# ---------------------------------------------------------------------------
+#: 推理耗时由四项分项构成：检测 + 透视 + 增强 + 识别。
+COMPONENT_TIME_FIELDS: dict[str, str] = {
+    "detect_ms": "detection_time_ms",
+    "perspective_ms": "perspective_time_ms",
+    "enhancement_ms": "enhancement_time_ms",
+    "recognition_ms": "recognition_time_ms",
+}
+#: 端到端 wall 字段的兼容顺序：GUI worker 实测的 ``wall_ms`` 优先；
+#: 其次兼容 pipeline 可能新增的 wall 字段名；最后才是通用 elapsed。
+WALL_TIME_FIELDS: tuple[str, ...] = (
+    "wall_ms",
+    "wall_time_ms",
+    "e2e_time_ms",
+    "end_to_end_time_ms",
+    "total_wall_time_ms",
+)
+#: 若 pipeline 显式给出「推理耗时」独立字段，优先采用。
+INFERENCE_TIME_FIELDS: tuple[str, ...] = ("inference_time_ms", "inference_ms")
+
+
+def derive_timings(res: dict[str, Any] | None) -> dict[str, Any]:
+    """从 pipeline / worker 结果字典推导统一的计时口径（界面、CSV、批量统计共用）。
+
+    口径
+    ----
+    * **推理耗时** (``inference_ms``) = 检测 + 透视 + 增强 + 识别（四项分项之和）。
+      冻结 B 起 pipeline 的 ``total_inference_time_ms`` 在所有路径统一为四阶段之和
+      （失败行 = 已执行分项之和），因此优先采用 pipeline 字段（``inference_source="pipeline_total"``）；
+      仅当该字段缺失时才按四分量求和回退（``components``）；显式 ``inference_time_ms``
+      最优先（``explicit``）。旧版 pipeline 在失败分支曾把 wall 写进 total，本函数按分项求和
+      回退可避免把 wall 当推理（历史误解见 gui_design §7.4）。
+    * **端到端耗时** (``wall_ms``) = 从读图到结果返回的 wall（含读图、原图质量分析、推理、
+      校验与保存落盘）；由 GUI worker 实测写入 ``result["wall_ms"]``，若缺失则兼容读取
+      pipeline 的 wall 字段。
+    * **原图质量耗时** (``quality_ms``) = ``quality_time_ms``（原图 + 矫正车牌质量分析，
+      不计入推理耗时，计入端到端）。
+    """
+    data = res or {}
+    comps: dict[str, float | None] = {key: _safe_float(data.get(src)) for key, src in COMPONENT_TIME_FIELDS.items()}
+    values = [float(v) for v in comps.values() if v is not None]
+    reported_total = _safe_float(data.get("total_inference_time_ms"))
+    explicit_inference: float | None = None
+    for key in INFERENCE_TIME_FIELDS:
+        explicit_inference = _safe_float(data.get(key))
+        if explicit_inference is not None:
+            break
+    if explicit_inference is not None:
+        inference: float | None = float(explicit_inference)
+        inference_source = "explicit"
+    elif reported_total is not None:
+        # 冻结 B 起 pipeline 的 total_inference_time_ms 在所有路径统一为四阶段之和
+        # （失败行 = 已执行分项之和），以 pipeline 字段为准；缺失时才回退分项求和。
+        inference = float(reported_total)
+        inference_source = "pipeline_total"
+    elif values:
+        inference = round(float(sum(values)), 3)
+        inference_source = "components"
+    else:
+        inference = None
+        inference_source = "none"
+    wall: float | None = None
+    wall_source = ""
+    for key in WALL_TIME_FIELDS:
+        value = _safe_float(data.get(key))
+        if value is not None:
+            wall = float(value)
+            wall_source = key
+            break
+    return {
+        "detect_ms": comps["detect_ms"],
+        "perspective_ms": comps["perspective_ms"],
+        "enhancement_ms": comps["enhancement_ms"],
+        "recognition_ms": comps["recognition_ms"],
+        "quality_ms": _safe_float(data.get("quality_time_ms")),
+        "inference_ms": inference,
+        "inference_source": inference_source,
+        "reported_total_ms": reported_total,
+        "wall_ms": wall,
+        "wall_source": wall_source,
+    }
+
+
+def _stat_block(values: Iterable[float]) -> dict[str, Any]:
+    """一组耗时值的统计：n / mean / median / p95 / max（空集各项为 None）。"""
+    ordered = sorted(float(v) for v in values if v is not None)
+    n = len(ordered)
+    if n == 0:
+        return {"n": 0, "mean": None, "median": None, "p95": None, "max": None}
+    p95_index = max(0, min(n - 1, int(math.ceil(0.95 * n)) - 1))
+    return {
+        "n": n,
+        "mean": round(sum(ordered) / n, 3),
+        "median": round(float(statistics.median(ordered)), 3),
+        "p95": round(ordered[p95_index], 3),
+        "max": round(ordered[-1], 3),
+    }
+
+
+def summarize_timings(records: Sequence["HistoryRecord"]) -> dict[str, Any]:
+    """按状态汇总一组记录的耗时：整体 + 按状态（success/warning/failed/reviewed）。
+
+    每组返回：
+    * ``inference``：推理耗时的 mean / median / p95 / max / n；
+    * ``wall``：端到端耗时的 mean / median / p95 / max / n；
+    * ``components``：检测 / 透视 / 质量分析 / 增强 / 识别 五项分项的 mean / median / p95 / max / n。
+    """
+
+    def group(recs: Sequence["HistoryRecord"]) -> dict[str, Any]:
+        data = {
+            "count": len(recs),
+            "inference": _stat_block(r.total_ms for r in recs if r.total_ms is not None),
+            "wall": _stat_block(r.wall_ms for r in recs if r.wall_ms is not None),
+            "components": {
+                "detect": _stat_block(r.detect_ms for r in recs if r.detect_ms is not None),
+                "perspective": _stat_block(r.perspective_ms for r in recs if r.perspective_ms is not None),
+                "quality": _stat_block(r.quality_ms for r in recs if r.quality_ms is not None),
+                "enhancement": _stat_block(r.enhancement_ms for r in recs if r.enhancement_ms is not None),
+                "recognition": _stat_block(r.recognition_ms for r in recs if r.recognition_ms is not None),
+            },
+        }
+        return data
+
+    recs = list(records)
+    summary = group(recs)
+    summary["by_status"] = {
+        status: group([r for r in recs if r.effective_status == status])
+        for status in ("success", "warning", "failed", "reviewed")
+    }
+    return summary
+
+
 @dataclass(eq=False)
 class HistoryRecord:
     """一条识别记录（同时对应历史表中的一行与 CSV 中的一行）。
@@ -242,8 +380,12 @@ class HistoryRecord:
     perspective_ms: float | None = None
     enhancement_ms: float | None = None
     recognition_ms: float | None = None
-    total_ms: float | None = None
-    quality_ms: float | None = None
+    total_ms: float | None = None  # 推理耗时 = 检测 + 透视 + 增强 + 识别（不含读图/质量分析/保存）
+    wall_ms: float | None = None  # 端到端耗时 = 读图 → 结果返回（含原图质量分析、推理、校验与保存落盘）
+    quality_ms: float | None = None  # 原图 + 矫正车牌质量分析耗时（不计入推理，计入端到端）
+    pipeline_total_ms: float | None = None  # pipeline 原始 total_inference_time_ms（仅诊断；旧版失败路径可能为 wall）
+    inference_source: str = ""
+    wall_source: str = ""
     enhancement_mode: str = ""
     enhance_enabled: bool = True
     enhancement_applied: bool | None = None
@@ -265,6 +407,11 @@ class HistoryRecord:
     @property
     def region_label(self) -> str:
         return REGION_LABELS.get(self.region, self.region or "未知")
+
+    @property
+    def inference_ms(self) -> float | None:
+        """推理耗时别名（= ``total_ms``；检测+透视+增强+识别）。"""
+        return self.total_ms
 
     @property
     def is_reviewed(self) -> bool:
@@ -367,7 +514,10 @@ class HistoryRecord:
             "透视耗时ms": ms(self.perspective_ms),
             "增强耗时ms": ms(self.enhancement_ms),
             "识别耗时ms": ms(self.recognition_ms),
+            # 「总耗时ms」= 推理耗时（检测+透视+增强+识别）；端到端 wall 单独成列，避免把失败路径 wall 误当识别耗时
             "总耗时ms": ms(self.total_ms),
+            "端到端耗时ms": ms(self.wall_ms),
+            "原图质量耗时ms": ms(self.quality_ms),
             "复核状态": self.review_label,
             "复核时间": self.review_time,
             "识别时间": self.recognized_at,
@@ -418,6 +568,7 @@ def record_from_result(
     applied_raw = enh_info.get("applied") if "applied" in enh_info else None
     enhancement_applied = bool(applied_raw) if applied_raw is not None else None
 
+    timings = derive_timings(res)
     record = HistoryRecord(
         index=int(index),
         filename=filename,
@@ -430,12 +581,16 @@ def record_from_result(
         trust_score=_safe_float(res.get("trust_score")),
         confidence=_safe_float(res.get("confidence")),
         detection_confidence=_safe_float(res.get("detection_confidence")),
-        detect_ms=_safe_float(res.get("detection_time_ms")),
-        perspective_ms=_safe_float(res.get("perspective_time_ms")),
-        enhancement_ms=_safe_float(res.get("enhancement_time_ms")),
-        recognition_ms=_safe_float(res.get("recognition_time_ms")),
-        total_ms=_safe_float(res.get("total_inference_time_ms")),
-        quality_ms=_safe_float(res.get("quality_time_ms")),
+        detect_ms=timings["detect_ms"],
+        perspective_ms=timings["perspective_ms"],
+        enhancement_ms=timings["enhancement_ms"],
+        recognition_ms=timings["recognition_ms"],
+        total_ms=timings["inference_ms"],
+        wall_ms=timings["wall_ms"],
+        quality_ms=timings["quality_ms"],
+        pipeline_total_ms=timings["reported_total_ms"],
+        inference_source=timings["inference_source"],
+        wall_source=timings["wall_source"],
         enhancement_mode=str(res.get("enhancement_mode") or ""),
         enhance_enabled=bool(enhance_enabled),
         enhancement_applied=enhancement_applied,
@@ -461,6 +616,7 @@ def record_from_dict(data: dict[str, Any], index: int, *, result: dict[str, Any]
     raw_status = str(data.get("status") or "success")
     if raw_status not in ("success", "warning", "failed"):
         raw_status = "failed"
+    timings = derive_timings(data)
     record = HistoryRecord(
         index=int(index),
         filename=str(data.get("filename") or Path(str(data.get("image_path") or "")).name or "（未知图片）"),
@@ -473,12 +629,16 @@ def record_from_dict(data: dict[str, Any], index: int, *, result: dict[str, Any]
         trust_score=_safe_float(data.get("trust_score")),
         confidence=_safe_float(data.get("confidence")),
         detection_confidence=_safe_float(data.get("detection_confidence")),
-        detect_ms=_safe_float(data.get("detection_time_ms")),
-        perspective_ms=_safe_float(data.get("perspective_time_ms")),
-        enhancement_ms=_safe_float(data.get("enhancement_time_ms")),
-        recognition_ms=_safe_float(data.get("recognition_time_ms")),
-        total_ms=_safe_float(data.get("total_inference_time_ms")),
-        quality_ms=_safe_float(data.get("quality_time_ms")),
+        detect_ms=timings["detect_ms"],
+        perspective_ms=timings["perspective_ms"],
+        enhancement_ms=timings["enhancement_ms"],
+        recognition_ms=timings["recognition_ms"],
+        total_ms=timings["inference_ms"],
+        wall_ms=timings["wall_ms"],
+        quality_ms=timings["quality_ms"],
+        pipeline_total_ms=timings["reported_total_ms"],
+        inference_source=timings["inference_source"],
+        wall_source=timings["wall_source"],
         enhancement_mode=str(data.get("enhancement_mode") or ""),
         enhance_enabled=bool(data.get("enhance_enabled", True)),
         enhancement_applied=(

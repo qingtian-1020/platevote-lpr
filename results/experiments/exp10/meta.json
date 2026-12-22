@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22 15:47:02",
+  "generated_at": "2026-12-22 21:20:10",
   "job": "exp10",
   "n": 280,
   "config": {
@@ -10,17 +10,17 @@
   "modes": {
     "none": {
       "n": 280,
-      "elapsed_s": 55.3,
+      "elapsed_s": 26.2,
       "enhancement_applied": 0
     },
     "legacy_fixed": {
       "n": 280,
-      "elapsed_s": 74.8,
-      "enhancement_applied": 227
+      "elapsed_s": 55.3,
+      "enhancement_applied": 231
     }
   },
   "env": {
-    "timestamp": "2026-12-22 15:47:02",
+    "timestamp": "2026-12-22 21:20:10",
     "platform": "Windows-11-10.0.26300-SP0",
     "python": "3.13.14",
     "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
@@ -29,7 +29,7 @@
     "cuda_available": true,
     "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
     "gpu_count": 1,
-    "torch_threads": 12,
+    "torch_threads": 8,
     "cv2": "5.1.0",
     "ultralytics": "8.4.253",
     "numpy": "2.5.5"

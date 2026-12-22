@@ -31,11 +31,15 @@ from matplotlib import font_manager
 ROOT = Path(__file__).resolve().parents[2]
 EXP_DIR = ROOT / "results" / "experiments"
 REPORT_DIR = ROOT / "results" / "reports"
-FIG_DIR = ROOT / "docs" / "figures"
 GT_CSV = ROOT / "dataset" / "annotations" / "ground_truth.csv"
 
 RES_PATH = REPORT_DIR / "experiment_results.json"
-OUT = sys.argv[1] if len(sys.argv) > 1 else None  # 可选：--no-fail-on-missing
+# 可选参数：--keep-going（单图失败继续）与 --out-dir <dir>（默认 docs/figures；可写 results/reports/figures）
+_ARGV = sys.argv[1:]
+OUT = "--keep-going" if "--keep-going" in _ARGV else None
+FIG_DIR = (ROOT / "docs" / "figures")
+if "--out-dir" in _ARGV:
+    FIG_DIR = Path(_ARGV[_ARGV.index("--out-dir") + 1]).resolve()
 
 # ── 中文字体 ───────────────────────────────────────────────────
 for fp in (r"C:\Windows\Fonts\msyh.ttc", r"C:\Windows\Fonts\msyhbd.ttc", r"C:\Windows\Fonts\simhei.ttf",
@@ -737,11 +741,229 @@ def fig_enhancement_quality():
     save(fig, "exp08_enhancement_quality.png")
 
 
+def fig_before_after():
+    """图 9：优化前后对比（baseline_v1 → final；数据来自 results/reports/before_after_optimization.json）。
+    若 before_after_optimization.json 不存在，记录提示并跳过。"""
+    ba_path = REPORT_DIR / "before_after_optimization.json"
+    if not ba_path.exists():
+        print("  [skip] fig_before_after: 缺少 results/reports/before_after_optimization.json")
+        return
+    ba = jload(ba_path)
+
+    def _core(key):
+        # 从 exp12 的 pass1（全量 400 → 大陆 250）取核心可评指标
+        e = g(ba, "perf", "exp12", key) or {}
+        w = e.get("p1_whole") or {}
+        return {"whole": w.get("correct"), "n": w.get("n"), "char": None}
+
+    # 核心指标：优先从 exp_groups 的「exp12 大陆 250」取整牌/字符
+    grp = {g_["group"]: g_ for g_ in ba.get("exp_groups") or []}
+    g250 = grp.get("exp12 大陆 250", {})
+    bs, fs = g250.get("baseline", {}), g250.get("final", {})
+
+    def _wc(d):
+        w, n = d.get("whole"), d.get("n_mainland")
+        cc, c = d.get("char_correct"), d.get("chars")
+        return (pct(w / n) if (w is not None and n) else None,
+                pct(cc / c) if (cc is not None and c) else None,
+                f"{w}/{n}" if w is not None else "—",
+                f"{cc}/{c}" if cc is not None else "—")
+
+    b_whole, b_char, b_ws, b_cs = _wc(bs)
+    f_whole, f_char, f_ws, f_cs = _wc(fs)
+
+    fig, axes = plt.subplots(1, 3, figsize=(16.6, 5.9), gridspec_kw={"width_ratios": [1.0, 1.45, 1.15]})
+
+    # (a) 核心指标（大陆 250；横向分组条，避免标签重叠）
+    ax = axes[0]
+    metrics = [("整牌准确率\n（250 行）", b_whole, f_whole, b_ws, f_ws),
+               ("字符准确率\n（micro）", b_char, f_char, b_cs, f_cs)]
+    ys = list(range(len(metrics)))[::-1]
+    h = 0.32
+    ax.barh([y + h / 2 for y in ys], [m[1] or 0 for m in metrics], height=h, color="#9AA5B1", label="baseline_v1（16:43）")
+    ax.barh([y - h / 2 for y in ys], [m[2] or 0 for m in metrics], height=h, color="#2A9D8F", label="优化后重跑（final）")
+    for y, m in zip(ys, metrics):
+        if m[1] is not None:
+            ax.text((m[1] or 0) + 1.0, y + h / 2, f"{m[1]:.1f}%（{m[3]}）", va="center", fontsize=7.8, color="#555555")
+        if m[2] is not None:
+            ax.text((m[2] or 0) + 1.0, y - h / 2, f"{m[2]:.1f}%（{m[4]}）", va="center", fontsize=7.8, color="#1B6B5A")
+    ax.set_yticks(ys)
+    ax.set_yticklabels([m[0] for m in metrics], fontsize=8.6)
+    ax.set_xlim(0, 135)
+    ax.set_xlabel("准确率（%）")
+    ax.set_title("(a) 核心可评指标：优化前后（failed 计错，不剔除）")
+    ax.legend(loc="lower right", fontsize=8.0, framealpha=0.95)
+    ax.grid(axis="x", alpha=0.3)
+
+    # (b) 逐场景组整牌准确率差（Δpp = final − baseline；仅 n_mainland>0）
+    ax = axes[1]
+    rows = []
+    for g_ in ba.get("exp_groups") or []:
+        b, f = g_.get("baseline", {}), g_.get("final", {})
+        if not b.get("n_mainland"):
+            continue
+        bw_ = 100.0 * (b.get("whole", 0) / b["n_mainland"])
+        fw_ = 100.0 * (f.get("whole", 0) / f["n_mainland"]) if f.get("n_mainland") else bw_
+        rows.append((g_["group"], bw_, fw_, fw_ - bw_, b["n_mainland"]))
+    rows.sort(key=lambda r: r[3])
+    if rows:
+        ys = list(range(len(rows)))[::-1]
+        deltas = [r[3] for r in rows]
+        cols = ["#2A9D8F" if d > 0 else ("#C0504D" if d < 0 else "#B8B8B8") for d in deltas]
+        ax.barh(ys, deltas, color=cols, height=0.66, alpha=0.92)
+        ax.axvline(0, color="#444444", lw=0.9)
+        ax.set_yticks(ys)
+        ax.set_yticklabels([f"{r[0]}（n={r[4]}）" for r in rows], fontsize=7.2)
+        for y, r in zip(ys, rows):
+            off = 0.8 if r[3] >= 0 else -0.8
+            ax.text(r[3] + off, y, f"{r[1]:.1f}%→{r[2]:.1f}%（{r[3]:+.1f}pp）", va="center",
+                    ha="left" if r[3] >= 0 else "right", fontsize=6.9,
+                    color="#1B6B5A" if r[3] > 0 else ("#A33B36" if r[3] < 0 else "#555555"))
+        lim = max(abs(min(deltas)), abs(max(deltas)), 1.0)
+        ax.set_xlim(-lim * 1.9 - 2, lim * 2.9 + 2)
+    ax.set_xlabel("整牌准确率变化 Δpp（final − baseline；正=提升）")
+    ax.set_title("(b) 逐场景组前后对比（仅 mainland_truth 可评组）")
+
+    # (c) 失败/门控计数对比（全量 400）
+    ax = axes[2]
+    fb = (ba.get("failures") or {}).get("baseline") or {}
+    ff = (ba.get("failures") or {}).get("final") or {}
+    keys = [("failed", "failed"), ("mainland_misrecognized", "整牌错"), ("reference_mismatch", "参考不匹配"),
+            ("fake_pass_mainland", "假通过"), ("c7_mainland_like_pred", "C7 大陆样输出"), ("non_mainland_success", "非大陆 success")]
+    labs = [k[1] for k in keys]
+    bv = [fb.get(k[0], 0) for k in keys]
+    fv = [ff.get(k[0], 0) for k in keys]
+    xs = list(range(len(keys)))
+    ax.bar([x - 0.19 for x in xs], bv, width=0.36, color="#9AA5B1", label="baseline_v1")
+    ax.bar([x + 0.19 for x in xs], fv, width=0.36, color="#2A9D8F", label="final")
+    for x, b_, f_ in zip(xs, bv, fv):
+        ax.text(x - 0.19, b_ + 0.8, str(b_), ha="center", fontsize=7.4, color="#555555")
+        ax.text(x + 0.19, f_ + 0.8, str(f_), ha="center", fontsize=7.4, color="#1B6B5A")
+    ax.set_xticks(xs)
+    ax.set_xticklabels(labs, fontsize=7.8, rotation=22, ha="right")
+    ax.set_ylabel("行数（全量 400）")
+    ax.set_ylim(0, max(max(bv + fv) * 1.22, 10))
+    ax.set_title("(c) 失败/门控计数：优化前后（非大陆 success 目标为 0）")
+    ax.legend(loc="upper right", fontsize=8.2)
+
+    fig.suptitle("图 9  优化前后对比（baseline_v1 16:43 → final 重跑；数据源：results/reports/before_after_optimization.json）",
+                 fontsize=12.0, y=1.01)
+    fig.tight_layout(rect=(0, 0, 1, 0.98))
+    save(fig, "exp09_before_after.png")
+
+
+def fig_benchmark():
+    """图 10：单图性能基准（10 ms 级目标）与优化前后耗时对比。
+    数据源：before_after_optimization.json 的 perf.benchmark（benchmark_summary.json 摘要）+ perf.exp11。"""
+    ba_path = REPORT_DIR / "before_after_optimization.json"
+    if not ba_path.exists():
+        print("  [skip] fig_benchmark: 缺少 results/reports/before_after_optimization.json")
+        return
+    ba = jload(ba_path)
+    pb = g(ba, "perf", "benchmark") or {}
+    runs = pb.get("runs") or {}
+    tags = pb.get("tags") or []
+    old = pb.get("old_exp11_same_samples") or {}
+    if "baseline" not in runs or not any(t != "baseline" for t in tags):
+        print("  [skip] fig_benchmark: benchmark 只有 baseline tag，final 尚未生成")
+        return
+    final_tag = "final" if "final" in runs else [t for t in tags if t != "baseline"][0]
+    samples = ["v001", "p001", "p031"]
+    stage_defs = [("detection", "检测", "#3B7EA1"), ("perspective", "透视矫正", "#2A9D8F"),
+                  ("enhancement", "增强", "#E9A23B"), ("recognition", "识别", "#7B5EA7"),
+                  ("quality_total", "质量分析", "#9AA5B1")]
+
+    fig, axes = plt.subplots(1, 3, figsize=(17.0, 6.0), gridspec_kw={"width_ratios": [1.55, 1.0, 1.0]})
+
+    # (a) 分阶段堆叠：v001 GPU/CPU，baseline vs final
+    ax = axes[0]
+    combos = [("GPU baseline", "baseline", "gpu", "v001"), ("GPU final", final_tag, "gpu", "v001"),
+              ("CPU baseline", "baseline", "cpu", "v001"), ("CPU final", final_tag, "cpu", "v001")]
+    xs = list(range(len(combos)))
+    bottom = [0.0] * len(combos)
+    for st, lab, col in stage_defs:
+        vals = []
+        for _, tag, dev, sid in combos:
+            v = ((runs.get(tag, {}).get(dev, {}).get(sid) or {}).get(st)) or 0.0
+            vals.append(v)
+        ax.bar(xs, vals, bottom=bottom, width=0.62, color=col, label=lab, alpha=0.94)
+        for x, v, b_ in zip(xs, vals, bottom):
+            if v >= 2.0:
+                ax.text(x, b_ + v / 2, f"{v:.1f}", ha="center", va="center", fontsize=6.8,
+                        color="white" if col not in ("#E9A23B", "#9AA5B1") else "#333333")
+        bottom = [b_ + v for b_, v in zip(bottom, vals)]
+    for x, b_, c in zip(xs, bottom, combos):
+        ax.text(x, b_ + 0.8, f"Σ {b_:.1f} ms", ha="center", fontsize=7.6, color="#333333")
+    ax.set_xticks(xs)
+    ax.set_xticklabels([c[0] for c in combos], fontsize=8.4)
+    ax.set_ylabel("分阶段均值（ms）")
+    ax.set_title("(a) v001 车辆图：分阶段耗时（baseline vs final；GPU/CPU）")
+    ax.legend(loc="upper right", fontsize=7.8, ncol=1)
+    ax.set_ylim(0, max(bottom) * 1.22 if bottom else 1)
+
+    # (b) 端到端 wall / total：同图样本对比（旧 exp11 16:43、benchmark baseline、final）
+    ax = axes[1]
+    cats = []
+    for dev in ("gpu", "cpu"):
+        for sid in samples:
+            cats.append((dev, sid))
+    x = list(range(len(cats)))
+    bw = 0.26
+    series = [("旧 exp11 同图（16:43）", "old", "#9AA5B1"),
+              ("benchmark baseline（19:49）", "baseline", "#E9A23B"),
+              ("benchmark final", final_tag, "#2A9D8F")]
+    for i, (lab, tag, col) in enumerate(series):
+        vals = []
+        for dev, sid in cats:
+            if tag == "old":
+                v = (((old.get(dev) or {}).get(sid) or {}).get("wall"))
+            else:
+                v = (((runs.get(tag) or {}).get(dev) or {}).get(sid) or {}).get("wall")
+            vals.append(v if v is not None else 0.0)
+        ax.bar([xx + (i - 1) * bw for xx in x], vals, width=bw, color=col, label=lab, alpha=0.94)
+        for xx, v in zip(x, vals):
+            if v:
+                ax.text(xx + (i - 1) * bw, v + 1.2, f"{v:.1f}", ha="center", fontsize=6.0, rotation=90, color="#333333")
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{sid}\n{dev.upper()}" for dev, sid in cats], fontsize=7.8)
+    ax.set_ylabel("端到端 wall 均值（ms）")
+    ax.set_title("(b) wall 耗时：同图样本（对照旧 exp11 与 benchmark baseline）")
+    ax.legend(loc="upper right", fontsize=7.4)
+    ax.set_ylim(0, max([(old.get(d, {}).get(s, {}) or {}).get("wall", 0) for d, s in cats] + [1]) * 1.35)
+
+    # (c) exp11 dev 280 均值：baseline vs final（GPU/CPU × wall/total）
+    ax = axes[2]
+    e11 = g(ba, "perf", "exp11") or {}
+    labels, bvals, fvals = [], [], []
+    for dev in ("gpu", "cpu"):
+        for key, nm in (("wall_mean", "wall"), ("total_mean", "total")):
+            labels.append(f"{dev.upper()} {nm}")
+            bvals.append((((e11.get("baseline") or {}).get(dev) or {}).get(key)) or 0.0)
+            fvals.append((((e11.get("final") or {}).get(dev) or {}).get(key)) or 0.0)
+    x = list(range(len(labels)))
+    ax.bar([xx - 0.19 for xx in x], bvals, width=0.36, color="#9AA5B1", label="baseline_v1")
+    ax.bar([xx + 0.19 for xx in x], fvals, width=0.36, color="#2A9D8F", label="final")
+    for xx, b_, f_ in zip(x, bvals, fvals):
+        ax.text(xx - 0.19, b_ + 2, f"{b_:.0f}", ha="center", fontsize=6.9, color="#555555")
+        ax.text(xx + 0.19, f_ + 2, f"{f_:.0f}", ha="center", fontsize=6.9, color="#1B6B5A")
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, fontsize=7.6)
+    ax.set_ylabel("dev 280 均值（ms）")
+    ax.set_title("(c) exp11 dev 280 均值（含 3 次重复）：baseline vs final")
+    ax.legend(loc="upper right", fontsize=7.6)
+
+    fig.suptitle("图 10  单图性能基准（10 ms 级目标）与优化前后耗时对比（数据源：benchmark_summary.json / before_after_optimization.json）",
+                 fontsize=12.0, y=1.01)
+    fig.tight_layout(rect=(0, 0, 1, 0.98))
+    save(fig, "exp10_benchmark.png")
+
+
 def main() -> int:
     print(f"make_figures: 读取 {RES_PATH.relative_to(ROOT)}（generated_at={RES.get('generated_at')}）")
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     for fn in (fig_recognition, fig_detection, fig_enhancement_ab, fig_timing, fig_status,
-               fig_channel_order, fig_stability, fig_enhancement_quality):
+               fig_channel_order, fig_stability, fig_enhancement_quality,
+               fig_before_after, fig_benchmark):
         try:
             fn()
         except Exception as exc:

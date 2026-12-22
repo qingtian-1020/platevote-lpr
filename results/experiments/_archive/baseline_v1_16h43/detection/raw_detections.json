@@ -1,0 +1,6561 @@
+{
+  "generated_at": "2026-12-22 15:34:22",
+  "detector": {
+    "conf": 0.1,
+    "iou": 0.45,
+    "imgsz": 640,
+    "max_det": 10,
+    "device": "cuda:0"
+  },
+  "n": 221,
+  "rows": {
+    "v001": {
+      "rel_path": "vehicles/dev/v001_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        280.0,
+        532.0,
+        452.0,
+        613.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            281.8,
+            535.57,
+            454.94,
+            612.14
+          ],
+          "conf": 0.87553
+        }
+      ],
+      "elapsed_ms": 15936.03,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15665.07
+    },
+    "v002": {
+      "rel_path": "vehicles/test/v002_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "test",
+      "group": "C1",
+      "gt_bbox": [
+        270.0,
+        522.0,
+        506.0,
+        618.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            261.69,
+            516.64,
+            506.77,
+            612.95
+          ],
+          "conf": 0.84695
+        }
+      ],
+      "elapsed_ms": 17.56,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 17.22
+    },
+    "v003": {
+      "rel_path": "vehicles/dev/v003_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        409.0,
+        477.0,
+        629.0,
+        569.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            404.97,
+            482.84,
+            621.73,
+            573.53
+          ],
+          "conf": 0.84399
+        }
+      ],
+      "elapsed_ms": 13.81,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.49
+    },
+    "v004": {
+      "rel_path": "vehicles/dev/v004_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        253.0,
+        407.0,
+        499.0,
+        513.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            251.92,
+            409.9,
+            499.85,
+            512.06
+          ],
+          "conf": 0.84366
+        }
+      ],
+      "elapsed_ms": 13.87,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.55
+    },
+    "v005": {
+      "rel_path": "vehicles/test/v005_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "test",
+      "group": "C1",
+      "gt_bbox": [
+        206.0,
+        487.0,
+        516.0,
+        577.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            207.3,
+            485.07,
+            516.97,
+            575.38
+          ],
+          "conf": 0.83746
+        }
+      ],
+      "elapsed_ms": 15.9,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.57
+    },
+    "v006": {
+      "rel_path": "vehicles/test/v006_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "test",
+      "group": "C1",
+      "gt_bbox": [
+        222.0,
+        525.0,
+        480.0,
+        623.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            223.1,
+            523.32,
+            479.34,
+            619.31
+          ],
+          "conf": 0.84313
+        }
+      ],
+      "elapsed_ms": 14.46,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.03
+    },
+    "v007": {
+      "rel_path": "vehicles/dev/v007_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        241.0,
+        443.0,
+        528.0,
+        540.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            235.92,
+            447.33,
+            523.38,
+            535.38
+          ],
+          "conf": 0.83896
+        }
+      ],
+      "elapsed_ms": 13.29,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.01
+    },
+    "v008": {
+      "rel_path": "vehicles/dev/v008_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        119.0,
+        530.0,
+        413.0,
+        615.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            128.02,
+            526.99,
+            421.18,
+            613.97
+          ],
+          "conf": 0.83345
+        }
+      ],
+      "elapsed_ms": 13.1,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.72
+    },
+    "v009": {
+      "rel_path": "vehicles/dev/v009_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        89.0,
+        298.0,
+        391.0,
+        397.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            98.4,
+            303.41,
+            370.84,
+            393.15
+          ],
+          "conf": 0.83881
+        }
+      ],
+      "elapsed_ms": 15.9,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.43
+    },
+    "v010": {
+      "rel_path": "vehicles/dev/v010_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        151.0,
+        525.0,
+        433.0,
+        606.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            157.97,
+            518.17,
+            429.84,
+            609.6
+          ],
+          "conf": 0.83221
+        }
+      ],
+      "elapsed_ms": 12.74,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.43
+    },
+    "v011": {
+      "rel_path": "vehicles/dev/v011_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        261.0,
+        354.0,
+        553.0,
+        448.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            253.92,
+            357.99,
+            550.04,
+            447.87
+          ],
+          "conf": 0.83884
+        }
+      ],
+      "elapsed_ms": 14.71,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.63
+    },
+    "v012": {
+      "rel_path": "vehicles/test/v012_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "test",
+      "group": "C1",
+      "gt_bbox": [
+        211.0,
+        467.0,
+        510.0,
+        565.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            216.59,
+            469.92,
+            503.33,
+            567.45
+          ],
+          "conf": 0.84179
+        }
+      ],
+      "elapsed_ms": 14.68,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.26
+    },
+    "v013": {
+      "rel_path": "vehicles/test/v013_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "test",
+      "group": "C1",
+      "gt_bbox": [
+        226.0,
+        506.0,
+        511.0,
+        601.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            230.34,
+            504.18,
+            514.95,
+            600.02
+          ],
+          "conf": 0.84449
+        }
+      ],
+      "elapsed_ms": 16.87,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.89
+    },
+    "v014": {
+      "rel_path": "vehicles/test/v014_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "test",
+      "group": "C1",
+      "gt_bbox": [
+        154.0,
+        502.0,
+        477.0,
+        581.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            158.76,
+            497.93,
+            474.59,
+            581.51
+          ],
+          "conf": 0.83468
+        }
+      ],
+      "elapsed_ms": 14.99,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.65
+    },
+    "v015": {
+      "rel_path": "vehicles/dev/v015_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        166.0,
+        547.0,
+        482.0,
+        646.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            158.56,
+            549.27,
+            476.01,
+            640.16
+          ],
+          "conf": 0.83886
+        }
+      ],
+      "elapsed_ms": 14.26,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.87
+    },
+    "v016": {
+      "rel_path": "vehicles/dev/v016_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        183.0,
+        402.0,
+        475.0,
+        489.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            185.01,
+            400.29,
+            459.51,
+            489.77
+          ],
+          "conf": 0.83566
+        }
+      ],
+      "elapsed_ms": 13.52,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.1
+    },
+    "v017": {
+      "rel_path": "vehicles/dev/v017_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        133.0,
+        317.0,
+        448.0,
+        436.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            140.54,
+            318.37,
+            442.9,
+            427.91
+          ],
+          "conf": 0.84754
+        }
+      ],
+      "elapsed_ms": 13.23,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.78
+    },
+    "v018": {
+      "rel_path": "vehicles/test/v018_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "test",
+      "group": "C1",
+      "gt_bbox": [
+        179.0,
+        504.0,
+        472.0,
+        594.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            187.47,
+            500.18,
+            461.82,
+            598.98
+          ],
+          "conf": 0.84166
+        }
+      ],
+      "elapsed_ms": 15.86,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.44
+    },
+    "v019": {
+      "rel_path": "vehicles/dev/v019_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        171.0,
+        451.0,
+        523.0,
+        539.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            171.41,
+            448.44,
+            511.91,
+            534.67
+          ],
+          "conf": 0.83493
+        }
+      ],
+      "elapsed_ms": 14.77,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.44
+    },
+    "v020": {
+      "rel_path": "vehicles/test/v020_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "test",
+      "group": "C1",
+      "gt_bbox": [
+        217.0,
+        426.0,
+        515.0,
+        540.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            238.27,
+            434.94,
+            509.05,
+            531.19
+          ],
+          "conf": 0.84462
+        }
+      ],
+      "elapsed_ms": 14.02,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.74
+    },
+    "v021": {
+      "rel_path": "vehicles/dev/v021_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        204.0,
+        439.0,
+        492.0,
+        551.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            212.1,
+            445.14,
+            484.4,
+            552.62
+          ],
+          "conf": 0.84642
+        }
+      ],
+      "elapsed_ms": 13.68,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.26
+    },
+    "v022": {
+      "rel_path": "vehicles/dev/v022_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        215.0,
+        449.0,
+        514.0,
+        564.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            221.22,
+            455.26,
+            505.51,
+            557.28
+          ],
+          "conf": 0.84828
+        }
+      ],
+      "elapsed_ms": 14.42,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.09
+    },
+    "v023": {
+      "rel_path": "vehicles/dev/v023_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        143.0,
+        474.0,
+        501.0,
+        576.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            160.04,
+            479.8,
+            466.75,
+            574.45
+          ],
+          "conf": 0.82853
+        }
+      ],
+      "elapsed_ms": 12.83,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.51
+    },
+    "v024": {
+      "rel_path": "vehicles/dev/v024_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        164.0,
+        484.0,
+        499.0,
+        584.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            171.49,
+            488.33,
+            491.07,
+            582.14
+          ],
+          "conf": 0.83963
+        }
+      ],
+      "elapsed_ms": 13.76,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.44
+    },
+    "v025": {
+      "rel_path": "vehicles/dev/v025_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        90.0,
+        308.0,
+        402.0,
+        420.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            88.71,
+            313.07,
+            401.61,
+            420.67
+          ],
+          "conf": 0.84713
+        }
+      ],
+      "elapsed_ms": 15.08,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.64
+    },
+    "v026": {
+      "rel_path": "vehicles/dev/v026_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        171.0,
+        477.0,
+        484.0,
+        595.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            176.34,
+            485.98,
+            490.23,
+            589.25
+          ],
+          "conf": 0.84206
+        }
+      ],
+      "elapsed_ms": 14.41,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.02
+    },
+    "v027": {
+      "rel_path": "vehicles/test/v027_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "test",
+      "group": "C1",
+      "gt_bbox": [
+        218.0,
+        430.0,
+        574.0,
+        527.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            234.04,
+            430.33,
+            569.77,
+            539.79
+          ],
+          "conf": 0.84337
+        }
+      ],
+      "elapsed_ms": 14.64,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.28
+    },
+    "v028": {
+      "rel_path": "vehicles/test/v028_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "test",
+      "group": "C1",
+      "gt_bbox": [
+        218.0,
+        487.0,
+        535.0,
+        593.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            220.31,
+            490.01,
+            532.34,
+            592.63
+          ],
+          "conf": 0.83965
+        }
+      ],
+      "elapsed_ms": 13.53,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.13
+    },
+    "v029": {
+      "rel_path": "vehicles/test/v029_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "test",
+      "group": "C1",
+      "gt_bbox": [
+        171.0,
+        440.0,
+        548.0,
+        551.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            178.8,
+            445.62,
+            553.53,
+            545.38
+          ],
+          "conf": 0.83367
+        }
+      ],
+      "elapsed_ms": 13.34,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.96
+    },
+    "v030": {
+      "rel_path": "vehicles/dev/v030_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        232.0,
+        492.0,
+        526.0,
+        615.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            227.04,
+            496.37,
+            520.92,
+            615.0
+          ],
+          "conf": 0.85138
+        }
+      ],
+      "elapsed_ms": 12.21,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 11.77
+    },
+    "v031": {
+      "rel_path": "vehicles/dev/v031_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        176.0,
+        489.0,
+        526.0,
+        607.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            180.75,
+            499.92,
+            513.83,
+            606.06
+          ],
+          "conf": 0.83803
+        }
+      ],
+      "elapsed_ms": 16.24,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.82
+    },
+    "v032": {
+      "rel_path": "vehicles/test/v032_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "test",
+      "group": "C1",
+      "gt_bbox": [
+        104.0,
+        501.0,
+        464.0,
+        625.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            98.32,
+            510.11,
+            479.22,
+            622.92
+          ],
+          "conf": 0.83664
+        }
+      ],
+      "elapsed_ms": 15.11,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.8
+    },
+    "v033": {
+      "rel_path": "vehicles/dev/v033_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        139.0,
+        472.0,
+        534.0,
+        575.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            141.87,
+            476.47,
+            519.67,
+            578.62
+          ],
+          "conf": 0.83945
+        }
+      ],
+      "elapsed_ms": 13.65,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.34
+    },
+    "v034": {
+      "rel_path": "vehicles/test/v034_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "test",
+      "group": "C1",
+      "gt_bbox": [
+        160.0,
+        394.0,
+        519.0,
+        516.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            164.96,
+            405.49,
+            507.54,
+            511.98
+          ],
+          "conf": 0.84366
+        }
+      ],
+      "elapsed_ms": 13.68,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.19
+    },
+    "v035": {
+      "rel_path": "vehicles/dev/v035_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        195.0,
+        466.0,
+        559.0,
+        587.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            201.55,
+            474.97,
+            557.66,
+            584.87
+          ],
+          "conf": 0.83808
+        }
+      ],
+      "elapsed_ms": 12.87,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.42
+    },
+    "v036": {
+      "rel_path": "vehicles/dev/v036_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        208.0,
+        425.0,
+        567.0,
+        541.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            221.32,
+            431.64,
+            558.34,
+            537.67
+          ],
+          "conf": 0.83671
+        }
+      ],
+      "elapsed_ms": 13.17,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.8
+    },
+    "v037": {
+      "rel_path": "vehicles/dev/v037_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        161.0,
+        474.0,
+        573.0,
+        572.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            177.61,
+            479.26,
+            561.8,
+            571.01
+          ],
+          "conf": 0.83133
+        }
+      ],
+      "elapsed_ms": 12.6,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.17
+    },
+    "v038": {
+      "rel_path": "vehicles/dev/v038_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        232.0,
+        449.0,
+        554.0,
+        591.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            249.01,
+            452.21,
+            540.22,
+            585.93
+          ],
+          "conf": 0.84782
+        }
+      ],
+      "elapsed_ms": 13.55,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.16
+    },
+    "v039": {
+      "rel_path": "vehicles/test/v039_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "test",
+      "group": "C1",
+      "gt_bbox": [
+        267.0,
+        477.0,
+        594.0,
+        604.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            277.31,
+            481.7,
+            591.36,
+            609.91
+          ],
+          "conf": 0.85428
+        }
+      ],
+      "elapsed_ms": 16.05,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.67
+    },
+    "v040": {
+      "rel_path": "vehicles/dev/v040_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        237.0,
+        482.0,
+        606.0,
+        601.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            238.7,
+            485.85,
+            602.56,
+            598.32
+          ],
+          "conf": 0.83992
+        }
+      ],
+      "elapsed_ms": 12.92,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.6
+    },
+    "v041": {
+      "rel_path": "vehicles/test/v041_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "test",
+      "group": "C1",
+      "gt_bbox": [
+        268.0,
+        447.0,
+        613.0,
+        584.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            272.15,
+            461.06,
+            608.21,
+            582.13
+          ],
+          "conf": 0.84692
+        }
+      ],
+      "elapsed_ms": 14.06,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.66
+    },
+    "v042": {
+      "rel_path": "vehicles/dev/v042_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        173.0,
+        419.0,
+        493.0,
+        547.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            176.19,
+            425.29,
+            490.2,
+            546.53
+          ],
+          "conf": 0.84391
+        }
+      ],
+      "elapsed_ms": 13.27,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.84
+    },
+    "v043": {
+      "rel_path": "vehicles/dev/v043_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        161.0,
+        429.0,
+        552.0,
+        564.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            162.31,
+            445.1,
+            536.98,
+            556.77
+          ],
+          "conf": 0.8406
+        }
+      ],
+      "elapsed_ms": 13.42,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.81
+    },
+    "v044": {
+      "rel_path": "vehicles/dev/v044_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        95.0,
+        376.0,
+        435.0,
+        501.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            102.28,
+            383.98,
+            421.62,
+            505.59
+          ],
+          "conf": 0.84461
+        }
+      ],
+      "elapsed_ms": 13.9,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.5
+    },
+    "v045": {
+      "rel_path": "vehicles/dev/v045_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        155.0,
+        359.0,
+        542.0,
+        478.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            163.15,
+            369.67,
+            540.09,
+            484.34
+          ],
+          "conf": 0.84275
+        }
+      ],
+      "elapsed_ms": 13.74,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.45
+    },
+    "v046": {
+      "rel_path": "vehicles/dev/v046_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        97.0,
+        429.0,
+        445.0,
+        553.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            97.03,
+            437.46,
+            439.48,
+            561.64
+          ],
+          "conf": 0.83847
+        }
+      ],
+      "elapsed_ms": 13.59,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.24
+    },
+    "v047": {
+      "rel_path": "vehicles/dev/v047_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        204.0,
+        414.0,
+        560.0,
+        533.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            209.36,
+            423.88,
+            558.48,
+            537.77
+          ],
+          "conf": 0.83217
+        }
+      ],
+      "elapsed_ms": 13.57,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.17
+    },
+    "v048": {
+      "rel_path": "vehicles/dev/v048_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        148.0,
+        529.0,
+        520.0,
+        645.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            164.14,
+            533.57,
+            502.51,
+            649.29
+          ],
+          "conf": 0.84117
+        }
+      ],
+      "elapsed_ms": 13.62,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.26
+    },
+    "v049": {
+      "rel_path": "vehicles/dev/v049_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        182.0,
+        428.0,
+        549.0,
+        584.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            192.81,
+            446.6,
+            538.97,
+            578.65
+          ],
+          "conf": 0.82336
+        }
+      ],
+      "elapsed_ms": 14.47,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.14
+    },
+    "v050": {
+      "rel_path": "vehicles/dev/v050_c1_normal.jpg",
+      "cat_code": "C1",
+      "sub_name": "CCPD-Base 正常光照正面",
+      "eval_split": "dev",
+      "group": "C1",
+      "gt_bbox": [
+        148.0,
+        472.0,
+        552.0,
+        613.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            173.83,
+            486.93,
+            536.98,
+            611.81
+          ],
+          "conf": 0.83918
+        }
+      ],
+      "elapsed_ms": 15.68,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.82
+    },
+    "v051": {
+      "rel_path": "vehicles/dev/v051_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        204.0,
+        463.0,
+        349.0,
+        592.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            203.33,
+            457.68,
+            346.58,
+            611.32
+          ],
+          "conf": 0.86486
+        }
+      ],
+      "elapsed_ms": 14.67,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.34
+    },
+    "v052": {
+      "rel_path": "vehicles/dev/v052_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        270.0,
+        440.0,
+        446.0,
+        556.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            269.41,
+            442.3,
+            448.41,
+            555.38
+          ],
+          "conf": 0.87587
+        }
+      ],
+      "elapsed_ms": 15.46,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.06
+    },
+    "v053": {
+      "rel_path": "vehicles/dev/v053_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        240.0,
+        447.0,
+        427.0,
+        590.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            267.14,
+            459.15,
+            438.02,
+            600.45
+          ],
+          "conf": 0.82666
+        }
+      ],
+      "elapsed_ms": 15.71,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.29
+    },
+    "v054": {
+      "rel_path": "vehicles/dev/v054_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        194.0,
+        461.0,
+        429.0,
+        581.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            203.47,
+            464.43,
+            424.48,
+            579.41
+          ],
+          "conf": 0.85497
+        }
+      ],
+      "elapsed_ms": 12.78,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.45
+    },
+    "v055": {
+      "rel_path": "vehicles/dev/v055_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        324.0,
+        392.0,
+        499.0,
+        555.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            323.33,
+            399.63,
+            497.05,
+            549.47
+          ],
+          "conf": 0.87221
+        }
+      ],
+      "elapsed_ms": 13.3,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.91
+    },
+    "v056": {
+      "rel_path": "vehicles/dev/v056_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        288.0,
+        465.0,
+        484.0,
+        612.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            289.93,
+            468.17,
+            483.73,
+            610.13
+          ],
+          "conf": 0.88164
+        }
+      ],
+      "elapsed_ms": 12.59,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.24
+    },
+    "v057": {
+      "rel_path": "vehicles/dev/v057_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        394.0,
+        527.0,
+        571.0,
+        699.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            395.89,
+            530.7,
+            570.19,
+            697.34
+          ],
+          "conf": 0.89494
+        }
+      ],
+      "elapsed_ms": 13.49,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.1
+    },
+    "v058": {
+      "rel_path": "vehicles/dev/v058_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        187.0,
+        415.0,
+        395.0,
+        574.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            188.64,
+            417.6,
+            391.99,
+            571.5
+          ],
+          "conf": 0.88654
+        }
+      ],
+      "elapsed_ms": 13.06,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.6
+    },
+    "v059": {
+      "rel_path": "vehicles/test/v059_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "test",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        189.0,
+        449.0,
+        414.0,
+        605.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            193.96,
+            458.95,
+            411.83,
+            595.88
+          ],
+          "conf": 0.83264
+        }
+      ],
+      "elapsed_ms": 15.7,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.39
+    },
+    "v060": {
+      "rel_path": "vehicles/dev/v060_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        228.0,
+        452.0,
+        432.0,
+        633.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            226.93,
+            459.95,
+            431.08,
+            626.95
+          ],
+          "conf": 0.81999
+        }
+      ],
+      "elapsed_ms": 15.15,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.8
+    },
+    "v061": {
+      "rel_path": "vehicles/dev/v061_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        247.0,
+        433.0,
+        469.0,
+        601.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            251.04,
+            452.68,
+            449.41,
+            584.64
+          ],
+          "conf": 0.87391
+        }
+      ],
+      "elapsed_ms": 16.8,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.34
+    },
+    "v062": {
+      "rel_path": "vehicles/dev/v062_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        359.0,
+        460.0,
+        564.0,
+        642.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            367.31,
+            467.5,
+            561.31,
+            634.44
+          ],
+          "conf": 0.80137
+        }
+      ],
+      "elapsed_ms": 16.12,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.59
+    },
+    "v063": {
+      "rel_path": "vehicles/dev/v063_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        247.0,
+        462.0,
+        460.0,
+        652.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            240.45,
+            479.0,
+            454.83,
+            647.56
+          ],
+          "conf": 0.80399
+        }
+      ],
+      "elapsed_ms": 15.88,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.48
+    },
+    "v064": {
+      "rel_path": "vehicles/dev/v064_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        188.0,
+        351.0,
+        431.0,
+        518.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            191.06,
+            362.22,
+            413.8,
+            509.8
+          ],
+          "conf": 0.82535
+        }
+      ],
+      "elapsed_ms": 16.26,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.94
+    },
+    "v065": {
+      "rel_path": "vehicles/dev/v065_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        230.0,
+        448.0,
+        448.0,
+        641.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            240.35,
+            466.58,
+            440.35,
+            624.7
+          ],
+          "conf": 0.82295
+        }
+      ],
+      "elapsed_ms": 14.05,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.67
+    },
+    "v066": {
+      "rel_path": "vehicles/dev/v066_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        254.0,
+        370.0,
+        467.0,
+        571.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            255.91,
+            385.45,
+            462.14,
+            565.83
+          ],
+          "conf": 0.81206
+        }
+      ],
+      "elapsed_ms": 14.25,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.78
+    },
+    "v067": {
+      "rel_path": "vehicles/test/v067_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "test",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        232.0,
+        473.0,
+        444.0,
+        675.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            236.22,
+            485.65,
+            441.52,
+            663.68
+          ],
+          "conf": 0.83143
+        }
+      ],
+      "elapsed_ms": 17.03,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.59
+    },
+    "v068": {
+      "rel_path": "vehicles/dev/v068_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        257.0,
+        367.0,
+        527.0,
+        543.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            268.15,
+            380.51,
+            522.38,
+            527.91
+          ],
+          "conf": 0.82791
+        }
+      ],
+      "elapsed_ms": 16.82,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.35
+    },
+    "v069": {
+      "rel_path": "vehicles/test/v069_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "test",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        78.0,
+        385.0,
+        302.0,
+        609.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            89.03,
+            403.06,
+            293.15,
+            603.09
+          ],
+          "conf": 0.80746
+        }
+      ],
+      "elapsed_ms": 13.59,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.63
+    },
+    "v070": {
+      "rel_path": "vehicles/dev/v070_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        259.0,
+        428.0,
+        518.0,
+        639.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            278.58,
+            447.98,
+            508.72,
+            621.57
+          ],
+          "conf": 0.7963
+        }
+      ],
+      "elapsed_ms": 15.24,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.93
+    },
+    "v071": {
+      "rel_path": "vehicles/dev/v071_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        316.0,
+        429.0,
+        568.0,
+        671.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            340.11,
+            463.39,
+            562.66,
+            659.78
+          ],
+          "conf": 0.72794
+        }
+      ],
+      "elapsed_ms": 16.53,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.64
+    },
+    "v072": {
+      "rel_path": "vehicles/test/v072_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "test",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        272.0,
+        469.0,
+        573.0,
+        672.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            285.51,
+            486.3,
+            564.42,
+            657.72
+          ],
+          "conf": 0.80998
+        }
+      ],
+      "elapsed_ms": 15.03,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.64
+    },
+    "v073": {
+      "rel_path": "vehicles/dev/v073_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        312.0,
+        366.0,
+        595.0,
+        618.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            303.53,
+            399.42,
+            580.24,
+            606.63
+          ],
+          "conf": 0.76387
+        }
+      ],
+      "elapsed_ms": 13.61,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.27
+    },
+    "v074": {
+      "rel_path": "vehicles/dev/v074_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        272.0,
+        355.0,
+        596.0,
+        605.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            274.03,
+            388.43,
+            575.2,
+            582.96
+          ],
+          "conf": 0.69017
+        }
+      ],
+      "elapsed_ms": 16.2,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.5
+    },
+    "v075": {
+      "rel_path": "vehicles/dev/v075_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Rotate 旋转",
+      "eval_split": "dev",
+      "group": "C2_Rotate",
+      "gt_bbox": [
+        0.0,
+        326.0,
+        636.0,
+        720.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            157.37,
+            432.75,
+            594.38,
+            623.05
+          ],
+          "conf": 0.21375
+        }
+      ],
+      "elapsed_ms": 13.75,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.14
+    },
+    "v076": {
+      "rel_path": "vehicles/test/v076_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "test",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        411.0,
+        480.0,
+        556.0,
+        617.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            407.53,
+            484.02,
+            556.7,
+            614.73
+          ],
+          "conf": 0.86519
+        }
+      ],
+      "elapsed_ms": 16.13,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.7
+    },
+    "v077": {
+      "rel_path": "vehicles/test/v077_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "test",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        379.0,
+        411.0,
+        512.0,
+        566.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            377.76,
+            411.24,
+            511.81,
+            565.85
+          ],
+          "conf": 0.87865
+        },
+        {
+          "bbox": [
+            134.73,
+            0.07,
+            202.59,
+            22.35
+          ],
+          "conf": 0.13974
+        }
+      ],
+      "elapsed_ms": 14.8,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.01
+    },
+    "v078": {
+      "rel_path": "vehicles/dev/v078_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "dev",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        174.0,
+        367.0,
+        333.0,
+        510.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            173.53,
+            365.17,
+            336.36,
+            513.14
+          ],
+          "conf": 0.87788
+        }
+      ],
+      "elapsed_ms": 16.3,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.9
+    },
+    "v079": {
+      "rel_path": "vehicles/dev/v079_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "dev",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        165.0,
+        360.0,
+        297.0,
+        538.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            163.01,
+            366.37,
+            296.76,
+            539.75
+          ],
+          "conf": 0.82317
+        }
+      ],
+      "elapsed_ms": 15.11,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.6
+    },
+    "v080": {
+      "rel_path": "vehicles/dev/v080_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "dev",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        303.0,
+        451.0,
+        457.0,
+        611.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            300.13,
+            455.68,
+            455.61,
+            611.58
+          ],
+          "conf": 0.89448
+        }
+      ],
+      "elapsed_ms": 14.36,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.99
+    },
+    "v081": {
+      "rel_path": "vehicles/dev/v081_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "dev",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        262.0,
+        444.0,
+        484.0,
+        580.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            275.48,
+            452.72,
+            476.54,
+            572.01
+          ],
+          "conf": 0.82485
+        }
+      ],
+      "elapsed_ms": 13.78,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.43
+    },
+    "v082": {
+      "rel_path": "vehicles/dev/v082_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "dev",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        234.0,
+        459.0,
+        412.0,
+        648.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            234.5,
+            470.47,
+            405.83,
+            634.18
+          ],
+          "conf": 0.80918
+        }
+      ],
+      "elapsed_ms": 13.79,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.44
+    },
+    "v083": {
+      "rel_path": "vehicles/dev/v083_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "dev",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        244.0,
+        539.0,
+        446.0,
+        714.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            248.39,
+            547.26,
+            446.42,
+            707.14
+          ],
+          "conf": 0.8175
+        }
+      ],
+      "elapsed_ms": 14.1,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.78
+    },
+    "v084": {
+      "rel_path": "vehicles/dev/v084_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "dev",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        338.0,
+        448.0,
+        565.0,
+        610.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            352.54,
+            461.64,
+            560.27,
+            596.97
+          ],
+          "conf": 0.83202
+        }
+      ],
+      "elapsed_ms": 14.15,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.81
+    },
+    "v085": {
+      "rel_path": "vehicles/dev/v085_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "dev",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        243.0,
+        498.0,
+        482.0,
+        653.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            251.41,
+            509.45,
+            470.99,
+            639.71
+          ],
+          "conf": 0.81734
+        }
+      ],
+      "elapsed_ms": 12.79,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.49
+    },
+    "v086": {
+      "rel_path": "vehicles/test/v086_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "test",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        299.0,
+        352.0,
+        501.0,
+        540.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            298.96,
+            365.15,
+            494.42,
+            536.02
+          ],
+          "conf": 0.84167
+        }
+      ],
+      "elapsed_ms": 14.01,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.7
+    },
+    "v087": {
+      "rel_path": "vehicles/dev/v087_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "dev",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        271.0,
+        361.0,
+        492.0,
+        540.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            272.33,
+            379.89,
+            483.73,
+            521.85
+          ],
+          "conf": 0.80511
+        }
+      ],
+      "elapsed_ms": 15.92,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.54
+    },
+    "v088": {
+      "rel_path": "vehicles/dev/v088_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "dev",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        256.0,
+        446.0,
+        510.0,
+        607.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            249.74,
+            460.09,
+            494.03,
+            596.14
+          ],
+          "conf": 0.82544
+        }
+      ],
+      "elapsed_ms": 16.24,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.95
+    },
+    "v089": {
+      "rel_path": "vehicles/test/v089_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "test",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        412.0,
+        532.0,
+        646.0,
+        711.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            417.65,
+            540.47,
+            642.9,
+            701.1
+          ],
+          "conf": 0.81768
+        }
+      ],
+      "elapsed_ms": 15.88,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.56
+    },
+    "v090": {
+      "rel_path": "vehicles/test/v090_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "test",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        294.0,
+        453.0,
+        488.0,
+        676.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            295.55,
+            483.91,
+            473.18,
+            657.63
+          ],
+          "conf": 0.76344
+        }
+      ],
+      "elapsed_ms": 13.4,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.01
+    },
+    "v091": {
+      "rel_path": "vehicles/test/v091_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "test",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        192.0,
+        341.0,
+        456.0,
+        532.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            206.54,
+            358.74,
+            446.99,
+            519.06
+          ],
+          "conf": 0.81029
+        }
+      ],
+      "elapsed_ms": 16.27,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.71
+    },
+    "v092": {
+      "rel_path": "vehicles/test/v092_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "test",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        130.0,
+        407.0,
+        390.0,
+        626.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            130.65,
+            427.74,
+            369.33,
+            608.23
+          ],
+          "conf": 0.7779
+        }
+      ],
+      "elapsed_ms": 13.5,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.2
+    },
+    "v093": {
+      "rel_path": "vehicles/dev/v093_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "dev",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        188.0,
+        417.0,
+        494.0,
+        637.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            184.76,
+            458.2,
+            461.44,
+            621.99
+          ],
+          "conf": 0.69735
+        }
+      ],
+      "elapsed_ms": 17.11,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.53
+    },
+    "v094": {
+      "rel_path": "vehicles/dev/v094_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "dev",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        242.0,
+        335.0,
+        514.0,
+        606.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            239.99,
+            368.68,
+            498.04,
+            590.6
+          ],
+          "conf": 0.60698
+        }
+      ],
+      "elapsed_ms": 14.37,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.07
+    },
+    "v095": {
+      "rel_path": "vehicles/dev/v095_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "dev",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        197.0,
+        423.0,
+        514.0,
+        663.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            207.25,
+            447.66,
+            488.85,
+            636.97
+          ],
+          "conf": 0.7252
+        }
+      ],
+      "elapsed_ms": 13.72,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.41
+    },
+    "v096": {
+      "rel_path": "vehicles/test/v096_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "test",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        173.0,
+        340.0,
+        501.0,
+        581.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            199.55,
+            369.89,
+            482.83,
+            555.08
+          ],
+          "conf": 0.76738
+        }
+      ],
+      "elapsed_ms": 14.38,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.92
+    },
+    "v097": {
+      "rel_path": "vehicles/test/v097_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "test",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        118.0,
+        442.0,
+        485.0,
+        658.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            148.62,
+            463.87,
+            463.68,
+            632.55
+          ],
+          "conf": 0.79928
+        }
+      ],
+      "elapsed_ms": 15.99,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.62
+    },
+    "v098": {
+      "rel_path": "vehicles/test/v098_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "test",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        80.0,
+        397.0,
+        416.0,
+        635.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            86.87,
+            419.23,
+            393.47,
+            607.23
+          ],
+          "conf": 0.7737
+        }
+      ],
+      "elapsed_ms": 14.19,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.64
+    },
+    "v099": {
+      "rel_path": "vehicles/dev/v099_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "dev",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        44.0,
+        399.0,
+        433.0,
+        622.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            76.34,
+            428.27,
+            415.48,
+            597.95
+          ],
+          "conf": 0.79052
+        }
+      ],
+      "elapsed_ms": 12.76,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.43
+    },
+    "v100": {
+      "rel_path": "vehicles/test/v100_c2_tilt.jpg",
+      "cat_code": "C2",
+      "sub_name": "CCPD-Tilt 倾斜",
+      "eval_split": "test",
+      "group": "C2_Tilt",
+      "gt_bbox": [
+        179.0,
+        343.0,
+        480.0,
+        644.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            201.21,
+            383.71,
+            447.14,
+            611.31
+          ],
+          "conf": 0.6572
+        }
+      ],
+      "elapsed_ms": 13.24,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.88
+    },
+    "v101": {
+      "rel_path": "vehicles/dev/v101_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "dev",
+      "group": "C3",
+      "gt_bbox": [
+        305.0,
+        528.0,
+        400.0,
+        571.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            302.99,
+            527.23,
+            402.88,
+            571.8
+          ],
+          "conf": 0.90412
+        }
+      ],
+      "elapsed_ms": 13.1,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.75
+    },
+    "v102": {
+      "rel_path": "vehicles/dev/v102_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "dev",
+      "group": "C3",
+      "gt_bbox": [
+        354.0,
+        324.0,
+        459.0,
+        374.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            351.2,
+            322.11,
+            459.72,
+            374.28
+          ],
+          "conf": 0.89618
+        }
+      ],
+      "elapsed_ms": 12.49,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.16
+    },
+    "v103": {
+      "rel_path": "vehicles/test/v103_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "test",
+      "group": "C3",
+      "gt_bbox": [
+        195.0,
+        477.0,
+        357.0,
+        547.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            184.39,
+            472.2,
+            371.14,
+            550.64
+          ],
+          "conf": 0.8477
+        }
+      ],
+      "elapsed_ms": 12.54,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.11
+    },
+    "v104": {
+      "rel_path": "vehicles/dev/v104_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "dev",
+      "group": "C3",
+      "gt_bbox": [
+        390.0,
+        470.0,
+        589.0,
+        558.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            389.87,
+            469.31,
+            588.62,
+            557.35
+          ],
+          "conf": 0.88015
+        }
+      ],
+      "elapsed_ms": 12.94,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.62
+    },
+    "v105": {
+      "rel_path": "vehicles/dev/v105_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "dev",
+      "group": "C3",
+      "gt_bbox": [
+        303.0,
+        489.0,
+        503.0,
+        586.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            305.05,
+            491.83,
+            505.46,
+            585.19
+          ],
+          "conf": 0.89819
+        }
+      ],
+      "elapsed_ms": 14.34,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.04
+    },
+    "v106": {
+      "rel_path": "vehicles/test/v106_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "test",
+      "group": "C3",
+      "gt_bbox": [
+        291.0,
+        442.0,
+        529.0,
+        528.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            291.73,
+            441.25,
+            527.05,
+            527.78
+          ],
+          "conf": 0.89987
+        }
+      ],
+      "elapsed_ms": 14.57,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.29
+    },
+    "v107": {
+      "rel_path": "vehicles/dev/v107_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "dev",
+      "group": "C3",
+      "gt_bbox": [
+        162.0,
+        530.0,
+        381.0,
+        638.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            160.41,
+            538.58,
+            379.63,
+            630.1
+          ],
+          "conf": 0.82977
+        }
+      ],
+      "elapsed_ms": 13.5,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.17
+    },
+    "v108": {
+      "rel_path": "vehicles/dev/v108_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "dev",
+      "group": "C3",
+      "gt_bbox": [
+        229.0,
+        380.0,
+        418.0,
+        510.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            236.02,
+            385.85,
+            413.8,
+            510.28
+          ],
+          "conf": 0.91138
+        }
+      ],
+      "elapsed_ms": 15.31,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.31
+    },
+    "v109": {
+      "rel_path": "vehicles/test/v109_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "test",
+      "group": "C3",
+      "gt_bbox": [
+        244.0,
+        578.0,
+        548.0,
+        666.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            255.76,
+            579.17,
+            535.53,
+            661.79
+          ],
+          "conf": 0.8144
+        }
+      ],
+      "elapsed_ms": 13.98,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.5
+    },
+    "v110": {
+      "rel_path": "vehicles/dev/v110_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "dev",
+      "group": "C3",
+      "gt_bbox": [
+        241.0,
+        516.0,
+        502.0,
+        619.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            245.53,
+            515.18,
+            497.96,
+            616.19
+          ],
+          "conf": 0.87382
+        }
+      ],
+      "elapsed_ms": 17.13,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.65
+    },
+    "v111": {
+      "rel_path": "vehicles/dev/v111_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "dev",
+      "group": "C3",
+      "gt_bbox": [
+        207.0,
+        495.0,
+        476.0,
+        600.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            206.39,
+            499.78,
+            472.25,
+            594.96
+          ],
+          "conf": 0.85742
+        }
+      ],
+      "elapsed_ms": 15.09,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.72
+    },
+    "v112": {
+      "rel_path": "vehicles/dev/v112_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "dev",
+      "group": "C3",
+      "gt_bbox": [
+        64.0,
+        372.0,
+        288.0,
+        512.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            66.61,
+            370.64,
+            290.77,
+            508.5
+          ],
+          "conf": 0.87453
+        }
+      ],
+      "elapsed_ms": 13.98,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.64
+    },
+    "v113": {
+      "rel_path": "vehicles/dev/v113_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "dev",
+      "group": "C3",
+      "gt_bbox": [
+        196.0,
+        502.0,
+        508.0,
+        620.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            198.52,
+            509.13,
+            496.8,
+            614.07
+          ],
+          "conf": 0.82378
+        }
+      ],
+      "elapsed_ms": 13.47,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.15
+    },
+    "v114": {
+      "rel_path": "vehicles/test/v114_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "test",
+      "group": "C3",
+      "gt_bbox": [
+        186.0,
+        508.0,
+        450.0,
+        668.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            230.16,
+            541.02,
+            442.08,
+            641.34
+          ],
+          "conf": 0.81109
+        }
+      ],
+      "elapsed_ms": 13.12,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.74
+    },
+    "v115": {
+      "rel_path": "vehicles/test/v115_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "test",
+      "group": "C3",
+      "gt_bbox": [
+        162.0,
+        457.0,
+        518.0,
+        576.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            222.68,
+            467.18,
+            492.58,
+            552.85
+          ],
+          "conf": 0.67439
+        }
+      ],
+      "elapsed_ms": 13.68,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.31
+    },
+    "v116": {
+      "rel_path": "vehicles/dev/v116_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "dev",
+      "group": "C3",
+      "gt_bbox": [
+        228.0,
+        471.0,
+        511.0,
+        621.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            231.22,
+            490.79,
+            506.51,
+            602.64
+          ],
+          "conf": 0.8065
+        }
+      ],
+      "elapsed_ms": 16.04,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.5
+    },
+    "v117": {
+      "rel_path": "vehicles/dev/v117_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "dev",
+      "group": "C3",
+      "gt_bbox": [
+        140.0,
+        465.0,
+        547.0,
+        607.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            148.36,
+            484.2,
+            515.57,
+            589.92
+          ],
+          "conf": 0.8108
+        }
+      ],
+      "elapsed_ms": 13.94,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.61
+    },
+    "v118": {
+      "rel_path": "vehicles/test/v118_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "test",
+      "group": "C3",
+      "gt_bbox": [
+        231.0,
+        449.0,
+        557.0,
+        652.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            268.6,
+            495.37,
+            527.95,
+            600.38
+          ],
+          "conf": 0.79693
+        }
+      ],
+      "elapsed_ms": 15.48,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.15
+    },
+    "v119": {
+      "rel_path": "vehicles/dev/v119_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "dev",
+      "group": "C3",
+      "gt_bbox": [
+        271.0,
+        373.0,
+        601.0,
+        668.0
+      ],
+      "dets": [],
+      "elapsed_ms": 12.95,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.94
+    },
+    "v120": {
+      "rel_path": "vehicles/dev/v120_c3_night.jpg",
+      "cat_code": "C3",
+      "sub_name": "CCPD-DB 极暗光",
+      "eval_split": "dev",
+      "group": "C3",
+      "gt_bbox": [
+        129.0,
+        436.0,
+        622.0,
+        635.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            158.74,
+            467.62,
+            584.72,
+            585.45
+          ],
+          "conf": 0.66876
+        }
+      ],
+      "elapsed_ms": 17.63,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 17.24
+    },
+    "v181": {
+      "rel_path": "vehicles/test/v181_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "test",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        368.0,
+        476.0,
+        453.0,
+        511.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            370.23,
+            476.94,
+            454.44,
+            510.3
+          ],
+          "conf": 0.87354
+        }
+      ],
+      "elapsed_ms": 14.79,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.47
+    },
+    "v182": {
+      "rel_path": "vehicles/dev/v182_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "dev",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        321.0,
+        486.0,
+        420.0,
+        522.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            319.76,
+            485.77,
+            421.15,
+            522.5
+          ],
+          "conf": 0.8978
+        }
+      ],
+      "elapsed_ms": 13.19,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.89
+    },
+    "v183": {
+      "rel_path": "vehicles/dev/v183_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "dev",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        369.0,
+        505.0,
+        494.0,
+        550.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            367.2,
+            506.63,
+            493.35,
+            549.5
+          ],
+          "conf": 0.89626
+        }
+      ],
+      "elapsed_ms": 18.01,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 17.56
+    },
+    "v184": {
+      "rel_path": "vehicles/dev/v184_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "dev",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        279.0,
+        497.0,
+        406.0,
+        566.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            288.3,
+            484.55,
+            417.52,
+            569.52
+          ],
+          "conf": 0.7364
+        }
+      ],
+      "elapsed_ms": 15.68,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.23
+    },
+    "v185": {
+      "rel_path": "vehicles/dev/v185_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "dev",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        226.0,
+        513.0,
+        381.0,
+        585.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            228.76,
+            515.62,
+            382.74,
+            584.25
+          ],
+          "conf": 0.92814
+        }
+      ],
+      "elapsed_ms": 12.97,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.63
+    },
+    "v186": {
+      "rel_path": "vehicles/dev/v186_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "dev",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        252.0,
+        484.0,
+        445.0,
+        542.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            250.63,
+            481.1,
+            444.87,
+            547.32
+          ],
+          "conf": 0.87183
+        }
+      ],
+      "elapsed_ms": 16.72,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.39
+    },
+    "v187": {
+      "rel_path": "vehicles/dev/v187_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "dev",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        287.0,
+        507.0,
+        454.0,
+        576.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            286.34,
+            508.12,
+            455.99,
+            577.1
+          ],
+          "conf": 0.89517
+        }
+      ],
+      "elapsed_ms": 16.57,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.94
+    },
+    "v188": {
+      "rel_path": "vehicles/dev/v188_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "dev",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        224.0,
+        311.0,
+        368.0,
+        395.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            230.74,
+            311.79,
+            368.5,
+            394.46
+          ],
+          "conf": 0.90479
+        }
+      ],
+      "elapsed_ms": 16.27,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.77
+    },
+    "v189": {
+      "rel_path": "vehicles/test/v189_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "test",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        212.0,
+        535.0,
+        417.0,
+        599.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            214.51,
+            533.51,
+            414.05,
+            599.86
+          ],
+          "conf": 0.90812
+        }
+      ],
+      "elapsed_ms": 13.27,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.85
+    },
+    "v190": {
+      "rel_path": "vehicles/dev/v190_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "dev",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        270.0,
+        452.0,
+        479.0,
+        531.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            269.44,
+            452.93,
+            478.88,
+            529.44
+          ],
+          "conf": 0.90025
+        }
+      ],
+      "elapsed_ms": 12.22,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 11.91
+    },
+    "v191": {
+      "rel_path": "vehicles/dev/v191_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "dev",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        176.0,
+        473.0,
+        378.0,
+        571.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            176.08,
+            474.27,
+            378.16,
+            569.78
+          ],
+          "conf": 0.88526
+        }
+      ],
+      "elapsed_ms": 15.43,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.03
+    },
+    "v192": {
+      "rel_path": "vehicles/test/v192_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "test",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        200.0,
+        494.0,
+        459.0,
+        585.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            210.8,
+            493.88,
+            441.5,
+            587.71
+          ],
+          "conf": 0.83655
+        }
+      ],
+      "elapsed_ms": 13.52,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.21
+    },
+    "v193": {
+      "rel_path": "vehicles/dev/v193_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "dev",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        206.0,
+        481.0,
+        453.0,
+        590.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            208.47,
+            484.17,
+            454.59,
+            586.8
+          ],
+          "conf": 0.89177
+        }
+      ],
+      "elapsed_ms": 16.92,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.45
+    },
+    "v194": {
+      "rel_path": "vehicles/test/v194_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "test",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        159.0,
+        457.0,
+        427.0,
+        570.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            160.13,
+            461.16,
+            422.78,
+            566.58
+          ],
+          "conf": 0.8814
+        }
+      ],
+      "elapsed_ms": 13.61,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.21
+    },
+    "v195": {
+      "rel_path": "vehicles/dev/v195_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "dev",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        224.0,
+        466.0,
+        478.0,
+        588.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            227.84,
+            472.51,
+            481.8,
+            581.3
+          ],
+          "conf": 0.85395
+        }
+      ],
+      "elapsed_ms": 14.78,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.41
+    },
+    "v196": {
+      "rel_path": "vehicles/dev/v196_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "dev",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        215.0,
+        441.0,
+        520.0,
+        550.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            221.13,
+            445.42,
+            511.87,
+            544.36
+          ],
+          "conf": 0.85934
+        }
+      ],
+      "elapsed_ms": 16.5,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.04
+    },
+    "v197": {
+      "rel_path": "vehicles/dev/v197_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "dev",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        167.0,
+        428.0,
+        536.0,
+        545.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            188.52,
+            431.9,
+            513.37,
+            542.91
+          ],
+          "conf": 0.86634
+        }
+      ],
+      "elapsed_ms": 16.28,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.86
+    },
+    "v198": {
+      "rel_path": "vehicles/test/v198_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "test",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        181.0,
+        507.0,
+        525.0,
+        647.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            204.68,
+            528.55,
+            511.21,
+            623.03
+          ],
+          "conf": 0.81105
+        }
+      ],
+      "elapsed_ms": 16.09,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.69
+    },
+    "v199": {
+      "rel_path": "vehicles/test/v199_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "test",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        149.0,
+        437.0,
+        412.0,
+        639.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            155.14,
+            441.11,
+            405.23,
+            633.52
+          ],
+          "conf": 0.8198
+        }
+      ],
+      "elapsed_ms": 19.34,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 18.87
+    },
+    "v200": {
+      "rel_path": "vehicles/dev/v200_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-Blur 模糊",
+      "eval_split": "dev",
+      "group": "C5_Blur",
+      "gt_bbox": [
+        152.0,
+        457.0,
+        524.0,
+        689.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            215.12,
+            526.93,
+            491.7,
+            639.16
+          ],
+          "conf": 0.64851
+        }
+      ],
+      "elapsed_ms": 16.68,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.21
+    },
+    "v201": {
+      "rel_path": "vehicles/test/v201_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "test",
+      "group": "C5_FN",
+      "gt_bbox": [
+        283.0,
+        520.0,
+        358.0,
+        552.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            280.96,
+            520.31,
+            358.23,
+            551.11
+          ],
+          "conf": 0.86632
+        }
+      ],
+      "elapsed_ms": 16.53,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.19
+    },
+    "v202": {
+      "rel_path": "vehicles/test/v202_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "test",
+      "group": "C5_FN",
+      "gt_bbox": [
+        323.0,
+        513.0,
+        408.0,
+        542.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            324.0,
+            513.26,
+            407.55,
+            542.0
+          ],
+          "conf": 0.86233
+        }
+      ],
+      "elapsed_ms": 15.79,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.43
+    },
+    "v203": {
+      "rel_path": "vehicles/dev/v203_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "dev",
+      "group": "C5_FN",
+      "gt_bbox": [
+        308.0,
+        485.0,
+        383.0,
+        522.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            309.16,
+            486.19,
+            382.8,
+            521.56
+          ],
+          "conf": 0.87271
+        }
+      ],
+      "elapsed_ms": 13.59,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.26
+    },
+    "v204": {
+      "rel_path": "vehicles/dev/v204_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "dev",
+      "group": "C5_FN",
+      "gt_bbox": [
+        251.0,
+        515.0,
+        329.0,
+        552.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            250.13,
+            513.95,
+            329.75,
+            553.18
+          ],
+          "conf": 0.89497
+        }
+      ],
+      "elapsed_ms": 14.94,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.93
+    },
+    "v205": {
+      "rel_path": "vehicles/test/v205_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "test",
+      "group": "C5_FN",
+      "gt_bbox": [
+        324.0,
+        523.0,
+        419.0,
+        555.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            323.51,
+            521.8,
+            419.53,
+            556.03
+          ],
+          "conf": 0.89914
+        }
+      ],
+      "elapsed_ms": 20.14,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 19.67
+    },
+    "v206": {
+      "rel_path": "vehicles/dev/v206_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "dev",
+      "group": "C5_FN",
+      "gt_bbox": [
+        294.0,
+        483.0,
+        384.0,
+        519.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            293.83,
+            483.57,
+            384.57,
+            518.77
+          ],
+          "conf": 0.86888
+        }
+      ],
+      "elapsed_ms": 19.75,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 19.3
+    },
+    "v207": {
+      "rel_path": "vehicles/test/v207_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "test",
+      "group": "C5_FN",
+      "gt_bbox": [
+        193.0,
+        529.0,
+        281.0,
+        566.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            193.72,
+            529.08,
+            280.86,
+            565.23
+          ],
+          "conf": 0.86433
+        }
+      ],
+      "elapsed_ms": 16.54,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.11
+    },
+    "v208": {
+      "rel_path": "vehicles/dev/v208_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "dev",
+      "group": "C5_FN",
+      "gt_bbox": [
+        315.0,
+        448.0,
+        409.0,
+        484.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            314.05,
+            448.11,
+            411.11,
+            484.14
+          ],
+          "conf": 0.90488
+        }
+      ],
+      "elapsed_ms": 16.82,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.43
+    },
+    "v209": {
+      "rel_path": "vehicles/test/v209_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "test",
+      "group": "C5_FN",
+      "gt_bbox": [
+        267.0,
+        537.0,
+        362.0,
+        574.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            265.41,
+            536.79,
+            361.37,
+            574.13
+          ],
+          "conf": 0.86744
+        }
+      ],
+      "elapsed_ms": 16.65,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.51
+    },
+    "v210": {
+      "rel_path": "vehicles/dev/v210_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "dev",
+      "group": "C5_FN",
+      "gt_bbox": [
+        303.0,
+        514.0,
+        396.0,
+        552.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            303.01,
+            514.62,
+            395.42,
+            553.55
+          ],
+          "conf": 0.89142
+        }
+      ],
+      "elapsed_ms": 15.74,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.32
+    },
+    "v211": {
+      "rel_path": "vehicles/dev/v211_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "dev",
+      "group": "C5_FN",
+      "gt_bbox": [
+        309.0,
+        569.0,
+        398.0,
+        610.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            309.6,
+            569.9,
+            398.01,
+            609.74
+          ],
+          "conf": 0.8872
+        }
+      ],
+      "elapsed_ms": 17.22,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.86
+    },
+    "v212": {
+      "rel_path": "vehicles/dev/v212_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "dev",
+      "group": "C5_FN",
+      "gt_bbox": [
+        325.0,
+        483.0,
+        401.0,
+        532.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            324.73,
+            482.2,
+            401.72,
+            533.0
+          ],
+          "conf": 0.9016
+        }
+      ],
+      "elapsed_ms": 17.92,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 17.48
+    },
+    "v213": {
+      "rel_path": "vehicles/dev/v213_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "dev",
+      "group": "C5_FN",
+      "gt_bbox": [
+        264.0,
+        486.0,
+        357.0,
+        529.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            264.09,
+            486.4,
+            359.22,
+            528.74
+          ],
+          "conf": 0.8825
+        }
+      ],
+      "elapsed_ms": 17.76,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 17.3
+    },
+    "v214": {
+      "rel_path": "vehicles/dev/v214_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "dev",
+      "group": "C5_FN",
+      "gt_bbox": [
+        283.0,
+        415.0,
+        369.0,
+        469.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            280.94,
+            412.44,
+            372.04,
+            469.41
+          ],
+          "conf": 0.88196
+        }
+      ],
+      "elapsed_ms": 16.55,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.14
+    },
+    "v215": {
+      "rel_path": "vehicles/dev/v215_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "dev",
+      "group": "C5_FN",
+      "gt_bbox": [
+        345.0,
+        440.0,
+        438.0,
+        492.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            345.99,
+            439.25,
+            436.31,
+            493.4
+          ],
+          "conf": 0.90667
+        }
+      ],
+      "elapsed_ms": 16.45,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.01
+    },
+    "v216": {
+      "rel_path": "vehicles/dev/v216_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "dev",
+      "group": "C5_FN",
+      "gt_bbox": [
+        309.0,
+        521.0,
+        399.0,
+        574.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            308.53,
+            521.71,
+            397.79,
+            574.28
+          ],
+          "conf": 0.88299
+        }
+      ],
+      "elapsed_ms": 16.5,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.91
+    },
+    "v217": {
+      "rel_path": "vehicles/dev/v217_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "dev",
+      "group": "C5_FN",
+      "gt_bbox": [
+        254.0,
+        506.0,
+        346.0,
+        559.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            254.3,
+            506.55,
+            344.89,
+            557.73
+          ],
+          "conf": 0.89292
+        }
+      ],
+      "elapsed_ms": 18.1,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.75
+    },
+    "v218": {
+      "rel_path": "vehicles/test/v218_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "test",
+      "group": "C5_FN",
+      "gt_bbox": [
+        368.0,
+        553.0,
+        459.0,
+        608.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            369.67,
+            557.29,
+            455.23,
+            604.93
+          ],
+          "conf": 0.89
+        }
+      ],
+      "elapsed_ms": 14.67,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.25
+    },
+    "v219": {
+      "rel_path": "vehicles/dev/v219_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "dev",
+      "group": "C5_FN",
+      "gt_bbox": [
+        271.0,
+        508.0,
+        364.0,
+        564.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            267.97,
+            508.46,
+            365.4,
+            563.11
+          ],
+          "conf": 0.89149
+        },
+        {
+          "bbox": [
+            100.54,
+            90.82,
+            276.42,
+            165.13
+          ],
+          "conf": 0.1293
+        }
+      ],
+      "elapsed_ms": 17.96,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 17.43
+    },
+    "v220": {
+      "rel_path": "vehicles/dev/v220_c5_blurfar.jpg",
+      "cat_code": "C5",
+      "sub_name": "CCPD-FN 远距离小牌",
+      "eval_split": "dev",
+      "group": "C5_FN",
+      "gt_bbox": [
+        287.0,
+        454.0,
+        379.0,
+        513.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            286.34,
+            453.74,
+            378.72,
+            513.28
+          ],
+          "conf": 0.9218
+        }
+      ],
+      "elapsed_ms": 19.1,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 18.78
+    },
+    "v221": {
+      "rel_path": "vehicles/dev/v221_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        235.0,
+        478.0,
+        324.0,
+        533.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            237.83,
+            500.47,
+            318.85,
+            529.9
+          ],
+          "conf": 0.82312
+        }
+      ],
+      "elapsed_ms": 17.1,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.62
+    },
+    "v222": {
+      "rel_path": "vehicles/dev/v222_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        369.0,
+        588.0,
+        475.0,
+        637.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            371.86,
+            590.03,
+            469.67,
+            636.06
+          ],
+          "conf": 0.88734
+        }
+      ],
+      "elapsed_ms": 18.84,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 18.45
+    },
+    "v223": {
+      "rel_path": "vehicles/dev/v223_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        301.0,
+        516.0,
+        407.0,
+        574.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            301.72,
+            515.72,
+            407.98,
+            572.05
+          ],
+          "conf": 0.8936
+        }
+      ],
+      "elapsed_ms": 18.54,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 18.08
+    },
+    "v224": {
+      "rel_path": "vehicles/dev/v224_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        213.0,
+        497.0,
+        344.0,
+        551.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            210.9,
+            497.38,
+            343.28,
+            550.13
+          ],
+          "conf": 0.89061
+        }
+      ],
+      "elapsed_ms": 19.1,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 18.64
+    },
+    "v225": {
+      "rel_path": "vehicles/test/v225_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "test",
+      "group": "C6",
+      "gt_bbox": [
+        473.0,
+        470.0,
+        580.0,
+        543.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            472.1,
+            465.87,
+            580.22,
+            543.58
+          ],
+          "conf": 0.90496
+        }
+      ],
+      "elapsed_ms": 16.61,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.15
+    },
+    "v226": {
+      "rel_path": "vehicles/dev/v226_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        317.0,
+        409.0,
+        458.0,
+        471.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            314.5,
+            410.6,
+            457.32,
+            471.13
+          ],
+          "conf": 0.88245
+        }
+      ],
+      "elapsed_ms": 16.79,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.37
+    },
+    "v227": {
+      "rel_path": "vehicles/test/v227_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "test",
+      "group": "C6",
+      "gt_bbox": [
+        174.0,
+        494.0,
+        323.0,
+        561.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            172.58,
+            493.5,
+            322.96,
+            562.02
+          ],
+          "conf": 0.87043
+        }
+      ],
+      "elapsed_ms": 13.1,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.02
+    },
+    "v228": {
+      "rel_path": "vehicles/dev/v228_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        294.0,
+        513.0,
+        421.0,
+        592.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            292.87,
+            512.25,
+            421.66,
+            593.18
+          ],
+          "conf": 0.91722
+        }
+      ],
+      "elapsed_ms": 15.99,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.58
+    },
+    "v229": {
+      "rel_path": "vehicles/dev/v229_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        305.0,
+        457.0,
+        452.0,
+        537.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            338.02,
+            505.31,
+            426.7,
+            538.39
+          ],
+          "conf": 0.87019
+        }
+      ],
+      "elapsed_ms": 16.9,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.48
+    },
+    "v230": {
+      "rel_path": "vehicles/dev/v230_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        236.0,
+        498.0,
+        360.0,
+        606.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            233.15,
+            497.15,
+            364.11,
+            607.69
+          ],
+          "conf": 0.83045
+        }
+      ],
+      "elapsed_ms": 16.71,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.27
+    },
+    "v231": {
+      "rel_path": "vehicles/dev/v231_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        315.0,
+        443.0,
+        480.0,
+        532.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            314.32,
+            444.11,
+            478.64,
+            532.09
+          ],
+          "conf": 0.91248
+        }
+      ],
+      "elapsed_ms": 16.07,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.63
+    },
+    "v232": {
+      "rel_path": "vehicles/dev/v232_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        221.0,
+        507.0,
+        386.0,
+        600.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            221.76,
+            507.3,
+            396.17,
+            601.03
+          ],
+          "conf": 0.88538
+        }
+      ],
+      "elapsed_ms": 17.24,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.84
+    },
+    "v233": {
+      "rel_path": "vehicles/test/v233_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "test",
+      "group": "C6",
+      "gt_bbox": [
+        220.0,
+        490.0,
+        437.0,
+        562.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            218.25,
+            492.51,
+            436.8,
+            556.36
+          ],
+          "conf": 0.85235
+        }
+      ],
+      "elapsed_ms": 15.3,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.88
+    },
+    "v234": {
+      "rel_path": "vehicles/test/v234_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "test",
+      "group": "C6",
+      "gt_bbox": [
+        153.0,
+        439.0,
+        347.0,
+        523.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            152.75,
+            439.15,
+            347.52,
+            525.86
+          ],
+          "conf": 0.8498
+        }
+      ],
+      "elapsed_ms": 15.18,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.8
+    },
+    "v235": {
+      "rel_path": "vehicles/test/v235_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "test",
+      "group": "C6",
+      "gt_bbox": [
+        322.0,
+        339.0,
+        467.0,
+        455.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            316.81,
+            336.84,
+            472.83,
+            462.46
+          ],
+          "conf": 0.8291
+        }
+      ],
+      "elapsed_ms": 16.67,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.24
+    },
+    "v236": {
+      "rel_path": "vehicles/dev/v236_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        275.0,
+        433.0,
+        417.0,
+        553.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            275.88,
+            432.18,
+            415.82,
+            556.9
+          ],
+          "conf": 0.90583
+        }
+      ],
+      "elapsed_ms": 16.6,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.24
+    },
+    "v237": {
+      "rel_path": "vehicles/test/v237_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "test",
+      "group": "C6",
+      "gt_bbox": [
+        285.0,
+        324.0,
+        428.0,
+        447.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            285.86,
+            327.34,
+            427.04,
+            443.81
+          ],
+          "conf": 0.90564
+        }
+      ],
+      "elapsed_ms": 15.21,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 14.8
+    },
+    "v238": {
+      "rel_path": "vehicles/dev/v238_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        232.0,
+        479.0,
+        398.0,
+        593.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            231.84,
+            477.22,
+            398.48,
+            594.87
+          ],
+          "conf": 0.90201
+        }
+      ],
+      "elapsed_ms": 17.46,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.98
+    },
+    "v239": {
+      "rel_path": "vehicles/test/v239_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "test",
+      "group": "C6",
+      "gt_bbox": [
+        162.0,
+        607.0,
+        373.0,
+        701.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            162.91,
+            610.54,
+            372.18,
+            698.82
+          ],
+          "conf": 0.85106
+        }
+      ],
+      "elapsed_ms": 14.03,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.63
+    },
+    "v240": {
+      "rel_path": "vehicles/dev/v240_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        268.0,
+        472.0,
+        502.0,
+        562.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            267.82,
+            476.62,
+            490.98,
+            554.9
+          ],
+          "conf": 0.82922
+        }
+      ],
+      "elapsed_ms": 18.81,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 18.21
+    },
+    "v241": {
+      "rel_path": "vehicles/test/v241_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "test",
+      "group": "C6",
+      "gt_bbox": [
+        351.0,
+        380.0,
+        577.0,
+        478.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            354.38,
+            381.1,
+            572.86,
+            478.6
+          ],
+          "conf": 0.87378
+        }
+      ],
+      "elapsed_ms": 13.95,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.61
+    },
+    "v242": {
+      "rel_path": "vehicles/dev/v242_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        395.0,
+        428.0,
+        566.0,
+        558.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            393.25,
+            427.09,
+            567.54,
+            558.13
+          ],
+          "conf": 0.89393
+        }
+      ],
+      "elapsed_ms": 15.81,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.43
+    },
+    "v243": {
+      "rel_path": "vehicles/dev/v243_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        375.0,
+        457.0,
+        551.0,
+        584.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            375.11,
+            456.98,
+            551.56,
+            585.37
+          ],
+          "conf": 0.8916
+        }
+      ],
+      "elapsed_ms": 15.68,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.25
+    },
+    "v244": {
+      "rel_path": "vehicles/dev/v244_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        347.0,
+        538.0,
+        518.0,
+        669.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            348.75,
+            539.01,
+            515.46,
+            668.17
+          ],
+          "conf": 0.90398
+        }
+      ],
+      "elapsed_ms": 14.04,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 13.66
+    },
+    "v245": {
+      "rel_path": "vehicles/dev/v245_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        380.0,
+        482.0,
+        545.0,
+        621.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            381.1,
+            489.52,
+            538.92,
+            620.87
+          ],
+          "conf": 0.89457
+        }
+      ],
+      "elapsed_ms": 13.17,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 12.75
+    },
+    "v246": {
+      "rel_path": "vehicles/dev/v246_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        272.0,
+        483.0,
+        495.0,
+        597.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            273.05,
+            483.23,
+            494.66,
+            597.78
+          ],
+          "conf": 0.88503
+        }
+      ],
+      "elapsed_ms": 17.21,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.89
+    },
+    "v247": {
+      "rel_path": "vehicles/test/v247_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "test",
+      "group": "C6",
+      "gt_bbox": [
+        204.0,
+        503.0,
+        457.0,
+        606.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            210.14,
+            510.31,
+            451.59,
+            603.67
+          ],
+          "conf": 0.83478
+        }
+      ],
+      "elapsed_ms": 18.06,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.57
+    },
+    "v248": {
+      "rel_path": "vehicles/dev/v248_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        157.0,
+        309.0,
+        348.0,
+        449.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            156.35,
+            309.58,
+            345.3,
+            453.46
+          ],
+          "conf": 0.90137
+        }
+      ],
+      "elapsed_ms": 16.21,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 15.85
+    },
+    "v249": {
+      "rel_path": "vehicles/dev/v249_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        363.0,
+        438.0,
+        562.0,
+        582.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            366.59,
+            439.42,
+            559.74,
+            578.02
+          ],
+          "conf": 0.89744
+        }
+      ],
+      "elapsed_ms": 17.21,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 16.73
+    },
+    "v250": {
+      "rel_path": "vehicles/dev/v250_c6_challenge.jpg",
+      "cat_code": "C6",
+      "sub_name": "CCPD-Challenge 遮挡/反光/复杂场景",
+      "eval_split": "dev",
+      "group": "C6",
+      "gt_bbox": [
+        173.0,
+        436.0,
+        388.0,
+        601.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            170.91,
+            445.62,
+            388.53,
+            593.89
+          ],
+          "conf": 0.84585
+        }
+      ],
+      "elapsed_ms": 20.2,
+      "image_wh": [
+        720,
+        1160
+      ],
+      "detector_elapsed_ms": 19.72
+    },
+    "v251": {
+      "rel_path": "vehicles/dev/v251_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        158.0,
+        216.0,
+        277.0,
+        248.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            164.32,
+            222.99,
+            274.48,
+            246.45
+          ],
+          "conf": 0.82949
+        }
+      ],
+      "elapsed_ms": 42.99,
+      "image_wh": [
+        442,
+        333
+      ],
+      "detector_elapsed_ms": 42.57
+    },
+    "v252": {
+      "rel_path": "vehicles/test/v252_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "test",
+      "group": "AMVD",
+      "gt_bbox": [
+        319.0,
+        165.0,
+        478.0,
+        204.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            323.51,
+            166.12,
+            478.15,
+            208.0
+          ],
+          "conf": 0.85871
+        }
+      ],
+      "elapsed_ms": 42.92,
+      "image_wh": [
+        600,
+        338
+      ],
+      "detector_elapsed_ms": 42.51
+    },
+    "v253": {
+      "rel_path": "vehicles/dev/v253_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        153.0,
+        141.0,
+        254.0,
+        185.0
+      ],
+      "dets": [],
+      "elapsed_ms": 15.18,
+      "image_wh": [
+        400,
+        301
+      ],
+      "detector_elapsed_ms": 15.17
+    },
+    "v254": {
+      "rel_path": "vehicles/dev/v254_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        92.0,
+        258.0,
+        199.0,
+        284.0
+      ],
+      "dets": [],
+      "elapsed_ms": 35.92,
+      "image_wh": [
+        467,
+        300
+      ],
+      "detector_elapsed_ms": 35.9
+    },
+    "v255": {
+      "rel_path": "vehicles/dev/v255_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        220.0,
+        173.0,
+        360.0,
+        200.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            227.45,
+            170.63,
+            363.65,
+            203.79
+          ],
+          "conf": 0.10885
+        }
+      ],
+      "elapsed_ms": 13.91,
+      "image_wh": [
+        590,
+        350
+      ],
+      "detector_elapsed_ms": 13.61
+    },
+    "v256": {
+      "rel_path": "vehicles/dev/v256_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        295.0,
+        237.0,
+        456.0,
+        367.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            333.57,
+            248.95,
+            456.56,
+            336.86
+          ],
+          "conf": 0.75646
+        }
+      ],
+      "elapsed_ms": 38.84,
+      "image_wh": [
+        600,
+        450
+      ],
+      "detector_elapsed_ms": 38.45
+    },
+    "v257": {
+      "rel_path": "vehicles/dev/v257_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        97.0,
+        138.0,
+        234.0,
+        170.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            103.99,
+            135.56,
+            229.74,
+            171.69
+          ],
+          "conf": 0.72871
+        }
+      ],
+      "elapsed_ms": 15.18,
+      "image_wh": [
+        590,
+        350
+      ],
+      "detector_elapsed_ms": 14.79
+    },
+    "v258": {
+      "rel_path": "vehicles/dev/v258_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        95.0,
+        189.0,
+        195.0,
+        217.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            93.1,
+            187.94,
+            198.59,
+            216.44
+          ],
+          "conf": 0.22567
+        }
+      ],
+      "elapsed_ms": 14.33,
+      "image_wh": [
+        400,
+        246
+      ],
+      "detector_elapsed_ms": 14.03
+    },
+    "v259": {
+      "rel_path": "vehicles/test/v259_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "test",
+      "group": "AMVD",
+      "gt_bbox": [
+        152.0,
+        145.0,
+        247.0,
+        167.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            153.66,
+            143.02,
+            246.68,
+            164.38
+          ],
+          "conf": 0.86512
+        }
+      ],
+      "elapsed_ms": 16.83,
+      "image_wh": [
+        400,
+        225
+      ],
+      "detector_elapsed_ms": 16.35
+    },
+    "v260": {
+      "rel_path": "vehicles/dev/v260_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        276.0,
+        186.0,
+        396.0,
+        273.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            282.72,
+            186.5,
+            398.53,
+            264.35
+          ],
+          "conf": 0.88536
+        }
+      ],
+      "elapsed_ms": 42.67,
+      "image_wh": [
+        600,
+        400
+      ],
+      "detector_elapsed_ms": 42.35
+    },
+    "v261": {
+      "rel_path": "vehicles/test/v261_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "test",
+      "group": "AMVD",
+      "gt_bbox": [
+        286.0,
+        175.0,
+        400.0,
+        212.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            269.53,
+            173.26,
+            399.04,
+            212.06
+          ],
+          "conf": 0.56825
+        }
+      ],
+      "elapsed_ms": 15.41,
+      "image_wh": [
+        400,
+        245
+      ],
+      "detector_elapsed_ms": 14.99
+    },
+    "v262": {
+      "rel_path": "vehicles/dev/v262_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        129.0,
+        260.0,
+        232.0,
+        290.0
+      ],
+      "dets": [],
+      "elapsed_ms": 12.91,
+      "image_wh": [
+        400,
+        292
+      ],
+      "detector_elapsed_ms": 12.89
+    },
+    "v263": {
+      "rel_path": "vehicles/dev/v263_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        148.0,
+        180.0,
+        262.0,
+        213.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            151.76,
+            182.51,
+            259.32,
+            208.24
+          ],
+          "conf": 0.83085
+        }
+      ],
+      "elapsed_ms": 45.02,
+      "image_wh": [
+        400,
+        332
+      ],
+      "detector_elapsed_ms": 44.61
+    },
+    "v264": {
+      "rel_path": "vehicles/dev/v264_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        163.0,
+        140.0,
+        271.0,
+        173.0
+      ],
+      "dets": [],
+      "elapsed_ms": 12.85,
+      "image_wh": [
+        400,
+        307
+      ],
+      "detector_elapsed_ms": 12.84
+    },
+    "v265": {
+      "rel_path": "vehicles/dev/v265_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        71.0,
+        205.0,
+        215.0,
+        246.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            82.51,
+            218.48,
+            177.02,
+            241.89
+          ],
+          "conf": 0.30636
+        }
+      ],
+      "elapsed_ms": 16.97,
+      "image_wh": [
+        517,
+        303
+      ],
+      "detector_elapsed_ms": 16.57
+    },
+    "v266": {
+      "rel_path": "vehicles/dev/v266_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        152.0,
+        122.0,
+        252.0,
+        207.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            159.8,
+            134.05,
+            252.46,
+            204.5
+          ],
+          "conf": 0.27361
+        }
+      ],
+      "elapsed_ms": 13.85,
+      "image_wh": [
+        400,
+        225
+      ],
+      "detector_elapsed_ms": 13.53
+    },
+    "v267": {
+      "rel_path": "vehicles/dev/v267_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        241.0,
+        369.0,
+        348.0,
+        417.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            240.95,
+            371.12,
+            348.16,
+            423.34
+          ],
+          "conf": 0.39842
+        }
+      ],
+      "elapsed_ms": 38.13,
+      "image_wh": [
+        600,
+        531
+      ],
+      "detector_elapsed_ms": 37.77
+    },
+    "v268": {
+      "rel_path": "vehicles/test/v268_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "test",
+      "group": "AMVD",
+      "gt_bbox": [
+        141.0,
+        198.0,
+        252.0,
+        230.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            119.61,
+            200.09,
+            261.19,
+            228.19
+          ],
+          "conf": 0.78222
+        }
+      ],
+      "elapsed_ms": 14.84,
+      "image_wh": [
+        400,
+        300
+      ],
+      "detector_elapsed_ms": 14.44
+    },
+    "v269": {
+      "rel_path": "vehicles/dev/v269_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        38.0,
+        225.0,
+        146.0,
+        249.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            43.74,
+            222.27,
+            142.18,
+            250.14
+          ],
+          "conf": 0.7937
+        }
+      ],
+      "elapsed_ms": 14.03,
+      "image_wh": [
+        400,
+        267
+      ],
+      "detector_elapsed_ms": 13.71
+    },
+    "v270": {
+      "rel_path": "vehicles/test/v270_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "test",
+      "group": "AMVD",
+      "gt_bbox": [
+        241.0,
+        216.0,
+        364.0,
+        275.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            247.2,
+            231.3,
+            360.56,
+            276.14
+          ],
+          "conf": 0.80922
+        }
+      ],
+      "elapsed_ms": 13.38,
+      "image_wh": [
+        550,
+        367
+      ],
+      "detector_elapsed_ms": 13.02
+    },
+    "v271": {
+      "rel_path": "vehicles/dev/v271_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        153.0,
+        169.0,
+        254.0,
+        204.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            153.03,
+            167.97,
+            252.45,
+            199.17
+          ],
+          "conf": 0.85591
+        }
+      ],
+      "elapsed_ms": 15.25,
+      "image_wh": [
+        400,
+        265
+      ],
+      "detector_elapsed_ms": 14.82
+    },
+    "v272": {
+      "rel_path": "vehicles/dev/v272_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        161.0,
+        132.0,
+        264.0,
+        157.0
+      ],
+      "dets": [],
+      "elapsed_ms": 12.61,
+      "image_wh": [
+        400,
+        225
+      ],
+      "detector_elapsed_ms": 12.6
+    },
+    "v273": {
+      "rel_path": "vehicles/dev/v273_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        159.0,
+        178.0,
+        252.0,
+        203.0
+      ],
+      "dets": [],
+      "elapsed_ms": 14.17,
+      "image_wh": [
+        400,
+        265
+      ],
+      "detector_elapsed_ms": 14.15
+    },
+    "v274": {
+      "rel_path": "vehicles/dev/v274_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        77.0,
+        305.0,
+        222.0,
+        370.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            72.27,
+            303.03,
+            218.52,
+            366.84
+          ],
+          "conf": 0.85953
+        }
+      ],
+      "elapsed_ms": 14.28,
+      "image_wh": [
+        600,
+        450
+      ],
+      "detector_elapsed_ms": 13.96
+    },
+    "v275": {
+      "rel_path": "vehicles/dev/v275_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        291.0,
+        167.0,
+        410.0,
+        190.0
+      ],
+      "dets": [],
+      "elapsed_ms": 13.41,
+      "image_wh": [
+        555,
+        416
+      ],
+      "detector_elapsed_ms": 13.39
+    },
+    "v276": {
+      "rel_path": "vehicles/test/v276_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "test",
+      "group": "AMVD",
+      "gt_bbox": [
+        159.0,
+        126.0,
+        296.0,
+        182.0
+      ],
+      "dets": [],
+      "elapsed_ms": 12.96,
+      "image_wh": [
+        600,
+        338
+      ],
+      "detector_elapsed_ms": 12.95
+    },
+    "v277": {
+      "rel_path": "vehicles/test/v277_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "test",
+      "group": "AMVD",
+      "gt_bbox": [
+        236.0,
+        193.0,
+        375.0,
+        228.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            237.43,
+            191.77,
+            372.5,
+            233.67
+          ],
+          "conf": 0.85411
+        }
+      ],
+      "elapsed_ms": 13.6,
+      "image_wh": [
+        600,
+        450
+      ],
+      "detector_elapsed_ms": 13.23
+    },
+    "v278": {
+      "rel_path": "vehicles/test/v278_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "test",
+      "group": "AMVD",
+      "gt_bbox": [
+        146.0,
+        187.0,
+        260.0,
+        213.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            145.14,
+            187.76,
+            257.42,
+            213.25
+          ],
+          "conf": 0.78208
+        }
+      ],
+      "elapsed_ms": 13.49,
+      "image_wh": [
+        400,
+        288
+      ],
+      "detector_elapsed_ms": 13.2
+    },
+    "v279": {
+      "rel_path": "vehicles/test/v279_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "test",
+      "group": "AMVD",
+      "gt_bbox": [
+        207.0,
+        200.0,
+        300.0,
+        260.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            204.05,
+            207.25,
+            301.56,
+            253.29
+          ],
+          "conf": 0.65907
+        }
+      ],
+      "elapsed_ms": 15.4,
+      "image_wh": [
+        520,
+        424
+      ],
+      "detector_elapsed_ms": 15.08
+    },
+    "v280": {
+      "rel_path": "vehicles/dev/v280_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "dev",
+      "group": "AMVD",
+      "gt_bbox": [
+        204.0,
+        104.0,
+        304.0,
+        134.0
+      ],
+      "dets": [
+        {
+          "bbox": [
+            212.24,
+            106.1,
+            297.76,
+            131.95
+          ],
+          "conf": 0.75934
+        }
+      ],
+      "elapsed_ms": 41.33,
+      "image_wh": [
+        500,
+        232
+      ],
+      "detector_elapsed_ms": 40.35
+    },
+    "v281": {
+      "rel_path": "vehicles/test/v281_c7_hkmacao_foreign.jpg",
+      "cat_code": "C7",
+      "sub_name": "外国车辆照片",
+      "eval_split": "test",
+      "group": "AMVD",
+      "gt_bbox": [
+        332.0,
+        176.0,
+        447.0,
+        204.0
+      ],
+      "dets": [],
+      "elapsed_ms": 14.14,
+      "image_wh": [
+        586,
+        331
+      ],
+      "detector_elapsed_ms": 14.13
+    }
+  }
+}

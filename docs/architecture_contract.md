@@ -32,8 +32,12 @@ Python 环境：`.venv\Scripts\python.exe`（Python 3.13，torch cu128）。所�
 - `LPR_INPUT_SIZE = (94, 24)`（宽, 高）；`RECTIFY_SIZE = (440, 140)`；`UPSCALE = 3`。
 - **RGB 通道约定（实测消融后定稿）**：`RECOGNIZER_CHANNEL_ORDER = "rgb"`。LPRNet 训练时用 PIL 读图（RGB），旧版 BGR 默认值与训练口径不一致；实测（`results/reports/channel_probe_diag.json`、`docs/experiments.md` 通道消融）RGB 在 C1/P1 上明显优于 BGR（BGR 在 P1 输出 "皖A"、C1 输出 "皖AF39"）。`src/recognizer.py` 的 `preprocess_for_lprnet` / `LPRRecognizer.__init__` / `PlateRecognitionPipeline.__init__` 默认均为 `RECOGNIZER_CHANNEL_ORDER`，并保留 `channel_order="bgr"` 作消融对照；非法值抛 `ValueError`。**BGR 输入→RGB 转换一次，禁止重复转**。
 - **裁剪图直通模式（plate_crop）**：`CROP_PASSTHROUGH_MAX_HEIGHT = 240`、`CROP_PASSTHROUGH_MIN_ASPECT = 1.8`（`pipeline.is_plate_crop_image`：高≤240 且 宽/高≥1.8 → 判定为车牌裁剪图，跳过 YOLO 检测，直接 resize 到 440×140 后进入矫正后流程）。`CROP_PASSTHROUGH_TRUST_WEIGHTS = {"recognition": 0.75, "format": 0.125, "quality": 0.125}`（直通无检测置信度，权重重归一并加一条非触发 warning 说明）。可用 `plate_crop=True/False` 显式覆盖（CLI `--plate-crop {auto,on,off}`）。
-- 路径：`ROOT`、`MODELS_DIR`、`YOLO_WEIGHTS`、`LPR_WEIGHTS`、`DATASET_DIR`、`RESULTS_DIR` 等。
-- 阈值：`DET_CONF = 0.25`、`DET_IOU = 0.45`、`DET_IMGSZ = 640`；`TRUST_SUCCESS_MIN = 0.80`、`TRUST_REVIEW_MIN = 0.55`、`RECOG_WARN_MIN = 0.65`、`DET_WARN_MIN = 0.30`（这些是可解释的启发式阈值，**不是校准概率**；实验阶段可在最终版微调并在报告披露）。
+- **推理加速与兜底（20:40 定稿；冻结 B 21:16 最终）**：`DET_CONF = 0.25`、`DET_FALLBACK_CONF = 0.10`（首次无检出时复用同一预测张量以 0.10 重跑 NMS，字段 `detection_fallback`，不做 960/1280 重试）、`DET_IOU = 0.45`、`DET_IMGSZ = 640`、`DET_FAST = True`（CUDA 下 trace+CUDA Graph；加载时自动选择 graph/trace/predict 并回退）、`DET_FAST_HW = (480, 288)`（快速路径固定输入，**必须是 32 的倍数**，`640×640` 仅作 predict 回退）、`DET_CUDNN_BENCHMARK = False`（关闭 cuDNN autotune 以消除跨进程检测抖动；旧值 True 曾使同一图两次运行文本不同）、`CV2_NUM_THREADS = 8`（ultralytics 会把 OpenCV 线程数设为 0，导入后恢复，否则失真 3–4×）。快速路径解码：`torch.topk(scores, 128)` 候选 → CPU 过滤 → `index_select` → `ultralytics.utils.nms.nms_boxes`（≤128 走 TorchNMS，>128 走 torchvision）→ letterbox 逆变换；候选不足时回退全量 `nonzero`。
+- **识别侧加速（冻结 B）**：`LPR_USE_CUDA_GRAPH = True`：LPRNet 对 batch=1/2 用 CUDA Graph 捕捉（fp32；`static_in` 在 `inference_mode(False)` 下创建），首调捕获约 13–20 s（计入加载/warmup），稳态 b1≈0.4–0.6 ms、b2≈0.7–0.8 ms；fp16 会改变识别文本，不采用。
+- **质量/增强/线程（冻结 B）**：`QUALITY_IMAGE_MAX_PIXELS = 900_000`：原图质量分析前先降采样到 ≤90 万像素（4K/24MP 图从 ~100 ms 降到 ~4 ms）；原图质量在后台线程与检测/识别重叠执行（`_run_quality`/`_join_quality`，`quality_time_ms` 含原图质量+车牌质量）。`image_quality` 等价提速：`meanStdDev` + 单次 CV_16S Laplacian 复用（sharpness 方差、noise 中位数），与旧实现指标 diff≈0；`image_enhancement` 的 `solve_gamma` 用三通道加权直方图（逐位一致）。`total_inference_time_ms` 恒为四阶段之和（失败行=已执行阶段之和，不再含质量耗时）；`wall_time_ms = recognize_vehicle` 全程。
+- **C2 倾斜触发式双几何（20:40 定稿）**：`TILT_DUAL_GEOMETRY = True`、`TILT_RECT_RATIO_MIN = 0.28`、`TILT_V_ANGLE_RANGE = (72.0, 108.0)`、`TILT_RECT_PRIOR_RATIO = 2.5`、`TILT_RECT_PRIOR_SX = 1.04`（`perspective.tilt_rect_trigger` / `rectprior_quad`；触发时额外按先验长宽比重建四边形再跑 质量→增强→识别，两候选取识别置信度高者；见 `docs/experiments.md` 与 `results/reports/before_after_optimization.md`）。透视 warp 用 `INTER_LINEAR`（A/B 实测比立方优：dev 整牌 115 vs 112）；`_is_blank` 仅对最终 440×140 做一次。
+- 路径：`ROOT`、`MODELS_DIR`、`YOLO_WEIGHTS`、`LPR_WEIGHTS`、`DATASET_DIR`、`RESULTS_DIR` 等（另见 `models/export/`：ONNX 备选模型，见 `results/reports/ort_alternative_eval.md`）。
+- 阈值：`TRUST_SUCCESS_MIN = 0.80`、`TRUST_REVIEW_MIN = 0.55`、`RECOG_WARN_MIN = 0.65`、`DET_WARN_MIN = 0.30`（这些是可解释的启发式阈值，**不是校准概率**；实验阶段可在最终版微调并在报告披露）。`plate_validator` 关键规则：原车图质量仅提示（不计入触发条件）、`_THRESHOLD_EPS = 1e-6`、8 位新能源号牌需绿色牌证据（`plate_bgr`）否则 warning、`hint=foreign/hongkong/macau` 一律 warning。
 
 > 重要：原仓库 `LPRnet/src/model.py` 中 `container` 是 `nn.Conv2d`，而预训练权重 `LPRnet.pt` 的键名是 `container.0.weight`（原 demo 用 `nn.Sequential(nn.Conv2d(...))` 包裹）。**`recognizer.py` 必须使用与原 demo 一致的 `Sequential` 结构**，并校验 state_dict 全量匹配（打印 matched/missing 数量），不得静默丢权重。
 
@@ -73,9 +77,14 @@ Python 环境：`.venv\Scripts\python.exe`（Python 3.13，torch cu128）。所�
 | `detection_time_ms` | float | YOLO 前向 + 后处理耗时 |
 | `perspective_time_ms` | float | 角点排序 + 透视矫正耗时（不含增强） |
 | `enhancement_time_ms` | float | 增强耗时（未启用为 0.0） |
-| `recognition_time_ms` | float | LPRNet 预处理 + 前向 + 解码耗时 |
-| `quality_time_ms` | float | 质量分析耗时（原图 + 车牌） |
-| `total_inference_time_ms` | float | 核心推理链路之和 = `detection_time_ms + perspective_time_ms + enhancement_time_ms + recognition_time_ms`（不含质量分析、读图、画图、写盘；质量分析单独记入 `quality_time_ms`） |
+| `recognition_time_ms` | float | LPRNet 预处理 + 前向 + 解码耗时（含 TTA 第二候选与双几何备用候选的实际前向；仅启用时发生） |
+| `quality_time_ms` | float | 质量分析耗时（原图 + 矫正车牌；含双几何备用候选的额外质量分析） |
+| `total_inference_time_ms` | float | 核心推理链路之和 = `detection_time_ms + perspective_time_ms + enhancement_time_ms + recognition_time_ms`（不含质量分析、读图、画图、写盘；质量分析单独记入 `quality_time_ms`；双几何备用候选的额外耗时如实计入对应分项） |
+| `wall_time_ms` | float | 端到端耗时：`recognize_vehicle()` 入口→返回（含读图、原图质量分析、检测/矫正/增强/识别、校验与保存；不含 GUI 侧开销）。GUI 另测 worker `wall_ms`，见 `docs/gui_design.md` §9.4 |
+| `detection_fallback` | bool | 是否走了 0.10 兜底 NMS（仅快速/预测路径首次无检出时触发） |
+| `detection_fallback_conf` | float \| None | 兜底使用的置信度阈值（未触发为 None） |
+| `rectification` | dict | `{method, warnings, error}`；`method` ∈ `keypoints` / `bbox_fallback` / `keypoints_rectprior`（C2 双几何选中）/ `crop_passthrough` / `failed` |
+| `dual_geometry` | dict \| None | C2 双几何信息：`{triggered, trigger, chosen("base"/"rectprior"), base_confidence, alt_confidence}`；未触发为 `{triggered: False, ...}`，直通为 None |
 | `detections` | list[dict] | 所有候选检测（`bbox/keypoints/confidence`） |
 | `region_hint` | str \| None | 实际使用的地区提示 |
 | `error` | str \| None | 异常信息（失败时） |
@@ -106,25 +115,35 @@ def detect(image, detector=None, **kwargs) -> dict   # 便捷函数
 def order_keypoints(pts) -> np.ndarray              # 排序为 [TL,TR,BR,BL]
 ```
 检测按置信度降序；`detections` 可含多块车牌；Pipeline 取置信度最高者为主结果，并把全部写入 `detections`。
+- `PlateDetector(..., fallback_conf=DET_FALLBACK_CONF)`：常规阈值无检出时复用同一预测张量以 `fallback_conf` 重跑 NMS；返回 `{"detections": [...], "elapsed_ms": float, "fallback": bool, "fallback_conf": float|None}`。
+- CUDA 快速路径：`load()` 时先置 `head.export=True` 并做一次预热前向再 `torch.jit.trace + freeze + optimize_for_inference`，随后用 CUDA Graph 捕获（`graph`）；失败依次回退 `trace` → `predict`（ultralytics）。`fast=True` 输入固定 `DET_FAST_HW = (480, 288)`（32 的倍数；`predict` 回退用 `DET_IMGSZ` 640 平方）。`warmup` 会跑 20 次真实 `detect`（合成 720×1280 灰图）再以假 pred 预热 `_fast_decode` 两次，以避开首次 graph/计划构建长尾与 lazy kernel 加载；稳态 `detector.detect` 约 3.5–4.5 ms（pre≈0.5 + graph replay≈2.2 + decode≈1.0）。
 
 ### 3.2 `src/perspective.py`（lead）
 ```python
-def sort_corners(pts) -> np.ndarray              # 兼容原 demo 的 y 排序 + x 左右
-def validate_corners(keypoints, image_shape) -> dict   # {"ok": bool, "warnings":[...], "reasons":[...]}
+def sort_corners(pts) -> np.ndarray              # 质心极角排序 + 最小 x+y 作左上（修复 >18° 倾斜错序）
+def validate_corners(keypoints, image_shape) -> dict   # {"ok": bool, "warnings":[...], "reasons":[...], "sorted", "area", "aspect"}
 def rectify_plate(image, keypoints, target_w=440, target_h=140, upscale=3) -> np.ndarray
     # 纯透视矫正（不增强），返回 BGR 440×140；角点无效/退化时抛出 ValueError
-    # 防空白：校验最小面积/非共线/在图像附近，必要时回退到 bbox 四角，最后拒绝并抛异常
+    # ROI 裁剪 + 高分辨率 warp（INTER_LINEAR）+ INTER_AREA 缩回；440×140 结果上做一次空白检测；
+    # 失败时由 rectify_with_fallback 回退到 bbox 四角
+def rectify_with_fallback(image, keypoints, bbox=None, ...) -> tuple[np.ndarray, dict]
+def rectprior_quad(keypoints, ratio=TILT_RECT_PRIOR_RATIO, sx=TILT_RECT_PRIOR_SX, max_v_tilt=20.0) -> np.ndarray | None
+    # C2 先验几何：保留质心 c 与水平边 u，按先验长宽比重建高度方向 v（仅保留小角度剪切）
+def tilt_rect_trigger(keypoints, ratio_min=TILT_RECT_RATIO_MIN, v_angle_range=TILT_V_ANGLE_RANGE) -> str | None
+    # 触发条件：|v|/|u| < ratio_min 或高度方向角不在 v_angle_range → 返回原因字符串
 ```
 
 ### 3.3 `src/recognizer.py`（lead）
 ```python
 class LPRRecognizer:
-    def __init__(self, model_path=LPR_WEIGHTS, device="auto")
+    def __init__(self, model_path=LPR_WEIGHTS, device="auto", channel_order=RECOGNIZER_CHANNEL_ORDER)
     def load(self) -> dict        # 返回加载信息 {"matched_keys":int,"missing_keys":[...],"unexpected_keys":[...]}
     def preprocess(self, plate_bgr) -> torch.Tensor   # 94×24, /255, BGR→CHW，与原 demo 一致
     def infer(self, plate_bgr) -> np.ndarray          # logits (23,66)
     def decode(self, logits) -> dict                  # {"plate_text":str,"char_confidences":list[float],"confidence":float}
-    def recognize(self, plate_bgr) -> dict            # {"plate_text","confidence","char_confidences","recognition_time_ms","raw_logits"?}
+    def recognize(self, plate_bgr, raw_bgr=None) -> dict  # {"plate_text","confidence","char_confidences","recognition_time_ms","logits"}
+        # raw_bgr=增强前矫正图：与 plate_bgr 内容不同时启用 gamma 1.5 TTA 第二候选（batch=2 前向），
+        # 仅当备用候选 confidence > 主候选 + TTA_MARGIN(0.02) 时替换；默认 None 与旧行为一致
 def greedy_decode(logits) -> dict                     # 纯函数，便于测试；沿用原 demo 去重+去 blank 规则
 ```
 字符映射顺序、blank=65、去重去 blank 规则必须与原 demo 完全一致；`confidence` 计算：softmax 后，对每个解码字符取其**首次出现的帧**的最大概率，`confidence = mean(char_confidences)`；空串时 `confidence=0.0`。
@@ -227,9 +246,12 @@ def get_pipeline(**kwargs) -> PlateRecognitionPipeline     # 进程级缓存单�
 def recognize_vehicle(image, *, pipeline=None, **kwargs) -> dict   # 统一入口（支持 plate_crop=...）
 ```
 - `image`：`str`/`Path`/`np.ndarray`(BGR)。路径读图失败 → 返回 failed 结果（`error` 说明），不抛异常；`recognition` 由 `recognize_vehicle` 保证不因单张坏图中断批量。
+- **TTA 接入**：`recognize(cropped, raw_bgr=rectified)`（增强与未增强内容不同时自动启用 gamma 候选；直通/未增强自动跳过）。
+- **C2 双几何**：车辆路径中，若 `tilt_rect_trigger(keypoints)` 触发，则额外用 `rectprior_quad` 重建四边形→`rectify_plate`→质量→增强→识别（同样传 `raw_bgr`），两候选取 `confidence` 高者（相同时保留 base）；被选中时 `rectified_image`/`cropped_plate`/`enhanced_image`/`rectification`/`plate_quality` 均更新为候选结果，并写 `dual_geometry`。
+- **检测兜底**：`detector.detect` 返回 `fallback/fallback_conf`，写入结果 `detection_fallback`/`detection_fallback_conf`。
 - `enhancement_mode`：`none`（不增强，直接识别校正后车牌）、`adaptive`（创新一）、`legacy_fixed`（复现原仓库固定增强，对照用）。`enable_enhancement=True` 且未显式给 mode 时默认 `adaptive`；`False` 时 `none`。
-- 所有耗时用 `time.perf_counter()`；GPU 计时前后 `torch.cuda.synchronize()`；`total_inference_time_ms` = 各阶段之和。
-- 单例只加载模型一次；`warmup` 至少 3 次。
+- 所有耗时用 `time.perf_counter()`；GPU 计时前后 `torch.cuda.synchronize()`；`total_inference_time_ms` = 各阶段之和（含 TTA 与双几何候选的实际开销）；`wall_time_ms` 由 `recognize_vehicle` 包装测得。
+- 单例只加载模型一次；`pipeline.warmup` 一次完成：检测 20 次（合成 720×1280 灰图）+ 假 pred 解码 ×2 + 识别 3 次（含 TTA batch=2）+ LPRNet CUDA Graph 捕获 + 暗图 adaptive 增强 ×2；耗时约 20–23 s（主要在 CUDA Graph 捕获与 cuDNN 初始化），GUI 启动/基准各执行一次；之后 C1 车辆图稳态：det≈4.0–4.6、total≈6.5–7.5、wall≈8.2–10.2 ms。
 - `save_dir` 非空时保存：`original.jpg`、`yolo_annotated.jpg`、`rectified_plate.jpg`、`enhanced_plate.jpg`（若有）、`enhancement_compare.jpg`（增强前后并排）、`cropped_plate.jpg`；返回 `saved_paths`。
 
 ## 4. GUI 契约（gui-dev）

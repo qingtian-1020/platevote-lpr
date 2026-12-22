@@ -1,0 +1,58 @@
+{
+  "status": "done",
+  "device_arg": "cuda:0",
+  "tag": "gpu",
+  "finished_at": "2026-12-22 16:32:03",
+  "elapsed_s": 105.0,
+  "n": 280,
+  "n_cars": 210,
+  "n_crops": 70,
+  "repeats": 3,
+  "n_records": 840,
+  "config": {
+    "channel_order": "rgb",
+    "enhancement_mode": "adaptive",
+    "crop_mode": "auto",
+    "explicit_crop_flag": true
+  },
+  "warmup": {
+    "n_calls": 8,
+    "walls_ms": [
+      266.95,
+      181.04,
+      5.08,
+      7.07,
+      197.35,
+      199.79,
+      5.02,
+      5.03
+    ],
+    "mean_wall_ms": 108.42
+  },
+  "detector_device": "cuda:0",
+  "recognizer_device": "cuda:0",
+  "torch_version": "2.9.1+cu128",
+  "torch_num_threads": 12,
+  "torch_cuda_available": true,
+  "gpu_name": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "gpu_peak_memory": {
+    "max_memory_allocated_mb": 129.0,
+    "max_memory_reserved_mb": 208.0
+  },
+  "cpu_model": "AMD Ryzen 9 7845HX with Radeon Graphics",
+  "env": {
+    "timestamp": "2026-12-22 16:32:03",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.14",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "cpu_count": 24,
+    "torch": "2.9.1+cu128",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "gpu_count": 1,
+    "torch_threads": 12,
+    "cv2": "5.1.0",
+    "ultralytics": "8.4.253",
+    "numpy": "2.5.5"
+  }
+}

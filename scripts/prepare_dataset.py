@@ -96,6 +96,9 @@ CAVEATS = {
     "p061": "night_blur_overlay;low_confidence_manual;paired_vehicle=v138",
     "p062": "night_dashcam;low_confidence_manual;dual_plate_secondary=ZM6134;paired_vehicle=v140",
     "p068": "low_res_75x23;self_defined_plate",
+    # 2026-12-22 人工复核：AMVD 外国车辆集混入中国绿牌车（图为中国绿牌「闽A·D00008」，参考文本 BA-D0000 为误读）。
+    # 保留 weak / foreign_reference（不计准确率分母），仅加 caveat 供报告解释 C7 的 success 归因。
+    "v260": "foreign_class_mislabeled_cn_green;true_text=闽AD00008;manual_recheck",
 }
 
 GENERATED_DIR = "annotations"  # dst 下由本脚本生成的目录，不计入“副本额外文件”

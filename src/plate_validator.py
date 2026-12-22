@@ -7,11 +7,28 @@
 ------------------------
 - ``failed``（红，level="red"）：无检测框 / 无有效车牌文本（``plate_text`` 规范化后不含任何
   字母、数字或汉字）/ 检测框坐标无效。``issues`` 给出硬问题原因。
-- ``warning``（黄，level="yellow"）：地区不支持（港澳/外国/特殊车牌）；或格式非法；
-  或 ``trust_score < TRUST_SUCCESS_MIN``；或 ``confidence < RECOG_WARN_MIN``；
-  或 ``detection_confidence < DET_WARN_MIN``；或检测框/角点异常；或原车图/矫正车牌画质预警；
-  或存在低置信度字符；或缺少识别/检测置信度（按 0 计入）。
+- ``warning``（黄，level="yellow"）：地区不支持（港澳/外国/特殊车牌）；或格式非法
+  （含"非绿牌 8 位字符"，见下）；或 ``trust_score < TRUST_SUCCESS_MIN``；
+  或 ``confidence < RECOG_WARN_MIN``；或 ``detection_confidence < DET_WARN_MIN``；
+  或检测框/角点异常；或**矫正车牌**画质预警；或存在低置信度字符；或缺少识别/检测置信度
+  （按 0 计入）。
 - ``success``（绿，level="green"）：以上均不触发。
+
+原车图画质（``quality``）与 8 位新能源规则（2026-12 修订）
+----------------------------------------------------------
+- **原车图 ``quality`` 仅作非触发提示**：其 ``issues`` 仍写入 ``warnings``（前缀"原车图画质："），
+  ``quality_score`` 仍按 0.10 权重计入 ``trust_score``，但**不单独触发黄灯**——原车图模糊/偏暗
+  但矫正后车牌清晰、识别高可信时仍可 ``success``（例如 C1 车辆图中 6 张仅因原车图画质被标黄，
+  修订后恢复绿灯）。**矫正车牌** ``plate_quality`` 的 issues 仍触发 warning（直接作用于识别输入）。
+- **8 位新能源号牌必须有绿色证据**：中国大陆 8 位文本仅在车牌颜色判定为绿色新能源牌
+  （``classify_plate_color(plate_bgr)["color"] == "green"``）时才视为格式合法；非绿牌 8 位
+  （蓝/黄/白/黑/未知，或未提供车牌图）按格式不符处理：``format_valid=False``、
+  ``format_score=0.0``、warning ``车牌格式校验未通过：8 位新能源号牌仅接受绿色新能源车牌…``。
+  依据：dev 中 8 位真牌全部是绿色新能源牌（P2），非绿 8 位均为误识别（如蓝牌 ``皖LJ9979F``）；
+  C7 的 ``皖AD00008`` 实际是绿色新能源牌（图片确为绿牌"闽A·D00008"，GT 为标注噪声），
+  颜色无法也不应拦截，详见 ``docs/innovation_spec.md`` §9。
+- **阈值比较容差**：所有 ``< 阈值`` 比较统一用 ``< 阈值 - _THRESHOLD_EPS``，``_THRESHOLD_EPS = 1e-6``；
+  恰好落在阈值上（含浮点误差级 ``0.7999999999999999``）视为达到阈值 → ``0.80`` 边界为 ``success``。
 
 **重要：格式合法 ≠ 识别正确。** LPRNet 可能把一块外国车牌"硬识别"成合法的中国大陆格式；
 ``trust_score`` 是启发式可信度评分，不是校准概率；``success`` 仅表示"通过了格式与分数校验"，
@@ -47,9 +64,14 @@ needs_review=True``，不得声称识别成功。
 ---------------------------------------------------------
 - ``MIN_BBOX_AREA_RATIO = 0.001``（框面积占原图 < 0.1% → 过小/过远）
 - ``MAX_BBOX_AREA_RATIO = 0.85``（> 85% → 疑似误检）
-- ``BBOX_ASPECT_RANGE = (1.0, 9.0)``（宽高比超出 → 疑似非车牌区域；正常车牌约 2.5–4.5）
+- 长宽比预警（软）：有有效四角点时用**四角点四边形**的长宽比（长边/短边，正常车牌约 2.0–4.5）；
+  缺少/无效/过小四角点时回退到轴对齐检测框的宽高比。范围分别为
+  ``QUAD_ASPECT_RANGE = (1.2, 9.0)``（四边形）与 ``BBOX_ASPECT_RANGE = (1.0, 9.0)``（回退）。
+  倾斜车牌（如 C2）的轴对齐框可能接近正方形（宽高比 < 1），用四边形长宽比可避免误报。
 - ``KEYPOINT_MIN_POLY_AREA_RATIO = 0.0005``（四角点多边形面积占原图 < 0.05% → 退化）
-- ``KEYPOINT_MIN_POLY_TO_BBOX = 0.35``（多边形面积 / 检测框面积 < 35% → 角点共线/退化）
+- ``KEYPOINT_MIN_POLY_TO_BBOX = 0.25``（多边形面积 / 检测框面积 < 25% → 角点共线/退化；
+  取 0.25 而非 0.35：倾斜约 30°–35° 的合法角点四边形约为轴对齐框的 30%–35%，0.35 会误报 C2 的
+  v052(33%)、v055(30%)、v095(32%)；真异常 v074(10%)、v083(4%)、v087(13%) 仍被检出）
 - ``KEYPOINT_BORDER_MARGIN = 0.05``（角点允许超出图像 5% 的容差）
 - ``CHAR_LOW_CONF = 0.50``（单字符置信度低于该值 → 低置信度字符预警）
 - 几何检查中"明显超界"容差为图像边长的 1%，1% 内越界仅告警。
@@ -97,6 +119,7 @@ __all__ = [
     "BBOX_ASPECT_RANGE",
     "KEYPOINT_MIN_POLY_AREA_RATIO",
     "KEYPOINT_MIN_POLY_TO_BBOX",
+    "QUAD_ASPECT_RANGE",
     "KEYPOINT_BORDER_MARGIN",
     "CHAR_LOW_CONF",
 ]
@@ -116,16 +139,20 @@ DEFAULT_QUALITY_SCORE = 0.7
 # ── 检测框 / 角点几何启发式阈值（见模块 docstring）────────────
 MIN_BBOX_AREA_RATIO = 0.001        # 检测框面积 / 图像面积 下限
 MAX_BBOX_AREA_RATIO = 0.85         # 检测框面积 / 图像面积 上限
-BBOX_ASPECT_RANGE = (1.0, 9.0)     # 检测框宽高比合理范围
+BBOX_ASPECT_RANGE = (1.0, 9.0)     # 检测框宽高比合理范围（回退口径）
+QUAD_ASPECT_RANGE = (1.2, 9.0)     # 四角点四边形长宽比合理范围（主口径）
+QUAD_MIN_EDGE_PX = 12.0            # 四边形短边至少 12px 才用四边形长宽比判异常
 KEYPOINT_MIN_POLY_AREA_RATIO = 0.0005   # 四角点多边形面积 / 图像面积 下限
-KEYPOINT_MIN_POLY_TO_BBOX = 0.35   # 四角点多边形面积 / 检测框面积 下限
+KEYPOINT_MIN_POLY_TO_BBOX = 0.25   # 四角点多边形面积 / 检测框面积 下限
 KEYPOINT_BORDER_MARGIN = 0.05      # 角点允许超出图像边界的比例容差
 BBOX_OVERFLOW_TOLERANCE = 0.01     # 检测框允许的轻微越界比例（超过则判"明显超界"）
 CHAR_LOW_CONF = 0.50               # 单字符置信度预警阈值
 MAX_LOW_CHAR_WARNINGS = 3          # 低置信度字符最多逐条列出个数
-# 阈值比较容差：避免 0.6*0.95+0.2*0.2+0.1+0.1*0.9 这类浮点结果 0.7999999999999999
+# 阈值比较容差：避免 0.6*0.85+0.2*0.5+0.1*1+0.1*0.9 这类浮点结果 0.7999999999999999
 # 被误判为"低于 0.80"；所有 < 阈值 的比较统一用 `< 阈值 - _THRESHOLD_EPS`。
-_THRESHOLD_EPS = 1e-9
+# 取 1e-6：覆盖浮点累加误差（~1e-16），只对"恰好落在阈值上"的结果生效——
+# 0.7999999999999999 视为 0.80（success），而 0.799（差 1e-3）仍判低于阈值。
+_THRESHOLD_EPS = 1e-6
 
 _STATUS_TO_LEVEL = {"success": "green", "warning": "yellow", "failed": "red"}
 _SUPPORTED_REGIONS = ("mainland", "hongkong", "macau", "foreign", "hk_macau")
@@ -218,6 +245,7 @@ def validate_detection(bbox, keypoints, image_shape, detection_confidence) -> di
 
     # ── 1) 检测框 ──────────────────────────────────────────
     bbox_area = 0.0
+    bbox_aspect: float | None = None
     if bbox is None:
         issues.append("检测框缺失（bbox 为空）")
         bbox_arr = None
@@ -239,11 +267,7 @@ def validate_detection(bbox, keypoints, image_shape, detection_confidence) -> di
             issues.append(f"检测框宽高非正（宽 {bw:.1f}、高 {bh:.1f}），坐标顺序可能颠倒")
         else:
             bbox_area = bw * bh
-            aspect = bw / bh
-            if aspect < BBOX_ASPECT_RANGE[0] or aspect > BBOX_ASPECT_RANGE[1]:
-                warnings.append(
-                    f"检测框长宽比异常（{aspect:.2f}，正常车牌约 2.5–4.5），疑似误检或框选不准"
-                )
+            bbox_aspect = bw / bh
             if img_w is not None and img_h is not None:
                 img_area = float(img_w * img_h)
                 ratio = bbox_area / img_area
@@ -269,6 +293,8 @@ def validate_detection(bbox, keypoints, image_shape, detection_confidence) -> di
                     )
 
     # ── 2) 四角点 ──────────────────────────────────────────
+    kp_valid = False
+    quad_aspect: float | None = None
     if keypoints is None:
         warnings.append("未提供四角点（keypoints），将回退为检测框四角")
     else:
@@ -280,7 +306,14 @@ def validate_detection(bbox, keypoints, image_shape, detection_confidence) -> di
         if kp is None or kp.shape != (4, 2) or not np.all(np.isfinite(kp)):
             issues.append("四角点格式无效（应为 4×2 坐标）")
         else:
+            kp_valid = True
             poly_area = _polygon_area(kp)
+            # 四边形长宽比：长边均值 / 短边均值（对倾斜/梯形车牌比轴对齐框更稳定）
+            u = 0.5 * (np.linalg.norm(kp[1] - kp[0]) + np.linalg.norm(kp[2] - kp[3]))
+            v = 0.5 * (np.linalg.norm(kp[3] - kp[0]) + np.linalg.norm(kp[2] - kp[1]))
+            short_side = float(min(u, v))
+            if short_side >= QUAD_MIN_EDGE_PX and max(u, v) > 0:
+                quad_aspect = float(max(u, v) / short_side)
             if img_w is not None and img_h is not None:
                 img_area = float(img_w * img_h)
                 if poly_area / img_area < KEYPOINT_MIN_POLY_AREA_RATIO:
@@ -303,6 +336,17 @@ def validate_detection(bbox, keypoints, image_shape, detection_confidence) -> di
                     f"四角点退化（多边形面积仅为检测框面积的 {poly_area / bbox_area * 100:.0f}% "
                     f"< {KEYPOINT_MIN_POLY_TO_BBOX * 100:.0f}%），角点可能共线或排序异常"
                 )
+
+    # ── 2.5) 长宽比软预警：优先用四角点四边形长宽比；缺少/过小四角点时回退轴对齐框 ──
+    aspect = quad_aspect
+    aspect_range = QUAD_ASPECT_RANGE
+    if aspect is None:
+        aspect = bbox_aspect
+        aspect_range = BBOX_ASPECT_RANGE
+    if aspect is not None and (aspect < aspect_range[0] or aspect > aspect_range[1]):
+        warnings.append(
+            f"检测框长宽比异常（{aspect:.2f}，正常车牌约 2.5–4.5），疑似误检或框选不准"
+        )
 
     # ── 3) 检测置信度 ──────────────────────────────────────
     if detection_confidence is not None:
@@ -477,6 +521,33 @@ def validate_plate(
     illegal_chars = find_illegal_chars(norm, cls["region"])
     length_ok = _length_ok(norm, cls["region"])
 
+    # ── 2.1) 8 位新能源号牌的颜色证据（仅绿色新能源牌接受 8 位字符）──
+    # 中国大陆 8 位文本仅在车牌底色判为绿色时才视为格式合法；非绿牌 8 位
+    # （蓝/黄/白/黑/未知，或未提供车牌图）按格式不符处理（C7 假通过教训，见模块 docstring）。
+    plate_color = "unknown"
+    plate_color_cn = "未提供车牌图"
+    if plate_bgr is not None:
+        color_info = classify_plate_color(plate_bgr)
+        plate_color = color_info["color"]
+        plate_color_cn = color_info["plate_type"]
+    if (
+        not is_empty
+        and cls["region"] == "mainland"
+        and cls["plate_type"] != "特殊车牌"
+        and len(norm) == 8
+        and format_valid
+        and plate_color != "green"
+    ):
+        format_valid = False
+        fmt = {
+            "format_valid": False,
+            "reason": (
+                f"8 位新能源号牌仅接受绿色新能源车牌（当前颜色：{plate_color_cn}），"
+                "非绿色 8 位字符不视为有效新能源号牌"
+            ),
+            "expected": fmt.get("expected", ""),
+        }
+
     # ── 3) 检测信息与检测置信度 ─────────────────────────────
     det_val: float | None = None
     det_present = False
@@ -614,8 +685,9 @@ def validate_plate(
         for iss in quality.get("issues", []) or []:
             quality_issues.append(f"原车图画质：{iss}")
     if quality_issues:
+        # 原车图画质仅作非触发提示：保留 warnings 与 quality_score 权重，不单独触发黄灯；
+        # 真正决定识别输入的是矫正车牌（plate_quality），其 issues 仍触发 warning。
         warnings.extend(quality_issues)
-        triggered = True
     if isinstance(plate_quality, dict):
         pq_issues = [f"矫正车牌画质：{iss}" for iss in (plate_quality.get("issues", []) or [])]
         if pq_issues:

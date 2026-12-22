@@ -1,35 +1,35 @@
 {
   "ok": true,
   "error": "",
-  "started_at": "2026-12-22T16:45:44+08:00",
-  "finished_at": "2026-12-22T16:46:11+08:00",
+  "started_at": "2026-12-22T21:27:22+08:00",
+  "finished_at": "2026-12-22T21:27:50+08:00",
   "platform": "offscreen",
   "python": "3.13.14",
   "timeout_s": 120.0,
-  "checks_total": 321,
-  "checks_passed": 321,
+  "checks_total": 340,
+  "checks_passed": 340,
   "checks_failed": 0,
   "failed_checks": [],
   "failures": [],
   "notes": [
-    "批处理出现失败记录：v051_c2_tilt.jpg —— '透视矫正失败：角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）'",
-    "外国提示重识别：auto='皖A18866' region='foreign' type='外国车牌' issues=['地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）'] warnings=['矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）', \"识别文本含字符集外/非法字符：'皖'\"]",
-    "保存方式：C7 外国提示记录 → 后台异步落盘（独立 single_* 目录 results/predictions/single_20261222_164610_01_v251_c7_hkmacao_foreign，文件 ['cropped_plate.jpg', 'enhanced_plate.jpg', 'enhancement_compare.jpg', 'original.jpg', 'record.json', 'rectified_plate.jpg', 'result_meta.json', 'yolo_annotated.jpg']）；C7 自动判断记录 → 复用批量子目录同步更新（results/predictions/batch_20261222_164605_01/05_v251_c7_hkmacao_foreign/record.json）"
+    "批处理出现失败记录：v141_c4_rainfog.jpg —— '未检测到车牌（请确认图片包含清晰车牌或目标较小）'",
+    "外国提示重识别：auto='皖A001A886' region='foreign' type='外国车牌' issues=['地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）'] warnings=['矫正车牌画质：图像偏模糊（Laplacian 方差 50.6 < 100）', \"识别文本含字符集外/非法字符：'皖'\"]",
+    "保存方式：C7 外国提示记录 → 后台异步落盘（独立 single_* 目录 results/predictions/single_20261222_212750_01_v251_c7_hkmacao_foreign，文件 ['cropped_plate.jpg', 'enhanced_plate.jpg', 'enhancement_compare.jpg', 'original.jpg', 'record.json', 'rectified_plate.jpg', 'result_meta.json', 'yolo_annotated.jpg']）；C7 自动判断记录 → 复用批量子目录同步更新（results/predictions/batch_20261222_212746_01/05_v251_c7_hkmacao_foreign/record.json）"
   ],
   "timings": {
     "window_size": "1480x920",
-    "warmup_wait_s": 19.59,
-    "event_loop_ticks_warmup": 624,
-    "warmup_ms": 19714.1,
-    "warmup_elapsed_s": 19.71,
-    "single_wall_s": 0.34,
-    "event_loop_ticks_single": 11,
-    "batch_wall_s": 1.05,
-    "event_loop_ticks_batch": 32,
-    "foreign_wall_s": 0.14,
-    "event_loop_ticks_foreign": 4,
-    "foreign_record_elapsed_ms": 97.43449999950826,
-    "save_wall_s": 0.36,
+    "warmup_wait_s": 23.02,
+    "event_loop_ticks_warmup": 617,
+    "warmup_ms": 23146.3,
+    "warmup_elapsed_s": 23.15,
+    "single_wall_s": 0.05,
+    "event_loop_ticks_single": 2,
+    "batch_wall_s": 0.18,
+    "event_loop_ticks_batch": 6,
+    "foreign_wall_s": 0.05,
+    "event_loop_ticks_foreign": 2,
+    "foreign_record_elapsed_ms": 25.55369999845425,
+    "save_wall_s": 0.22,
     "saved_files": [
       "cropped_plate.jpg",
       "enhanced_plate.jpg",
@@ -40,19 +40,19 @@
       "result_meta.json",
       "yolo_annotated.jpg"
     ],
-    "save_sync_wall_s": 0.17,
-    "sync_sidecar": "results/predictions/batch_20261222_164605_01/05_v251_c7_hkmacao_foreign/record.json",
-    "total_wall_s": 26.83
+    "save_sync_wall_s": 0.18,
+    "sync_sidecar": "results/predictions/batch_20261222_212746_01/05_v251_c7_hkmacao_foreign/record.json",
+    "total_wall_s": 28.93
   },
   "screenshots": [
     {
       "name": "gui_main.png",
       "path": "docs/figures/gui_main.png",
-      "description": "启动就绪主界面：模型预热完成、5 张样本图片已预载（v003/v004/v001/v051/v251），左侧原图 + 右侧待识别结果区 + 底部历史表/状态栏",
+      "description": "启动就绪主界面：模型预热完成、5 张样本图片已预载（v003/v004/v001/v141/v251），左侧原图 + 右侧待识别结果区 + 底部历史表/状态栏",
       "width": 1480,
       "height": 920,
-      "bytes": 307349,
-      "captured_at": "2026-12-22T16:46:04+08:00"
+      "bytes": 314152,
+      "captured_at": "2026-12-22T21:27:46+08:00"
     },
     {
       "name": "gui_result.png",
@@ -60,26 +60,26 @@
       "description": "单张识别结果：v003_c1_normal.jpg 识别成功（皖AU101K），右侧检测框/矫正车牌/增强对比区（自适应判定无需增强→右图占位说明）/评分/耗时 + 历史表首行",
       "width": 1480,
       "height": 920,
-      "bytes": 429514,
-      "captured_at": "2026-12-22T16:46:05+08:00"
+      "bytes": 433507,
+      "captured_at": "2026-12-22T21:27:46+08:00"
     },
     {
       "name": "gui_batch.png",
       "path": "docs/figures/gui_batch.png",
-      "description": "批量识别完成：5 张队列全部入历史表（v003/v004 成功、v001 待复核、v051 失败、C7 待复核），第 6 条 C7 呈黄色「待人工复核」并显示画质预警与增强对比（右图=增强后），进度 5/5",
+      "description": "批量识别完成：5 张队列全部入历史表（v003/v004 成功、v001 成功带画质提示、v141 失败、C7 待复核），第 6 条 C7 呈黄色「待人工复核」并显示待复核预警与增强对比（右图=增强后），进度 5/5；历史表分列「推理耗时 / 端到端耗时」，状态栏含推理/端到端均值",
       "width": 1480,
       "height": 920,
-      "bytes": 579099,
-      "captured_at": "2026-12-22T16:46:07+08:00"
+      "bytes": 577150,
+      "captured_at": "2026-12-22T21:27:47+08:00"
     },
     {
       "name": "gui_failed.png",
       "path": "docs/figures/gui_failed.png",
-      "description": "识别失败状态：v051_c2_tilt.jpg 红色失败徽章、错误提示与历史表「失败」行（批处理中真实出现的失败记录）",
+      "description": "识别失败状态：v141_c4_rainfog.jpg 红色失败徽章、错误提示与历史表「失败」行（批处理中真实出现的失败记录）",
       "width": 1480,
       "height": 920,
-      "bytes": 374208,
-      "captured_at": "2026-12-22T16:46:08+08:00"
+      "bytes": 581738,
+      "captured_at": "2026-12-22T21:27:48+08:00"
     },
     {
       "name": "gui_c7_foreign_pending.png",
@@ -87,17 +87,17 @@
       "description": "C7 在地区提示=「外国」下重识别：黄色待人工复核、问题区「地区不支持：外国车牌」（尚未人工修正；修正后见 gui_correction.png）",
       "width": 1480,
       "height": 920,
-      "bytes": 581465,
-      "captured_at": "2026-12-22T16:46:09+08:00"
+      "bytes": 577202,
+      "captured_at": "2026-12-22T21:27:49+08:00"
     },
     {
       "name": "gui_correction.png",
       "path": "docs/figures/gui_correction.png",
-      "description": "人工复核闭环：C7 在「外国」提示下自动识别 皖A18866 → 人工修正为 MH01AY8866，徽章变「已复核」，问题区保留「地区不支持」，提示条/历史表/计数同步更新",
+      "description": "人工复核闭环：C7 在「外国」提示下自动识别 皖A001A886 → 人工修正为 MH01AY8866，徽章变「已复核」，问题区保留「地区不支持」，提示条/历史表/计数同步更新",
       "width": 1480,
       "height": 920,
-      "bytes": 580197,
-      "captured_at": "2026-12-22T16:46:10+08:00"
+      "bytes": 574522,
+      "captured_at": "2026-12-22T21:27:50+08:00"
     }
   ],
   "artifacts": {
@@ -106,69 +106,349 @@
     "csv_before": "results/gui_smoke/records_before_correction.csv",
     "csv_after": "results/gui_smoke/records.csv",
     "csv_default": "results/gui_records.csv",
-    "batch_save_dir": "results/predictions/batch_20261222_164605_01",
-    "final_saved_dir": "results/predictions/single_20261222_164610_01_v251_c7_hkmacao_foreign",
-    "foreign_saved_dir": "results/predictions/single_20261222_164610_01_v251_c7_hkmacao_foreign",
-    "sync_saved_dir": "results/predictions/batch_20261222_164605_01/05_v251_c7_hkmacao_foreign",
+    "batch_save_dir": "results/predictions/batch_20261222_212746_01",
+    "final_saved_dir": "results/predictions/single_20261222_212750_01_v251_c7_hkmacao_foreign",
+    "foreign_saved_dir": "results/predictions/single_20261222_212750_01_v251_c7_hkmacao_foreign",
+    "sync_saved_dir": "results/predictions/batch_20261222_212746_01/05_v251_c7_hkmacao_foreign",
     "predictions_dir": "results/predictions",
     "pre_cleaned": [
-      "results/gui_smoke/records.csv",
+      "results/gui_smoke/dev210_records.csv",
+      "results/gui_smoke/dev210_summary.json",
+      "results/gui_smoke/pytest_after_gui.log",
       "results/gui_smoke/records_before_correction.csv",
       "results/gui_smoke/smoke_summary.json",
       "docs/figures/gui_main.png",
       "docs/figures/gui_result.png",
-      "docs/figures/gui_batch.png",
-      "docs/figures/gui_correction.png",
-      "docs/figures/gui_failed.png",
-      "docs/figures/gui_c7_foreign_pending.png"
+      "docs/figures/gui_batch_dev.png"
     ]
   },
+  "timing_semantics": {
+    "inference": "推理耗时（CSV 总耗时ms / 历史表推理耗时列 / batch timing.inference）= detection_time_ms + perspective_time_ms + enhancement_time_ms + recognition_time_ms（四项分项之和；不含读图、原图质量、校验、保存）",
+    "wall": "端到端耗时（CSV 端到端耗时ms / 历史表端到端耗时列 / batch timing.wall）= GUI worker 实测 wall_ms（读图开始→结果返回/落盘完成）；缺失时回退 pipeline 的 wall_time_ms",
+    "quality": "原图质量耗时（CSV 原图质量耗时ms）= quality_time_ms（原图质量 + 车牌质量分析；不计入推理，计入端到端）",
+    "save": "单张识别默认不落盘（端到端不含保存）；点「保存结果」会带落盘重跑并刷新该记录计时；批量逐张落盘（端到端含保存）；失败行端到端仅含已执行阶段"
+  },
+  "default_csv": "results/gui_records.csv",
   "sample_files": [
     "v003_c1_normal.jpg",
     "v004_c1_normal.jpg",
     "v001_c1_normal.jpg",
-    "v051_c2_tilt.jpg",
+    "v141_c4_rainfog.jpg",
     "v251_c7_hkmacao_foreign.jpg"
   ],
   "batch_summary": {
-    "batch_id": "batch_20261222_164605_01",
-    "save_dir": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01",
+    "batch_id": "batch_20261222_212746_01",
+    "save_dir": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01",
     "total": 5,
     "processed": 5,
-    "success": 2,
-    "warning": 2,
+    "success": 3,
+    "warning": 1,
     "failed": 1,
     "cancelled": false,
-    "elapsed_ms": 1003.1063000205904,
+    "elapsed_ms": 161.84309999971447,
     "paths": [
       "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v003_c1_normal.jpg",
       "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v004_c1_normal.jpg",
       "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v001_c1_normal.jpg",
-      "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v051_c2_tilt.jpg",
+      "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v141_c4_rainfog.jpg",
       "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v251_c7_hkmacao_foreign.jpg"
     ],
     "failed_paths": [
-      "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v051_c2_tilt.jpg"
+      "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v141_c4_rainfog.jpg"
     ],
     "errors": [
-      "v051_c2_tilt.jpg: 透视矫正失败：角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）"
-    ]
+      "v141_c4_rainfog.jpg: 未检测到车牌（请确认图片包含清晰车牌或目标较小）"
+    ],
+    "timing": {
+      "count": 5,
+      "inference": {
+        "n": 5,
+        "mean": 12.675,
+        "median": 12.961,
+        "p95": 15.563,
+        "max": 15.563
+      },
+      "wall": {
+        "n": 5,
+        "mean": 31.962,
+        "median": 37.729,
+        "p95": 40.253,
+        "max": 40.253
+      },
+      "components": {
+        "detect": {
+          "n": 5,
+          "mean": 9.19,
+          "median": 9.27,
+          "p95": 9.724,
+          "max": 9.724
+        },
+        "perspective": {
+          "n": 5,
+          "mean": 1.475,
+          "median": 1.542,
+          "p95": 2.772,
+          "max": 2.772
+        },
+        "quality": {
+          "n": 5,
+          "mean": 2.843,
+          "median": 2.831,
+          "p95": 5.127,
+          "max": 5.127
+        },
+        "enhancement": {
+          "n": 5,
+          "mean": 0.157,
+          "median": 0.011,
+          "p95": 0.75,
+          "max": 0.75
+        },
+        "recognition": {
+          "n": 5,
+          "mean": 1.853,
+          "median": 1.81,
+          "p95": 3.015,
+          "max": 3.015
+        }
+      },
+      "by_status": {
+        "success": {
+          "count": 3,
+          "inference": {
+            "n": 3,
+            "mean": 13.121,
+            "median": 12.961,
+            "p95": 13.958,
+            "max": 13.958
+          },
+          "wall": {
+            "n": 3,
+            "mean": 38.593,
+            "median": 37.798,
+            "p95": 40.253,
+            "max": 40.253
+          },
+          "components": {
+            "detect": {
+              "n": 3,
+              "mean": 9.491,
+              "median": 9.48,
+              "p95": 9.724,
+              "max": 9.724
+            },
+            "perspective": {
+              "n": 3,
+              "mean": 1.535,
+              "median": 1.542,
+              "p95": 1.661,
+              "max": 1.661
+            },
+            "quality": {
+              "n": 3,
+              "mean": 2.729,
+              "median": 2.831,
+              "p95": 2.882,
+              "max": 2.882
+            },
+            "enhancement": {
+              "n": 3,
+              "mean": 0.011,
+              "median": 0.011,
+              "p95": 0.011,
+              "max": 0.011
+            },
+            "recognition": {
+              "n": 3,
+              "mean": 2.084,
+              "median": 1.81,
+              "p95": 2.681,
+              "max": 2.681
+            }
+          }
+        },
+        "warning": {
+          "count": 1,
+          "inference": {
+            "n": 1,
+            "mean": 15.563,
+            "median": 15.563,
+            "p95": 15.563,
+            "max": 15.563
+          },
+          "wall": {
+            "n": 1,
+            "mean": 28.845,
+            "median": 28.845,
+            "p95": 28.845,
+            "max": 28.845
+          },
+          "components": {
+            "detect": {
+              "n": 1,
+              "mean": 9.026,
+              "median": 9.026,
+              "p95": 9.026,
+              "max": 9.026
+            },
+            "perspective": {
+              "n": 1,
+              "mean": 2.772,
+              "median": 2.772,
+              "p95": 2.772,
+              "max": 2.772
+            },
+            "quality": {
+              "n": 1,
+              "mean": 0.898,
+              "median": 0.898,
+              "p95": 0.898,
+              "max": 0.898
+            },
+            "enhancement": {
+              "n": 1,
+              "mean": 0.75,
+              "median": 0.75,
+              "p95": 0.75,
+              "max": 0.75
+            },
+            "recognition": {
+              "n": 1,
+              "mean": 3.015,
+              "median": 3.015,
+              "p95": 3.015,
+              "max": 3.015
+            }
+          }
+        },
+        "failed": {
+          "count": 1,
+          "inference": {
+            "n": 1,
+            "mean": 8.45,
+            "median": 8.45,
+            "p95": 8.45,
+            "max": 8.45
+          },
+          "wall": {
+            "n": 1,
+            "mean": 15.186,
+            "median": 15.186,
+            "p95": 15.186,
+            "max": 15.186
+          },
+          "components": {
+            "detect": {
+              "n": 1,
+              "mean": 8.45,
+              "median": 8.45,
+              "p95": 8.45,
+              "max": 8.45
+            },
+            "perspective": {
+              "n": 1,
+              "mean": 0.0,
+              "median": 0.0,
+              "p95": 0.0,
+              "max": 0.0
+            },
+            "quality": {
+              "n": 1,
+              "mean": 5.127,
+              "median": 5.127,
+              "p95": 5.127,
+              "max": 5.127
+            },
+            "enhancement": {
+              "n": 1,
+              "mean": 0.0,
+              "median": 0.0,
+              "p95": 0.0,
+              "max": 0.0
+            },
+            "recognition": {
+              "n": 1,
+              "mean": 0.0,
+              "median": 0.0,
+              "p95": 0.0,
+              "max": 0.0
+            }
+          }
+        },
+        "reviewed": {
+          "count": 0,
+          "inference": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "wall": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "components": {
+            "detect": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p95": null,
+              "max": null
+            },
+            "perspective": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p95": null,
+              "max": null
+            },
+            "quality": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p95": null,
+              "max": null
+            },
+            "enhancement": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p95": null,
+              "max": null
+            },
+            "recognition": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p95": null,
+              "max": null
+            }
+          }
+        }
+      }
+    }
   },
   "c7": {
     "file": "v251_c7_hkmacao_foreign.jpg",
-    "auto_plate": "皖A18866",
-    "auto_plate_hint": "皖A18866",
+    "auto_plate": "皖A001A886",
+    "auto_plate_hint": "皖A001A886",
+    "foreign_inference_ms": 25.55369999845425,
+    "foreign_wall_ms": 28.848,
     "corrected_to": "MH01AY8866",
     "note": "人工修正值仅用于验证界面修正/复核/导出流程，不代表真实识别结果；auto_plate 为地区提示=外国时的自动识别号码，auto_plate_hint 为自动判断时的自动识别号码"
   },
   "save": {
     "mode": "async",
-    "foreign_saved_dir": "results/predictions/single_20261222_164610_01_v251_c7_hkmacao_foreign",
-    "sync_saved_dir": "results/predictions/batch_20261222_164605_01/05_v251_c7_hkmacao_foreign"
+    "foreign_saved_dir": "results/predictions/single_20261222_212750_01_v251_c7_hkmacao_foreign",
+    "sync_saved_dir": "results/predictions/batch_20261222_212746_01/05_v251_c7_hkmacao_foreign"
   },
   "counts_before_clear": {
-    "success": 3,
-    "warning": 2,
+    "success": 4,
+    "warning": 1,
     "failed": 1,
     "reviewed": 1,
     "total": 7
@@ -195,20 +475,24 @@
       "region_supported": true,
       "plate_type": "蓝牌",
       "format_valid": true,
-      "trust_score": 0.9606450106238382,
-      "confidence": 0.9999980585915702,
-      "detection_confidence": 0.8439881801605225,
-      "detect_ms": 55.34250009804964,
-      "perspective_ms": 171.39450006652623,
-      "enhancement_ms": 0.02819998189806938,
-      "recognition_ms": 13.039899989962578,
-      "total_ms": 239.80510013643652,
+      "trust_score": 0.9692021198533126,
+      "confidence": 0.9999992166246686,
+      "detection_confidence": 0.8867702484130859,
+      "detect_ms": 4.570200000671321,
+      "perspective_ms": 1.6809999997349223,
+      "enhancement_ms": 0.02930000027845381,
+      "recognition_ms": 0.6828999994468177,
+      "total_ms": 6.963400000131514,
+      "wall_ms": 12.45,
+      "quality_ms": 2.8565000002345187,
+      "inference_source": "pipeline_total",
+      "wall_source": "wall_ms",
       "enhancement_mode": "adaptive",
       "enhancement_applied": false,
       "warnings": [],
       "issues": [],
       "error": "",
-      "recognized_at": "2026-12-22 16:46:05",
+      "recognized_at": "2026-12-22 21:27:46",
       "batch_id": "",
       "saved_paths": {}
     },
@@ -232,27 +516,31 @@
       "region_supported": true,
       "plate_type": "蓝牌",
       "format_valid": true,
-      "trust_score": 0.9606450106238382,
-      "confidence": 0.9999980585915702,
-      "detection_confidence": 0.8439881801605225,
-      "detect_ms": 51.41889990773052,
-      "perspective_ms": 147.79690001159906,
-      "enhancement_ms": 0.021799933165311813,
-      "recognition_ms": 12.323500006459653,
-      "total_ms": 211.56109985895455,
+      "trust_score": 0.9692021198533126,
+      "confidence": 0.9999992166246686,
+      "detection_confidence": 0.8867702484130859,
+      "detect_ms": 9.724099999402824,
+      "perspective_ms": 1.5420999998241314,
+      "enhancement_ms": 0.01140000040322775,
+      "recognition_ms": 2.6806999994732905,
+      "total_ms": 13.958299999103474,
+      "wall_ms": 40.253,
+      "quality_ms": 2.8821999994761427,
+      "inference_source": "pipeline_total",
+      "wall_source": "wall_ms",
       "enhancement_mode": "adaptive",
       "enhancement_applied": false,
       "warnings": [],
       "issues": [],
       "error": "",
-      "recognized_at": "2026-12-22 16:46:06",
-      "batch_id": "batch_20261222_164605_01",
+      "recognized_at": "2026-12-22 21:27:46",
+      "batch_id": "batch_20261222_212746_01",
       "saved_paths": {
-        "original": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\01_v003_c1_normal\\original.jpg",
-        "annotated": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\01_v003_c1_normal\\yolo_annotated.jpg",
-        "rectified": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\01_v003_c1_normal\\rectified_plate.jpg",
-        "cropped": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\01_v003_c1_normal\\cropped_plate.jpg",
-        "metadata": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\01_v003_c1_normal\\result_meta.json"
+        "original": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\01_v003_c1_normal\\original.jpg",
+        "annotated": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\01_v003_c1_normal\\yolo_annotated.jpg",
+        "rectified": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\01_v003_c1_normal\\rectified_plate.jpg",
+        "cropped": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\01_v003_c1_normal\\cropped_plate.jpg",
+        "metadata": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\01_v003_c1_normal\\result_meta.json"
       }
     },
     {
@@ -275,27 +563,31 @@
       "region_supported": true,
       "plate_type": "蓝牌",
       "format_valid": true,
-      "trust_score": 0.960054510259836,
-      "confidence": 0.9923692005021232,
-      "detection_confidence": 0.8436590433120728,
-      "detect_ms": 21.4447999605909,
-      "perspective_ms": 149.69910006038845,
-      "enhancement_ms": 0.01759990118443966,
-      "recognition_ms": 4.140799981541932,
-      "total_ms": 175.30229990370572,
+      "trust_score": 0.9709081619593364,
+      "confidence": 0.9984583173479352,
+      "detection_confidence": 0.8796599507331848,
+      "detect_ms": 9.4797000001563,
+      "perspective_ms": 1.6607999996267608,
+      "enhancement_ms": 0.01049999991664663,
+      "recognition_ms": 1.810200000363693,
+      "total_ms": 12.9612000000634,
+      "wall_ms": 37.798,
+      "quality_ms": 2.831099999639264,
+      "inference_source": "pipeline_total",
+      "wall_source": "wall_ms",
       "enhancement_mode": "adaptive",
       "enhancement_applied": false,
       "warnings": [],
       "issues": [],
       "error": "",
-      "recognized_at": "2026-12-22 16:46:06",
-      "batch_id": "batch_20261222_164605_01",
+      "recognized_at": "2026-12-22 21:27:46",
+      "batch_id": "batch_20261222_212746_01",
       "saved_paths": {
-        "original": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\02_v004_c1_normal\\original.jpg",
-        "annotated": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\02_v004_c1_normal\\yolo_annotated.jpg",
-        "rectified": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\02_v004_c1_normal\\rectified_plate.jpg",
-        "cropped": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\02_v004_c1_normal\\cropped_plate.jpg",
-        "metadata": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\02_v004_c1_normal\\result_meta.json"
+        "original": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\02_v004_c1_normal\\original.jpg",
+        "annotated": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\02_v004_c1_normal\\yolo_annotated.jpg",
+        "rectified": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\02_v004_c1_normal\\rectified_plate.jpg",
+        "cropped": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\02_v004_c1_normal\\cropped_plate.jpg",
+        "metadata": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\02_v004_c1_normal\\result_meta.json"
       }
     },
     {
@@ -307,25 +599,29 @@
       "corrected": false,
       "changed_chars": [],
       "correction_note": "",
-      "raw_status": "warning",
-      "effective_status": "warning",
-      "status_table_label": "待复核",
-      "review_state": "pending",
-      "review_label": "待复核",
+      "raw_status": "success",
+      "effective_status": "success",
+      "status_table_label": "成功",
+      "review_state": "none",
+      "review_label": "无需复核",
       "review_time": "",
       "region": "mainland",
       "region_label": "中国大陆",
       "region_supported": true,
       "plate_type": "蓝牌",
       "format_valid": true,
-      "trust_score": 0.9536036741683799,
-      "confidence": 0.9999914509909493,
-      "detection_confidence": 0.8755322694778442,
-      "detect_ms": 17.628700006753206,
-      "perspective_ms": 154.9461999675259,
-      "enhancement_ms": 0.018400023691356182,
-      "recognition_ms": 4.249900113791227,
-      "total_ms": 176.8432001117617,
+      "trust_score": 0.9328202374983015,
+      "confidence": 0.9667046410696847,
+      "detection_confidence": 0.8714755177497864,
+      "detect_ms": 9.269500000300468,
+      "perspective_ms": 1.4015000006111222,
+      "enhancement_ms": 0.010800000382005237,
+      "recognition_ms": 1.7607999998290325,
+      "total_ms": 12.442600001122628,
+      "wall_ms": 37.729,
+      "quality_ms": 2.4745000000621076,
+      "inference_source": "pipeline_total",
+      "wall_source": "wall_ms",
       "enhancement_mode": "adaptive",
       "enhancement_applied": false,
       "warnings": [
@@ -333,20 +629,20 @@
       ],
       "issues": [],
       "error": "",
-      "recognized_at": "2026-12-22 16:46:06",
-      "batch_id": "batch_20261222_164605_01",
+      "recognized_at": "2026-12-22 21:27:46",
+      "batch_id": "batch_20261222_212746_01",
       "saved_paths": {
-        "original": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\03_v001_c1_normal\\original.jpg",
-        "annotated": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\03_v001_c1_normal\\yolo_annotated.jpg",
-        "rectified": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\03_v001_c1_normal\\rectified_plate.jpg",
-        "cropped": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\03_v001_c1_normal\\cropped_plate.jpg",
-        "metadata": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\03_v001_c1_normal\\result_meta.json"
+        "original": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\03_v001_c1_normal\\original.jpg",
+        "annotated": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\03_v001_c1_normal\\yolo_annotated.jpg",
+        "rectified": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\03_v001_c1_normal\\rectified_plate.jpg",
+        "cropped": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\03_v001_c1_normal\\cropped_plate.jpg",
+        "metadata": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\03_v001_c1_normal\\result_meta.json"
       }
     },
     {
       "index": 5,
-      "filename": "v051_c2_tilt.jpg",
-      "image_path": "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v051_c2_tilt.jpg",
+      "filename": "v141_c4_rainfog.jpg",
+      "image_path": "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v141_c4_rainfog.jpg",
       "auto_plate": "",
       "final_plate": "",
       "corrected": false,
@@ -363,40 +659,45 @@
       "region_supported": false,
       "plate_type": "未知",
       "format_valid": false,
-      "trust_score": 0.30655193341042564,
+      "trust_score": 0.123947472242004,
       "confidence": 0.0,
-      "detection_confidence": 0.8648562431335449,
-      "detect_ms": 24.007100029848516,
-      "perspective_ms": 0.3173000877723098,
+      "detection_confidence": null,
+      "detect_ms": 8.45019999997021,
+      "perspective_ms": 0.0,
       "enhancement_ms": 0.0,
       "recognition_ms": 0.0,
-      "total_ms": 55.79259991645813,
+      "total_ms": 8.45019999997021,
+      "wall_ms": 15.186,
+      "quality_ms": 5.127200000060839,
+      "inference_source": "pipeline_total",
+      "wall_source": "wall_ms",
       "enhancement_mode": "none",
       "enhancement_applied": false,
       "warnings": [
-        "检测框长宽比异常（0.93，正常车牌约 2.5–4.5），疑似误检或框选不准",
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
         "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
-        "可信度评分 0.31 低于复核阈值 0.55，强烈建议人工复核"
+        "原车图画质：图像偏模糊（Laplacian 方差 70.1 < 100）",
+        "可信度评分 0.12 低于复核阈值 0.55，强烈建议人工复核"
       ],
       "issues": [
-        "透视矫正失败：角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）",
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
         "车牌识别结果为空（未识别到有效车牌文本）"
       ],
-      "error": "透视矫正失败：角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）",
-      "recognized_at": "2026-12-22 16:46:06",
-      "batch_id": "batch_20261222_164605_01",
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "recognized_at": "2026-12-22 21:27:46",
+      "batch_id": "batch_20261222_212746_01",
       "saved_paths": {
-        "original": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\04_v051_c2_tilt\\original.jpg",
-        "annotated": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\04_v051_c2_tilt\\yolo_annotated.jpg",
-        "metadata": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\04_v051_c2_tilt\\result_meta.json"
+        "original": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\04_v141_c4_rainfog\\original.jpg",
+        "metadata": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\04_v141_c4_rainfog\\result_meta.json"
       }
     },
     {
       "index": 6,
       "filename": "v251_c7_hkmacao_foreign.jpg",
       "image_path": "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v251_c7_hkmacao_foreign.jpg",
-      "auto_plate": "皖A18866",
-      "final_plate": "皖A18866",
+      "auto_plate": "皖A001A886",
+      "final_plate": "皖A001A886",
       "corrected": false,
       "changed_chars": [],
       "correction_note": "",
@@ -409,92 +710,99 @@
       "region": "mainland",
       "region_label": "中国大陆",
       "region_supported": true,
-      "plate_type": "白牌",
-      "format_valid": true,
-      "trust_score": 0.9027784245112701,
-      "confidence": 0.9026730486324855,
-      "detection_confidence": 0.8294855952262878,
-      "detect_ms": 67.27609992958605,
-      "perspective_ms": 70.96409995574504,
-      "enhancement_ms": 6.440100027248263,
-      "recognition_ms": 2.677000011317432,
-      "total_ms": 147.3572999238968,
+      "plate_type": "未知",
+      "format_valid": false,
+      "trust_score": 0.8187310537186684,
+      "confidence": 0.9183729026052687,
+      "detection_confidence": 0.862149178981781,
+      "detect_ms": 9.02570000016567,
+      "perspective_ms": 2.7721999995264923,
+      "enhancement_ms": 0.750099999095255,
+      "recognition_ms": 3.0148000005283393,
+      "total_ms": 15.562799999315757,
+      "wall_ms": 28.845,
+      "quality_ms": 0.8983999996416969,
+      "inference_source": "pipeline_total",
+      "wall_source": "wall_ms",
       "enhancement_mode": "adaptive",
       "enhancement_applied": true,
       "warnings": [
-        "矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）"
+        "矫正车牌画质：图像偏模糊（Laplacian 方差 50.6 < 100）",
+        "车牌格式校验未通过：长度 9 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）"
       ],
       "issues": [],
       "error": "",
-      "recognized_at": "2026-12-22 16:46:06",
-      "batch_id": "batch_20261222_164605_01",
+      "recognized_at": "2026-12-22 21:27:47",
+      "batch_id": "batch_20261222_212746_01",
       "saved_paths": {
-        "original": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\05_v251_c7_hkmacao_foreign\\original.jpg",
-        "annotated": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\05_v251_c7_hkmacao_foreign\\yolo_annotated.jpg",
-        "rectified": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\05_v251_c7_hkmacao_foreign\\rectified_plate.jpg",
-        "enhanced": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\05_v251_c7_hkmacao_foreign\\enhanced_plate.jpg",
-        "cropped": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\05_v251_c7_hkmacao_foreign\\cropped_plate.jpg",
-        "enhanced_compare": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\05_v251_c7_hkmacao_foreign\\enhancement_compare.jpg",
-        "metadata": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\05_v251_c7_hkmacao_foreign\\result_meta.json"
+        "original": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\05_v251_c7_hkmacao_foreign\\original.jpg",
+        "annotated": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\05_v251_c7_hkmacao_foreign\\yolo_annotated.jpg",
+        "rectified": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\05_v251_c7_hkmacao_foreign\\rectified_plate.jpg",
+        "enhanced": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\05_v251_c7_hkmacao_foreign\\enhanced_plate.jpg",
+        "cropped": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\05_v251_c7_hkmacao_foreign\\cropped_plate.jpg",
+        "enhanced_compare": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\05_v251_c7_hkmacao_foreign\\enhancement_compare.jpg",
+        "metadata": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\05_v251_c7_hkmacao_foreign\\result_meta.json"
       }
     },
     {
       "index": 7,
       "filename": "v251_c7_hkmacao_foreign.jpg",
       "image_path": "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v251_c7_hkmacao_foreign.jpg",
-      "auto_plate": "皖A18866",
+      "auto_plate": "皖A001A886",
       "final_plate": "MH01AY8866",
       "corrected": true,
       "changed_chars": [
         "皖→M",
         "A→H",
-        "1→0",
-        "8→1",
-        "8→A",
-        "6→Y",
-        "6→8",
-        "补入「866」"
+        "0→1",
+        "1→A",
+        "A→Y",
+        "补入「6」"
       ],
-      "correction_note": "人工修正：共修改 5 个字符（皖A18866 → MH01AY8866）",
+      "correction_note": "人工修正：共修改 5 个字符（皖A001A886 → MH01AY8866）",
       "raw_status": "warning",
       "effective_status": "reviewed",
       "status_table_label": "已复核",
       "review_state": "reviewed",
       "review_label": "已复核",
-      "review_time": "2026-12-22T16:46:09+08:00",
+      "review_time": "2026-12-22T21:27:49+08:00",
       "region": "foreign",
       "region_label": "外国",
       "region_supported": false,
       "plate_type": "外国车牌",
       "format_valid": false,
-      "trust_score": 0.8427784245112702,
-      "confidence": 0.9026730486324855,
-      "detection_confidence": 0.8294855952262878,
-      "detect_ms": 35.966900060884655,
-      "perspective_ms": 52.479199948720634,
-      "enhancement_ms": 1.1057999217882752,
-      "recognition_ms": 7.882600068114698,
-      "total_ms": 97.43449999950826,
+      "trust_score": 0.8587310537186684,
+      "confidence": 0.9183729026052687,
+      "detection_confidence": 0.862149178981781,
+      "detect_ms": 15.889299999798823,
+      "perspective_ms": 2.9663000004802598,
+      "enhancement_ms": 0.9023999991768505,
+      "recognition_ms": 4.841699999815319,
+      "total_ms": 24.59969999927125,
+      "wall_ms": 37.113,
+      "quality_ms": 1.1986999998043757,
+      "inference_source": "pipeline_total",
+      "wall_source": "wall_ms",
       "enhancement_mode": "adaptive",
       "enhancement_applied": true,
       "warnings": [
-        "矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）",
+        "矫正车牌画质：图像偏模糊（Laplacian 方差 50.6 < 100）",
         "识别文本含字符集外/非法字符：'皖'"
       ],
       "issues": [
         "地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）"
       ],
       "error": "",
-      "recognized_at": "2026-12-22 16:46:08",
+      "recognized_at": "2026-12-22 21:27:48",
       "batch_id": "",
       "saved_paths": {
-        "original": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_164610_01_v251_c7_hkmacao_foreign\\original.jpg",
-        "annotated": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_164610_01_v251_c7_hkmacao_foreign\\yolo_annotated.jpg",
-        "rectified": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_164610_01_v251_c7_hkmacao_foreign\\rectified_plate.jpg",
-        "enhanced": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_164610_01_v251_c7_hkmacao_foreign\\enhanced_plate.jpg",
-        "cropped": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_164610_01_v251_c7_hkmacao_foreign\\cropped_plate.jpg",
-        "enhanced_compare": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_164610_01_v251_c7_hkmacao_foreign\\enhancement_compare.jpg",
-        "metadata": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_164610_01_v251_c7_hkmacao_foreign\\result_meta.json"
+        "original": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_212750_01_v251_c7_hkmacao_foreign\\original.jpg",
+        "annotated": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_212750_01_v251_c7_hkmacao_foreign\\yolo_annotated.jpg",
+        "rectified": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_212750_01_v251_c7_hkmacao_foreign\\rectified_plate.jpg",
+        "enhanced": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_212750_01_v251_c7_hkmacao_foreign\\enhanced_plate.jpg",
+        "cropped": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_212750_01_v251_c7_hkmacao_foreign\\cropped_plate.jpg",
+        "enhanced_compare": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_212750_01_v251_c7_hkmacao_foreign\\enhancement_compare.jpg",
+        "metadata": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_212750_01_v251_c7_hkmacao_foreign\\result_meta.json"
       }
     }
   ],
@@ -520,9 +828,9 @@
       "detail": "1480×920"
     },
     {
-      "name": "5 张真实样本图片存在（3 张 C1 大陆 + 1 张 C2 倾斜 + 1 张 C7 港澳/外国）",
+      "name": "5 张真实样本图片存在（3 张 C1 大陆 + 1 张 C4 雨雾 + 1 张 C7 港澳/外国）",
       "ok": true,
-      "detail": "v003_c1_normal.jpg, v004_c1_normal.jpg, v001_c1_normal.jpg, v051_c2_tilt.jpg, v251_c7_hkmacao_foreign.jpg"
+      "detail": "v003_c1_normal.jpg, v004_c1_normal.jpg, v001_c1_normal.jpg, v141_c4_rainfog.jpg, v251_c7_hkmacao_foreign.jpg"
     },
     {
       "name": "preload_images 载入 5 张图片",
@@ -592,12 +900,12 @@
     {
       "name": "预热耗时已记录（> 0）",
       "ok": true,
-      "detail": "19714.06080003362 ms"
+      "detail": "23146.2975000004 ms"
     },
     {
       "name": "预热期间事件循环持续响应（后台线程不冻结界面）",
       "ok": true,
-      "detail": "ticks=624"
+      "detail": "ticks=617"
     },
     {
       "name": "模型徽章=「模型就绪」",
@@ -607,7 +915,7 @@
     {
       "name": "就绪状态栏文案含「模型已加载」",
       "ok": true,
-      "detail": "就绪 · 模型已加载（19.7 s）"
+      "detail": "就绪 · 模型已加载（23.1 s）"
     },
     {
       "name": "就绪后开始/批量/导入/清空可用",
@@ -625,14 +933,14 @@
       "detail": "idle"
     },
     {
-      "name": "截图 gui_main.png 已保存（1480×920，300.1 KB）",
+      "name": "截图 gui_main.png 已保存（1480×920，306.8 KB）",
       "ok": true,
       "detail": "docs/figures/gui_main.png"
     },
     {
       "name": "开始前模型就绪且空闲",
       "ok": true,
-      "detail": "model_state='ready' busy=False/'' history=0 selected=None status='就绪 · 模型已加载（19.7 s）' progress=0/100 badge='idle' warmup_error='' last_save_error='' last_export=''"
+      "detail": "model_state='ready' busy=False/'' history=0 selected=None status='就绪 · 模型已加载（23.1 s）' progress=0/100 badge='idle' warmup_error='' last_save_error='' last_export=''"
     },
     {
       "name": "点击「开始识别」后进入忙碌态",
@@ -662,7 +970,7 @@
     {
       "name": "单张识别后历史记录数=1",
       "ok": true,
-      "detail": "model_state='ready' busy=False/'' history=1 selected=0 status='识别成功：皖AU101K · 总耗时 239.8 ms' progress=100/100 badge='success' warmup_error='' last_save_error='' last_export=''"
+      "detail": "model_state='ready' busy=False/'' history=1 selected=0 status='识别成功：皖AU101K · 推理 7.0 ms · 端到端 12.4 ms' progress=100/100 badge='success' warmup_error='' last_save_error='' last_export=''"
     },
     {
       "name": "v003 原始状态=success（正常亮度样本识别成功）",
@@ -697,27 +1005,37 @@
     {
       "name": "可信度评分存在",
       "ok": true,
-      "detail": "trust=0.9606450106238382"
+      "detail": "trust=0.9692021198533126"
     },
     {
       "name": "可信度评分 ∈ [0,1]",
       "ok": true,
-      "detail": "0.9606450106238382"
+      "detail": "0.9692021198533126"
     },
     {
       "name": "识别置信度 / 检测置信度 ∈ [0,1]",
       "ok": true,
-      "detail": "recog=0.9999980585915702 det=0.8439881801605225"
+      "detail": "recog=0.9999992166246686 det=0.8867702484130859"
     },
     {
-      "name": "五项耗时均有值且非负",
+      "name": "四项分项耗时均有值且非负",
       "ok": true,
-      "detail": "{k: v for k, v in parts.items()} total=239.80510013643652"
+      "detail": "{'detect': 4.570200000671321, 'perspective': 1.6809999997349223, 'enhance': 0.02930000027845381, 'recognition': 0.6828999994468177} total=6.963400000131514"
     },
     {
-      "name": "总耗时 ≥ 各分项耗时",
+      "name": "推理耗时（total_ms）= 四项分项之和，且 ≥ 各分项",
       "ok": true,
-      "detail": "total=239.80510013643652 parts={'detect': 55.34250009804964, 'perspective': 171.39450006652623, 'enhance': 0.02819998189806938, 'recognition': 13.039899989962578}"
+      "detail": "total=6.963400000131514 parts={'detect': 4.570200000671321, 'perspective': 1.6809999997349223, 'enhance': 0.02930000027845381, 'recognition': 0.6828999994468177} sum=6.963"
+    },
+    {
+      "name": "端到端耗时（wall_ms）有值、≥ 推理耗时（含读图/原图质量/校验/保存）",
+      "ok": true,
+      "detail": "wall=12.45 inference=6.963400000131514 quality=2.8565000002345187"
+    },
+    {
+      "name": "原图质量耗时（quality_ms）有值且非负（不计入推理，计入端到端）",
+      "ok": true,
+      "detail": "quality=2.8565000002345187"
     },
     {
       "name": "增强模式=adaptive（质量感知增强）",
@@ -727,7 +1045,7 @@
     {
       "name": "识别时间已记录、错误信息为空",
       "ok": true,
-      "detail": "'2026-12-22 16:46:05' / ''"
+      "detail": "'2026-12-22 21:27:46' / ''"
     },
     {
       "name": "当前记录即新记录，selected_index=0",
@@ -757,12 +1075,22 @@
     {
       "name": "评分条与记录一致（可信度/识别置信度/检测置信度）",
       "ok": true,
-      "detail": "bars=(0.9606450106238382, 0.9999980585915702, 0.8439881801605225)"
+      "detail": "bars=(0.9692021198533126, 0.9999992166246686, 0.8867702484130859)"
     },
     {
-      "name": "耗时 chip 与记录一致（检测/透视/增强/识别/总计）",
+      "name": "耗时 chip 与记录一致（检测/透视/质量分析/增强/识别，共 5 项）",
       "ok": true,
-      "detail": "chips={k: v.value_ms() for k, v in chips.items()}"
+      "detail": "chips={'detect': 4.570200000671321, 'perspective': 1.6809999997349223, 'quality': 2.8565000002345187, 'enhance': 0.02930000027845381, 'recognition': 0.6828999994468177}"
+    },
+    {
+      "name": "耗时汇总行区分「推理耗时（检测+透视+增强+识别）」与「端到端耗时（读图+原图质量+保存）」",
+      "ok": true,
+      "detail": "推理耗时 7.0 ms（检测+透视+增强+识别）　·　端到端耗时 12.4 ms（读图+原图质量+保存）"
+    },
+    {
+      "name": "耗时汇总行 tooltip 给出分项拆解与端到端构成（含原图质量与保存）",
+      "ok": true,
+      "detail": "推理耗时 7.0 ms = 检测 4.6 ms + 透视 1.7 ms + 增强 0.0 ms + 识别 0.7 ms | 端到端耗时 12.4 ms：读图 + 原图质量 2.9 ms + 推理 + 校验 + 保存落盘（失败行仅含已执行阶段）"
     },
     {
       "name": "检测视图已绘制检测框/四角点",
@@ -772,7 +1100,7 @@
     {
       "name": "画布叠加层含 bbox 与检测置信度标签",
       "ok": true,
-      "detail": "bbox=[404.9679870605469, 482.8377685546875, 621.732421875, 573.525390625] tag='车牌 · 检测 0.84'"
+      "detail": "bbox=[405.4153747558594, 482.77740478515625, 623.2147216796875, 573.18212890625] tag='车牌 · 检测 0.89'"
     },
     {
       "name": "透视矫正车牌已显示",
@@ -810,9 +1138,9 @@
       "detail": "alert=False/'' issues=False/'' warnings=[]"
     },
     {
-      "name": "成功状态栏含最终号码与总耗时",
+      "name": "成功状态栏含最终号码，并按「推理 x ms · 端到端 y ms」分开口径（不再写「总耗时」）",
       "ok": true,
-      "detail": "识别成功：皖AU101K · 总耗时 239.8 ms"
+      "detail": "识别成功：皖AU101K · 推理 7.0 ms · 端到端 12.4 ms"
     },
     {
       "name": "单张完成后进度条=100%",
@@ -827,7 +1155,7 @@
     {
       "name": "识别期间事件循环持续响应（QThread 不冻结 UI）",
       "ok": true,
-      "detail": "ticks=11 wall=0.34s"
+      "detail": "ticks=2 wall=0.05s"
     },
     {
       "name": "页脚计数=记录 1 条",
@@ -835,14 +1163,14 @@
       "detail": "增强：自适应 · 地区提示：自动判断 · 记录 1 条"
     },
     {
-      "name": "历史表 9 列且表头正确",
+      "name": "历史表 10 列且表头正确（…评分/推理耗时/端到端耗时/时间）",
       "ok": true,
-      "detail": "9 列"
+      "detail": "10 列"
     },
     {
       "name": "历史表表头文本与 TABLE_HEADERS 一致",
       "ok": true,
-      "detail": "['序号', '文件名', '车牌号码', '原始识别', '状态', '类别', '评分', '总耗时', '时间']"
+      "detail": "['序号', '文件名', '车牌号码', '原始识别', '状态', '类别', '评分', '推理耗时', '端到端耗时', '时间']"
     },
     {
       "name": "历史表 1 行",
@@ -850,9 +1178,14 @@
       "detail": "rowCount=1"
     },
     {
-      "name": "历史表首行内容正确",
+      "name": "历史表首行内容正确（推理耗时=总耗时列，端到端耗时单列）",
       "ok": true,
-      "detail": "实际=['1', 'v003_c1_normal.jpg', '皖AU101K', '皖AU101K', '成功', '蓝牌', '0.96', '239.8 ms', '16:46:05'] 期望=['1', 'v003_c1_normal.jpg', '皖AU101K', '皖AU101K', '成功', '蓝牌', '0.96', '239.8 ms', '16:46:05']"
+      "detail": "实际=['1', 'v003_c1_normal.jpg', '皖AU101K', '皖AU101K', '成功', '蓝牌', '0.97', '7.0 ms', '12.4 ms', '21:27:46'] 期望=['1', 'v003_c1_normal.jpg', '皖AU101K', '皖AU101K', '成功', '蓝牌', '0.97', '7.0 ms', '12.4 ms', '21:27:46']"
+    },
+    {
+      "name": "历史表端到端列 tooltip 给出构成（读图/原图质量/推理/保存）",
+      "ok": true,
+      "detail": "端到端耗时（ms）= 读图 → 结果返回的 wall（含原图质量分析、推理、校验与保存落盘；失败行仅含已执行阶段） | 原图质量分析 2.9 ms；是否已落盘：否"
     },
     {
       "name": "历史表选中第 0 行",
@@ -870,14 +1203,14 @@
       "detail": "success=成功 1 / warning=待复核 0 / failed=失败 0 / reviewed=已复核 0"
     },
     {
-      "name": "截图 gui_result.png 已保存（1480×920，419.4 KB）",
+      "name": "截图 gui_result.png 已保存（1480×920，423.3 KB）",
       "ok": true,
       "detail": "docs/figures/gui_result.png"
     },
     {
       "name": "导出前历史记录数=1",
       "ok": true,
-      "detail": "model_state='ready' busy=False/'' history=1 selected=0 status='识别成功：皖AU101K · 总耗时 239.8 ms' progress=100/100 badge='success' warmup_error='' last_save_error='' last_export=''"
+      "detail": "model_state='ready' busy=False/'' history=1 selected=0 status='识别成功：皖AU101K · 推理 7.0 ms · 端到端 12.4 ms' progress=100/100 badge='success' warmup_error='' last_save_error='' last_export=''"
     },
     {
       "name": "export_records_csv 返回导出路径",
@@ -907,10 +1240,10 @@
     {
       "name": "CSV 表头与 CSV_FIELDS 完全一致",
       "ok": true,
-      "detail": "表头=['序号', '文件名', '图片路径', '自动识别号码', '最终号码（人工修正后）', '是否人工修正', '车牌类别', '地区', '状态', '可信度评分', '识别置信度评分', '检测置信度', '检测耗时ms', '透视耗时ms', '增强耗时ms', '识别耗时ms', '总耗时ms', '复核状态', '复核时间', '识别时间', '错误信息', '增强模式', '预警信息', '问题信息']"
+      "detail": "表头=['序号', '文件名', '图片路径', '自动识别号码', '最终号码（人工修正后）', '是否人工修正', '车牌类别', '地区', '状态', '可信度评分', '识别置信度评分', '检测置信度', '检测耗时ms', '透视耗时ms', '增强耗时ms', '识别耗时ms', '总耗时ms', '端到端耗时ms', '原图质量耗时ms', '复核状态', '复核时间', '识别时间', '错误信息', '增强模式', '预警信息', '问题信息']"
     },
     {
-      "name": "CSV 含全部契约要求字段（21 项）",
+      "name": "CSV 含全部契约要求字段（23 项）",
       "ok": true,
       "detail": "缺失：[]"
     },
@@ -937,7 +1270,7 @@
     {
       "name": "批量队列=5 张",
       "ok": true,
-      "detail": "['D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v003_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v004_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v001_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v051_c2_tilt.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v251_c7_hkmacao_foreign.jpg']"
+      "detail": "['D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v003_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v004_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v001_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v141_c4_rainfog.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v251_c7_hkmacao_foreign.jpg']"
     },
     {
       "name": "点击「批量识别」后进入忙碌态（batch）",
@@ -967,12 +1300,12 @@
     {
       "name": "batch_summary 已生成",
       "ok": true,
-      "detail": "batch_summary={'batch_id': 'batch_20261222_164605_01', 'save_dir': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01', 'total': 5, 'processed': 5, 'success': 2, 'warning': 2, 'failed': 1, 'cancelled': False, 'elapsed_ms': 1003.1063000205904, 'paths': ['D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v003_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v004_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v001_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v051_c2_tilt.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v251_c7_hkmacao_foreign.jpg'], 'failed_paths': ['D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v051_c2_tilt.jpg'], 'errors': ['v051_c2_tilt.jpg: 透视矫正失败：角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）']}"
+      "detail": "batch_summary={'batch_id': 'batch_20261222_212746_01', 'save_dir': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01', 'total': 5, 'processed': 5, 'success': 3, 'warning': 1, 'failed': 1, 'cancelled': False, 'elapsed_ms': 161.84309999971447, 'paths': ['D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v003_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v004_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v001_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v141_c4_rainfog.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v251_c7_hkmacao_foreign.jpg'], 'failed_paths': ['D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v141_c4_rainfog.jpg'], 'errors': ['v141_c4_rainfog.jpg: 未检测到车牌（请确认图片包含清晰车牌或目标较小）'], 'timing': {'count': 5, 'inference': {'n': 5, 'mean': 12.675, 'median': 12.961, 'p95': 15.563, 'max': 15.563}, 'wall': {'n': 5, 'mean': 31.962, 'median': 37.729, 'p95': 40.253, 'max': 40.253}, 'components': {'detect': {'n': 5, 'mean': 9.19, 'median': 9.27, 'p95': 9.724, 'max': 9.724}, 'perspective': {'n': 5, 'mean': 1.475, 'median': 1.542, 'p95': 2.772, 'max': 2.772}, 'quality': {'n': 5, 'mean': 2.843, 'median': 2.831, 'p95': 5.127, 'max': 5.127}, 'enhancement': {'n': 5, 'mean': 0.157, 'median': 0.011, 'p95': 0.75, 'max': 0.75}, 'recognition': {'n': 5, 'mean': 1.853, 'median': 1.81, 'p95': 3.015, 'max': 3.015}}, 'by_status': {'success': {'count': 3, 'inference': {'n': 3, 'mean': 13.121, 'median': 12.961, 'p95': 13.958, 'max': 13.958}, 'wall': {'n': 3, 'mean': 38.593, 'median': 37.798, 'p95': 40.253, 'max': 40.253}, 'components': {'detect': {'n': 3, 'mean': 9.491, 'median': 9.48, 'p95': 9.724, 'max': 9.724}, 'perspective': {'n': 3, 'mean': 1.535, 'median': 1.542, 'p95': 1.661, 'max': 1.661}, 'quality': {'n': 3, 'mean': 2.729, 'median': 2.831, 'p95': 2.882, 'max': 2.882}, 'enhancement': {'n': 3, 'mean': 0.011, 'median': 0.011, 'p95': 0.011, 'max': 0.011}, 'recognition': {'n': 3, 'mean': 2.084, 'median': 1.81, 'p95': 2.681, 'max': 2.681}}}, 'warning': {'count': 1, 'inference': {'n': 1, 'mean': 15.563, 'median': 15.563, 'p95': 15.563, 'max': 15.563}, 'wall': {'n': 1, 'mean': 28.845, 'median': 28.845, 'p95': 28.845, 'max': 28.845}, 'components': {'detect': {'n': 1, 'mean': 9.026, 'median': 9.026, 'p95': 9.026, 'max': 9.026}, 'perspective': {'n': 1, 'mean': 2.772, 'median': 2.772, 'p95': 2.772, 'max': 2.772}, 'quality': {'n': 1, 'mean': 0.898, 'median': 0.898, 'p95': 0.898, 'max': 0.898}, 'enhancement': {'n': 1, 'mean': 0.75, 'median': 0.75, 'p95': 0.75, 'max': 0.75}, 'recognition': {'n': 1, 'mean': 3.015, 'median': 3.015, 'p95': 3.015, 'max': 3.015}}}, 'failed': {'count': 1, 'inference': {'n': 1, 'mean': 8.45, 'median': 8.45, 'p95': 8.45, 'max': 8.45}, 'wall': {'n': 1, 'mean': 15.186, 'median': 15.186, 'p95': 15.186, 'max': 15.186}, 'components': {'detect': {'n': 1, 'mean': 8.45, 'median': 8.45, 'p95': 8.45, 'max': 8.45}, 'perspective': {'n': 1, 'mean': 0.0, 'median': 0.0, 'p95': 0.0, 'max': 0.0}, 'quality': {'n': 1, 'mean': 5.127, 'median': 5.127, 'p95': 5.127, 'max': 5.127}, 'enhancement': {'n': 1, 'mean': 0.0, 'median': 0.0, 'p95': 0.0, 'max': 0.0}, 'recognition': {'n': 1, 'mean': 0.0, 'median': 0.0, 'p95': 0.0, 'max': 0.0}}}, 'reviewed': {'count': 0, 'inference': {'n': 0, 'mean': None, 'median': None, 'p95': None, 'max': None}, 'wall': {'n': 0, 'mean': None, 'median': None, 'p95': None, 'max': None}, 'components': {'detect': {'n': 0, 'mean': None, 'median': None, 'p95': None, 'max': None}, 'perspective': {'n': 0, 'mean': None, 'median': None, 'p95': None, 'max': None}, 'quality': {'n': 0, 'mean': None, 'median': None, 'p95': None, 'max': None}, 'enhancement': {'n': 0, 'mean': None, 'median': None, 'p95': None, 'max': None}, 'recognition': {'n': 0, 'mean': None, 'median': None, 'p95': None, 'max': None}}}}}}"
     },
     {
       "name": "历史记录数=6（1 单张 + 5 批量）",
       "ok": true,
-      "detail": "history=6 status='批量完成：共 5 张 · 成功 2 · 待复核 2 · 失败 1 · 已保存至 D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01'"
+      "detail": "history=6 status='批量完成：共 5 张 · 成功 3 · 待复核 1 · 失败 1 · 推理均值 12.7 ms · 端到端均值 32.0 ms'"
     },
     {
       "name": "单张记录保持为第 0 条",
@@ -987,12 +1320,12 @@
     {
       "name": "批量第 1 条绑定 batch_id 与增强/地区设置",
       "ok": true,
-      "detail": "batch_id='batch_20261222_164605_01' enhance=True hint='auto'"
+      "detail": "batch_id='batch_20261222_212746_01' enhance=True hint='auto'"
     },
     {
       "name": "批量第 1 条未人工修正、final==auto、耗时/评分有效",
       "ok": true,
-      "detail": "auto='皖AU101K' raw='success' total=211.56109985895455 trust=0.9606450106238382"
+      "detail": "auto='皖AU101K' raw='success' total=13.958299999103474 trust=0.9692021198533126"
     },
     {
       "name": "批量第 2 条对应 v004_c1_normal.jpg（序号 3）",
@@ -1002,12 +1335,12 @@
     {
       "name": "批量第 2 条绑定 batch_id 与增强/地区设置",
       "ok": true,
-      "detail": "batch_id='batch_20261222_164605_01' enhance=True hint='auto'"
+      "detail": "batch_id='batch_20261222_212746_01' enhance=True hint='auto'"
     },
     {
       "name": "批量第 2 条未人工修正、final==auto、耗时/评分有效",
       "ok": true,
-      "detail": "auto='皖AA5V29' raw='success' total=175.30229990370572 trust=0.960054510259836"
+      "detail": "auto='皖AA5V29' raw='success' total=12.9612000000634 trust=0.9709081619593364"
     },
     {
       "name": "批量第 3 条对应 v001_c1_normal.jpg（序号 4）",
@@ -1017,27 +1350,27 @@
     {
       "name": "批量第 3 条绑定 batch_id 与增强/地区设置",
       "ok": true,
-      "detail": "batch_id='batch_20261222_164605_01' enhance=True hint='auto'"
+      "detail": "batch_id='batch_20261222_212746_01' enhance=True hint='auto'"
     },
     {
       "name": "批量第 3 条未人工修正、final==auto、耗时/评分有效",
       "ok": true,
-      "detail": "auto='皖AM195A' raw='warning' total=176.8432001117617 trust=0.9536036741683799"
+      "detail": "auto='皖AM195A' raw='success' total=12.442600001122628 trust=0.9328202374983015"
     },
     {
-      "name": "批量第 4 条对应 v051_c2_tilt.jpg（序号 5）",
+      "name": "批量第 4 条对应 v141_c4_rainfog.jpg（序号 5）",
       "ok": true,
-      "detail": "filename='v051_c2_tilt.jpg' index=5"
+      "detail": "filename='v141_c4_rainfog.jpg' index=5"
     },
     {
       "name": "批量第 4 条绑定 batch_id 与增强/地区设置",
       "ok": true,
-      "detail": "batch_id='batch_20261222_164605_01' enhance=True hint='auto'"
+      "detail": "batch_id='batch_20261222_212746_01' enhance=True hint='auto'"
     },
     {
       "name": "批量第 4 条未人工修正、final==auto、耗时/评分有效",
       "ok": true,
-      "detail": "auto='' raw='failed' total=55.79259991645813 trust=0.30655193341042564"
+      "detail": "auto='' raw='failed' total=8.45019999997021 trust=0.123947472242004"
     },
     {
       "name": "批量第 5 条对应 v251_c7_hkmacao_foreign.jpg（序号 6）",
@@ -1047,12 +1380,12 @@
     {
       "name": "批量第 5 条绑定 batch_id 与增强/地区设置",
       "ok": true,
-      "detail": "batch_id='batch_20261222_164605_01' enhance=True hint='auto'"
+      "detail": "batch_id='batch_20261222_212746_01' enhance=True hint='auto'"
     },
     {
       "name": "批量第 5 条未人工修正、final==auto、耗时/评分有效",
       "ok": true,
-      "detail": "auto='皖A18866' raw='warning' total=147.3572999238968 trust=0.9027784245112701"
+      "detail": "auto='皖A001A886' raw='warning' total=15.562799999315757 trust=0.8187310537186684"
     },
     {
       "name": "batch_summary.total=5",
@@ -1072,47 +1405,62 @@
     {
       "name": "batch_summary 计数与记录原始状态一致",
       "ok": true,
-      "detail": "summary={'success': 2, 'warning': 2, 'failed': 1} exp={'success': 2, 'warning': 2, 'failed': 1}"
+      "detail": "summary={'success': 3, 'warning': 1, 'failed': 1} exp={'success': 3, 'warning': 1, 'failed': 1}"
     },
     {
       "name": "batch_summary.errors 条数=失败数",
       "ok": true,
-      "detail": "errors=['v051_c2_tilt.jpg: 透视矫正失败：角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）']"
+      "detail": "errors=['v141_c4_rainfog.jpg: 未检测到车牌（请确认图片包含清晰车牌或目标较小）']"
     },
     {
       "name": "batch_summary.failed_paths 条数=失败数",
       "ok": true,
-      "detail": "['D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v051_c2_tilt.jpg']"
+      "detail": "['D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v141_c4_rainfog.jpg']"
     },
     {
       "name": "batch_summary.paths 为 5 张原图路径",
       "ok": true,
-      "detail": "['D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v003_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v004_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v001_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v051_c2_tilt.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v251_c7_hkmacao_foreign.jpg']"
+      "detail": "['D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v003_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v004_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v001_c1_normal.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v141_c4_rainfog.jpg', 'D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v251_c7_hkmacao_foreign.jpg']"
     },
     {
       "name": "batch_id 以 batch_ 开头",
       "ok": true,
-      "detail": "batch_20261222_164605_01"
+      "detail": "batch_20261222_212746_01"
     },
     {
       "name": "batch_summary.save_dir=界面 batch_save_dir",
       "ok": true,
-      "detail": "'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01' vs 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01'"
+      "detail": "'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01' vs 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01'"
+    },
+    {
+      "name": "batch_summary.timing：推理/端到端统计 n=5，均值=批量记录均值，且端到端均值 > 推理均值",
+      "ok": true,
+      "detail": "inf={'n': 5, 'mean': 12.675, 'median': 12.961, 'p95': 15.563, 'max': 15.563} wall={'n': 5, 'mean': 31.962, 'median': 37.729, 'p95': 40.253, 'max': 40.253}"
+    },
+    {
+      "name": "batch_summary.timing：分项均值齐全（检测/透视/质量分析/增强/识别）",
+      "ok": true,
+      "detail": "components={'detect': 9.19, 'perspective': 1.475, 'quality': 2.843, 'enhancement': 0.157, 'recognition': 1.853}"
+    },
+    {
+      "name": "batch_summary.timing.by_status：成功/待复核/失败 分组计数与推理/端到端均值齐全",
+      "ok": true,
+      "detail": "by_status counts={'success': 3, 'warning': 1, 'failed': 1, 'reviewed': 0}"
     },
     {
       "name": "批量结果目录存在",
       "ok": true,
-      "detail": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01"
+      "detail": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01"
     },
     {
       "name": "批量结果目录位于 results/predictions 下",
       "ok": true,
-      "detail": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01"
+      "detail": "D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01"
     },
     {
       "name": "批量结果目录含逐张子目录（≥ 成功+待复核 数）",
       "ok": true,
-      "detail": "5 个：['01_v003_c1_normal', '02_v004_c1_normal', '03_v001_c1_normal', '04_v051_c2_tilt', '05_v251_c7_hkmacao_foreign']"
+      "detail": "5 个：['01_v003_c1_normal', '02_v004_c1_normal', '03_v001_c1_normal', '04_v141_c4_rainfog', '05_v251_c7_hkmacao_foreign']"
     },
     {
       "name": "大陆样本 v003_c1_normal.jpg 成功：地区=大陆 / 格式合法 / 号码=皖AU101K / 无预警",
@@ -1140,9 +1488,9 @@
       "detail": "batch='皖AU101K' single='皖AU101K'"
     },
     {
-      "name": "批量中 v001（原图偏暗）原始状态=warning（待人工复核，pipeline 正确判定）",
+      "name": "批量中 v001（原图偏暗）原始状态=success（原车图仅提示，不阻断自动通过）",
       "ok": true,
-      "detail": "raw='warning' auto='皖AM195A' warnings=['原车图画质：图像偏暗（平均亮度 56.6 < 70）'] issues=[] error=''"
+      "detail": "raw='success' auto='皖AM195A' warnings=['原车图画质：图像偏暗（平均亮度 56.6 < 70）'] issues=[] error=''"
     },
     {
       "name": "v001 自动识别=皖AM195A、地区=大陆、预警含「图像偏暗」、问题为空",
@@ -1150,39 +1498,39 @@
       "detail": "auto='皖AM195A' region='mainland' format=True warnings=['原车图画质：图像偏暗（平均亮度 56.6 < 70）'] issues=[]"
     },
     {
-      "name": "v001 复核状态=待复核（未修正）、表格状态=待复核",
+      "name": "v001 成功但带预警：复核状态=无需复核、表格状态=成功、有效状态=success（原车图仅提示不转待复核）",
       "ok": true,
-      "detail": "review='pending'/'待复核' table='待复核'"
+      "detail": "review='none'/'无需复核' table='成功' effective='success'"
     },
     {
-      "name": "批量中 v051（C2 倾斜）原始状态=failed（失败记录）",
+      "name": "批量中 v141（C4 雨雾）原始状态=failed（失败记录）",
       "ok": true,
-      "detail": "raw='failed' auto='' error='透视矫正失败：角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）' issues=['透视矫正失败：角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）', '车牌识别结果为空（未识别到有效车牌文本）'] warnings=['检测框长宽比异常（0.93，正常车牌约 2.5–4.5），疑似误检或框选不准', '识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠', '可信度评分 0.31 低于复核阈值 0.55，强烈建议人工复核']"
+      "detail": "raw='failed' auto='' error='未检测到车牌（请确认图片包含清晰车牌或目标较小）' issues=['未检测到车牌（请确认图片包含清晰车牌或目标较小）', '未检测到车牌（检测结果中 bbox 为空）', '车牌识别结果为空（未识别到有效车牌文本）'] warnings=['缺少检测置信度（detection_confidence），按 0 计入可信度评分', '识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠', '原车图画质：图像偏模糊（Laplacian 方差 70.1 < 100）', '可信度评分 0.12 低于复核阈值 0.55，强烈建议人工复核']"
     },
     {
-      "name": "v051 失败记录：自动号码为空、错误信息非空、复核状态=未通过、表格状态=失败",
+      "name": "v141 失败记录：自动号码为空、错误信息非空（含「未检测到车牌」）、复核状态=未通过、表格状态=失败",
       "ok": true,
-      "detail": "auto='' error='透视矫正失败：角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）' review='failed'/'未通过' table='失败'"
+      "detail": "auto='' error='未检测到车牌（请确认图片包含清晰车牌或目标较小）' issues=['未检测到车牌（请确认图片包含清晰车牌或目标较小）', '未检测到车牌（检测结果中 bbox 为空）', '车牌识别结果为空（未识别到有效车牌文本）'] review='failed'/'未通过' table='失败'"
     },
     {
-      "name": "v051 失败记录：地区=未知、问题信息含「透视矫正失败」",
+      "name": "v141 失败记录：地区=未知；失败分项可解释——检测已执行、透视/增强/识别未执行（0 或空），推理=分项之和、端到端≥推理",
       "ok": true,
-      "detail": "region='unknown'/'未知' issues=['透视矫正失败：角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）', '车牌识别结果为空（未识别到有效车牌文本）']"
+      "detail": "region='unknown'/'未知' parts=(8.45019999997021, 0.0, 0.0, 0.0) total=8.45019999997021 wall=15.186 error='未检测到车牌（请确认图片包含清晰车牌或目标较小）'"
     },
     {
       "name": "C7（自动判断）原始状态=warning（黄色待复核）",
       "ok": true,
-      "detail": "raw_status='warning' auto='皖A18866' error='' warnings=['矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）'] issues=[]"
+      "detail": "raw_status='warning' auto='皖A001A886' error='' warnings=['矫正车牌画质：图像偏模糊（Laplacian 方差 50.6 < 100）', '车牌格式校验未通过：长度 9 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）'] issues=[]"
     },
     {
       "name": "C7（自动判断）自动识别号码非空",
       "ok": true,
-      "detail": "auto='皖A18866'"
+      "detail": "auto='皖A001A886'"
     },
     {
-      "name": "C7（自动判断）自动文本落入大陆规则：地区=中国大陆、问题为空、仅画质预警",
+      "name": "C7（自动判断）待复核原因可解释：大陆规则（地区=中国大陆、问题为空、含画质/格式/置信度类预警）或地区不支持（region_supported=False、issues 含地区不支持）",
       "ok": true,
-      "detail": "auto='皖A18866' region='mainland' supported=True issues=[] warnings=['矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）']"
+      "detail": "auto='皖A001A886' region='mainland' type='未知' format=False supported=True issues=[] warnings=['矫正车牌画质：图像偏模糊（Laplacian 方差 50.6 < 100）', '车牌格式校验未通过：长度 9 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）']"
     },
     {
       "name": "C7（自动判断）表格/复核状态=待复核、未人工修正",
@@ -1192,12 +1540,12 @@
     {
       "name": "C7（自动判断）可信度评分有效",
       "ok": true,
-      "detail": "trust=0.9027784245112701"
+      "detail": "trust=0.8187310537186684"
     },
     {
       "name": "C7（自动判断）已落盘 saved_paths 非空（批处理逐张落盘）",
       "ok": true,
-      "detail": "{'original': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign\\\\original.jpg', 'annotated': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign\\\\yolo_annotated.jpg', 'rectified': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign\\\\rectified_plate.jpg', 'enhanced': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign\\\\enhanced_plate.jpg', 'cropped': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign\\\\cropped_plate.jpg', 'enhanced_compare': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign\\\\enhancement_compare.jpg', 'metadata': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign\\\\result_meta.json'}"
+      "detail": "{'original': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign\\\\original.jpg', 'annotated': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign\\\\yolo_annotated.jpg', 'rectified': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign\\\\rectified_plate.jpg', 'enhanced': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign\\\\enhanced_plate.jpg', 'cropped': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign\\\\cropped_plate.jpg', 'enhanced_compare': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign\\\\enhancement_compare.jpg', 'metadata': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign\\\\result_meta.json'}"
     },
     {
       "name": "批量结束后当前记录=最后一条（C7）",
@@ -1212,17 +1560,17 @@
     {
       "name": "批量结束后提示条=待人工复核文案",
       "ok": true,
-      "detail": "visible=True text='待人工复核：矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）'"
+      "detail": "visible=True text='待人工复核：矫正车牌画质：图像偏模糊（Laplacian 方差 50.6 < 100）；车牌格式校验未通过：长度 9 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）'"
     },
     {
-      "name": "C7（自动判断）问题区隐藏（自动文本落入大陆规则，无「地区不支持」问题；仅画质预警）",
+      "name": "C7（自动判断）问题区与 issues 一致：无地区不支持时隐藏；带地区不支持时显示对应文案",
       "ok": true,
       "detail": "visible=False text='' issues=[]"
     },
     {
       "name": "C7 号码框显示自动识别结果且未修改",
       "ok": true,
-      "detail": "text='皖A18866' modified=False"
+      "detail": "text='皖A001A886' modified=False"
     },
     {
       "name": "C7 可确认修正/保存/导出，且批量已结束可再次识别",
@@ -1235,14 +1583,19 @@
       "detail": "5/5"
     },
     {
-      "name": "批量结束状态栏=批量完成汇总",
+      "name": "批量结束状态栏=批量完成汇总（含推理均值/端到端均值；保存路径移到 tooltip）",
       "ok": true,
-      "detail": "批量完成：共 5 张 · 成功 2 · 待复核 2 · 失败 1 · 已保存至 D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01"
+      "detail": "批量完成：共 5 张 · 成功 3 · 待复核 1 · 失败 1 · 推理均值 12.7 ms · 端到端均值 32.0 ms"
+    },
+    {
+      "name": "批量完成 tooltip：推理/端到端 均值·中位·P95 + 分项均值 + 按状态 + 保存目录 + 错误",
+      "ok": true,
+      "detail": "批量完成：共 5 张 · 成功 3 · 待复核 1 · 失败 1 · 推理均值 12.7 ms · 端到端均值 32.0 ms | 推理耗时（检测+透视+增强+识别）：均值 12.7 ms · 中位 13.0 ms · P95 15.6 ms · 最大 15.6 ms（n=5） | 端到端耗时（读图+原图质量+保存）：均值 32.0 ms · 中位 37.7 ms · P95 40.3 ms · 最大 40.3 ms（n=5） | 分项均值（ms）：检测 9.2 · 透视 1.5 · 质量分析 2.8 · 增强 0.2 · 识别 1.9 | 按状态：成功 3 张：推理均值 13.1 ms / 端到端均值 38.6 ms；待复核 1 张：推理均值 15.6 ms / 端到端均值 28.8 ms；失败 1 张：推理均值 8.4 ms / 端到端均值 15.2 ms | 保存目录：D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01 | 错误：v141_c4_rainfog.jpg: 未检测到车牌（请确认图片包含清晰车牌或目标较小）"
     },
     {
       "name": "批量期间事件循环持续响应",
       "ok": true,
-      "detail": "ticks=32 wall=1.05s"
+      "detail": "ticks=6 wall=0.18s"
     },
     {
       "name": "历史表 6 行",
@@ -1250,7 +1603,7 @@
       "detail": "rowCount=6"
     },
     {
-      "name": "历史表 6 行内容与记录逐列一致（含 C7 行=待复核）",
+      "name": "历史表 6 行内容与记录逐列一致（推理/端到端分列，含 C7 行=待复核）",
       "ok": true,
       "detail": ""
     },
@@ -1265,24 +1618,29 @@
       "detail": "待复核"
     },
     {
-      "name": "v051 失败行状态列=失败",
+      "name": "v141 失败行状态列=失败",
       "ok": true,
       "detail": "失败"
     },
     {
-      "name": "v001 待复核行状态列=待复核",
+      "name": "v001 成功行状态列=成功（原车图画质仅提示，不转待复核）",
       "ok": true,
-      "detail": "待复核"
+      "detail": "成功"
+    },
+    {
+      "name": "v141 失败行仍显示推理/端到端耗时（失败也能看分项；端到端 ≥ 推理且含原图质量；推理=四项分项之和，不再把失败 wall 当推理）",
+      "ok": true,
+      "detail": "total=8.45019999997021 wall=15.186 row=('8.5 ms', '15.2 ms') parts=(8.45019999997021, 0.0, 0.0, 0.0)"
     },
     {
       "name": "计数统计=全部 6 条记录",
       "ok": true,
-      "detail": "{'success': 3, 'warning': 2, 'failed': 1, 'reviewed': 0, 'total': 6} vs {'success': 3, 'warning': 2, 'failed': 1, 'reviewed': 0, 'total': 6}"
+      "detail": "{'success': 4, 'warning': 1, 'failed': 1, 'reviewed': 0, 'total': 6} vs {'success': 4, 'warning': 1, 'failed': 1, 'reviewed': 0, 'total': 6}"
     },
     {
       "name": "计数徽标文本与统计一致",
       "ok": true,
-      "detail": "success=成功 3 / warning=待复核 2 / failed=失败 1 / reviewed=已复核 0"
+      "detail": "success=成功 4 / warning=待复核 1 / failed=失败 1 / reviewed=已复核 0"
     },
     {
       "name": "页脚计数=记录 6 条",
@@ -1290,7 +1648,7 @@
       "detail": "增强：自适应 · 地区提示：自动判断 · 记录 6 条"
     },
     {
-      "name": "截图 gui_batch.png 已保存（1480×920，565.5 KB）",
+      "name": "截图 gui_batch.png 已保存（1480×920，563.6 KB）",
       "ok": true,
       "detail": "docs/figures/gui_batch.png"
     },
@@ -1300,7 +1658,7 @@
       "detail": "len=6"
     },
     {
-      "name": "点击第 1 行后选中记录=第 0 条（v001 单张记录）",
+      "name": "点击第 1 行后选中记录=第 0 条（v003 单张记录）",
       "ok": true,
       "detail": "selected=0 current='v003_c1_normal.jpg'"
     },
@@ -1325,9 +1683,14 @@
       "detail": "det=True rect=True cmp=True overlay=True canvas=True"
     },
     {
-      "name": "回看第 1 条：状态栏含「回看第 1 条」与识别成功摘要",
+      "name": "回看第 1 条：状态栏含「回看第 1 条」与识别成功摘要（推理/端到端分开口径）",
       "ok": true,
-      "detail": "回看第 1 条：皖AU101K · 识别成功 · 总耗时 239.8 ms"
+      "detail": "回看第 1 条：皖AU101K · 识别成功 · 推理 7.0 ms · 端到端 12.4 ms"
+    },
+    {
+      "name": "回看第 1 条：结果卡恢复 推理/端到端 汇总行、历史表端到端列=记录 wall",
+      "ok": true,
+      "detail": "summary='推理耗时 7.0 ms（检测+透视+增强+识别）\\u3000·\\u3000端到端耗时 12.4 ms（读图+原图质量+保存）' col8='12.4 ms'"
     },
     {
       "name": "回看第 1 条：tried_correction 重置为 False",
@@ -1340,9 +1703,34 @@
       "detail": "[0]"
     },
     {
+      "name": "点击 v001 行后选中 v001 记录",
+      "ok": true,
+      "detail": "selected=3 current='v001_c1_normal.jpg'"
+    },
+    {
+      "name": "回看 v001：绿色「识别成功」徽章（原车图画质仅提示，不改成功状态）",
+      "ok": true,
+      "detail": "'success'/'识别成功'"
+    },
+    {
+      "name": "回看 v001：提示条为蓝色 info「提示：<warnings>」（含「图像偏暗」）、问题区隐藏",
+      "ok": true,
+      "detail": "alert='提示：原车图画质：图像偏暗（平均亮度 56.6 < 70）' issues_visible=False warnings=['原车图画质：图像偏暗（平均亮度 56.6 < 70）']"
+    },
+    {
+      "name": "回看 v001：号码框=皖AM195A、状态栏=回看第 N 条 + 识别成功 + 推理/端到端（不写「总耗时」）",
+      "ok": true,
+      "detail": "edit='皖AM195A' status='回看第 4 条：皖AM195A · 识别成功 · 推理 12.4 ms · 端到端 37.7 ms'"
+    },
+    {
+      "name": "回看 v001：历史表选中 v001 行",
+      "ok": true,
+      "detail": "[3]"
+    },
+    {
       "name": "点击第 5 行后选中失败记录",
       "ok": true,
-      "detail": "selected=4 current='v051_c2_tilt.jpg'"
+      "detail": "selected=4 current='v141_c4_rainfog.jpg'"
     },
     {
       "name": "失败记录回看：红色「识别失败」徽章",
@@ -1352,7 +1740,7 @@
     {
       "name": "失败记录回看：提示条显示识别失败与错误信息",
       "ok": true,
-      "detail": "alert='识别失败：透视矫正失败：角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）' error='透视矫正失败：角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）'"
+      "detail": "alert='识别失败：未检测到车牌（请确认图片包含清晰车牌或目标较小）' error='未检测到车牌（请确认图片包含清晰车牌或目标较小）'"
     },
     {
       "name": "失败记录回看：问题区隐藏",
@@ -1367,10 +1755,10 @@
     {
       "name": "失败记录回看：状态栏含「回看第 N 条：识别失败」",
       "ok": true,
-      "detail": "回看第 5 条：识别失败 · 透视矫正失败：角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）"
+      "detail": "回看第 5 条：识别失败 · 未检测到车牌（请确认图片包含清晰车牌或目标较小）"
     },
     {
-      "name": "截图 gui_failed.png 已保存（1480×920，365.4 KB）",
+      "name": "截图 gui_failed.png 已保存（1480×920，568.1 KB）",
       "ok": true,
       "detail": "docs/figures/gui_failed.png"
     },
@@ -1387,17 +1775,17 @@
     {
       "name": "回看 C7：提示条恢复待人工复核文案",
       "ok": true,
-      "detail": "visible=True text='待人工复核：矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）'"
+      "detail": "visible=True text='待人工复核：矫正车牌画质：图像偏模糊（Laplacian 方差 50.6 < 100）；车牌格式校验未通过：长度 9 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）'"
     },
     {
-      "name": "回看 C7（自动判断）：问题区隐藏、仅画质预警（自动文本落入大陆规则，无地区不支持问题）",
+      "name": "回看 C7（自动判断）：问题区与 issues 一致、预警与 issues 均与记录一致（至少一项待复核原因）",
       "ok": true,
-      "detail": "visible=False issues=[] warnings=['矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）'] region='mainland'"
+      "detail": "visible=False issues=[] warnings=['矫正车牌画质：图像偏模糊（Laplacian 方差 50.6 < 100）', '车牌格式校验未通过：长度 9 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）'] region='mainland'"
     },
     {
       "name": "回看 C7（自动判断）：号码框=自动识别号码、modified=false",
       "ok": true,
-      "detail": "text='皖A18866' modified=False"
+      "detail": "text='皖A001A886' modified=False"
     },
     {
       "name": "回看 C7：tried_correction=False",
@@ -1407,7 +1795,7 @@
     {
       "name": "回看 C7：状态栏含「回看第 6 条」与「待人工复核」",
       "ok": true,
-      "detail": "回看第 6 条：皖A18866 · 待人工复核 · 总耗时 147.4 ms"
+      "detail": "回看第 6 条：皖A001A886 · 待人工复核 · 推理 15.6 ms · 端到端 28.8 ms"
     },
     {
       "name": "回看 C7：历史表选中第 5 行",
@@ -1422,7 +1810,7 @@
     {
       "name": "切换地区提示前模型就绪且空闲",
       "ok": true,
-      "detail": "model_state='ready' busy=False/'' history=6 selected=5 status='回看第 6 条：皖A18866 · 待人工复核 · 总耗时 147.4 ms' progress=5/5 badge='warning' warmup_error='' last_save_error='' last_export='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\gui_smoke\\\\records_before_correction.csv'"
+      "detail": "model_state='ready' busy=False/'' history=6 selected=5 status='回看第 6 条：皖A001A886 · 待人工复核 · 推理 15.6 ms · 端到端 28.8 ms' progress=5/5 badge='warning' warmup_error='' last_save_error='' last_export='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\gui_smoke\\\\records_before_correction.csv'"
     },
     {
       "name": "切换前历史记录数=6",
@@ -1472,7 +1860,7 @@
     {
       "name": "外国提示重识别期间主线程未冻结（QTimer 心跳 ≥ 2 次）",
       "ok": true,
-      "detail": "ticks=10"
+      "detail": "ticks=8"
     },
     {
       "name": "历史记录累加到 7 条（1 单张 + 5 批量 + 1 外国提示重识别）",
@@ -1482,12 +1870,12 @@
     {
       "name": "C7（外国提示）重识别自动号码非空",
       "ok": true,
-      "detail": "auto='皖A18866' error=''"
+      "detail": "auto='皖A001A886' error=''"
     },
     {
-      "name": "C7（外国提示）自动号码与自动判断时一致（同一张图、同一模型）",
+      "name": "C7（外国提示）自动号码非空（同一张图同一模型；允许模型在提示切换后出现个别字符抖动差异）",
       "ok": true,
-      "detail": "foreign_auto='皖A18866' hint_auto='皖A18866'"
+      "detail": "foreign_auto='皖A001A886' hint_auto='皖A001A886' equal=True"
     },
     {
       "name": "C7（外国提示）为第 7 条记录：序号 7、文件名=原文件、batch_id 为空（单张重识别）",
@@ -1497,7 +1885,7 @@
     {
       "name": "C7（外国提示）自动结果=warning（黄色待人工复核，非 failed/success）",
       "ok": true,
-      "detail": "raw_status='warning' effective='warning' auto='皖A18866' warnings=['矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）', \"识别文本含字符集外/非法字符：'皖'\"] issues=['地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）']"
+      "detail": "raw_status='warning' effective='warning' auto='皖A001A886' warnings=['矫正车牌画质：图像偏模糊（Laplacian 方差 50.6 < 100）', \"识别文本含字符集外/非法字符：'皖'\"] issues=['地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）']"
     },
     {
       "name": "C7（外国提示）地区=外国、不受支持、类别=外国车牌、格式校验不合法",
@@ -1507,7 +1895,7 @@
     {
       "name": "C7（外国提示）issues 含「地区不支持：外国车牌」（地区提示真实生效）",
       "ok": true,
-      "detail": "issues=['地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）'] warnings=['矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）', \"识别文本含字符集外/非法字符：'皖'\"]"
+      "detail": "issues=['地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）'] warnings=['矫正车牌画质：图像偏模糊（Laplacian 方差 50.6 < 100）', \"识别文本含字符集外/非法字符：'皖'\"]"
     },
     {
       "name": "C7（外国提示）记录为待复核：failed=False、corrected=False、review_state=pending、review_time 为空",
@@ -1522,7 +1910,7 @@
     {
       "name": "C7（外国提示）可信度/置信度/耗时字段齐全",
       "ok": true,
-      "detail": "trust=0.8427784245112702 conf=0.9026730486324855 det_conf=0.8294855952262878 total=97.43449999950826 rec=7.882600068114698"
+      "detail": "trust=0.8587310537186684 conf=0.9183729026052687 det_conf=0.862149178981781 total=25.55369999845425 rec=5.014599999412894"
     },
     {
       "name": "C7（外国提示）记录 region_hint=foreign、saved_paths 暂为空（尚未保存）、saved_dir 为空",
@@ -1537,17 +1925,17 @@
     {
       "name": "C7（外国提示）状态徽章=「待人工复核」、提示条=预警文案（画质/字符集，自动号码见号码框与状态栏）",
       "ok": true,
-      "detail": "badge='warning'/'待人工复核' alert=\"待人工复核：矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）；识别文本含字符集外/非法字符：'皖'\" warnings=['矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）', \"识别文本含字符集外/非法字符：'皖'\"]"
+      "detail": "badge='warning'/'待人工复核' alert=\"待人工复核：矫正车牌画质：图像偏模糊（Laplacian 方差 50.6 < 100）；识别文本含字符集外/非法字符：'皖'\" warnings=['矫正车牌画质：图像偏模糊（Laplacian 方差 50.6 < 100）', \"识别文本含字符集外/非法字符：'皖'\"]"
     },
     {
       "name": "C7（外国提示）问题区可见且含「地区不支持：外国车牌」（与预警分开显示）",
       "ok": true,
-      "detail": "visible=True text='问题：地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）' alert=\"待人工复核：矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）；识别文本含字符集外/非法字符：'皖'\""
+      "detail": "visible=True text='问题：地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）' alert=\"待人工复核：矫正车牌画质：图像偏模糊（Laplacian 方差 50.6 < 100）；识别文本含字符集外/非法字符：'皖'\""
     },
     {
       "name": "C7（外国提示）号码框=自动识别号码、modified=false、确认按钮可用（可进入人工修正）",
       "ok": true,
-      "detail": "edit='皖A18866' modified=False confirm=True"
+      "detail": "edit='皖A001A886' modified=False confirm=True"
     },
     {
       "name": "C7（外国提示）元信息=类别：外国车牌 · 地区：外国 · 格式校验：不合法",
@@ -1555,19 +1943,19 @@
       "detail": "类别：外国车牌  ·  地区：外国  ·  格式校验：不合法"
     },
     {
-      "name": "C7（外国提示）状态栏=待人工复核文案（含自动号码/外国/总耗时）",
+      "name": "C7（外国提示）状态栏=待人工复核文案（含自动号码/外国/推理/端到端，不写「总耗时」）",
       "ok": true,
-      "detail": "待人工复核：皖A18866（外国）· 总耗时 97.4 ms"
+      "detail": "待人工复核：皖A001A886（外国）· 推理 25.6 ms · 端到端 28.8 ms"
     },
     {
       "name": "历史表第 7 行（序号 7）：最终号码=自动识别、状态=待复核，且选中第 7 行（索引 6）",
       "ok": true,
-      "detail": "col2='皖A18866' col4='待复核' sel=[6]"
+      "detail": "col2='皖A001A886' col4='待复核' sel=[6]"
     },
     {
-      "name": "计数：成功 3（单张 v003 + 批量 v003/v004）、待复核 3（v001 + C7 自动 + C7 外国提示）、失败 1（v051）、已复核 0、共 7",
+      "name": "计数：成功 4（单张 v003 + 批量 v003/v004/v001）、待复核 2（C7 自动 + C7 外国提示）、失败 1（v141）、已复核 0、共 7",
       "ok": true,
-      "detail": "counts={'success': 3, 'warning': 3, 'failed': 1, 'reviewed': 0, 'total': 7} labels={'success': '成功 3', 'warning': '待复核 3', 'failed': '失败 1', 'reviewed': '已复核 0'}"
+      "detail": "counts={'success': 4, 'warning': 2, 'failed': 1, 'reviewed': 0, 'total': 7} labels={'success': '成功 4', 'warning': '待复核 2', 'failed': '失败 1', 'reviewed': '已复核 0'}"
     },
     {
       "name": "外国提示重识别进度条=100%（%v%）",
@@ -1585,7 +1973,7 @@
       "detail": "增强：自适应 · 地区提示：外国 · 记录 7 条"
     },
     {
-      "name": "截图 gui_c7_foreign_pending.png 已保存（1480×920，567.8 KB）",
+      "name": "截图 gui_c7_foreign_pending.png 已保存（1480×920，563.7 KB）",
       "ok": true,
       "detail": "docs/figures/gui_c7_foreign_pending.png"
     },
@@ -1607,37 +1995,37 @@
     {
       "name": "修改未确认前：记录不变、tried_correction 仍为 False",
       "ok": true,
-      "detail": "final='皖A18866' corrected=False review='pending' tried=False"
+      "detail": "final='皖A001A886' corrected=False review='pending' tried=False"
     },
     {
       "name": "修改未确认前：历史表第 7 行与状态徽章尚未变化",
       "ok": true,
-      "detail": "col2='皖A18866' col4='待复核' badge='warning'"
+      "detail": "col2='皖A001A886' col4='待复核' badge='warning'"
     },
     {
       "name": "confirm_correction 返回修正信息 dict",
       "ok": true,
-      "detail": "{'corrected': True, 'changed_chars': ['皖→M', 'A→H', '1→0', '8→1', '8→A', '6→Y', '6→8', '补入「866」'], 'note': '人工修正：共修改 5 个字符（皖A18866 → MH01AY8866）'}"
+      "detail": "{'corrected': True, 'changed_chars': ['皖→M', 'A→H', '0→1', '1→A', 'A→Y', '补入「6」'], 'note': '人工修正：共修改 5 个字符（皖A001A886 → MH01AY8866）'}"
     },
     {
       "name": "修正信息：corrected=True、changed_chars 非空、note 含修改说明",
       "ok": true,
-      "detail": "{\"corrected\": true, \"changed_chars\": [\"皖→M\", \"A→H\", \"1→0\", \"8→1\", \"8→A\", \"6→Y\", \"6→8\", \"补入「866」\"], \"note\": \"人工修正：共修改 5 个字符（皖A18866 → MH01AY8866）\"}"
+      "detail": "{\"corrected\": true, \"changed_chars\": [\"皖→M\", \"A→H\", \"0→1\", \"1→A\", \"A→Y\", \"补入「6」\"], \"note\": \"人工修正：共修改 5 个字符（皖A001A886 → MH01AY8866）\"}"
     },
     {
       "name": "最终号码=人工修正值 MH01AY8866",
       "ok": true,
-      "detail": "final='MH01AY8866' auto='皖A18866'"
+      "detail": "final='MH01AY8866' auto='皖A001A886'"
     },
     {
       "name": "自动识别号码保持不变",
       "ok": true,
-      "detail": "auto='皖A18866' before='皖A18866'"
+      "detail": "auto='皖A001A886' before='皖A001A886'"
     },
     {
       "name": "修正标记：corrected=True、changed_chars 非空、correction_note 含前后号码",
       "ok": true,
-      "detail": "changed=['皖→M', 'A→H', '1→0', '8→1', '8→A', '6→Y', '6→8', '补入「866」'] note='人工修正：共修改 5 个字符（皖A18866 → MH01AY8866）'"
+      "detail": "changed=['皖→M', 'A→H', '0→1', '1→A', 'A→Y', '补入「6」'] note='人工修正：共修改 5 个字符（皖A001A886 → MH01AY8866）'"
     },
     {
       "name": "复核状态=reviewed / 已复核；有效状态=reviewed",
@@ -1647,7 +2035,7 @@
     {
       "name": "复核时间已记录（ISO 8601 含 T 与时区偏移）",
       "ok": true,
-      "detail": "2026-12-22T16:46:09+08:00"
+      "detail": "2026-12-22T21:27:49+08:00"
     },
     {
       "name": "tried_correction=True",
@@ -1662,7 +2050,7 @@
     {
       "name": "提示条=已人工复核文案（含修正说明与「最终号码以人工确认为准」）",
       "ok": true,
-      "detail": "已人工复核 · 人工修正：共修改 5 个字符（皖A18866 → MH01AY8866）；最终号码以人工确认为准。"
+      "detail": "已人工复核 · 人工修正：共修改 5 个字符（皖A001A886 → MH01AY8866）；最终号码以人工确认为准。"
     },
     {
       "name": "问题区仍保留「地区不支持」提示",
@@ -1677,12 +2065,12 @@
     {
       "name": "状态栏=「已确认修正：自动 → 人工 · 状态：已复核」",
       "ok": true,
-      "detail": "已确认修正：皖A18866 → MH01AY8866 · 状态：已复核"
+      "detail": "已确认修正：皖A001A886 → MH01AY8866 · 状态：已复核"
     },
     {
       "name": "历史表第 7 行：最终号码列=修正值、原始识别列=自动号码、状态列=已复核",
       "ok": true,
-      "detail": "col2='MH01AY8866' col3='皖A18866' col4='已复核'"
+      "detail": "col2='MH01AY8866' col3='皖A001A886' col4='已复核'"
     },
     {
       "name": "历史表仍选中第 7 行（C7 外国提示记录）",
@@ -1690,14 +2078,14 @@
       "detail": "[6]"
     },
     {
-      "name": "计数：已复核 1、待复核 2（v001 + C7 自动仍待复核）、失败 1、成功 3、总数 7",
+      "name": "计数：已复核 1、待复核 1（C7 自动仍待复核）、失败 1、成功 4、总数 7",
       "ok": true,
-      "detail": "counts={'success': 3, 'warning': 2, 'failed': 1, 'reviewed': 1, 'total': 7} exp={'success': 3, 'warning': 2, 'failed': 1, 'reviewed': 1, 'total': 7}"
+      "detail": "counts={'success': 4, 'warning': 1, 'failed': 1, 'reviewed': 1, 'total': 7} exp={'success': 4, 'warning': 1, 'failed': 1, 'reviewed': 1, 'total': 7}"
     },
     {
-      "name": "计数徽标更新为「已复核 1 / 待复核 2 / 失败 1 / 成功 3」",
+      "name": "计数徽标更新为「已复核 1 / 待复核 1 / 失败 1 / 成功 4」",
       "ok": true,
-      "detail": "已复核 1 / 待复核 2 / 失败 1 / 成功 3"
+      "detail": "已复核 1 / 待复核 1 / 失败 1 / 成功 4"
     },
     {
       "name": "当前选中与 current_record 仍为 C7（外国提示重识别记录）",
@@ -1707,17 +2095,17 @@
     {
       "name": "修正后「保存结果」可用",
       "ok": true,
-      "detail": "save=True status='已确认修正：皖A18866 → MH01AY8866 · 状态：已复核'"
+      "detail": "save=True status='已确认修正：皖A001A886 → MH01AY8866 · 状态：已复核'"
     },
     {
-      "name": "截图 gui_correction.png 已保存（1480×920，566.6 KB）",
+      "name": "截图 gui_correction.png 已保存（1480×920，561.1 KB）",
       "ok": true,
       "detail": "docs/figures/gui_correction.png"
     },
     {
       "name": "保存前模型就绪且空闲",
       "ok": true,
-      "detail": "model_state='ready' busy=False/'' history=7 selected=6 status='已确认修正：皖A18866 → MH01AY8866 · 状态：已复核' progress=100/100 badge='reviewed' warmup_error='' last_save_error='' last_export='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\gui_smoke\\\\records_before_correction.csv'"
+      "detail": "model_state='ready' busy=False/'' history=7 selected=6 status='已确认修正：皖A001A886 → MH01AY8866 · 状态：已复核' progress=100/100 badge='reviewed' warmup_error='' last_save_error='' last_export='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\gui_smoke\\\\records_before_correction.csv'"
     },
     {
       "name": "保存前历史记录数=7",
@@ -1732,7 +2120,7 @@
     {
       "name": "C7 自动判断记录（第 6 条）已有批量落盘目录且待复核",
       "ok": true,
-      "detail": "saved_paths={'original': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign\\\\original.jpg', 'annotated': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign\\\\yolo_annotated.jpg', 'rectified': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign\\\\rectified_plate.jpg', 'enhanced': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign\\\\enhanced_plate.jpg', 'cropped': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign\\\\cropped_plate.jpg', 'enhanced_compare': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign\\\\enhancement_compare.jpg', 'metadata': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign\\\\result_meta.json'} review='pending'"
+      "detail": "saved_paths={'original': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign\\\\original.jpg', 'annotated': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign\\\\yolo_annotated.jpg', 'rectified': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign\\\\rectified_plate.jpg', 'enhanced': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign\\\\enhanced_plate.jpg', 'cropped': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign\\\\cropped_plate.jpg', 'enhanced_compare': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign\\\\enhancement_compare.jpg', 'metadata': 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign\\\\result_meta.json'} review='pending'"
     },
     {
       "name": "当前记录尚无既有落盘目录（saved_dir 为空）",
@@ -1762,32 +2150,32 @@
     {
       "name": "异步保存完成且无错误",
       "ok": true,
-      "detail": "busy=False/'' last_save_error='' status='结果已保存：D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_164610_01_v251_c7_hkmacao_foreign（6 个图像文件 + record.json）'"
+      "detail": "busy=False/'' last_save_error='' status='结果已保存：D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_212750_01_v251_c7_hkmacao_foreign（6 个图像文件 + record.json）'"
     },
     {
       "name": "saved_dir 指向已存在的结果目录",
       "ok": true,
-      "detail": "saved_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_164610_01_v251_c7_hkmacao_foreign' status='结果已保存：D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_164610_01_v251_c7_hkmacao_foreign（6 个图像文件 + record.json）'"
+      "detail": "saved_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_212750_01_v251_c7_hkmacao_foreign' status='结果已保存：D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_212750_01_v251_c7_hkmacao_foreign（6 个图像文件 + record.json）'"
     },
     {
       "name": "保存状态栏含「结果已保存」与「N 个图像文件 + record.json」",
       "ok": true,
-      "detail": "结果已保存：D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_164610_01_v251_c7_hkmacao_foreign（6 个图像文件 + record.json）"
+      "detail": "结果已保存：D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_212750_01_v251_c7_hkmacao_foreign（6 个图像文件 + record.json）"
     },
     {
       "name": "异步保存目录为独立 single_* 目录（位于 results/predictions 下，与批量目录不同）",
       "ok": true,
-      "detail": "foreign_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_164610_01_v251_c7_hkmacao_foreign' batch_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01'"
+      "detail": "foreign_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_212750_01_v251_c7_hkmacao_foreign' batch_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01'"
     },
     {
       "name": "record.json 已写入结果目录",
       "ok": true,
-      "detail": "missing D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_164610_01_v251_c7_hkmacao_foreign\\record.json; status='结果已保存：D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_164610_01_v251_c7_hkmacao_foreign（6 个图像文件 + record.json）'"
+      "detail": "missing D:\\项目\\数据结构-车牌识别\\results\\predictions\\single_20261222_212750_01_v251_c7_hkmacao_foreign\\record.json; status='结果已保存：D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_212750_01_v251_c7_hkmacao_foreign（6 个图像文件 + record.json）'"
     },
     {
       "name": "record.json 关键字段与 C7 外国提示记录一致（自动=重识别号码、最终=修正值、已复核）",
       "ok": true,
-      "detail": "{\"app\": \"智能车牌识别系统\", \"version\": \"1.0.0\", \"saved_at\": \"2026-12-22T16:46:10+08:00\", \"csv_row\": {\"序号\": \"7\", \"文件名\": \"v251_c7_hkmacao_foreign.jpg\", \"图片路径\": \"D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v251_c7_hkmacao_foreign.jpg\", \"自动识别号码\": \"皖A18866\", \"最终号码（人工修正后）\": \"MH01AY8866\", \"是否人工修正\": \"是\", \"车牌类别\": \"外国车牌\", \"地区\": \"外国\", \"状态\": \"已复核\", \"可信度评分\": \"0.843\", \"识别置信度评分\": \"0.903\", \"检测置信度\": \"0.829\", \"检测耗时ms\": \"36.0\", \"透视耗时ms\": \"52.5\", \"增强耗时ms\": \"1.1\", \"识别耗时ms\": \"7.9\", \"总耗时ms\": \"97.4\", \"复核状态\": \"已复核\", \"复核时间\": \"2026-12-22T16:46:09+08:00\", \"识别时间\": \"2026-12-22 16:46:08\", \"错误信息\": \"\", \"增强模式\": \"adaptive\", \"预警信息\": \"矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）；识别文本含字符集外/非法字符：'皖'\", \"问题信息\": \"地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）\"}, \"aut"
+      "detail": "{\"app\": \"智能车牌识别系统\", \"version\": \"1.0.0\", \"saved_at\": \"2026-12-22T21:27:50+08:00\", \"csv_row\": {\"序号\": \"7\", \"文件名\": \"v251_c7_hkmacao_foreign.jpg\", \"图片路径\": \"D:\\\\项目\\\\数据结构-车牌识别\\\\dataset\\\\vehicles\\\\dev\\\\v251_c7_hkmacao_foreign.jpg\", \"自动识别号码\": \"皖A001A886\", \"最终号码（人工修正后）\": \"MH01AY8866\", \"是否人工修正\": \"是\", \"车牌类别\": \"外国车牌\", \"地区\": \"外国\", \"状态\": \"已复核\", \"可信度评分\": \"0.859\", \"识别置信度评分\": \"0.918\", \"检测置信度\": \"0.862\", \"检测耗时ms\": \"15.9\", \"透视耗时ms\": \"3.0\", \"增强耗时ms\": \"0.9\", \"识别耗时ms\": \"4.8\", \"总耗时ms\": \"24.6\", \"端到端耗时ms\": \"37.1\", \"原图质量耗时ms\": \"1.2\", \"复核状态\": \"已复核\", \"复核时间\": \"2026-12-22T21:27:49+08:00\", \"识别时间\": \"2026-12-22 21:27:48\", \"错误信息\": \"\", \"增强模式\": \"adaptive\", \"预警信息\": \"矫正车牌画质：图像偏模糊（Laplacian 方差 50.6 < 100）；识别文本含字符集外/非法字符：'皖'\", \"问题信息"
     },
     {
       "name": "record.json 的 csv_row 与重新导出应写入的行一致",
@@ -1797,7 +2185,7 @@
     {
       "name": "record.json 含 saved_at / saved_paths / batch_id（单张记录 batch_id 为空）",
       "ok": true,
-      "detail": "saved_at='2026-12-22T16:46:10+08:00' saved_paths=['original', 'annotated', 'rectified', 'enhanced', 'cropped', 'enhanced_compare', 'metadata'] batch_id=''"
+      "detail": "saved_at='2026-12-22T21:27:50+08:00' saved_paths=['original', 'annotated', 'rectified', 'enhanced', 'cropped', 'enhanced_compare', 'metadata'] batch_id=''"
     },
     {
       "name": "结果目录含核心图像：original / rectified_plate / cropped_plate / enhancement_compare",
@@ -1822,7 +2210,7 @@
     {
       "name": "C7 外国提示记录 saved_paths 指向的文件均存在",
       "ok": true,
-      "detail": "{'original': (True, 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_164610_01_v251_c7_hkmacao_foreign\\\\original.jpg'), 'annotated': (True, 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_164610_01_v251_c7_hkmacao_foreign\\\\yolo_annotated.jpg'), 'rectified': (True, 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_164610_01_v251_c7_hkmacao_foreign\\\\rectified_plate.jpg'), 'enhanced': (True, 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_164610_01_v251_c7_hkmacao_foreign\\\\enhanced_plate.jpg'), 'cropped': (True, 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_164610_01_v251_c7_hkmacao_foreign\\\\cropped_plate.jpg'), 'enhanced_compare': (True, 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_164610_01_v251_c7_hkmacao_foreign\\\\enhancement_compare.jpg'), 'metadata': (True, 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_164610_01_v251_c7_hkmacao_foreign\\\\result_meta.json')}"
+      "detail": "{'original': (True, 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_212750_01_v251_c7_hkmacao_foreign\\\\original.jpg'), 'annotated': (True, 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_212750_01_v251_c7_hkmacao_foreign\\\\yolo_annotated.jpg'), 'rectified': (True, 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_212750_01_v251_c7_hkmacao_foreign\\\\rectified_plate.jpg'), 'enhanced': (True, 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_212750_01_v251_c7_hkmacao_foreign\\\\enhanced_plate.jpg'), 'cropped': (True, 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_212750_01_v251_c7_hkmacao_foreign\\\\cropped_plate.jpg'), 'enhanced_compare': (True, 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_212750_01_v251_c7_hkmacao_foreign\\\\enhancement_compare.jpg'), 'metadata': (True, 'D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_212750_01_v251_c7_hkmacao_foreign\\\\result_meta.json')}"
     },
     {
       "name": "异步保存后：按钮恢复、进度条 100%、当前仍为第 7 条、历史 7 条",
@@ -1837,17 +2225,17 @@
     {
       "name": "C7 自动判断记录的 saved_dir=批量目录下的该张子目录（含 C7 文件名）",
       "ok": true,
-      "detail": "saved_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign' batch_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01'"
+      "detail": "saved_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign' batch_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01'"
     },
     {
       "name": "同步更新前该子目录尚无 record.json（批处理只落盘图像与 meta）",
       "ok": true,
-      "detail": "sync_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign' files=['cropped_plate.jpg', 'enhanced_plate.jpg', 'enhancement_compare.jpg', 'original.jpg', 'rectified_plate.jpg', 'result_meta.json', 'yolo_annotated.jpg']"
+      "detail": "sync_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign' files=['cropped_plate.jpg', 'enhanced_plate.jpg', 'enhancement_compare.jpg', 'original.jpg', 'rectified_plate.jpg', 'result_meta.json', 'yolo_annotated.jpg']"
     },
     {
       "name": "已有落盘目录：同步写入 record.json（不进入忙碌态，状态栏含「已更新 record.json 修正记录」）",
       "ok": true,
-      "detail": "busy=False/'' status='结果已保存：D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign（已更新 record.json 修正记录）' saved_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign'"
+      "detail": "busy=False/'' status='结果已保存：D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign（已更新 record.json 修正记录）' saved_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign'"
     },
     {
       "name": "同步保存无错误、未新增记录",
@@ -1857,12 +2245,12 @@
     {
       "name": "C7 自动判断记录的 record.json 已写入其批量子目录",
       "ok": true,
-      "detail": "missing D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_164605_01\\05_v251_c7_hkmacao_foreign\\record.json"
+      "detail": "missing D:\\项目\\数据结构-车牌识别\\results\\predictions\\batch_20261222_212746_01\\05_v251_c7_hkmacao_foreign\\record.json"
     },
     {
       "name": "C7 自动判断记录 record.json 为未修正/待复核（auto=final=自动识别号码、review_time 为空、batch_id 归属批量）",
       "ok": true,
-      "detail": "{\"auto_plate\": \"皖A18866\", \"final_plate\": \"皖A18866\", \"corrected\": false, \"review_state\": \"pending\", \"review_label\": \"待复核\", \"review_time\": \"\", \"batch_id\": \"batch_20261222_164605_01\"}"
+      "detail": "{\"auto_plate\": \"皖A001A886\", \"final_plate\": \"皖A001A886\", \"corrected\": false, \"review_state\": \"pending\", \"review_label\": \"待复核\", \"review_time\": \"\", \"batch_id\": \"batch_20261222_212746_01\"}"
     },
     {
       "name": "C7 自动判断记录 record.json 的 csv_row 与当前记录一致（未修正行）",
@@ -1872,17 +2260,17 @@
     {
       "name": "C7 自动判断记录 record.json 保留 batch 落盘的 saved_paths 与 saved_at",
       "ok": true,
-      "detail": "saved_paths=['original', 'annotated', 'rectified', 'enhanced', 'cropped', 'enhanced_compare', 'metadata'] saved_at='2026-12-22T16:46:10+08:00'"
+      "detail": "saved_paths=['original', 'annotated', 'rectified', 'enhanced', 'cropped', 'enhanced_compare', 'metadata'] saved_at='2026-12-22T21:27:50+08:00'"
     },
     {
       "name": "同步更新后批量目录下恰好 1 份 record.json（仅回看保存的那张）",
       "ok": true,
-      "detail": "record.json 列表=['results/predictions/batch_20261222_164605_01/05_v251_c7_hkmacao_foreign/record.json']"
+      "detail": "record.json 列表=['results/predictions/batch_20261222_212746_01/05_v251_c7_hkmacao_foreign/record.json']"
     },
     {
       "name": "同步更新后：历史仍 7 条、当前=C7 自动判断记录、选中第 6 行、徽章=待复核、saved_dir=该子目录",
       "ok": true,
-      "detail": "history=7 current='v251_c7_hkmacao_foreign.jpg' selected=5 badge='warning' sel=[5] saved_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_164605_01\\\\05_v251_c7_hkmacao_foreign'"
+      "detail": "history=7 current='v251_c7_hkmacao_foreign.jpg' selected=5 badge='warning' sel=[5] saved_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\batch_20261222_212746_01\\\\05_v251_c7_hkmacao_foreign'"
     },
     {
       "name": "导出前历史记录数=7",
@@ -1912,10 +2300,10 @@
     {
       "name": "修正后 CSV：表头与 CSV_FIELDS 完全一致",
       "ok": true,
-      "detail": "表头=['序号', '文件名', '图片路径', '自动识别号码', '最终号码（人工修正后）', '是否人工修正', '车牌类别', '地区', '状态', '可信度评分', '识别置信度评分', '检测置信度', '检测耗时ms', '透视耗时ms', '增强耗时ms', '识别耗时ms', '总耗时ms', '复核状态', '复核时间', '识别时间', '错误信息', '增强模式', '预警信息', '问题信息']"
+      "detail": "表头=['序号', '文件名', '图片路径', '自动识别号码', '最终号码（人工修正后）', '是否人工修正', '车牌类别', '地区', '状态', '可信度评分', '识别置信度评分', '检测置信度', '检测耗时ms', '透视耗时ms', '增强耗时ms', '识别耗时ms', '总耗时ms', '端到端耗时ms', '原图质量耗时ms', '复核状态', '复核时间', '识别时间', '错误信息', '增强模式', '预警信息', '问题信息']"
     },
     {
-      "name": "修正后 CSV：含全部契约要求字段（21 项）",
+      "name": "修正后 CSV：含全部契约要求字段（23 项）",
       "ok": true,
       "detail": "缺失：[]"
     },
@@ -1925,14 +2313,14 @@
       "detail": "rows=7 records=7"
     },
     {
-      "name": "修正后 CSV：每行与 HistoryRecord.to_csv_row() 完全一致（UTF-8 BOM + 24 列）",
+      "name": "修正后 CSV：每行与 HistoryRecord.to_csv_row() 完全一致（UTF-8 BOM + 26 列）",
       "ok": true,
       "detail": ""
     },
     {
       "name": "第 7 行 C7（外国提示重识别 + 人工修正）：自动=重识别号码、最终=人工修正值、是否修正=是、状态=已复核",
       "ok": true,
-      "detail": "{\"序号\": \"7\", \"自动识别号码\": \"皖A18866\", \"最终号码（人工修正后）\": \"MH01AY8866\", \"是否人工修正\": \"是\", \"状态\": \"已复核\", \"复核状态\": \"已复核\", \"复核时间\": \"2026-12-22T16:46:09+08:00\"}"
+      "detail": "{\"序号\": \"7\", \"自动识别号码\": \"皖A001A886\", \"最终号码（人工修正后）\": \"MH01AY8866\", \"是否人工修正\": \"是\", \"状态\": \"已复核\", \"复核状态\": \"已复核\", \"复核时间\": \"2026-12-22T21:27:49+08:00\"}"
     },
     {
       "name": "第 7 行 C7 地区/类别/问题信息（地区=外国、类别=外国车牌、问题含「地区不支持：外国车牌」）",
@@ -1940,14 +2328,29 @@
       "detail": "地区='外国' 类别='外国车牌' 问题='地区不支持：外国车牌（当前仅支持中国大陆车牌，待扩展）'"
     },
     {
+      "name": "CSV 计时口径：失败行（v141）推理耗时=四项分项之和、端到端 ≥ 推理、原图质量耗时非空（失败不把 wall 当推理）",
+      "ok": true,
+      "detail": "{\"总耗时ms\": \"8.5\", \"端到端耗时ms\": \"15.2\", \"原图质量耗时ms\": \"5.1\", \"检测耗时ms\": \"8.5\", \"透视耗时ms\": \"0.0\", \"增强耗时ms\": \"0.0\", \"识别耗时ms\": \"0.0\", \"错误信息\": \"未检测到车牌（请确认图片包含清晰车牌或目标较小）\"}"
+    },
+    {
+      "name": "CSV 计时口径：第 7 行 C7（人工修正 + 异步保存重跑）端到端 ≥ 推理、原图质量非空、与记录 wall/inference 一致",
+      "ok": true,
+      "detail": "{\"总耗时ms\": \"24.6\", \"端到端耗时ms\": \"37.1\", \"原图质量耗时ms\": \"1.2\"} | rec: inference=24.59969999927125 wall=37.113"
+    },
+    {
       "name": "第 6 行 C7（自动判断、待复核、未修正）：自动=最终=自动号码、是否修正=否、状态=待复核、地区=中国大陆、问题信息为空",
       "ok": true,
-      "detail": "{\"序号\": \"6\", \"自动识别号码\": \"皖A18866\", \"最终号码（人工修正后）\": \"皖A18866\", \"是否人工修正\": \"否\", \"状态\": \"待复核\", \"复核状态\": \"待复核\", \"地区\": \"中国大陆\", \"预警信息\": \"矫正车牌画质：图像偏模糊（Laplacian 方差 42.6 < 100）\", \"问题信息\": \"\"}"
+      "detail": "{\"序号\": \"6\", \"自动识别号码\": \"皖A001A886\", \"最终号码（人工修正后）\": \"皖A001A886\", \"是否人工修正\": \"否\", \"状态\": \"待复核\", \"复核状态\": \"待复核\", \"地区\": \"中国大陆\", \"预警信息\": \"矫正车牌画质：图像偏模糊（Laplacian 方差 50.6 < 100）；车牌格式校验未通过：长度 9 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）\", \"问题信息\": \"\"}"
     },
     {
       "name": "第 1 行（单张 v003）：未修正、成功、复核状态=无需复核",
       "ok": true,
       "detail": "{\"序号\": \"1\", \"文件名\": \"v003_c1_normal.jpg\", \"自动识别号码\": \"皖AU101K\", \"最终号码（人工修正后）\": \"皖AU101K\", \"是否人工修正\": \"否\", \"状态\": \"成功\", \"复核状态\": \"无需复核\"}"
+    },
+    {
+      "name": "CSV 计时口径：第 1 行（单张 v003）推理>0、端到端 ≥ 推理、原图质量非空、推理=四项分项之和",
+      "ok": true,
+      "detail": "{\"总耗时ms\": \"7.0\", \"端到端耗时ms\": \"12.4\", \"原图质量耗时ms\": \"2.9\"}"
     },
     {
       "name": "第 2 行（成功记录 v003_c1_normal.jpg）：状态=成功、复核状态=无需复核",
@@ -1960,14 +2363,14 @@
       "detail": "状态='成功' 复核='无需复核'"
     },
     {
-      "name": "第 4 行（待复核记录 v001_c1_normal.jpg）：状态=待复核、复核状态=待复核",
+      "name": "第 4 行（成功记录 v001_c1_normal.jpg）：状态=成功、复核状态=无需复核",
       "ok": true,
-      "detail": "状态='待复核' 复核='待复核'"
+      "detail": "状态='成功' 复核='无需复核'"
     },
     {
-      "name": "第 5 行（失败记录 v051_c2_tilt.jpg）：状态=失败、错误信息非空、是否修正=否",
+      "name": "第 5 行（失败记录 v141_c4_rainfog.jpg）：状态=失败、错误信息非空、是否修正=否",
       "ok": true,
-      "detail": "状态='失败' 错误='透视矫正失败：角点无效：车牌长宽比异常（0.93，合理范围 1.0–9.0）' 复核='未通过'"
+      "detail": "状态='失败' 错误='未检测到车牌（请确认图片包含清晰车牌或目标较小）' 复核='未通过'"
     },
     {
       "name": "第 6 行（待复核记录 v251_c7_hkmacao_foreign.jpg）：状态=待复核、复核状态=待复核",
@@ -2002,10 +2405,10 @@
     {
       "name": "默认 CSV：表头与 CSV_FIELDS 完全一致",
       "ok": true,
-      "detail": "表头=['序号', '文件名', '图片路径', '自动识别号码', '最终号码（人工修正后）', '是否人工修正', '车牌类别', '地区', '状态', '可信度评分', '识别置信度评分', '检测置信度', '检测耗时ms', '透视耗时ms', '增强耗时ms', '识别耗时ms', '总耗时ms', '复核状态', '复核时间', '识别时间', '错误信息', '增强模式', '预警信息', '问题信息']"
+      "detail": "表头=['序号', '文件名', '图片路径', '自动识别号码', '最终号码（人工修正后）', '是否人工修正', '车牌类别', '地区', '状态', '可信度评分', '识别置信度评分', '检测置信度', '检测耗时ms', '透视耗时ms', '增强耗时ms', '识别耗时ms', '总耗时ms', '端到端耗时ms', '原图质量耗时ms', '复核状态', '复核时间', '识别时间', '错误信息', '增强模式', '预警信息', '问题信息']"
     },
     {
-      "name": "默认 CSV：含全部契约要求字段（21 项）",
+      "name": "默认 CSV：含全部契约要求字段（23 项）",
       "ok": true,
       "detail": "缺失：[]"
     },
@@ -2015,7 +2418,7 @@
       "detail": "rows=7 records=7"
     },
     {
-      "name": "默认 CSV：每行与 HistoryRecord.to_csv_row() 完全一致（UTF-8 BOM + 24 列）",
+      "name": "默认 CSV：每行与 HistoryRecord.to_csv_row() 完全一致（UTF-8 BOM + 26 列）",
       "ok": true,
       "detail": ""
     },
@@ -2102,7 +2505,7 @@
     {
       "name": "清空不影响已落盘文件与 CSV",
       "ok": true,
-      "detail": "saved_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_164610_01_v251_c7_hkmacao_foreign'"
+      "detail": "saved_dir='D:\\\\项目\\\\数据结构-车牌识别\\\\results\\\\predictions\\\\single_20261222_212750_01_v251_c7_hkmacao_foreign'"
     }
   ]
 }

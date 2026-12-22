@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""组装 docs/technical_report.md：p0 摘要 + p1..p5 + p6（标题降一级）+ p7 参考文献。
+"""组装 docs/technical_report.md：p0 摘要 + p1..p5 + p5b（第 10 章）+ p6（第 11 章 + 附录，标题降一级）+ p7 参考文献。
 
 用法：.venv/Scripts/python.exe -X utf8 scripts/assemble_report.py
 """
@@ -17,7 +17,8 @@ ORDER = [
     "p3_ch4_ch6.md",
     "p4_ch7_ch8.md",
     "p5_ch9.md",
-    "p6_ch10_ch11.md",
+    "p5b_ch10_perf.md",
+    "p6_ch11_appendices.md",
     "p7_refs.md",
 ]
 
@@ -62,7 +63,7 @@ def main() -> int:
     for name in ORDER:
         p = PARTS / name
         t = io.open(p, encoding="utf-8").read().strip("\n")
-        if name == "p6_ch10_ch11.md":
+        if name == "p6_ch11_appendices.md":
             t = shift_headings(t)
         chunks.append(t)
         report[name] = len(t)
@@ -93,7 +94,7 @@ def main() -> int:
     print("tables(captions):", len(tables), [f"{a}-{b}" for a, b in tables], "table_rows(sep):", table_seps)
     print("parts:", report)
     ok = (
-        len(chapters) == 10
+        len(chapters) == 11
         and len(missing) == 0
         and len(h1) == 0
         and len(figs) >= 20

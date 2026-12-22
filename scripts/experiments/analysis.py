@@ -219,6 +219,23 @@ def sample_row(r: dict, extra: tuple[str, ...] = ()) -> dict:
     return {k: r.get(k) for k in keys if k in r}
 
 
+def fallback_block(recs: list[dict]) -> dict:
+    """检测兜底（主阈值 0.25 无检出 → 同张量 0.10 重新解码）触发统计。"""
+    def _one(rs: list[dict]) -> dict:
+        t = [r for r in rs if r.get("detection_fallback")]
+        return {"n": len(rs), "triggered": len(t), "rate": round(len(t) / len(rs), 4) if rs else None}
+
+    n = len(recs)
+    trig = [r for r in recs if r.get("detection_fallback")]
+    cats = sorted({r.get("cat_code") for r in recs if r.get("cat_code")})
+    out = {"n": n, "triggered": len(trig), "rate": round(len(trig) / n, 4) if n else None,
+           "by_cat": {c: _one([r for r in recs if r.get("cat_code") == c]) for c in cats}}
+    if any(r.get("mode") for r in recs):
+        modes = sorted({r.get("mode") for r in recs if r.get("mode")})
+        out["by_mode"] = {m: _one([r for r in recs if r.get("mode") == m]) for m in modes}
+    return out
+
+
 def group_bundle(rows: list[dict], *, scope: str = "mainland_truth", det: bool = False,
                  splits: bool = True, ref_scope: str | None = None,
                  samples: bool = False, samples_extra: tuple[str, ...] = ()) -> dict:
@@ -230,7 +247,8 @@ def group_bundle(rows: list[dict], *, scope: str = "mainland_truth", det: bool =
                "timing": E.timing_summary(recs, TIMING_KEYS),
                "crop_summary": crop_summary(recs),
                "enhancement": enh_summary(recs),
-               "quality": quality_summary(recs)}
+               "quality": quality_summary(recs),
+               "detection_fallback": fallback_block(recs)}
     if splits:
         b["recognition_splits"] = split_rec_block(recs, scope)
         b["status_splits"] = split_status_block(recs)
@@ -520,6 +538,7 @@ def build_region_bundle(rows: list[dict], *, samples: bool = True) -> dict:
         "status_splits": split_status_block(recs),
         "timing": E.timing_summary(recs, TIMING_KEYS),
         "enhancement": enh_summary(recs),
+        "detection_fallback": fallback_block(recs),
         "samples": [sample_row(rec, ("ref_match",)) for rec in recs] if samples else None,
     }
 
@@ -1241,6 +1260,11 @@ def main() -> int:
     for name, fn in builders:
         try:
             exp, recs = fn()
+            if recs and any(isinstance(r, dict) and "id" in r and "cat_code" in r for r in recs):
+                try:
+                    exp["detection_fallback"] = fallback_block(recs)
+                except Exception:  # noqa: BLE001
+                    pass
             exps[name] = exp
             d = EXP_DIR / name
             d.mkdir(parents=True, exist_ok=True)

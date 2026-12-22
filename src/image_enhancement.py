@@ -32,10 +32,17 @@ CLAHE clip=3.0（tile 8×8）为真实数据调参结果：clip 2.0→3.0 使 C3
 "normal" 13→17/28、C5 模糊图 5→14/28；再升到 4.0 收益递减且噪声/过增强风险上升，
 详见 ``docs/innovation_spec.md`` 的调参记录。
 
-耗时目标：对 440×140 车牌图，单次 ``adaptive_enhance``（含前后质量分析）目标为
-几毫秒量级；仅在 ``is_noisy`` 时使用双边滤波（~1 ms 级），不使用 fastNlMeans 重操作。
-``legacy_fixed_enhance`` 含 fastNlMeansDenoisingColored，耗时明显更高（实测见
-``docs/innovation_spec.md``），仅用于对照实验。
+耗时（2026-12 提速后实测，440×140 单张，见 ``docs/innovation_spec.md`` §9）：
+- 正常图（pipeline 传入 quality、无算子）：约 0.05 ms；
+- 仅 CLAHE / 非锐化 / 两者（如 C5 模糊+低对比，含增强后质量分析）：约 1.0–1.4 ms；
+- 暗光（Gamma 二分 + CLAHE + 非锐化，如 C3 夜间，含增强后质量分析）：约 1.5–1.9 ms；
+- dev 280 张裁剪图均值（传 quality）：约 0.5 ms。
+提速点：Gamma 求解改为**只统计一次各通道直方图**（旧实现每轮二分都重新 bincount，
+C3 暗图单张约 11 ms → 1.7 ms），二分结果与旧实现逐位一致（输出像素不变）；
+CLAHE 用 ``extractChannel/insertChannel`` 原地替换 L 通道（像素与 split/merge 完全一致）；
+未触发任何算子时不再预先复制图像。
+仅在 ``is_noisy`` 时使用双边滤波（~1 ms 级），不使用 fastNlMeans 重操作。
+``legacy_fixed_enhance`` 含 fastNlMeansDenoisingColored，440×140 约 100 ms，仅用于对照实验。
 
 输入约定：图像必须为 ``np.ndarray``、uint8、H×W×3 的 BGR 图且尺寸非空；否则抛 ``ValueError``。
 输出与输入同尺寸、同 dtype、BGR 三通道。
@@ -174,9 +181,11 @@ def clahe_enhance(
         tiles.append(int(round(fv)))
     clahe = cv2.createCLAHE(clipLimit=clip, tileGridSize=(tiles[0], tiles[1]))
     lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
-    l_ch, a_ch, b_ch = cv2.split(lab)
+    # 原地取/写 L 通道（比 split/merge 少两次整图拷贝；像素结果逐位一致，见单测）
+    l_ch = cv2.extractChannel(lab, 0)
     l_eq = clahe.apply(l_ch)
-    return cv2.cvtColor(cv2.merge([l_eq, a_ch, b_ch]), cv2.COLOR_LAB2BGR)
+    cv2.insertChannel(l_eq, lab, 0)
+    return cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
 
 
 def unsharp_mask(image: np.ndarray, amount: float = 0.6, sigma: float = 1.2) -> np.ndarray:
@@ -228,25 +237,33 @@ def denoise_image(image: np.ndarray, strength: str = "mild") -> np.ndarray:
     )
 
 
-def _estimate_brightness_after_lut(image: np.ndarray, lut: np.ndarray) -> float:
-    """用各通道直方图快速估算经 LUT 变换后的灰度均值（与 analyze_quality 的 brightness 同口径）。
+def _channel_histograms(image: np.ndarray) -> tuple[list[np.ndarray], float]:
+    """统计 B/G/R 三通道的 256 级直方图，返回 ``(hists, 像素数 n)``。
 
-    超大图（> 4M 像素，如直接传入整帧 24MP 原图）按步长降采样后估计直方图，避免
+    超大图（> 4M 像素，如直接传入整帧 24MP 原图）按步长降采样后统计，避免
     ``np.bincount`` 分配与像素数同量级的内存；车牌图（440×140 ≈ 6 万像素）走全量精确计算。
+    直方图只统计一次，任意候选 LUT 下的加权灰度均值都可由 ``dot(hist_c, lut)/n`` 直接得到，
+    这是 Gamma 二分从 ~7 ms 降到 ~0.5 ms 的关键（旧实现每轮二分重复统计 3 次直方图）。
     """
-    h, w = image.shape[0], image.shape[1]
-    pixels = h * w
+    pixels = image.shape[0] * image.shape[1]
     if pixels > 4_000_000:
         step = int(math.ceil(math.sqrt(pixels / 4_000_000.0)))
         image = image[::step, ::step]
-        h, w = image.shape[0], image.shape[1]
-        pixels = h * w
-    n = float(pixels)
-    means = []
-    for c in range(3):
-        hist = np.bincount(image[:, :, c].reshape(-1), minlength=256)
-        means.append(float(np.dot(hist, lut)) / n)
-    return sum(w * m for w, m in zip(_GRAY_WEIGHTS_BGR, means))
+        pixels = image.shape[0] * image.shape[1]
+    hists = [np.bincount(image[:, :, c].reshape(-1), minlength=256) for c in range(3)]
+    return hists, float(pixels)
+
+
+def _estimate_brightness_after_lut(image: np.ndarray, lut: np.ndarray) -> float:
+    """用各通道直方图快速估算经 LUT 变换后的灰度均值（与 analyze_quality 的 brightness 同口径）。
+
+    等价于 ``0.114*mean(B') + 0.587*mean(G') + 0.299*mean(R')``；保留本函数便于单独调用/对拍，
+    ``solve_gamma_for_brightness`` 内部对同一张图只统计一次直方图。
+    """
+    hists, n = _channel_histograms(image)
+    return sum(
+        w * (float(np.dot(hist, lut)) / n) for w, hist in zip(_GRAY_WEIGHTS_BGR, hists)
+    )
 
 
 def solve_gamma_for_brightness(
@@ -255,18 +272,26 @@ def solve_gamma_for_brightness(
     """求使变换后灰度均值最接近 ``target_brightness`` 的 gamma（二分，范围 [1.0, 4.0]）。
 
     若当前亮度已不低于目标 → 返回 1.0；若 gamma=4.0 仍达不到目标（接近全黑）→ 返回 4.0。
+    实现：直方图只统计一次，每轮二分只需 3 次 256 维点积 + 一次 LUT 生成；二分次数与
+    判定顺序同旧实现，结果与旧实现逐位一致（见单测与 ``docs/innovation_spec.md`` §9）。
     """
     _require_bgr(image, "solve_gamma_for_brightness")
     target = _as_positive_float(target_brightness, "target_brightness")
+    hists, n = _channel_histograms(image)
+
+    def brightness(lut: np.ndarray) -> float:
+        return sum(
+            w * (float(np.dot(hist, lut)) / n) for w, hist in zip(_GRAY_WEIGHTS_BGR, hists)
+        )
+
     lo, hi = ADAPTIVE_GAMMA_RANGE
-    cur = _estimate_brightness_after_lut(image, _gamma_lut(1.0))
-    if cur >= target:
+    if brightness(_gamma_lut(1.0)) >= target:
         return 1.0
-    if _estimate_brightness_after_lut(image, _gamma_lut(hi)) <= target:
+    if brightness(_gamma_lut(hi)) <= target:
         return float(hi)
     for _ in range(18):
         mid = 0.5 * (lo + hi)
-        if _estimate_brightness_after_lut(image, _gamma_lut(mid)) < target:
+        if brightness(_gamma_lut(mid)) < target:
             lo = mid
         else:
             hi = mid
@@ -306,7 +331,7 @@ def adaptive_enhance(
     else:
         before = analyze_quality(image_bgr)
 
-    out = image_bgr.copy()
+    out = image_bgr  # 不预先复制：仅触发算子时才生成新数组，正常图在下方 else 分支 copy
     methods: list[str] = []
     params: dict = {}
 
@@ -363,6 +388,7 @@ def adaptive_enhance(
         )
     else:
         # 未触发任何标签：不处理，像素不变；after_quality 与 before 相同
+        out = image_bgr.copy()
         after = dict(before)
         note = "原图质量正常，未做增强（原样返回，像素不变）"
 

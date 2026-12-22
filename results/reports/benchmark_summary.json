@@ -1,0 +1,5849 @@
+{
+  "generated_at": "2026-12-22 21:25:17",
+  "definition": {
+    "unit": "ms",
+    "wall_ms": "外部 perf_counter 包住 recognize_vehicle 的墙钟（预解码 ndarray，不含读图/写盘/绘图）；GPU 调用前后 torch.cuda.synchronize()",
+    "total_inference_ms": "detection + perspective + enhancement + recognition（pipeline 字段 total_inference_time_ms）",
+    "quality_total_ms": "原图质量分析 + 矫正车牌质量分析（pipeline 字段 quality_time_ms，另计，不在 total 内）",
+    "quality_original_ms": "benchmark 在 wall 之外单独计时的 analyze_quality(img)（同一原图）",
+    "other_ms": "wall − total_inference − quality_total（校验/格式化/组装等公共开销）",
+    "stats": "mean / median(p50) / p95（numpy percentile 线性插值）/ max / min / std(ddof=1)",
+    "warmup": "每样本预热次数（不计入统计）",
+    "iters": "每样本正式次数"
+  },
+  "runs": [
+    {
+      "tag": "baseline",
+      "device": "gpu",
+      "device_arg": "cuda:0",
+      "sample_id": "v001",
+      "cat_code": "C1",
+      "kind": "vehicle",
+      "shape": [
+        1160,
+        720,
+        3
+      ],
+      "gt_plate": "皖AM195A",
+      "warmup": 20,
+      "iters": 100,
+      "stages": {
+        "wall": {
+          "n": 100,
+          "mean_ms": 41.492,
+          "median_ms": 40.063,
+          "p95_ms": 49.205,
+          "max_ms": 105.075,
+          "min_ms": 32.86,
+          "std_ms": 9.454
+        },
+        "total_inference": {
+          "n": 100,
+          "mean_ms": 24.323,
+          "median_ms": 22.538,
+          "p95_ms": 30.245,
+          "max_ms": 86.848,
+          "min_ms": 17.702,
+          "std_ms": 8.796
+        },
+        "detection": {
+          "n": 100,
+          "mean_ms": 16.836,
+          "median_ms": 15.5,
+          "p95_ms": 22.082,
+          "max_ms": 80.027,
+          "min_ms": 11.518,
+          "std_ms": 8.006
+        },
+        "perspective": {
+          "n": 100,
+          "mean_ms": 4.224,
+          "median_ms": 4.14,
+          "p95_ms": 4.964,
+          "max_ms": 5.907,
+          "min_ms": 3.585,
+          "std_ms": 0.383
+        },
+        "enhancement": {
+          "n": 100,
+          "mean_ms": 0.018,
+          "median_ms": 0.017,
+          "p95_ms": 0.027,
+          "max_ms": 0.037,
+          "min_ms": 0.011,
+          "std_ms": 0.005
+        },
+        "recognition": {
+          "n": 100,
+          "mean_ms": 3.245,
+          "median_ms": 2.772,
+          "p95_ms": 4.351,
+          "max_ms": 16.24,
+          "min_ms": 2.099,
+          "std_ms": 1.94
+        },
+        "quality_total": {
+          "n": 100,
+          "mean_ms": 15.715,
+          "median_ms": 15.706,
+          "p95_ms": 18.238,
+          "max_ms": 19.209,
+          "min_ms": 13.168,
+          "std_ms": 1.592
+        },
+        "quality_original": {
+          "n": 100,
+          "mean_ms": 15.088,
+          "median_ms": 14.851,
+          "p95_ms": 18.019,
+          "max_ms": 19.478,
+          "min_ms": 12.531,
+          "std_ms": 1.811
+        },
+        "other": {
+          "n": 100,
+          "mean_ms": 1.455,
+          "median_ms": 1.406,
+          "p95_ms": 1.828,
+          "max_ms": 3.846,
+          "min_ms": 1.098,
+          "std_ms": 0.317
+        }
+      },
+      "warmup_stats": {
+        "wall": {
+          "n": 20,
+          "mean_ms": 123.672,
+          "median_ms": 36.756,
+          "p95_ms": 126.934,
+          "max_ms": 1774.656,
+          "min_ms": 34.658,
+          "std_ms": 388.604
+        },
+        "total_inference": {
+          "n": 20,
+          "mean_ms": 106.442,
+          "median_ms": 19.873,
+          "p95_ms": 110.134,
+          "max_ms": 1746.996,
+          "min_ms": 18.754,
+          "std_ms": 386.148
+        },
+        "detection": {
+          "n": 20,
+          "mean_ms": 99.552,
+          "median_ms": 13.072,
+          "p95_ms": 102.863,
+          "max_ms": 1739.75,
+          "min_ms": 12.097,
+          "std_ms": 386.064
+        },
+        "perspective": {
+          "n": 20,
+          "mean_ms": 4.332,
+          "median_ms": 4.116,
+          "p95_ms": 5.177,
+          "max_ms": 5.7,
+          "min_ms": 3.665,
+          "std_ms": 0.553
+        },
+        "enhancement": {
+          "n": 20,
+          "mean_ms": 0.022,
+          "median_ms": 0.018,
+          "p95_ms": 0.042,
+          "max_ms": 0.062,
+          "min_ms": 0.012,
+          "std_ms": 0.012
+        },
+        "recognition": {
+          "n": 20,
+          "mean_ms": 2.535,
+          "median_ms": 2.488,
+          "p95_ms": 2.906,
+          "max_ms": 2.922,
+          "min_ms": 2.241,
+          "std_ms": 0.216
+        },
+        "quality_total": {
+          "n": 20,
+          "mean_ms": 15.76,
+          "median_ms": 14.842,
+          "p95_ms": 18.885,
+          "max_ms": 26.124,
+          "min_ms": 14.164,
+          "std_ms": 2.675
+        },
+        "other": {
+          "n": 20,
+          "mean_ms": 1.471,
+          "median_ms": 1.454,
+          "p95_ms": 1.62,
+          "max_ms": 1.641,
+          "min_ms": 1.273,
+          "std_ms": 0.102
+        }
+      },
+      "output": {
+        "plate_text": "皖AM195A",
+        "status": "warning",
+        "confidence": 1.0,
+        "n_detections": [
+          1
+        ],
+        "rect_method": [
+          "keypoints"
+        ]
+      },
+      "captured_at": "2026-12-22 19:49:11",
+      "env": {
+        "timestamp": "2026-12-22 19:48:39",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.14",
+        "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+        "cpu_count": 24,
+        "torch": "2.9.1+cu128",
+        "cuda_available": true,
+        "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+        "gpu_count": 1,
+        "torch_threads": 12,
+        "cv2": "5.1.0",
+        "ultralytics": "8.4.253",
+        "numpy": "2.5.5",
+        "cv2_threads_before_imports": 24,
+        "torch_threads_before": 12,
+        "cpu_model": "AMD Ryzen 9 7845HX with Radeon Graphics",
+        "git_head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "torch_num_threads": 12,
+        "torch_interop_threads": 12,
+        "cuda_version": "12.8",
+        "cv2_threads_after_imports": 24,
+        "cv2_threads_at_run": 8,
+        "torch_threads_at_run": 12
+      },
+      "config": {
+        "CV2_NUM_THREADS": 8,
+        "DET_FAST": true,
+        "DET_FAST_IMGSZ": 640,
+        "DET_IMGSZ": 640,
+        "DET_CONF": 0.25,
+        "DET_IOU": 0.45,
+        "DET_MAX_DET": 10,
+        "RECOGNIZER_CHANNEL_ORDER": "rgb",
+        "CROP_PASSTHROUGH_MAX_HEIGHT": 240,
+        "CROP_PASSTHROUGH_MIN_ASPECT": 1.8,
+        "ENHANCEMENT_MODES": null
+      },
+      "repo": {
+        "head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "head_subject": "b5f836b chore: 刷新 git_log.txt 以包含回填提交",
+        "modified_files": [
+          "HIRD_PARTY_LICENSES.md",
+          "ocs/demo_guide.md",
+          "ocs/figures/gui_batch.png",
+          "ocs/figures/gui_c7_foreign_pending.png",
+          "ocs/figures/gui_correction.png",
+          "ocs/figures/gui_failed.png",
+          "ocs/figures/gui_main.png",
+          "ocs/figures/gui_result.png",
+          "ocs/reports/parts/p1_ch1_ch2.md",
+          "ocs/reports/parts/p2_ch3.md",
+          "ocs/reports/parts/p5_ch9.md",
+          "ocs/reports/parts/p6_ch10_ch11.md",
+          "ui/main.py",
+          "ui/records.py",
+          "ui/theme.py",
+          "ui/worker.py",
+          "esults/gui_smoke/pytest_after_gui.log",
+          "esults/gui_smoke/records.csv",
+          "esults/gui_smoke/records_before_correction.csv",
+          "esults/gui_smoke/smoke_summary.json",
+          "cripts/assemble_report.py",
+          "cripts/build_report.py",
+          "rc/config.py",
+          "rc/detector.py",
+          "rc/perspective.py"
+        ],
+        "untracked_top": [
+          "docs/reports/baseline_v1/",
+          "docs/reports/parts/p5b_ch10_perf.md",
+          "docs/reports/parts/p6_ch11_appendices.md",
+          "scripts/benchmark.py"
+        ],
+        "src_sha256": {
+          "config.py": "e82ad58bacb28eaa5e256511ca7d6759d5876f56de3167f1d5c1c78f82888a7a",
+          "detector.py": "25fd55f5f09616071f044b4e001aec9dd8a44c9983cd23206d6535d0a8654653",
+          "image_enhancement.py": "0e40cde110d31be4b667b7f6beb68377aaa8bdc67ea7b7c3594c22f37b2573b5",
+          "image_quality.py": "903a3f2d9581bac820024926c1359836524aa9bb232363c9a6a3283ae864bf5b",
+          "perspective.py": "2c9294686f19f2d744aa019a8cc471b05fbbd7e26b5c0a1f3b23f4ccfb9294a4",
+          "pipeline.py": "30519de8fb3d2c3affcf00cc711a5231b848c162f47bc6762a025aeebb155157",
+          "plate_region.py": "2c3919b2e13185ef6e76257a5bd8af29a59bab2e76254eadccbc1f50641b96a4",
+          "plate_validator.py": "1e57d25e46ee8420556b40151bb8253d9a738148c7b0e0b17d1fe8f584f3e0ea",
+          "recognizer.py": "4be4b27df5cc11e2b29eedcbdd46996cf13f0557a96a7bd963c5a3e1ecc8db27",
+          "visualize.py": "933eed3ea00e1c13b6de113e1af970bc429a1872b59a75e022853dde419947f5"
+        },
+        "src_mtime": {
+          "config.py": "2026-12-22 19:45:16",
+          "detector.py": "2026-12-22 19:45:38",
+          "image_enhancement.py": "2026-12-22 15:30:13",
+          "image_quality.py": "2026-12-22 15:22:04",
+          "perspective.py": "2026-12-22 18:26:44",
+          "pipeline.py": "2026-12-22 15:38:17",
+          "plate_region.py": "2026-12-22 15:48:59",
+          "plate_validator.py": "2026-12-22 15:49:01",
+          "recognizer.py": "2026-12-22 15:35:42",
+          "visualize.py": "2026-12-22 15:13:30"
+        }
+      },
+      "detector_info": {},
+      "fallback": {},
+      "gpu_peak_memory": {
+        "max_memory_allocated_mb": 6485.6,
+        "max_memory_reserved_mb": 6512.0
+      }
+    },
+    {
+      "tag": "baseline",
+      "device": "gpu",
+      "device_arg": "cuda:0",
+      "sample_id": "p001",
+      "cat_code": "P1",
+      "kind": "crop",
+      "shape": [
+        95,
+        219,
+        3
+      ],
+      "gt_plate": "皖A8J058",
+      "warmup": 20,
+      "iters": 100,
+      "stages": {
+        "wall": {
+          "n": 100,
+          "mean_ms": 5.04,
+          "median_ms": 4.901,
+          "p95_ms": 6.486,
+          "max_ms": 10.265,
+          "min_ms": 3.777,
+          "std_ms": 1.157
+        },
+        "total_inference": {
+          "n": 100,
+          "mean_ms": 2.991,
+          "median_ms": 2.801,
+          "p95_ms": 4.457,
+          "max_ms": 8.028,
+          "min_ms": 1.957,
+          "std_ms": 1.081
+        },
+        "detection": {
+          "n": 100,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 100,
+          "mean_ms": 0.082,
+          "median_ms": 0.086,
+          "p95_ms": 0.098,
+          "max_ms": 0.121,
+          "min_ms": 0.065,
+          "std_ms": 0.012
+        },
+        "enhancement": {
+          "n": 100,
+          "mean_ms": 0.012,
+          "median_ms": 0.012,
+          "p95_ms": 0.019,
+          "max_ms": 0.047,
+          "min_ms": 0.008,
+          "std_ms": 0.005
+        },
+        "recognition": {
+          "n": 100,
+          "mean_ms": 2.897,
+          "median_ms": 2.7,
+          "p95_ms": 4.378,
+          "max_ms": 7.914,
+          "min_ms": 1.881,
+          "std_ms": 1.077
+        },
+        "quality_total": {
+          "n": 100,
+          "mean_ms": 1.414,
+          "median_ms": 1.471,
+          "p95_ms": 1.584,
+          "max_ms": 1.774,
+          "min_ms": 1.166,
+          "std_ms": 0.149
+        },
+        "quality_original": {
+          "n": 100,
+          "mean_ms": 0.411,
+          "median_ms": 0.427,
+          "p95_ms": 0.476,
+          "max_ms": 0.567,
+          "min_ms": 0.338,
+          "std_ms": 0.048
+        },
+        "other": {
+          "n": 100,
+          "mean_ms": 0.636,
+          "median_ms": 0.661,
+          "p95_ms": 0.762,
+          "max_ms": 0.891,
+          "min_ms": 0.499,
+          "std_ms": 0.093
+        }
+      },
+      "warmup_stats": {
+        "wall": {
+          "n": 20,
+          "mean_ms": 5.376,
+          "median_ms": 5.011,
+          "p95_ms": 8.645,
+          "max_ms": 9.039,
+          "min_ms": 3.654,
+          "std_ms": 1.422
+        },
+        "total_inference": {
+          "n": 20,
+          "mean_ms": 3.171,
+          "median_ms": 2.787,
+          "p95_ms": 6.305,
+          "max_ms": 6.991,
+          "min_ms": 1.927,
+          "std_ms": 1.345
+        },
+        "detection": {
+          "n": 20,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 20,
+          "mean_ms": 0.32,
+          "median_ms": 0.101,
+          "p95_ms": 0.347,
+          "max_ms": 4.591,
+          "min_ms": 0.066,
+          "std_ms": 1.005
+        },
+        "enhancement": {
+          "n": 20,
+          "mean_ms": 0.012,
+          "median_ms": 0.012,
+          "p95_ms": 0.016,
+          "max_ms": 0.016,
+          "min_ms": 0.008,
+          "std_ms": 0.002
+        },
+        "recognition": {
+          "n": 20,
+          "mean_ms": 2.839,
+          "median_ms": 2.581,
+          "p95_ms": 5.051,
+          "max_ms": 6.148,
+          "min_ms": 1.853,
+          "std_ms": 0.996
+        },
+        "quality_total": {
+          "n": 20,
+          "mean_ms": 1.508,
+          "median_ms": 1.524,
+          "p95_ms": 1.688,
+          "max_ms": 1.735,
+          "min_ms": 1.213,
+          "std_ms": 0.176
+        },
+        "other": {
+          "n": 20,
+          "mean_ms": 0.696,
+          "median_ms": 0.742,
+          "p95_ms": 0.769,
+          "max_ms": 0.772,
+          "min_ms": 0.51,
+          "std_ms": 0.092
+        }
+      },
+      "output": {
+        "plate_text": "皖A8J058",
+        "status": "success",
+        "confidence": 0.8952,
+        "n_detections": [
+          0
+        ],
+        "rect_method": [
+          "crop_passthrough"
+        ]
+      },
+      "captured_at": "2026-12-22 19:49:11",
+      "env": {
+        "timestamp": "2026-12-22 19:48:39",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.14",
+        "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+        "cpu_count": 24,
+        "torch": "2.9.1+cu128",
+        "cuda_available": true,
+        "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+        "gpu_count": 1,
+        "torch_threads": 12,
+        "cv2": "5.1.0",
+        "ultralytics": "8.4.253",
+        "numpy": "2.5.5",
+        "cv2_threads_before_imports": 24,
+        "torch_threads_before": 12,
+        "cpu_model": "AMD Ryzen 9 7845HX with Radeon Graphics",
+        "git_head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "torch_num_threads": 12,
+        "torch_interop_threads": 12,
+        "cuda_version": "12.8",
+        "cv2_threads_after_imports": 24,
+        "cv2_threads_at_run": 8,
+        "torch_threads_at_run": 12
+      },
+      "config": {
+        "CV2_NUM_THREADS": 8,
+        "DET_FAST": true,
+        "DET_FAST_IMGSZ": 640,
+        "DET_IMGSZ": 640,
+        "DET_CONF": 0.25,
+        "DET_IOU": 0.45,
+        "DET_MAX_DET": 10,
+        "RECOGNIZER_CHANNEL_ORDER": "rgb",
+        "CROP_PASSTHROUGH_MAX_HEIGHT": 240,
+        "CROP_PASSTHROUGH_MIN_ASPECT": 1.8,
+        "ENHANCEMENT_MODES": null
+      },
+      "repo": {
+        "head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "head_subject": "b5f836b chore: 刷新 git_log.txt 以包含回填提交",
+        "modified_files": [
+          "HIRD_PARTY_LICENSES.md",
+          "ocs/demo_guide.md",
+          "ocs/figures/gui_batch.png",
+          "ocs/figures/gui_c7_foreign_pending.png",
+          "ocs/figures/gui_correction.png",
+          "ocs/figures/gui_failed.png",
+          "ocs/figures/gui_main.png",
+          "ocs/figures/gui_result.png",
+          "ocs/reports/parts/p1_ch1_ch2.md",
+          "ocs/reports/parts/p2_ch3.md",
+          "ocs/reports/parts/p5_ch9.md",
+          "ocs/reports/parts/p6_ch10_ch11.md",
+          "ui/main.py",
+          "ui/records.py",
+          "ui/theme.py",
+          "ui/worker.py",
+          "esults/gui_smoke/pytest_after_gui.log",
+          "esults/gui_smoke/records.csv",
+          "esults/gui_smoke/records_before_correction.csv",
+          "esults/gui_smoke/smoke_summary.json",
+          "cripts/assemble_report.py",
+          "cripts/build_report.py",
+          "rc/config.py",
+          "rc/detector.py",
+          "rc/perspective.py"
+        ],
+        "untracked_top": [
+          "docs/reports/baseline_v1/",
+          "docs/reports/parts/p5b_ch10_perf.md",
+          "docs/reports/parts/p6_ch11_appendices.md",
+          "scripts/benchmark.py"
+        ],
+        "src_sha256": {
+          "config.py": "e82ad58bacb28eaa5e256511ca7d6759d5876f56de3167f1d5c1c78f82888a7a",
+          "detector.py": "25fd55f5f09616071f044b4e001aec9dd8a44c9983cd23206d6535d0a8654653",
+          "image_enhancement.py": "0e40cde110d31be4b667b7f6beb68377aaa8bdc67ea7b7c3594c22f37b2573b5",
+          "image_quality.py": "903a3f2d9581bac820024926c1359836524aa9bb232363c9a6a3283ae864bf5b",
+          "perspective.py": "2c9294686f19f2d744aa019a8cc471b05fbbd7e26b5c0a1f3b23f4ccfb9294a4",
+          "pipeline.py": "30519de8fb3d2c3affcf00cc711a5231b848c162f47bc6762a025aeebb155157",
+          "plate_region.py": "2c3919b2e13185ef6e76257a5bd8af29a59bab2e76254eadccbc1f50641b96a4",
+          "plate_validator.py": "1e57d25e46ee8420556b40151bb8253d9a738148c7b0e0b17d1fe8f584f3e0ea",
+          "recognizer.py": "4be4b27df5cc11e2b29eedcbdd46996cf13f0557a96a7bd963c5a3e1ecc8db27",
+          "visualize.py": "933eed3ea00e1c13b6de113e1af970bc429a1872b59a75e022853dde419947f5"
+        },
+        "src_mtime": {
+          "config.py": "2026-12-22 19:45:16",
+          "detector.py": "2026-12-22 19:45:38",
+          "image_enhancement.py": "2026-12-22 15:30:13",
+          "image_quality.py": "2026-12-22 15:22:04",
+          "perspective.py": "2026-12-22 18:26:44",
+          "pipeline.py": "2026-12-22 15:38:17",
+          "plate_region.py": "2026-12-22 15:48:59",
+          "plate_validator.py": "2026-12-22 15:49:01",
+          "recognizer.py": "2026-12-22 15:35:42",
+          "visualize.py": "2026-12-22 15:13:30"
+        }
+      },
+      "detector_info": {},
+      "fallback": {},
+      "gpu_peak_memory": {
+        "max_memory_allocated_mb": 6485.6,
+        "max_memory_reserved_mb": 6512.0
+      }
+    },
+    {
+      "tag": "baseline",
+      "device": "gpu",
+      "device_arg": "cuda:0",
+      "sample_id": "p031",
+      "cat_code": "P2",
+      "kind": "crop",
+      "shape": [
+        71,
+        184,
+        3
+      ],
+      "gt_plate": "皖AF07376",
+      "warmup": 20,
+      "iters": 100,
+      "stages": {
+        "wall": {
+          "n": 100,
+          "mean_ms": 3.742,
+          "median_ms": 3.668,
+          "p95_ms": 4.192,
+          "max_ms": 4.839,
+          "min_ms": 3.41,
+          "std_ms": 0.252
+        },
+        "total_inference": {
+          "n": 100,
+          "mean_ms": 2.141,
+          "median_ms": 2.095,
+          "p95_ms": 2.562,
+          "max_ms": 3.013,
+          "min_ms": 1.845,
+          "std_ms": 0.205
+        },
+        "detection": {
+          "n": 100,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 100,
+          "mean_ms": 0.058,
+          "median_ms": 0.056,
+          "p95_ms": 0.076,
+          "max_ms": 0.088,
+          "min_ms": 0.055,
+          "std_ms": 0.007
+        },
+        "enhancement": {
+          "n": 100,
+          "mean_ms": 0.009,
+          "median_ms": 0.008,
+          "p95_ms": 0.012,
+          "max_ms": 0.016,
+          "min_ms": 0.008,
+          "std_ms": 0.002
+        },
+        "recognition": {
+          "n": 100,
+          "mean_ms": 2.073,
+          "median_ms": 2.03,
+          "p95_ms": 2.496,
+          "max_ms": 2.943,
+          "min_ms": 1.78,
+          "std_ms": 0.203
+        },
+        "quality_total": {
+          "n": 100,
+          "mean_ms": 1.086,
+          "median_ms": 1.054,
+          "p95_ms": 1.206,
+          "max_ms": 1.397,
+          "min_ms": 1.028,
+          "std_ms": 0.071
+        },
+        "quality_original": {
+          "n": 100,
+          "mean_ms": 0.259,
+          "median_ms": 0.252,
+          "p95_ms": 0.322,
+          "max_ms": 0.336,
+          "min_ms": 0.247,
+          "std_ms": 0.02
+        },
+        "other": {
+          "n": 100,
+          "mean_ms": 0.516,
+          "median_ms": 0.502,
+          "p95_ms": 0.588,
+          "max_ms": 0.702,
+          "min_ms": 0.491,
+          "std_ms": 0.038
+        }
+      },
+      "warmup_stats": {
+        "wall": {
+          "n": 20,
+          "mean_ms": 4.075,
+          "median_ms": 3.893,
+          "p95_ms": 4.484,
+          "max_ms": 8.419,
+          "min_ms": 3.495,
+          "std_ms": 1.047
+        },
+        "total_inference": {
+          "n": 20,
+          "mean_ms": 2.435,
+          "median_ms": 2.258,
+          "p95_ms": 2.834,
+          "max_ms": 6.827,
+          "min_ms": 1.889,
+          "std_ms": 1.053
+        },
+        "detection": {
+          "n": 20,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 20,
+          "mean_ms": 0.057,
+          "median_ms": 0.056,
+          "p95_ms": 0.065,
+          "max_ms": 0.069,
+          "min_ms": 0.055,
+          "std_ms": 0.004
+        },
+        "enhancement": {
+          "n": 20,
+          "mean_ms": 0.011,
+          "median_ms": 0.009,
+          "p95_ms": 0.014,
+          "max_ms": 0.036,
+          "min_ms": 0.008,
+          "std_ms": 0.006
+        },
+        "recognition": {
+          "n": 20,
+          "mean_ms": 2.367,
+          "median_ms": 2.19,
+          "p95_ms": 2.768,
+          "max_ms": 6.763,
+          "min_ms": 1.823,
+          "std_ms": 1.054
+        },
+        "quality_total": {
+          "n": 20,
+          "mean_ms": 1.12,
+          "median_ms": 1.091,
+          "p95_ms": 1.264,
+          "max_ms": 1.327,
+          "min_ms": 1.061,
+          "std_ms": 0.071
+        },
+        "other": {
+          "n": 20,
+          "mean_ms": 0.52,
+          "median_ms": 0.501,
+          "p95_ms": 0.585,
+          "max_ms": 0.629,
+          "min_ms": 0.492,
+          "std_ms": 0.039
+        }
+      },
+      "output": {
+        "plate_text": "皖AF07376",
+        "status": "success",
+        "confidence": 0.8604,
+        "n_detections": [
+          0
+        ],
+        "rect_method": [
+          "crop_passthrough"
+        ]
+      },
+      "captured_at": "2026-12-22 19:49:11",
+      "env": {
+        "timestamp": "2026-12-22 19:48:39",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.14",
+        "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+        "cpu_count": 24,
+        "torch": "2.9.1+cu128",
+        "cuda_available": true,
+        "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+        "gpu_count": 1,
+        "torch_threads": 12,
+        "cv2": "5.1.0",
+        "ultralytics": "8.4.253",
+        "numpy": "2.5.5",
+        "cv2_threads_before_imports": 24,
+        "torch_threads_before": 12,
+        "cpu_model": "AMD Ryzen 9 7845HX with Radeon Graphics",
+        "git_head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "torch_num_threads": 12,
+        "torch_interop_threads": 12,
+        "cuda_version": "12.8",
+        "cv2_threads_after_imports": 24,
+        "cv2_threads_at_run": 8,
+        "torch_threads_at_run": 12
+      },
+      "config": {
+        "CV2_NUM_THREADS": 8,
+        "DET_FAST": true,
+        "DET_FAST_IMGSZ": 640,
+        "DET_IMGSZ": 640,
+        "DET_CONF": 0.25,
+        "DET_IOU": 0.45,
+        "DET_MAX_DET": 10,
+        "RECOGNIZER_CHANNEL_ORDER": "rgb",
+        "CROP_PASSTHROUGH_MAX_HEIGHT": 240,
+        "CROP_PASSTHROUGH_MIN_ASPECT": 1.8,
+        "ENHANCEMENT_MODES": null
+      },
+      "repo": {
+        "head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "head_subject": "b5f836b chore: 刷新 git_log.txt 以包含回填提交",
+        "modified_files": [
+          "HIRD_PARTY_LICENSES.md",
+          "ocs/demo_guide.md",
+          "ocs/figures/gui_batch.png",
+          "ocs/figures/gui_c7_foreign_pending.png",
+          "ocs/figures/gui_correction.png",
+          "ocs/figures/gui_failed.png",
+          "ocs/figures/gui_main.png",
+          "ocs/figures/gui_result.png",
+          "ocs/reports/parts/p1_ch1_ch2.md",
+          "ocs/reports/parts/p2_ch3.md",
+          "ocs/reports/parts/p5_ch9.md",
+          "ocs/reports/parts/p6_ch10_ch11.md",
+          "ui/main.py",
+          "ui/records.py",
+          "ui/theme.py",
+          "ui/worker.py",
+          "esults/gui_smoke/pytest_after_gui.log",
+          "esults/gui_smoke/records.csv",
+          "esults/gui_smoke/records_before_correction.csv",
+          "esults/gui_smoke/smoke_summary.json",
+          "cripts/assemble_report.py",
+          "cripts/build_report.py",
+          "rc/config.py",
+          "rc/detector.py",
+          "rc/perspective.py"
+        ],
+        "untracked_top": [
+          "docs/reports/baseline_v1/",
+          "docs/reports/parts/p5b_ch10_perf.md",
+          "docs/reports/parts/p6_ch11_appendices.md",
+          "scripts/benchmark.py"
+        ],
+        "src_sha256": {
+          "config.py": "e82ad58bacb28eaa5e256511ca7d6759d5876f56de3167f1d5c1c78f82888a7a",
+          "detector.py": "25fd55f5f09616071f044b4e001aec9dd8a44c9983cd23206d6535d0a8654653",
+          "image_enhancement.py": "0e40cde110d31be4b667b7f6beb68377aaa8bdc67ea7b7c3594c22f37b2573b5",
+          "image_quality.py": "903a3f2d9581bac820024926c1359836524aa9bb232363c9a6a3283ae864bf5b",
+          "perspective.py": "2c9294686f19f2d744aa019a8cc471b05fbbd7e26b5c0a1f3b23f4ccfb9294a4",
+          "pipeline.py": "30519de8fb3d2c3affcf00cc711a5231b848c162f47bc6762a025aeebb155157",
+          "plate_region.py": "2c3919b2e13185ef6e76257a5bd8af29a59bab2e76254eadccbc1f50641b96a4",
+          "plate_validator.py": "1e57d25e46ee8420556b40151bb8253d9a738148c7b0e0b17d1fe8f584f3e0ea",
+          "recognizer.py": "4be4b27df5cc11e2b29eedcbdd46996cf13f0557a96a7bd963c5a3e1ecc8db27",
+          "visualize.py": "933eed3ea00e1c13b6de113e1af970bc429a1872b59a75e022853dde419947f5"
+        },
+        "src_mtime": {
+          "config.py": "2026-12-22 19:45:16",
+          "detector.py": "2026-12-22 19:45:38",
+          "image_enhancement.py": "2026-12-22 15:30:13",
+          "image_quality.py": "2026-12-22 15:22:04",
+          "perspective.py": "2026-12-22 18:26:44",
+          "pipeline.py": "2026-12-22 15:38:17",
+          "plate_region.py": "2026-12-22 15:48:59",
+          "plate_validator.py": "2026-12-22 15:49:01",
+          "recognizer.py": "2026-12-22 15:35:42",
+          "visualize.py": "2026-12-22 15:13:30"
+        }
+      },
+      "detector_info": {},
+      "fallback": {},
+      "gpu_peak_memory": {
+        "max_memory_allocated_mb": 6485.6,
+        "max_memory_reserved_mb": 6512.0
+      }
+    },
+    {
+      "tag": "baseline",
+      "device": "cpu",
+      "device_arg": "cpu",
+      "sample_id": "v001",
+      "cat_code": "C1",
+      "kind": "vehicle",
+      "shape": [
+        1160,
+        720,
+        3
+      ],
+      "gt_plate": "皖AM195A",
+      "warmup": 20,
+      "iters": 100,
+      "stages": {
+        "wall": {
+          "n": 100,
+          "mean_ms": 79.725,
+          "median_ms": 79.708,
+          "p95_ms": 86.852,
+          "max_ms": 91.453,
+          "min_ms": 67.056,
+          "std_ms": 4.493
+        },
+        "total_inference": {
+          "n": 100,
+          "mean_ms": 62.176,
+          "median_ms": 62.003,
+          "p95_ms": 67.181,
+          "max_ms": 70.266,
+          "min_ms": 51.614,
+          "std_ms": 3.345
+        },
+        "detection": {
+          "n": 100,
+          "mean_ms": 51.229,
+          "median_ms": 51.312,
+          "p95_ms": 55.847,
+          "max_ms": 58.573,
+          "min_ms": 42.836,
+          "std_ms": 3.045
+        },
+        "perspective": {
+          "n": 100,
+          "mean_ms": 4.065,
+          "median_ms": 4.06,
+          "p95_ms": 4.609,
+          "max_ms": 4.854,
+          "min_ms": 3.437,
+          "std_ms": 0.283
+        },
+        "enhancement": {
+          "n": 100,
+          "mean_ms": 0.019,
+          "median_ms": 0.017,
+          "p95_ms": 0.032,
+          "max_ms": 0.048,
+          "min_ms": 0.011,
+          "std_ms": 0.007
+        },
+        "recognition": {
+          "n": 100,
+          "mean_ms": 6.864,
+          "median_ms": 6.778,
+          "p95_ms": 8.022,
+          "max_ms": 9.073,
+          "min_ms": 5.097,
+          "std_ms": 0.69
+        },
+        "quality_total": {
+          "n": 100,
+          "mean_ms": 16.468,
+          "median_ms": 16.335,
+          "p95_ms": 19.795,
+          "max_ms": 22.691,
+          "min_ms": 13.38,
+          "std_ms": 1.704
+        },
+        "quality_original": {
+          "n": 100,
+          "mean_ms": 15.71,
+          "median_ms": 15.595,
+          "p95_ms": 18.417,
+          "max_ms": 19.242,
+          "min_ms": 12.708,
+          "std_ms": 1.548
+        },
+        "other": {
+          "n": 100,
+          "mean_ms": 1.081,
+          "median_ms": 1.064,
+          "p95_ms": 1.278,
+          "max_ms": 1.797,
+          "min_ms": 0.863,
+          "std_ms": 0.153
+        }
+      },
+      "warmup_stats": {
+        "wall": {
+          "n": 20,
+          "mean_ms": 80.169,
+          "median_ms": 79.48,
+          "p95_ms": 84.873,
+          "max_ms": 103.361,
+          "min_ms": 70.651,
+          "std_ms": 6.237
+        },
+        "total_inference": {
+          "n": 20,
+          "mean_ms": 62.299,
+          "median_ms": 62.286,
+          "p95_ms": 65.781,
+          "max_ms": 77.477,
+          "min_ms": 55.112,
+          "std_ms": 4.319
+        },
+        "detection": {
+          "n": 20,
+          "mean_ms": 51.423,
+          "median_ms": 51.292,
+          "p95_ms": 54.392,
+          "max_ms": 65.663,
+          "min_ms": 46.058,
+          "std_ms": 3.916
+        },
+        "perspective": {
+          "n": 20,
+          "mean_ms": 4.173,
+          "median_ms": 4.061,
+          "p95_ms": 5.179,
+          "max_ms": 5.454,
+          "min_ms": 3.681,
+          "std_ms": 0.466
+        },
+        "enhancement": {
+          "n": 20,
+          "mean_ms": 0.021,
+          "median_ms": 0.017,
+          "p95_ms": 0.039,
+          "max_ms": 0.072,
+          "min_ms": 0.012,
+          "std_ms": 0.013
+        },
+        "recognition": {
+          "n": 20,
+          "mean_ms": 6.683,
+          "median_ms": 6.785,
+          "p95_ms": 7.384,
+          "max_ms": 7.7,
+          "min_ms": 5.343,
+          "std_ms": 0.548
+        },
+        "quality_total": {
+          "n": 20,
+          "mean_ms": 16.817,
+          "median_ms": 16.452,
+          "p95_ms": 18.468,
+          "max_ms": 24.735,
+          "min_ms": 14.674,
+          "std_ms": 2.099
+        },
+        "other": {
+          "n": 20,
+          "mean_ms": 1.053,
+          "median_ms": 1.056,
+          "p95_ms": 1.185,
+          "max_ms": 1.188,
+          "min_ms": 0.866,
+          "std_ms": 0.093
+        }
+      },
+      "output": {
+        "plate_text": "皖AM195A",
+        "status": "warning",
+        "confidence": 1.0,
+        "n_detections": [
+          1
+        ],
+        "rect_method": [
+          "keypoints"
+        ]
+      },
+      "captured_at": "2026-12-22 19:49:27",
+      "env": {
+        "timestamp": "2026-12-22 19:49:13",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.14",
+        "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+        "cpu_count": 24,
+        "torch": "2.9.1+cu128",
+        "cuda_available": true,
+        "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+        "gpu_count": 1,
+        "torch_threads": 12,
+        "cv2": "5.1.0",
+        "ultralytics": "8.4.253",
+        "numpy": "2.5.5",
+        "cv2_threads_before_imports": 24,
+        "torch_threads_before": 12,
+        "cpu_model": "AMD Ryzen 9 7845HX with Radeon Graphics",
+        "git_head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "torch_num_threads": 12,
+        "torch_interop_threads": 12,
+        "cuda_version": "12.8",
+        "cv2_threads_after_imports": 24,
+        "cv2_threads_at_run": 8,
+        "torch_threads_at_run": 8
+      },
+      "config": {
+        "CV2_NUM_THREADS": 8,
+        "DET_FAST": true,
+        "DET_FAST_IMGSZ": 640,
+        "DET_IMGSZ": 640,
+        "DET_CONF": 0.25,
+        "DET_IOU": 0.45,
+        "DET_MAX_DET": 10,
+        "RECOGNIZER_CHANNEL_ORDER": "rgb",
+        "CROP_PASSTHROUGH_MAX_HEIGHT": 240,
+        "CROP_PASSTHROUGH_MIN_ASPECT": 1.8,
+        "ENHANCEMENT_MODES": null
+      },
+      "repo": {
+        "head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "head_subject": "b5f836b chore: 刷新 git_log.txt 以包含回填提交",
+        "modified_files": [
+          "HIRD_PARTY_LICENSES.md",
+          "ocs/demo_guide.md",
+          "ocs/figures/gui_batch.png",
+          "ocs/figures/gui_c7_foreign_pending.png",
+          "ocs/figures/gui_correction.png",
+          "ocs/figures/gui_failed.png",
+          "ocs/figures/gui_main.png",
+          "ocs/figures/gui_result.png",
+          "ocs/reports/parts/p1_ch1_ch2.md",
+          "ocs/reports/parts/p2_ch3.md",
+          "ocs/reports/parts/p5_ch9.md",
+          "ocs/reports/parts/p6_ch10_ch11.md",
+          "ui/main.py",
+          "ui/records.py",
+          "ui/theme.py",
+          "ui/worker.py",
+          "esults/gui_smoke/pytest_after_gui.log",
+          "esults/gui_smoke/records.csv",
+          "esults/gui_smoke/records_before_correction.csv",
+          "esults/gui_smoke/smoke_summary.json",
+          "cripts/assemble_report.py",
+          "cripts/build_report.py",
+          "cripts/gui_smoke.py",
+          "rc/config.py",
+          "rc/detector.py",
+          "rc/perspective.py"
+        ],
+        "untracked_top": [
+          "docs/reports/baseline_v1/",
+          "docs/reports/parts/p5b_ch10_perf.md",
+          "docs/reports/parts/p6_ch11_appendices.md",
+          "scripts/benchmark.py"
+        ],
+        "src_sha256": {
+          "config.py": "e82ad58bacb28eaa5e256511ca7d6759d5876f56de3167f1d5c1c78f82888a7a",
+          "detector.py": "25fd55f5f09616071f044b4e001aec9dd8a44c9983cd23206d6535d0a8654653",
+          "image_enhancement.py": "0e40cde110d31be4b667b7f6beb68377aaa8bdc67ea7b7c3594c22f37b2573b5",
+          "image_quality.py": "903a3f2d9581bac820024926c1359836524aa9bb232363c9a6a3283ae864bf5b",
+          "perspective.py": "2c9294686f19f2d744aa019a8cc471b05fbbd7e26b5c0a1f3b23f4ccfb9294a4",
+          "pipeline.py": "30519de8fb3d2c3affcf00cc711a5231b848c162f47bc6762a025aeebb155157",
+          "plate_region.py": "2c3919b2e13185ef6e76257a5bd8af29a59bab2e76254eadccbc1f50641b96a4",
+          "plate_validator.py": "1e57d25e46ee8420556b40151bb8253d9a738148c7b0e0b17d1fe8f584f3e0ea",
+          "recognizer.py": "4be4b27df5cc11e2b29eedcbdd46996cf13f0557a96a7bd963c5a3e1ecc8db27",
+          "visualize.py": "933eed3ea00e1c13b6de113e1af970bc429a1872b59a75e022853dde419947f5"
+        },
+        "src_mtime": {
+          "config.py": "2026-12-22 19:45:16",
+          "detector.py": "2026-12-22 19:45:38",
+          "image_enhancement.py": "2026-12-22 15:30:13",
+          "image_quality.py": "2026-12-22 15:22:04",
+          "perspective.py": "2026-12-22 18:26:44",
+          "pipeline.py": "2026-12-22 15:38:17",
+          "plate_region.py": "2026-12-22 15:48:59",
+          "plate_validator.py": "2026-12-22 15:49:01",
+          "recognizer.py": "2026-12-22 15:35:42",
+          "visualize.py": "2026-12-22 15:13:30"
+        }
+      },
+      "detector_info": {},
+      "fallback": {},
+      "gpu_peak_memory": null
+    },
+    {
+      "tag": "baseline",
+      "device": "cpu",
+      "device_arg": "cpu",
+      "sample_id": "p001",
+      "cat_code": "P1",
+      "kind": "crop",
+      "shape": [
+        95,
+        219,
+        3
+      ],
+      "gt_plate": "皖A8J058",
+      "warmup": 20,
+      "iters": 100,
+      "stages": {
+        "wall": {
+          "n": 100,
+          "mean_ms": 8.204,
+          "median_ms": 8.187,
+          "p95_ms": 9.388,
+          "max_ms": 9.84,
+          "min_ms": 6.542,
+          "std_ms": 0.663
+        },
+        "total_inference": {
+          "n": 100,
+          "mean_ms": 6.163,
+          "median_ms": 6.156,
+          "p95_ms": 7.09,
+          "max_ms": 7.664,
+          "min_ms": 4.822,
+          "std_ms": 0.548
+        },
+        "detection": {
+          "n": 100,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 100,
+          "mean_ms": 0.087,
+          "median_ms": 0.086,
+          "p95_ms": 0.102,
+          "max_ms": 0.165,
+          "min_ms": 0.067,
+          "std_ms": 0.014
+        },
+        "enhancement": {
+          "n": 100,
+          "mean_ms": 0.013,
+          "median_ms": 0.012,
+          "p95_ms": 0.02,
+          "max_ms": 0.031,
+          "min_ms": 0.009,
+          "std_ms": 0.004
+        },
+        "recognition": {
+          "n": 100,
+          "mean_ms": 6.063,
+          "median_ms": 6.061,
+          "p95_ms": 6.975,
+          "max_ms": 7.559,
+          "min_ms": 4.746,
+          "std_ms": 0.542
+        },
+        "quality_total": {
+          "n": 100,
+          "mean_ms": 1.391,
+          "median_ms": 1.393,
+          "p95_ms": 1.579,
+          "max_ms": 1.622,
+          "min_ms": 1.123,
+          "std_ms": 0.124
+        },
+        "quality_original": {
+          "n": 100,
+          "mean_ms": 0.425,
+          "median_ms": 0.413,
+          "p95_ms": 0.496,
+          "max_ms": 0.554,
+          "min_ms": 0.342,
+          "std_ms": 0.045
+        },
+        "other": {
+          "n": 100,
+          "mean_ms": 0.649,
+          "median_ms": 0.642,
+          "p95_ms": 0.776,
+          "max_ms": 0.931,
+          "min_ms": 0.499,
+          "std_ms": 0.079
+        }
+      },
+      "warmup_stats": {
+        "wall": {
+          "n": 20,
+          "mean_ms": 7.919,
+          "median_ms": 7.668,
+          "p95_ms": 9.212,
+          "max_ms": 9.469,
+          "min_ms": 6.771,
+          "std_ms": 0.988
+        },
+        "total_inference": {
+          "n": 20,
+          "mean_ms": 5.937,
+          "median_ms": 5.69,
+          "p95_ms": 7.013,
+          "max_ms": 7.2,
+          "min_ms": 5.035,
+          "std_ms": 0.777
+        },
+        "detection": {
+          "n": 20,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 20,
+          "mean_ms": 0.09,
+          "median_ms": 0.087,
+          "p95_ms": 0.127,
+          "max_ms": 0.162,
+          "min_ms": 0.068,
+          "std_ms": 0.023
+        },
+        "enhancement": {
+          "n": 20,
+          "mean_ms": 0.013,
+          "median_ms": 0.012,
+          "p95_ms": 0.02,
+          "max_ms": 0.02,
+          "min_ms": 0.009,
+          "std_ms": 0.004
+        },
+        "recognition": {
+          "n": 20,
+          "mean_ms": 5.834,
+          "median_ms": 5.578,
+          "p95_ms": 6.906,
+          "max_ms": 7.081,
+          "min_ms": 4.952,
+          "std_ms": 0.761
+        },
+        "quality_total": {
+          "n": 20,
+          "mean_ms": 1.386,
+          "median_ms": 1.362,
+          "p95_ms": 1.596,
+          "max_ms": 1.709,
+          "min_ms": 1.211,
+          "std_ms": 0.157
+        },
+        "other": {
+          "n": 20,
+          "mean_ms": 0.595,
+          "median_ms": 0.545,
+          "p95_ms": 0.73,
+          "max_ms": 0.736,
+          "min_ms": 0.496,
+          "std_ms": 0.094
+        }
+      },
+      "output": {
+        "plate_text": "皖A8J058",
+        "status": "success",
+        "confidence": 0.8952,
+        "n_detections": [
+          0
+        ],
+        "rect_method": [
+          "crop_passthrough"
+        ]
+      },
+      "captured_at": "2026-12-22 19:49:27",
+      "env": {
+        "timestamp": "2026-12-22 19:49:13",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.14",
+        "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+        "cpu_count": 24,
+        "torch": "2.9.1+cu128",
+        "cuda_available": true,
+        "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+        "gpu_count": 1,
+        "torch_threads": 12,
+        "cv2": "5.1.0",
+        "ultralytics": "8.4.253",
+        "numpy": "2.5.5",
+        "cv2_threads_before_imports": 24,
+        "torch_threads_before": 12,
+        "cpu_model": "AMD Ryzen 9 7845HX with Radeon Graphics",
+        "git_head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "torch_num_threads": 12,
+        "torch_interop_threads": 12,
+        "cuda_version": "12.8",
+        "cv2_threads_after_imports": 24,
+        "cv2_threads_at_run": 8,
+        "torch_threads_at_run": 8
+      },
+      "config": {
+        "CV2_NUM_THREADS": 8,
+        "DET_FAST": true,
+        "DET_FAST_IMGSZ": 640,
+        "DET_IMGSZ": 640,
+        "DET_CONF": 0.25,
+        "DET_IOU": 0.45,
+        "DET_MAX_DET": 10,
+        "RECOGNIZER_CHANNEL_ORDER": "rgb",
+        "CROP_PASSTHROUGH_MAX_HEIGHT": 240,
+        "CROP_PASSTHROUGH_MIN_ASPECT": 1.8,
+        "ENHANCEMENT_MODES": null
+      },
+      "repo": {
+        "head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "head_subject": "b5f836b chore: 刷新 git_log.txt 以包含回填提交",
+        "modified_files": [
+          "HIRD_PARTY_LICENSES.md",
+          "ocs/demo_guide.md",
+          "ocs/figures/gui_batch.png",
+          "ocs/figures/gui_c7_foreign_pending.png",
+          "ocs/figures/gui_correction.png",
+          "ocs/figures/gui_failed.png",
+          "ocs/figures/gui_main.png",
+          "ocs/figures/gui_result.png",
+          "ocs/reports/parts/p1_ch1_ch2.md",
+          "ocs/reports/parts/p2_ch3.md",
+          "ocs/reports/parts/p5_ch9.md",
+          "ocs/reports/parts/p6_ch10_ch11.md",
+          "ui/main.py",
+          "ui/records.py",
+          "ui/theme.py",
+          "ui/worker.py",
+          "esults/gui_smoke/pytest_after_gui.log",
+          "esults/gui_smoke/records.csv",
+          "esults/gui_smoke/records_before_correction.csv",
+          "esults/gui_smoke/smoke_summary.json",
+          "cripts/assemble_report.py",
+          "cripts/build_report.py",
+          "cripts/gui_smoke.py",
+          "rc/config.py",
+          "rc/detector.py",
+          "rc/perspective.py"
+        ],
+        "untracked_top": [
+          "docs/reports/baseline_v1/",
+          "docs/reports/parts/p5b_ch10_perf.md",
+          "docs/reports/parts/p6_ch11_appendices.md",
+          "scripts/benchmark.py"
+        ],
+        "src_sha256": {
+          "config.py": "e82ad58bacb28eaa5e256511ca7d6759d5876f56de3167f1d5c1c78f82888a7a",
+          "detector.py": "25fd55f5f09616071f044b4e001aec9dd8a44c9983cd23206d6535d0a8654653",
+          "image_enhancement.py": "0e40cde110d31be4b667b7f6beb68377aaa8bdc67ea7b7c3594c22f37b2573b5",
+          "image_quality.py": "903a3f2d9581bac820024926c1359836524aa9bb232363c9a6a3283ae864bf5b",
+          "perspective.py": "2c9294686f19f2d744aa019a8cc471b05fbbd7e26b5c0a1f3b23f4ccfb9294a4",
+          "pipeline.py": "30519de8fb3d2c3affcf00cc711a5231b848c162f47bc6762a025aeebb155157",
+          "plate_region.py": "2c3919b2e13185ef6e76257a5bd8af29a59bab2e76254eadccbc1f50641b96a4",
+          "plate_validator.py": "1e57d25e46ee8420556b40151bb8253d9a738148c7b0e0b17d1fe8f584f3e0ea",
+          "recognizer.py": "4be4b27df5cc11e2b29eedcbdd46996cf13f0557a96a7bd963c5a3e1ecc8db27",
+          "visualize.py": "933eed3ea00e1c13b6de113e1af970bc429a1872b59a75e022853dde419947f5"
+        },
+        "src_mtime": {
+          "config.py": "2026-12-22 19:45:16",
+          "detector.py": "2026-12-22 19:45:38",
+          "image_enhancement.py": "2026-12-22 15:30:13",
+          "image_quality.py": "2026-12-22 15:22:04",
+          "perspective.py": "2026-12-22 18:26:44",
+          "pipeline.py": "2026-12-22 15:38:17",
+          "plate_region.py": "2026-12-22 15:48:59",
+          "plate_validator.py": "2026-12-22 15:49:01",
+          "recognizer.py": "2026-12-22 15:35:42",
+          "visualize.py": "2026-12-22 15:13:30"
+        }
+      },
+      "detector_info": {},
+      "fallback": {},
+      "gpu_peak_memory": null
+    },
+    {
+      "tag": "baseline",
+      "device": "cpu",
+      "device_arg": "cpu",
+      "sample_id": "p031",
+      "cat_code": "P2",
+      "kind": "crop",
+      "shape": [
+        71,
+        184,
+        3
+      ],
+      "gt_plate": "皖AF07376",
+      "warmup": 20,
+      "iters": 100,
+      "stages": {
+        "wall": {
+          "n": 100,
+          "mean_ms": 7.179,
+          "median_ms": 7.226,
+          "p95_ms": 8.073,
+          "max_ms": 8.481,
+          "min_ms": 5.689,
+          "std_ms": 0.557
+        },
+        "total_inference": {
+          "n": 100,
+          "mean_ms": 5.422,
+          "median_ms": 5.405,
+          "p95_ms": 6.229,
+          "max_ms": 6.696,
+          "min_ms": 4.153,
+          "std_ms": 0.441
+        },
+        "detection": {
+          "n": 100,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 100,
+          "mean_ms": 0.067,
+          "median_ms": 0.071,
+          "p95_ms": 0.076,
+          "max_ms": 0.086,
+          "min_ms": 0.056,
+          "std_ms": 0.007
+        },
+        "enhancement": {
+          "n": 100,
+          "mean_ms": 0.01,
+          "median_ms": 0.01,
+          "p95_ms": 0.013,
+          "max_ms": 0.017,
+          "min_ms": 0.008,
+          "std_ms": 0.002
+        },
+        "recognition": {
+          "n": 100,
+          "mean_ms": 5.345,
+          "median_ms": 5.324,
+          "p95_ms": 6.146,
+          "max_ms": 6.621,
+          "min_ms": 4.086,
+          "std_ms": 0.437
+        },
+        "quality_total": {
+          "n": 100,
+          "mean_ms": 1.176,
+          "median_ms": 1.222,
+          "p95_ms": 1.32,
+          "max_ms": 1.471,
+          "min_ms": 1.01,
+          "std_ms": 0.105
+        },
+        "quality_original": {
+          "n": 100,
+          "mean_ms": 0.288,
+          "median_ms": 0.294,
+          "p95_ms": 0.329,
+          "max_ms": 0.385,
+          "min_ms": 0.249,
+          "std_ms": 0.028
+        },
+        "other": {
+          "n": 100,
+          "mean_ms": 0.581,
+          "median_ms": 0.607,
+          "p95_ms": 0.68,
+          "max_ms": 0.746,
+          "min_ms": 0.485,
+          "std_ms": 0.066
+        }
+      },
+      "warmup_stats": {
+        "wall": {
+          "n": 20,
+          "mean_ms": 7.818,
+          "median_ms": 7.961,
+          "p95_ms": 8.203,
+          "max_ms": 8.257,
+          "min_ms": 6.828,
+          "std_ms": 0.402
+        },
+        "total_inference": {
+          "n": 20,
+          "mean_ms": 5.943,
+          "median_ms": 6.052,
+          "p95_ms": 6.29,
+          "max_ms": 6.359,
+          "min_ms": 5.233,
+          "std_ms": 0.319
+        },
+        "detection": {
+          "n": 20,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 20,
+          "mean_ms": 0.072,
+          "median_ms": 0.072,
+          "p95_ms": 0.08,
+          "max_ms": 0.083,
+          "min_ms": 0.058,
+          "std_ms": 0.006
+        },
+        "enhancement": {
+          "n": 20,
+          "mean_ms": 0.011,
+          "median_ms": 0.01,
+          "p95_ms": 0.013,
+          "max_ms": 0.017,
+          "min_ms": 0.009,
+          "std_ms": 0.002
+        },
+        "recognition": {
+          "n": 20,
+          "mean_ms": 5.86,
+          "median_ms": 5.968,
+          "p95_ms": 6.201,
+          "max_ms": 6.267,
+          "min_ms": 5.166,
+          "std_ms": 0.314
+        },
+        "quality_total": {
+          "n": 20,
+          "mean_ms": 1.275,
+          "median_ms": 1.289,
+          "p95_ms": 1.312,
+          "max_ms": 1.324,
+          "min_ms": 1.097,
+          "std_ms": 0.06
+        },
+        "other": {
+          "n": 20,
+          "mean_ms": 0.6,
+          "median_ms": 0.613,
+          "p95_ms": 0.636,
+          "max_ms": 0.64,
+          "min_ms": 0.498,
+          "std_ms": 0.041
+        }
+      },
+      "output": {
+        "plate_text": "皖AF07376",
+        "status": "success",
+        "confidence": 0.8604,
+        "n_detections": [
+          0
+        ],
+        "rect_method": [
+          "crop_passthrough"
+        ]
+      },
+      "captured_at": "2026-12-22 19:49:27",
+      "env": {
+        "timestamp": "2026-12-22 19:49:13",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.14",
+        "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+        "cpu_count": 24,
+        "torch": "2.9.1+cu128",
+        "cuda_available": true,
+        "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+        "gpu_count": 1,
+        "torch_threads": 12,
+        "cv2": "5.1.0",
+        "ultralytics": "8.4.253",
+        "numpy": "2.5.5",
+        "cv2_threads_before_imports": 24,
+        "torch_threads_before": 12,
+        "cpu_model": "AMD Ryzen 9 7845HX with Radeon Graphics",
+        "git_head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "torch_num_threads": 12,
+        "torch_interop_threads": 12,
+        "cuda_version": "12.8",
+        "cv2_threads_after_imports": 24,
+        "cv2_threads_at_run": 8,
+        "torch_threads_at_run": 8
+      },
+      "config": {
+        "CV2_NUM_THREADS": 8,
+        "DET_FAST": true,
+        "DET_FAST_IMGSZ": 640,
+        "DET_IMGSZ": 640,
+        "DET_CONF": 0.25,
+        "DET_IOU": 0.45,
+        "DET_MAX_DET": 10,
+        "RECOGNIZER_CHANNEL_ORDER": "rgb",
+        "CROP_PASSTHROUGH_MAX_HEIGHT": 240,
+        "CROP_PASSTHROUGH_MIN_ASPECT": 1.8,
+        "ENHANCEMENT_MODES": null
+      },
+      "repo": {
+        "head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "head_subject": "b5f836b chore: 刷新 git_log.txt 以包含回填提交",
+        "modified_files": [
+          "HIRD_PARTY_LICENSES.md",
+          "ocs/demo_guide.md",
+          "ocs/figures/gui_batch.png",
+          "ocs/figures/gui_c7_foreign_pending.png",
+          "ocs/figures/gui_correction.png",
+          "ocs/figures/gui_failed.png",
+          "ocs/figures/gui_main.png",
+          "ocs/figures/gui_result.png",
+          "ocs/reports/parts/p1_ch1_ch2.md",
+          "ocs/reports/parts/p2_ch3.md",
+          "ocs/reports/parts/p5_ch9.md",
+          "ocs/reports/parts/p6_ch10_ch11.md",
+          "ui/main.py",
+          "ui/records.py",
+          "ui/theme.py",
+          "ui/worker.py",
+          "esults/gui_smoke/pytest_after_gui.log",
+          "esults/gui_smoke/records.csv",
+          "esults/gui_smoke/records_before_correction.csv",
+          "esults/gui_smoke/smoke_summary.json",
+          "cripts/assemble_report.py",
+          "cripts/build_report.py",
+          "cripts/gui_smoke.py",
+          "rc/config.py",
+          "rc/detector.py",
+          "rc/perspective.py"
+        ],
+        "untracked_top": [
+          "docs/reports/baseline_v1/",
+          "docs/reports/parts/p5b_ch10_perf.md",
+          "docs/reports/parts/p6_ch11_appendices.md",
+          "scripts/benchmark.py"
+        ],
+        "src_sha256": {
+          "config.py": "e82ad58bacb28eaa5e256511ca7d6759d5876f56de3167f1d5c1c78f82888a7a",
+          "detector.py": "25fd55f5f09616071f044b4e001aec9dd8a44c9983cd23206d6535d0a8654653",
+          "image_enhancement.py": "0e40cde110d31be4b667b7f6beb68377aaa8bdc67ea7b7c3594c22f37b2573b5",
+          "image_quality.py": "903a3f2d9581bac820024926c1359836524aa9bb232363c9a6a3283ae864bf5b",
+          "perspective.py": "2c9294686f19f2d744aa019a8cc471b05fbbd7e26b5c0a1f3b23f4ccfb9294a4",
+          "pipeline.py": "30519de8fb3d2c3affcf00cc711a5231b848c162f47bc6762a025aeebb155157",
+          "plate_region.py": "2c3919b2e13185ef6e76257a5bd8af29a59bab2e76254eadccbc1f50641b96a4",
+          "plate_validator.py": "1e57d25e46ee8420556b40151bb8253d9a738148c7b0e0b17d1fe8f584f3e0ea",
+          "recognizer.py": "4be4b27df5cc11e2b29eedcbdd46996cf13f0557a96a7bd963c5a3e1ecc8db27",
+          "visualize.py": "933eed3ea00e1c13b6de113e1af970bc429a1872b59a75e022853dde419947f5"
+        },
+        "src_mtime": {
+          "config.py": "2026-12-22 19:45:16",
+          "detector.py": "2026-12-22 19:45:38",
+          "image_enhancement.py": "2026-12-22 15:30:13",
+          "image_quality.py": "2026-12-22 15:22:04",
+          "perspective.py": "2026-12-22 18:26:44",
+          "pipeline.py": "2026-12-22 15:38:17",
+          "plate_region.py": "2026-12-22 15:48:59",
+          "plate_validator.py": "2026-12-22 15:49:01",
+          "recognizer.py": "2026-12-22 15:35:42",
+          "visualize.py": "2026-12-22 15:13:30"
+        }
+      },
+      "detector_info": {},
+      "fallback": {},
+      "gpu_peak_memory": null
+    },
+    {
+      "tag": "final",
+      "device": "gpu",
+      "device_arg": "cuda:0",
+      "sample_id": "v001",
+      "cat_code": "C1",
+      "kind": "vehicle",
+      "shape": [
+        1160,
+        720,
+        3
+      ],
+      "gt_plate": "皖AM195A",
+      "warmup": 20,
+      "iters": 100,
+      "stages": {
+        "wall": {
+          "n": 100,
+          "mean_ms": 7.62,
+          "median_ms": 7.526,
+          "p95_ms": 8.146,
+          "max_ms": 9.724,
+          "min_ms": 7.261,
+          "std_ms": 0.352
+        },
+        "total_inference": {
+          "n": 100,
+          "mean_ms": 5.99,
+          "median_ms": 5.934,
+          "p95_ms": 6.364,
+          "max_ms": 7.94,
+          "min_ms": 5.729,
+          "std_ms": 0.274
+        },
+        "detection": {
+          "n": 100,
+          "mean_ms": 3.784,
+          "median_ms": 3.729,
+          "p95_ms": 3.94,
+          "max_ms": 5.854,
+          "min_ms": 3.625,
+          "std_ms": 0.24
+        },
+        "perspective": {
+          "n": 100,
+          "mean_ms": 1.517,
+          "median_ms": 1.499,
+          "p95_ms": 1.686,
+          "max_ms": 2.062,
+          "min_ms": 1.407,
+          "std_ms": 0.092
+        },
+        "enhancement": {
+          "n": 100,
+          "mean_ms": 0.01,
+          "median_ms": 0.009,
+          "p95_ms": 0.017,
+          "max_ms": 0.028,
+          "min_ms": 0.008,
+          "std_ms": 0.003
+        },
+        "recognition": {
+          "n": 100,
+          "mean_ms": 0.679,
+          "median_ms": 0.666,
+          "p95_ms": 0.76,
+          "max_ms": 1.068,
+          "min_ms": 0.626,
+          "std_ms": 0.055
+        },
+        "quality_total": {
+          "n": 100,
+          "mean_ms": 2.508,
+          "median_ms": 2.486,
+          "p95_ms": 2.733,
+          "max_ms": 3.026,
+          "min_ms": 2.067,
+          "std_ms": 0.136
+        },
+        "quality_original": {
+          "n": 100,
+          "mean_ms": 1.968,
+          "median_ms": 1.937,
+          "p95_ms": 2.193,
+          "max_ms": 2.363,
+          "min_ms": 1.802,
+          "std_ms": 0.105
+        },
+        "other": {
+          "n": 100,
+          "mean_ms": -0.878,
+          "median_ms": -0.894,
+          "p95_ms": -0.531,
+          "max_ms": -0.315,
+          "min_ms": -1.298,
+          "std_ms": 0.172
+        }
+      },
+      "warmup_stats": {
+        "wall": {
+          "n": 20,
+          "mean_ms": 11.525,
+          "median_ms": 12.829,
+          "p95_ms": 13.87,
+          "max_ms": 14.419,
+          "min_ms": 7.335,
+          "std_ms": 2.625
+        },
+        "total_inference": {
+          "n": 20,
+          "mean_ms": 9.937,
+          "median_ms": 11.326,
+          "p95_ms": 12.046,
+          "max_ms": 12.942,
+          "min_ms": 5.671,
+          "std_ms": 2.661
+        },
+        "detection": {
+          "n": 20,
+          "mean_ms": 6.972,
+          "median_ms": 8.207,
+          "p95_ms": 8.709,
+          "max_ms": 9.82,
+          "min_ms": 3.579,
+          "std_ms": 2.216
+        },
+        "perspective": {
+          "n": 20,
+          "mean_ms": 1.554,
+          "median_ms": 1.523,
+          "p95_ms": 1.735,
+          "max_ms": 2.031,
+          "min_ms": 1.411,
+          "std_ms": 0.141
+        },
+        "enhancement": {
+          "n": 20,
+          "mean_ms": 0.01,
+          "median_ms": 0.009,
+          "p95_ms": 0.013,
+          "max_ms": 0.02,
+          "min_ms": 0.008,
+          "std_ms": 0.003
+        },
+        "recognition": {
+          "n": 20,
+          "mean_ms": 1.4,
+          "median_ms": 1.603,
+          "p95_ms": 1.78,
+          "max_ms": 1.944,
+          "min_ms": 0.62,
+          "std_ms": 0.455
+        },
+        "quality_total": {
+          "n": 20,
+          "mean_ms": 2.559,
+          "median_ms": 2.523,
+          "p95_ms": 2.724,
+          "max_ms": 2.966,
+          "min_ms": 2.368,
+          "std_ms": 0.132
+        },
+        "other": {
+          "n": 20,
+          "mean_ms": -0.971,
+          "median_ms": -1.006,
+          "p95_ms": -0.687,
+          "max_ms": -0.285,
+          "min_ms": -1.194,
+          "std_ms": 0.203
+        }
+      },
+      "output": {
+        "plate_text": "皖AM195A",
+        "status": "success",
+        "confidence": 0.9667,
+        "n_detections": [
+          1
+        ],
+        "rect_method": [
+          "keypoints"
+        ]
+      },
+      "captured_at": "2026-12-22 21:25:05",
+      "env": {
+        "timestamp": "2026-12-22 21:24:42",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.14",
+        "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+        "cpu_count": 24,
+        "torch": "2.9.1+cu128",
+        "cuda_available": true,
+        "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+        "gpu_count": 1,
+        "torch_threads": 8,
+        "cv2": "5.1.0",
+        "ultralytics": "8.4.253",
+        "numpy": "2.5.5",
+        "cv2_threads_before_imports": 24,
+        "torch_threads_before": 8,
+        "cpu_model": "AMD Ryzen 9 7845HX with Radeon Graphics",
+        "git_head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "torch_num_threads": 8,
+        "torch_interop_threads": 12,
+        "cuda_version": "12.8",
+        "cv2_threads_after_imports": 24,
+        "cv2_threads_at_run": 8,
+        "torch_threads_at_run": 8
+      },
+      "config": {
+        "CV2_NUM_THREADS": 8,
+        "DET_FAST": true,
+        "DET_FAST_IMGSZ": 640,
+        "DET_IMGSZ": 640,
+        "DET_CONF": 0.25,
+        "DET_IOU": 0.45,
+        "DET_MAX_DET": 10,
+        "RECOGNIZER_CHANNEL_ORDER": "rgb",
+        "CROP_PASSTHROUGH_MAX_HEIGHT": 240,
+        "CROP_PASSTHROUGH_MIN_ASPECT": 1.8,
+        "ENHANCEMENT_MODES": null
+      },
+      "repo": {
+        "head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "head_subject": "b5f836b chore: 刷新 git_log.txt 以包含回填提交",
+        "modified_files": [
+          "HIRD_PARTY_LICENSES.md",
+          "ataset/annotations/README.md",
+          "ataset/annotations/dataset_stats.json",
+          "ataset/annotations/ground_truth.csv",
+          "ocs/architecture_contract.md",
+          "ocs/dataset_analysis.md",
+          "ocs/demo_guide.md",
+          "ocs/experiment_report.md",
+          "ocs/figures/gui_batch.png",
+          "ocs/figures/gui_c7_foreign_pending.png",
+          "ocs/figures/gui_correction.png",
+          "ocs/figures/gui_failed.png",
+          "ocs/figures/gui_main.png",
+          "ocs/figures/gui_result.png",
+          "ocs/gui_design.md",
+          "ocs/innovation_spec.md",
+          "ocs/reports/parts/p1_ch1_ch2.md",
+          "ocs/reports/parts/p2_ch3.md",
+          "ocs/reports/parts/p4_ch7_ch8.md",
+          "ocs/reports/parts/p5_ch9.md",
+          "ocs/reports/parts/p6_ch10_ch11.md",
+          "ocs/technical_report.md",
+          "ui/main.py",
+          "ui/records.py",
+          "ui/theme.py",
+          "ui/worker.py",
+          "esults/experiments/ablation/meta.json",
+          "esults/experiments/ablation/metrics.json",
+          "esults/experiments/ablation/per_sample.csv",
+          "esults/experiments/ablation/per_sample.json",
+          "esults/experiments/detection/det_per_sample.csv",
+          "esults/experiments/detection/raw_detections.json",
+          "esults/experiments/exp01/metrics.json",
+          "esults/experiments/exp01/per_sample.csv",
+          "esults/experiments/exp02/metrics.json",
+          "esults/experiments/exp02/per_sample.csv",
+          "esults/experiments/exp03/metrics.json",
+          "esults/experiments/exp03/per_sample.csv",
+          "esults/experiments/exp04/metrics.json",
+          "esults/experiments/exp04/per_sample.csv",
+          "esults/experiments/exp05/metrics.json",
+          "esults/experiments/exp05/per_sample.csv",
+          "esults/experiments/exp06/metrics.json",
+          "esults/experiments/exp06/per_sample.csv",
+          "esults/experiments/exp07/metrics.json",
+          "esults/experiments/exp07/per_sample.csv",
+          "esults/experiments/exp08/metrics.json",
+          "esults/experiments/exp08/per_sample.csv",
+          "esults/experiments/exp09/metrics.json",
+          "esults/experiments/exp09/per_sample.csv",
+          "esults/experiments/exp10/meta.json",
+          "esults/experiments/exp10/metrics.json",
+          "esults/experiments/exp10/mode_legacy_fixed_per_sample.csv",
+          "esults/experiments/exp10/mode_legacy_fixed_per_sample.json",
+          "esults/experiments/exp10/mode_none_per_sample.csv",
+          "esults/experiments/exp10/mode_none_per_sample.json",
+          "esults/experiments/exp10/per_sample.csv",
+          "esults/experiments/exp11/cpu_meta.json",
+          "esults/experiments/exp11/cpu_per_sample.csv",
+          "esults/experiments/exp11/cpu_per_sample.json",
+          "esults/experiments/exp11/gpu_meta.json",
+          "esults/experiments/exp11/gpu_per_sample.csv",
+          "esults/experiments/exp11/gpu_per_sample.json",
+          "esults/experiments/exp11/metrics.json",
+          "esults/experiments/exp11/per_sample.csv",
+          "esults/experiments/exp12/memory_timeline.csv",
+          "esults/experiments/exp12/meta.json",
+          "esults/experiments/exp12/metrics.json",
+          "esults/experiments/exp12/pass1_per_sample.csv",
+          "esults/experiments/exp12/pass1_per_sample.json",
+          "esults/experiments/exp12/pass2_per_sample.csv",
+          "esults/experiments/exp12/pass2_per_sample.json",
+          "esults/experiments/exp12/per_sample.csv",
+          "esults/experiments/master/meta.json",
+          "esults/experiments/master/per_sample.csv",
+          "esults/experiments/master/per_sample.json",
+          "esults/gui_records.csv",
+          "esults/gui_smoke/pytest_after_gui.log",
+          "esults/gui_smoke/records.csv",
+          "esults/gui_smoke/records_before_correction.csv",
+          "esults/gui_smoke/smoke_summary.json",
+          "esults/reports/analysis_summary.txt",
+          "esults/reports/channel_order_ablation.json",
+          "esults/reports/experiment_results.json",
+          "un.py",
+          "cripts/assemble_report.py",
+          "cripts/build_report.py",
+          "cripts/experiments/analysis.py",
+          "cripts/experiments/build_experiment_report.py",
+          "cripts/experiments/eval_lib.py",
+          "cripts/experiments/make_figures.py",
+          "cripts/gui_smoke.py",
+          "cripts/prepare_dataset.py",
+          "cripts/run_experiments.py",
+          "rc/config.py",
+          "rc/detector.py",
+          "rc/image_enhancement.py",
+          "rc/image_quality.py",
+          "rc/perspective.py",
+          "rc/pipeline.py",
+          "rc/plate_validator.py",
+          "rc/recognizer.py",
+          "ests/test_core.py",
+          "ests/test_innovation.py"
+        ],
+        "untracked_top": [
+          "docs/figures/gui_batch_dev.png",
+          "docs/figures/perf_baseline_stages.png",
+          "docs/figures/perf_before_after_exp11.png",
+          "docs/figures/perf_benchmark_10ms.png",
+          "docs/reports/baseline_v1/",
+          "docs/reports/parts/p5b_ch10_perf.md",
+          "docs/reports/parts/p6_ch11_appendices.md",
+          "scripts/benchmark.py",
+          "scripts/experiments/before_after_optimization.py",
+          "scripts/experiments/build_det_diag.py",
+          "scripts/experiments/build_results_md.py",
+          "scripts/experiments/freeze_snapshot.py",
+          "scripts/experiments/rerun_health.py",
+          "scripts/experiments/run_final.sh",
+          "scripts/experiments/run_final_b.sh",
+          "scripts/make_perf_figures.py"
+        ],
+        "src_sha256": {
+          "config.py": "fae7c4fa6cd60a58579c7708209509ebe24706517d75101190db034a91b2906e",
+          "detector.py": "6d011e904d2ba813a48e6b21519f2e44df4ea1ab092ec2c8228d07a2cf37f2e4",
+          "image_enhancement.py": "3f904f95546aa3e383e1e34cb40688b8cc6b50d56ae7a5d3b9ed6d5b84bd8090",
+          "image_quality.py": "13ea1dc0e5c72f84d58dd50ae18dee74300b77f44a2161d55f1c1be91f5295e7",
+          "perspective.py": "b85250b7aa4ca18a02e6c33ecbbafb9a168307b8870be3da6bcb43b8cfcaa44a",
+          "pipeline.py": "beb74a76696509e112155daa8e572f62de1b2faeb718af9dd22f88fb670705c3",
+          "plate_region.py": "2c3919b2e13185ef6e76257a5bd8af29a59bab2e76254eadccbc1f50641b96a4",
+          "plate_validator.py": "7c2d11109b6a6f9313d0bd7649282dcab3d05c94419e26e97a56be71b2f00ca2",
+          "recognizer.py": "a7cc5bc977220fe27e4c149e180aebba4a3b92732a2cc1b53f0dcf393a86fe02",
+          "visualize.py": "933eed3ea00e1c13b6de113e1af970bc429a1872b59a75e022853dde419947f5"
+        },
+        "src_mtime": {
+          "config.py": "2026-12-22 20:58:23",
+          "detector.py": "2026-12-22 21:06:53",
+          "image_enhancement.py": "2026-12-22 19:55:16",
+          "image_quality.py": "2026-12-22 21:12:21",
+          "perspective.py": "2026-12-22 20:29:56",
+          "pipeline.py": "2026-12-22 21:07:02",
+          "plate_region.py": "2026-12-22 15:48:59",
+          "plate_validator.py": "2026-12-22 20:12:04",
+          "recognizer.py": "2026-12-22 20:56:48",
+          "visualize.py": "2026-12-22 15:13:30"
+        }
+      },
+      "detector_info": {
+        "fast_mode": "graph",
+        "fast_error": null,
+        "half": false,
+        "fast": true,
+        "load_info": {
+          "fast_mode": "graph",
+          "fast_error": null,
+          "fast_imgsz": [
+            480,
+            288
+          ],
+          "device": "cuda:0",
+          "half": false
+        }
+      },
+      "fallback": {
+        "warmup_triggers": 0,
+        "formal_triggers": 0,
+        "formal_calls": 100,
+        "formal_rate": 0.0
+      },
+      "gpu_peak_memory": {
+        "max_memory_allocated_mb": 195.0,
+        "max_memory_reserved_mb": 268.0
+      }
+    },
+    {
+      "tag": "final",
+      "device": "gpu",
+      "device_arg": "cuda:0",
+      "sample_id": "p001",
+      "cat_code": "P1",
+      "kind": "crop",
+      "shape": [
+        95,
+        219,
+        3
+      ],
+      "gt_plate": "皖A8J058",
+      "warmup": 20,
+      "iters": 100,
+      "stages": {
+        "wall": {
+          "n": 100,
+          "mean_ms": 2.126,
+          "median_ms": 2.048,
+          "p95_ms": 2.52,
+          "max_ms": 2.73,
+          "min_ms": 1.992,
+          "std_ms": 0.174
+        },
+        "total_inference": {
+          "n": 100,
+          "mean_ms": 0.733,
+          "median_ms": 0.713,
+          "p95_ms": 0.862,
+          "max_ms": 0.955,
+          "min_ms": 0.674,
+          "std_ms": 0.057
+        },
+        "detection": {
+          "n": 100,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 100,
+          "mean_ms": 0.101,
+          "median_ms": 0.097,
+          "p95_ms": 0.142,
+          "max_ms": 0.181,
+          "min_ms": 0.076,
+          "std_ms": 0.017
+        },
+        "enhancement": {
+          "n": 100,
+          "mean_ms": 0.011,
+          "median_ms": 0.01,
+          "p95_ms": 0.02,
+          "max_ms": 0.035,
+          "min_ms": 0.009,
+          "std_ms": 0.005
+        },
+        "recognition": {
+          "n": 100,
+          "mean_ms": 0.621,
+          "median_ms": 0.608,
+          "p95_ms": 0.712,
+          "max_ms": 0.828,
+          "min_ms": 0.571,
+          "std_ms": 0.047
+        },
+        "quality_total": {
+          "n": 100,
+          "mean_ms": 0.407,
+          "median_ms": 0.385,
+          "p95_ms": 0.54,
+          "max_ms": 0.725,
+          "min_ms": 0.357,
+          "std_ms": 0.06
+        },
+        "quality_original": {
+          "n": 100,
+          "mean_ms": 0.091,
+          "median_ms": 0.085,
+          "p95_ms": 0.12,
+          "max_ms": 0.146,
+          "min_ms": 0.083,
+          "std_ms": 0.014
+        },
+        "other": {
+          "n": 100,
+          "mean_ms": 0.986,
+          "median_ms": 0.942,
+          "p95_ms": 1.212,
+          "max_ms": 1.37,
+          "min_ms": 0.914,
+          "std_ms": 0.09
+        }
+      },
+      "warmup_stats": {
+        "wall": {
+          "n": 20,
+          "mean_ms": 2.141,
+          "median_ms": 2.049,
+          "p95_ms": 2.548,
+          "max_ms": 2.571,
+          "min_ms": 2.017,
+          "std_ms": 0.164
+        },
+        "total_inference": {
+          "n": 20,
+          "mean_ms": 0.747,
+          "median_ms": 0.71,
+          "p95_ms": 0.818,
+          "max_ms": 1.242,
+          "min_ms": 0.687,
+          "std_ms": 0.121
+        },
+        "detection": {
+          "n": 20,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 20,
+          "mean_ms": 0.102,
+          "median_ms": 0.094,
+          "p95_ms": 0.147,
+          "max_ms": 0.179,
+          "min_ms": 0.09,
+          "std_ms": 0.021
+        },
+        "enhancement": {
+          "n": 20,
+          "mean_ms": 0.01,
+          "median_ms": 0.01,
+          "p95_ms": 0.011,
+          "max_ms": 0.011,
+          "min_ms": 0.009,
+          "std_ms": 0.0
+        },
+        "recognition": {
+          "n": 20,
+          "mean_ms": 0.635,
+          "median_ms": 0.604,
+          "p95_ms": 0.697,
+          "max_ms": 1.138,
+          "min_ms": 0.584,
+          "std_ms": 0.121
+        },
+        "quality_total": {
+          "n": 20,
+          "mean_ms": 0.397,
+          "median_ms": 0.389,
+          "p95_ms": 0.441,
+          "max_ms": 0.47,
+          "min_ms": 0.362,
+          "std_ms": 0.024
+        },
+        "other": {
+          "n": 20,
+          "mean_ms": 0.997,
+          "median_ms": 0.951,
+          "p95_ms": 1.207,
+          "max_ms": 1.365,
+          "min_ms": 0.94,
+          "std_ms": 0.107
+        }
+      },
+      "output": {
+        "plate_text": "皖A8J058",
+        "status": "success",
+        "confidence": 0.8954,
+        "n_detections": [
+          0
+        ],
+        "rect_method": [
+          "crop_passthrough"
+        ]
+      },
+      "captured_at": "2026-12-22 21:25:05",
+      "env": {
+        "timestamp": "2026-12-22 21:24:42",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.14",
+        "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+        "cpu_count": 24,
+        "torch": "2.9.1+cu128",
+        "cuda_available": true,
+        "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+        "gpu_count": 1,
+        "torch_threads": 8,
+        "cv2": "5.1.0",
+        "ultralytics": "8.4.253",
+        "numpy": "2.5.5",
+        "cv2_threads_before_imports": 24,
+        "torch_threads_before": 8,
+        "cpu_model": "AMD Ryzen 9 7845HX with Radeon Graphics",
+        "git_head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "torch_num_threads": 8,
+        "torch_interop_threads": 12,
+        "cuda_version": "12.8",
+        "cv2_threads_after_imports": 24,
+        "cv2_threads_at_run": 8,
+        "torch_threads_at_run": 8
+      },
+      "config": {
+        "CV2_NUM_THREADS": 8,
+        "DET_FAST": true,
+        "DET_FAST_IMGSZ": 640,
+        "DET_IMGSZ": 640,
+        "DET_CONF": 0.25,
+        "DET_IOU": 0.45,
+        "DET_MAX_DET": 10,
+        "RECOGNIZER_CHANNEL_ORDER": "rgb",
+        "CROP_PASSTHROUGH_MAX_HEIGHT": 240,
+        "CROP_PASSTHROUGH_MIN_ASPECT": 1.8,
+        "ENHANCEMENT_MODES": null
+      },
+      "repo": {
+        "head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "head_subject": "b5f836b chore: 刷新 git_log.txt 以包含回填提交",
+        "modified_files": [
+          "HIRD_PARTY_LICENSES.md",
+          "ataset/annotations/README.md",
+          "ataset/annotations/dataset_stats.json",
+          "ataset/annotations/ground_truth.csv",
+          "ocs/architecture_contract.md",
+          "ocs/dataset_analysis.md",
+          "ocs/demo_guide.md",
+          "ocs/experiment_report.md",
+          "ocs/figures/gui_batch.png",
+          "ocs/figures/gui_c7_foreign_pending.png",
+          "ocs/figures/gui_correction.png",
+          "ocs/figures/gui_failed.png",
+          "ocs/figures/gui_main.png",
+          "ocs/figures/gui_result.png",
+          "ocs/gui_design.md",
+          "ocs/innovation_spec.md",
+          "ocs/reports/parts/p1_ch1_ch2.md",
+          "ocs/reports/parts/p2_ch3.md",
+          "ocs/reports/parts/p4_ch7_ch8.md",
+          "ocs/reports/parts/p5_ch9.md",
+          "ocs/reports/parts/p6_ch10_ch11.md",
+          "ocs/technical_report.md",
+          "ui/main.py",
+          "ui/records.py",
+          "ui/theme.py",
+          "ui/worker.py",
+          "esults/experiments/ablation/meta.json",
+          "esults/experiments/ablation/metrics.json",
+          "esults/experiments/ablation/per_sample.csv",
+          "esults/experiments/ablation/per_sample.json",
+          "esults/experiments/detection/det_per_sample.csv",
+          "esults/experiments/detection/raw_detections.json",
+          "esults/experiments/exp01/metrics.json",
+          "esults/experiments/exp01/per_sample.csv",
+          "esults/experiments/exp02/metrics.json",
+          "esults/experiments/exp02/per_sample.csv",
+          "esults/experiments/exp03/metrics.json",
+          "esults/experiments/exp03/per_sample.csv",
+          "esults/experiments/exp04/metrics.json",
+          "esults/experiments/exp04/per_sample.csv",
+          "esults/experiments/exp05/metrics.json",
+          "esults/experiments/exp05/per_sample.csv",
+          "esults/experiments/exp06/metrics.json",
+          "esults/experiments/exp06/per_sample.csv",
+          "esults/experiments/exp07/metrics.json",
+          "esults/experiments/exp07/per_sample.csv",
+          "esults/experiments/exp08/metrics.json",
+          "esults/experiments/exp08/per_sample.csv",
+          "esults/experiments/exp09/metrics.json",
+          "esults/experiments/exp09/per_sample.csv",
+          "esults/experiments/exp10/meta.json",
+          "esults/experiments/exp10/metrics.json",
+          "esults/experiments/exp10/mode_legacy_fixed_per_sample.csv",
+          "esults/experiments/exp10/mode_legacy_fixed_per_sample.json",
+          "esults/experiments/exp10/mode_none_per_sample.csv",
+          "esults/experiments/exp10/mode_none_per_sample.json",
+          "esults/experiments/exp10/per_sample.csv",
+          "esults/experiments/exp11/cpu_meta.json",
+          "esults/experiments/exp11/cpu_per_sample.csv",
+          "esults/experiments/exp11/cpu_per_sample.json",
+          "esults/experiments/exp11/gpu_meta.json",
+          "esults/experiments/exp11/gpu_per_sample.csv",
+          "esults/experiments/exp11/gpu_per_sample.json",
+          "esults/experiments/exp11/metrics.json",
+          "esults/experiments/exp11/per_sample.csv",
+          "esults/experiments/exp12/memory_timeline.csv",
+          "esults/experiments/exp12/meta.json",
+          "esults/experiments/exp12/metrics.json",
+          "esults/experiments/exp12/pass1_per_sample.csv",
+          "esults/experiments/exp12/pass1_per_sample.json",
+          "esults/experiments/exp12/pass2_per_sample.csv",
+          "esults/experiments/exp12/pass2_per_sample.json",
+          "esults/experiments/exp12/per_sample.csv",
+          "esults/experiments/master/meta.json",
+          "esults/experiments/master/per_sample.csv",
+          "esults/experiments/master/per_sample.json",
+          "esults/gui_records.csv",
+          "esults/gui_smoke/pytest_after_gui.log",
+          "esults/gui_smoke/records.csv",
+          "esults/gui_smoke/records_before_correction.csv",
+          "esults/gui_smoke/smoke_summary.json",
+          "esults/reports/analysis_summary.txt",
+          "esults/reports/channel_order_ablation.json",
+          "esults/reports/experiment_results.json",
+          "un.py",
+          "cripts/assemble_report.py",
+          "cripts/build_report.py",
+          "cripts/experiments/analysis.py",
+          "cripts/experiments/build_experiment_report.py",
+          "cripts/experiments/eval_lib.py",
+          "cripts/experiments/make_figures.py",
+          "cripts/gui_smoke.py",
+          "cripts/prepare_dataset.py",
+          "cripts/run_experiments.py",
+          "rc/config.py",
+          "rc/detector.py",
+          "rc/image_enhancement.py",
+          "rc/image_quality.py",
+          "rc/perspective.py",
+          "rc/pipeline.py",
+          "rc/plate_validator.py",
+          "rc/recognizer.py",
+          "ests/test_core.py",
+          "ests/test_innovation.py"
+        ],
+        "untracked_top": [
+          "docs/figures/gui_batch_dev.png",
+          "docs/figures/perf_baseline_stages.png",
+          "docs/figures/perf_before_after_exp11.png",
+          "docs/figures/perf_benchmark_10ms.png",
+          "docs/reports/baseline_v1/",
+          "docs/reports/parts/p5b_ch10_perf.md",
+          "docs/reports/parts/p6_ch11_appendices.md",
+          "scripts/benchmark.py",
+          "scripts/experiments/before_after_optimization.py",
+          "scripts/experiments/build_det_diag.py",
+          "scripts/experiments/build_results_md.py",
+          "scripts/experiments/freeze_snapshot.py",
+          "scripts/experiments/rerun_health.py",
+          "scripts/experiments/run_final.sh",
+          "scripts/experiments/run_final_b.sh",
+          "scripts/make_perf_figures.py"
+        ],
+        "src_sha256": {
+          "config.py": "fae7c4fa6cd60a58579c7708209509ebe24706517d75101190db034a91b2906e",
+          "detector.py": "6d011e904d2ba813a48e6b21519f2e44df4ea1ab092ec2c8228d07a2cf37f2e4",
+          "image_enhancement.py": "3f904f95546aa3e383e1e34cb40688b8cc6b50d56ae7a5d3b9ed6d5b84bd8090",
+          "image_quality.py": "13ea1dc0e5c72f84d58dd50ae18dee74300b77f44a2161d55f1c1be91f5295e7",
+          "perspective.py": "b85250b7aa4ca18a02e6c33ecbbafb9a168307b8870be3da6bcb43b8cfcaa44a",
+          "pipeline.py": "beb74a76696509e112155daa8e572f62de1b2faeb718af9dd22f88fb670705c3",
+          "plate_region.py": "2c3919b2e13185ef6e76257a5bd8af29a59bab2e76254eadccbc1f50641b96a4",
+          "plate_validator.py": "7c2d11109b6a6f9313d0bd7649282dcab3d05c94419e26e97a56be71b2f00ca2",
+          "recognizer.py": "a7cc5bc977220fe27e4c149e180aebba4a3b92732a2cc1b53f0dcf393a86fe02",
+          "visualize.py": "933eed3ea00e1c13b6de113e1af970bc429a1872b59a75e022853dde419947f5"
+        },
+        "src_mtime": {
+          "config.py": "2026-12-22 20:58:23",
+          "detector.py": "2026-12-22 21:06:53",
+          "image_enhancement.py": "2026-12-22 19:55:16",
+          "image_quality.py": "2026-12-22 21:12:21",
+          "perspective.py": "2026-12-22 20:29:56",
+          "pipeline.py": "2026-12-22 21:07:02",
+          "plate_region.py": "2026-12-22 15:48:59",
+          "plate_validator.py": "2026-12-22 20:12:04",
+          "recognizer.py": "2026-12-22 20:56:48",
+          "visualize.py": "2026-12-22 15:13:30"
+        }
+      },
+      "detector_info": {
+        "fast_mode": "graph",
+        "fast_error": null,
+        "half": false,
+        "fast": true,
+        "load_info": {
+          "fast_mode": "graph",
+          "fast_error": null,
+          "fast_imgsz": [
+            480,
+            288
+          ],
+          "device": "cuda:0",
+          "half": false
+        }
+      },
+      "fallback": {
+        "warmup_triggers": 0,
+        "formal_triggers": 0,
+        "formal_calls": 100,
+        "formal_rate": 0.0
+      },
+      "gpu_peak_memory": {
+        "max_memory_allocated_mb": 195.0,
+        "max_memory_reserved_mb": 268.0
+      }
+    },
+    {
+      "tag": "final",
+      "device": "gpu",
+      "device_arg": "cuda:0",
+      "sample_id": "p031",
+      "cat_code": "P2",
+      "kind": "crop",
+      "shape": [
+        71,
+        184,
+        3
+      ],
+      "gt_plate": "皖AF07376",
+      "warmup": 20,
+      "iters": 100,
+      "stages": {
+        "wall": {
+          "n": 100,
+          "mean_ms": 2.187,
+          "median_ms": 2.109,
+          "p95_ms": 2.465,
+          "max_ms": 3.005,
+          "min_ms": 2.058,
+          "std_ms": 0.154
+        },
+        "total_inference": {
+          "n": 100,
+          "mean_ms": 0.766,
+          "median_ms": 0.748,
+          "p95_ms": 0.836,
+          "max_ms": 0.962,
+          "min_ms": 0.721,
+          "std_ms": 0.04
+        },
+        "detection": {
+          "n": 100,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 100,
+          "mean_ms": 0.086,
+          "median_ms": 0.084,
+          "p95_ms": 0.089,
+          "max_ms": 0.138,
+          "min_ms": 0.067,
+          "std_ms": 0.009
+        },
+        "enhancement": {
+          "n": 100,
+          "mean_ms": 0.011,
+          "median_ms": 0.01,
+          "p95_ms": 0.017,
+          "max_ms": 0.045,
+          "min_ms": 0.009,
+          "std_ms": 0.004
+        },
+        "recognition": {
+          "n": 100,
+          "mean_ms": 0.669,
+          "median_ms": 0.654,
+          "p95_ms": 0.735,
+          "max_ms": 0.832,
+          "min_ms": 0.629,
+          "std_ms": 0.038
+        },
+        "quality_total": {
+          "n": 100,
+          "mean_ms": 0.405,
+          "median_ms": 0.386,
+          "p95_ms": 0.487,
+          "max_ms": 0.616,
+          "min_ms": 0.368,
+          "std_ms": 0.046
+        },
+        "quality_original": {
+          "n": 100,
+          "mean_ms": 0.077,
+          "median_ms": 0.07,
+          "p95_ms": 0.12,
+          "max_ms": 0.155,
+          "min_ms": 0.068,
+          "std_ms": 0.018
+        },
+        "other": {
+          "n": 100,
+          "mean_ms": 1.016,
+          "median_ms": 0.972,
+          "p95_ms": 1.178,
+          "max_ms": 1.426,
+          "min_ms": 0.935,
+          "std_ms": 0.088
+        }
+      },
+      "warmup_stats": {
+        "wall": {
+          "n": 20,
+          "mean_ms": 2.198,
+          "median_ms": 2.1,
+          "p95_ms": 2.502,
+          "max_ms": 2.624,
+          "min_ms": 2.063,
+          "std_ms": 0.176
+        },
+        "total_inference": {
+          "n": 20,
+          "mean_ms": 0.777,
+          "median_ms": 0.751,
+          "p95_ms": 0.874,
+          "max_ms": 0.889,
+          "min_ms": 0.73,
+          "std_ms": 0.049
+        },
+        "detection": {
+          "n": 20,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 20,
+          "mean_ms": 0.092,
+          "median_ms": 0.085,
+          "p95_ms": 0.137,
+          "max_ms": 0.144,
+          "min_ms": 0.08,
+          "std_ms": 0.018
+        },
+        "enhancement": {
+          "n": 20,
+          "mean_ms": 0.011,
+          "median_ms": 0.01,
+          "p95_ms": 0.017,
+          "max_ms": 0.017,
+          "min_ms": 0.009,
+          "std_ms": 0.003
+        },
+        "recognition": {
+          "n": 20,
+          "mean_ms": 0.673,
+          "median_ms": 0.655,
+          "p95_ms": 0.738,
+          "max_ms": 0.747,
+          "min_ms": 0.635,
+          "std_ms": 0.037
+        },
+        "quality_total": {
+          "n": 20,
+          "mean_ms": 0.428,
+          "median_ms": 0.382,
+          "p95_ms": 0.619,
+          "max_ms": 0.671,
+          "min_ms": 0.374,
+          "std_ms": 0.091
+        },
+        "other": {
+          "n": 20,
+          "mean_ms": 0.994,
+          "median_ms": 0.965,
+          "p95_ms": 1.139,
+          "max_ms": 1.19,
+          "min_ms": 0.942,
+          "std_ms": 0.068
+        }
+      },
+      "output": {
+        "plate_text": "皖AF07376",
+        "status": "success",
+        "confidence": 0.8606,
+        "n_detections": [
+          0
+        ],
+        "rect_method": [
+          "crop_passthrough"
+        ]
+      },
+      "captured_at": "2026-12-22 21:25:05",
+      "env": {
+        "timestamp": "2026-12-22 21:24:42",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.14",
+        "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+        "cpu_count": 24,
+        "torch": "2.9.1+cu128",
+        "cuda_available": true,
+        "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+        "gpu_count": 1,
+        "torch_threads": 8,
+        "cv2": "5.1.0",
+        "ultralytics": "8.4.253",
+        "numpy": "2.5.5",
+        "cv2_threads_before_imports": 24,
+        "torch_threads_before": 8,
+        "cpu_model": "AMD Ryzen 9 7845HX with Radeon Graphics",
+        "git_head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "torch_num_threads": 8,
+        "torch_interop_threads": 12,
+        "cuda_version": "12.8",
+        "cv2_threads_after_imports": 24,
+        "cv2_threads_at_run": 8,
+        "torch_threads_at_run": 8
+      },
+      "config": {
+        "CV2_NUM_THREADS": 8,
+        "DET_FAST": true,
+        "DET_FAST_IMGSZ": 640,
+        "DET_IMGSZ": 640,
+        "DET_CONF": 0.25,
+        "DET_IOU": 0.45,
+        "DET_MAX_DET": 10,
+        "RECOGNIZER_CHANNEL_ORDER": "rgb",
+        "CROP_PASSTHROUGH_MAX_HEIGHT": 240,
+        "CROP_PASSTHROUGH_MIN_ASPECT": 1.8,
+        "ENHANCEMENT_MODES": null
+      },
+      "repo": {
+        "head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "head_subject": "b5f836b chore: 刷新 git_log.txt 以包含回填提交",
+        "modified_files": [
+          "HIRD_PARTY_LICENSES.md",
+          "ataset/annotations/README.md",
+          "ataset/annotations/dataset_stats.json",
+          "ataset/annotations/ground_truth.csv",
+          "ocs/architecture_contract.md",
+          "ocs/dataset_analysis.md",
+          "ocs/demo_guide.md",
+          "ocs/experiment_report.md",
+          "ocs/figures/gui_batch.png",
+          "ocs/figures/gui_c7_foreign_pending.png",
+          "ocs/figures/gui_correction.png",
+          "ocs/figures/gui_failed.png",
+          "ocs/figures/gui_main.png",
+          "ocs/figures/gui_result.png",
+          "ocs/gui_design.md",
+          "ocs/innovation_spec.md",
+          "ocs/reports/parts/p1_ch1_ch2.md",
+          "ocs/reports/parts/p2_ch3.md",
+          "ocs/reports/parts/p4_ch7_ch8.md",
+          "ocs/reports/parts/p5_ch9.md",
+          "ocs/reports/parts/p6_ch10_ch11.md",
+          "ocs/technical_report.md",
+          "ui/main.py",
+          "ui/records.py",
+          "ui/theme.py",
+          "ui/worker.py",
+          "esults/experiments/ablation/meta.json",
+          "esults/experiments/ablation/metrics.json",
+          "esults/experiments/ablation/per_sample.csv",
+          "esults/experiments/ablation/per_sample.json",
+          "esults/experiments/detection/det_per_sample.csv",
+          "esults/experiments/detection/raw_detections.json",
+          "esults/experiments/exp01/metrics.json",
+          "esults/experiments/exp01/per_sample.csv",
+          "esults/experiments/exp02/metrics.json",
+          "esults/experiments/exp02/per_sample.csv",
+          "esults/experiments/exp03/metrics.json",
+          "esults/experiments/exp03/per_sample.csv",
+          "esults/experiments/exp04/metrics.json",
+          "esults/experiments/exp04/per_sample.csv",
+          "esults/experiments/exp05/metrics.json",
+          "esults/experiments/exp05/per_sample.csv",
+          "esults/experiments/exp06/metrics.json",
+          "esults/experiments/exp06/per_sample.csv",
+          "esults/experiments/exp07/metrics.json",
+          "esults/experiments/exp07/per_sample.csv",
+          "esults/experiments/exp08/metrics.json",
+          "esults/experiments/exp08/per_sample.csv",
+          "esults/experiments/exp09/metrics.json",
+          "esults/experiments/exp09/per_sample.csv",
+          "esults/experiments/exp10/meta.json",
+          "esults/experiments/exp10/metrics.json",
+          "esults/experiments/exp10/mode_legacy_fixed_per_sample.csv",
+          "esults/experiments/exp10/mode_legacy_fixed_per_sample.json",
+          "esults/experiments/exp10/mode_none_per_sample.csv",
+          "esults/experiments/exp10/mode_none_per_sample.json",
+          "esults/experiments/exp10/per_sample.csv",
+          "esults/experiments/exp11/cpu_meta.json",
+          "esults/experiments/exp11/cpu_per_sample.csv",
+          "esults/experiments/exp11/cpu_per_sample.json",
+          "esults/experiments/exp11/gpu_meta.json",
+          "esults/experiments/exp11/gpu_per_sample.csv",
+          "esults/experiments/exp11/gpu_per_sample.json",
+          "esults/experiments/exp11/metrics.json",
+          "esults/experiments/exp11/per_sample.csv",
+          "esults/experiments/exp12/memory_timeline.csv",
+          "esults/experiments/exp12/meta.json",
+          "esults/experiments/exp12/metrics.json",
+          "esults/experiments/exp12/pass1_per_sample.csv",
+          "esults/experiments/exp12/pass1_per_sample.json",
+          "esults/experiments/exp12/pass2_per_sample.csv",
+          "esults/experiments/exp12/pass2_per_sample.json",
+          "esults/experiments/exp12/per_sample.csv",
+          "esults/experiments/master/meta.json",
+          "esults/experiments/master/per_sample.csv",
+          "esults/experiments/master/per_sample.json",
+          "esults/gui_records.csv",
+          "esults/gui_smoke/pytest_after_gui.log",
+          "esults/gui_smoke/records.csv",
+          "esults/gui_smoke/records_before_correction.csv",
+          "esults/gui_smoke/smoke_summary.json",
+          "esults/reports/analysis_summary.txt",
+          "esults/reports/channel_order_ablation.json",
+          "esults/reports/experiment_results.json",
+          "un.py",
+          "cripts/assemble_report.py",
+          "cripts/build_report.py",
+          "cripts/experiments/analysis.py",
+          "cripts/experiments/build_experiment_report.py",
+          "cripts/experiments/eval_lib.py",
+          "cripts/experiments/make_figures.py",
+          "cripts/gui_smoke.py",
+          "cripts/prepare_dataset.py",
+          "cripts/run_experiments.py",
+          "rc/config.py",
+          "rc/detector.py",
+          "rc/image_enhancement.py",
+          "rc/image_quality.py",
+          "rc/perspective.py",
+          "rc/pipeline.py",
+          "rc/plate_validator.py",
+          "rc/recognizer.py",
+          "ests/test_core.py",
+          "ests/test_innovation.py"
+        ],
+        "untracked_top": [
+          "docs/figures/gui_batch_dev.png",
+          "docs/figures/perf_baseline_stages.png",
+          "docs/figures/perf_before_after_exp11.png",
+          "docs/figures/perf_benchmark_10ms.png",
+          "docs/reports/baseline_v1/",
+          "docs/reports/parts/p5b_ch10_perf.md",
+          "docs/reports/parts/p6_ch11_appendices.md",
+          "scripts/benchmark.py",
+          "scripts/experiments/before_after_optimization.py",
+          "scripts/experiments/build_det_diag.py",
+          "scripts/experiments/build_results_md.py",
+          "scripts/experiments/freeze_snapshot.py",
+          "scripts/experiments/rerun_health.py",
+          "scripts/experiments/run_final.sh",
+          "scripts/experiments/run_final_b.sh",
+          "scripts/make_perf_figures.py"
+        ],
+        "src_sha256": {
+          "config.py": "fae7c4fa6cd60a58579c7708209509ebe24706517d75101190db034a91b2906e",
+          "detector.py": "6d011e904d2ba813a48e6b21519f2e44df4ea1ab092ec2c8228d07a2cf37f2e4",
+          "image_enhancement.py": "3f904f95546aa3e383e1e34cb40688b8cc6b50d56ae7a5d3b9ed6d5b84bd8090",
+          "image_quality.py": "13ea1dc0e5c72f84d58dd50ae18dee74300b77f44a2161d55f1c1be91f5295e7",
+          "perspective.py": "b85250b7aa4ca18a02e6c33ecbbafb9a168307b8870be3da6bcb43b8cfcaa44a",
+          "pipeline.py": "beb74a76696509e112155daa8e572f62de1b2faeb718af9dd22f88fb670705c3",
+          "plate_region.py": "2c3919b2e13185ef6e76257a5bd8af29a59bab2e76254eadccbc1f50641b96a4",
+          "plate_validator.py": "7c2d11109b6a6f9313d0bd7649282dcab3d05c94419e26e97a56be71b2f00ca2",
+          "recognizer.py": "a7cc5bc977220fe27e4c149e180aebba4a3b92732a2cc1b53f0dcf393a86fe02",
+          "visualize.py": "933eed3ea00e1c13b6de113e1af970bc429a1872b59a75e022853dde419947f5"
+        },
+        "src_mtime": {
+          "config.py": "2026-12-22 20:58:23",
+          "detector.py": "2026-12-22 21:06:53",
+          "image_enhancement.py": "2026-12-22 19:55:16",
+          "image_quality.py": "2026-12-22 21:12:21",
+          "perspective.py": "2026-12-22 20:29:56",
+          "pipeline.py": "2026-12-22 21:07:02",
+          "plate_region.py": "2026-12-22 15:48:59",
+          "plate_validator.py": "2026-12-22 20:12:04",
+          "recognizer.py": "2026-12-22 20:56:48",
+          "visualize.py": "2026-12-22 15:13:30"
+        }
+      },
+      "detector_info": {
+        "fast_mode": "graph",
+        "fast_error": null,
+        "half": false,
+        "fast": true,
+        "load_info": {
+          "fast_mode": "graph",
+          "fast_error": null,
+          "fast_imgsz": [
+            480,
+            288
+          ],
+          "device": "cuda:0",
+          "half": false
+        }
+      },
+      "fallback": {
+        "warmup_triggers": 0,
+        "formal_triggers": 0,
+        "formal_calls": 100,
+        "formal_rate": 0.0
+      },
+      "gpu_peak_memory": {
+        "max_memory_allocated_mb": 195.0,
+        "max_memory_reserved_mb": 268.0
+      }
+    },
+    {
+      "tag": "final",
+      "device": "cpu",
+      "device_arg": "cpu",
+      "sample_id": "v001",
+      "cat_code": "C1",
+      "kind": "vehicle",
+      "shape": [
+        1160,
+        720,
+        3
+      ],
+      "gt_plate": "皖AM195A",
+      "warmup": 20,
+      "iters": 100,
+      "stages": {
+        "wall": {
+          "n": 100,
+          "mean_ms": 53.546,
+          "median_ms": 53.819,
+          "p95_ms": 56.029,
+          "max_ms": 57.45,
+          "min_ms": 43.014,
+          "std_ms": 1.888
+        },
+        "total_inference": {
+          "n": 100,
+          "mean_ms": 51.105,
+          "median_ms": 51.404,
+          "p95_ms": 53.356,
+          "max_ms": 54.937,
+          "min_ms": 40.567,
+          "std_ms": 1.838
+        },
+        "detection": {
+          "n": 100,
+          "mean_ms": 43.413,
+          "median_ms": 43.625,
+          "p95_ms": 45.409,
+          "max_ms": 46.204,
+          "min_ms": 32.901,
+          "std_ms": 1.737
+        },
+        "perspective": {
+          "n": 100,
+          "mean_ms": 1.838,
+          "median_ms": 1.841,
+          "p95_ms": 2.015,
+          "max_ms": 2.547,
+          "min_ms": 1.474,
+          "std_ms": 0.155
+        },
+        "enhancement": {
+          "n": 100,
+          "mean_ms": 0.014,
+          "median_ms": 0.013,
+          "p95_ms": 0.017,
+          "max_ms": 0.042,
+          "min_ms": 0.011,
+          "std_ms": 0.003
+        },
+        "recognition": {
+          "n": 100,
+          "mean_ms": 5.84,
+          "median_ms": 5.902,
+          "p95_ms": 6.313,
+          "max_ms": 6.781,
+          "min_ms": 4.704,
+          "std_ms": 0.34
+        },
+        "quality_total": {
+          "n": 100,
+          "mean_ms": 3.26,
+          "median_ms": 3.267,
+          "p95_ms": 3.623,
+          "max_ms": 3.88,
+          "min_ms": 2.542,
+          "std_ms": 0.225
+        },
+        "quality_original": {
+          "n": 100,
+          "mean_ms": 2.36,
+          "median_ms": 2.371,
+          "p95_ms": 2.639,
+          "max_ms": 3.356,
+          "min_ms": 2.004,
+          "std_ms": 0.197
+        },
+        "other": {
+          "n": 100,
+          "mean_ms": -0.819,
+          "median_ms": -0.823,
+          "p95_ms": -0.438,
+          "max_ms": -0.063,
+          "min_ms": -1.411,
+          "std_ms": 0.258
+        }
+      },
+      "warmup_stats": {
+        "wall": {
+          "n": 20,
+          "mean_ms": 54.642,
+          "median_ms": 53.94,
+          "p95_ms": 57.058,
+          "max_ms": 71.24,
+          "min_ms": 50.775,
+          "std_ms": 4.142
+        },
+        "total_inference": {
+          "n": 20,
+          "mean_ms": 52.21,
+          "median_ms": 51.54,
+          "p95_ms": 54.638,
+          "max_ms": 68.776,
+          "min_ms": 48.488,
+          "std_ms": 4.124
+        },
+        "detection": {
+          "n": 20,
+          "mean_ms": 44.443,
+          "median_ms": 44.022,
+          "p95_ms": 46.697,
+          "max_ms": 60.591,
+          "min_ms": 41.503,
+          "std_ms": 3.975
+        },
+        "perspective": {
+          "n": 20,
+          "mean_ms": 1.888,
+          "median_ms": 1.895,
+          "p95_ms": 2.23,
+          "max_ms": 2.292,
+          "min_ms": 1.464,
+          "std_ms": 0.233
+        },
+        "enhancement": {
+          "n": 20,
+          "mean_ms": 0.016,
+          "median_ms": 0.013,
+          "p95_ms": 0.029,
+          "max_ms": 0.029,
+          "min_ms": 0.01,
+          "std_ms": 0.006
+        },
+        "recognition": {
+          "n": 20,
+          "mean_ms": 5.863,
+          "median_ms": 5.871,
+          "p95_ms": 6.224,
+          "max_ms": 6.298,
+          "min_ms": 5.331,
+          "std_ms": 0.277
+        },
+        "quality_total": {
+          "n": 20,
+          "mean_ms": 3.6,
+          "median_ms": 3.639,
+          "p95_ms": 3.78,
+          "max_ms": 4.083,
+          "min_ms": 3.361,
+          "std_ms": 0.176
+        },
+        "other": {
+          "n": 20,
+          "mean_ms": -1.168,
+          "median_ms": -1.155,
+          "p95_ms": -0.921,
+          "max_ms": -0.911,
+          "min_ms": -1.607,
+          "std_ms": 0.187
+        }
+      },
+      "output": {
+        "plate_text": "皖AM195A",
+        "status": "success",
+        "confidence": 1.0,
+        "n_detections": [
+          1
+        ],
+        "rect_method": [
+          "keypoints"
+        ]
+      },
+      "captured_at": "2026-12-22 21:25:17",
+      "env": {
+        "timestamp": "2026-12-22 21:25:08",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.14",
+        "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+        "cpu_count": 24,
+        "torch": "2.9.1+cu128",
+        "cuda_available": true,
+        "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+        "gpu_count": 1,
+        "torch_threads": 8,
+        "cv2": "5.1.0",
+        "ultralytics": "8.4.253",
+        "numpy": "2.5.5",
+        "cv2_threads_before_imports": 24,
+        "torch_threads_before": 8,
+        "cpu_model": "AMD Ryzen 9 7845HX with Radeon Graphics",
+        "git_head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "torch_num_threads": 8,
+        "torch_interop_threads": 12,
+        "cuda_version": "12.8",
+        "cv2_threads_after_imports": 24,
+        "cv2_threads_at_run": 8,
+        "torch_threads_at_run": 8
+      },
+      "config": {
+        "CV2_NUM_THREADS": 8,
+        "DET_FAST": true,
+        "DET_FAST_IMGSZ": 640,
+        "DET_IMGSZ": 640,
+        "DET_CONF": 0.25,
+        "DET_IOU": 0.45,
+        "DET_MAX_DET": 10,
+        "RECOGNIZER_CHANNEL_ORDER": "rgb",
+        "CROP_PASSTHROUGH_MAX_HEIGHT": 240,
+        "CROP_PASSTHROUGH_MIN_ASPECT": 1.8,
+        "ENHANCEMENT_MODES": null
+      },
+      "repo": {
+        "head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "head_subject": "b5f836b chore: 刷新 git_log.txt 以包含回填提交",
+        "modified_files": [
+          "HIRD_PARTY_LICENSES.md",
+          "ataset/annotations/README.md",
+          "ataset/annotations/dataset_stats.json",
+          "ataset/annotations/ground_truth.csv",
+          "ocs/architecture_contract.md",
+          "ocs/dataset_analysis.md",
+          "ocs/demo_guide.md",
+          "ocs/experiment_report.md",
+          "ocs/figures/gui_batch.png",
+          "ocs/figures/gui_c7_foreign_pending.png",
+          "ocs/figures/gui_correction.png",
+          "ocs/figures/gui_failed.png",
+          "ocs/figures/gui_main.png",
+          "ocs/figures/gui_result.png",
+          "ocs/gui_design.md",
+          "ocs/innovation_spec.md",
+          "ocs/reports/parts/p1_ch1_ch2.md",
+          "ocs/reports/parts/p2_ch3.md",
+          "ocs/reports/parts/p4_ch7_ch8.md",
+          "ocs/reports/parts/p5_ch9.md",
+          "ocs/reports/parts/p6_ch10_ch11.md",
+          "ocs/technical_report.md",
+          "ui/main.py",
+          "ui/records.py",
+          "ui/theme.py",
+          "ui/worker.py",
+          "esults/experiments/ablation/meta.json",
+          "esults/experiments/ablation/metrics.json",
+          "esults/experiments/ablation/per_sample.csv",
+          "esults/experiments/ablation/per_sample.json",
+          "esults/experiments/detection/det_per_sample.csv",
+          "esults/experiments/detection/raw_detections.json",
+          "esults/experiments/exp01/metrics.json",
+          "esults/experiments/exp01/per_sample.csv",
+          "esults/experiments/exp02/metrics.json",
+          "esults/experiments/exp02/per_sample.csv",
+          "esults/experiments/exp03/metrics.json",
+          "esults/experiments/exp03/per_sample.csv",
+          "esults/experiments/exp04/metrics.json",
+          "esults/experiments/exp04/per_sample.csv",
+          "esults/experiments/exp05/metrics.json",
+          "esults/experiments/exp05/per_sample.csv",
+          "esults/experiments/exp06/metrics.json",
+          "esults/experiments/exp06/per_sample.csv",
+          "esults/experiments/exp07/metrics.json",
+          "esults/experiments/exp07/per_sample.csv",
+          "esults/experiments/exp08/metrics.json",
+          "esults/experiments/exp08/per_sample.csv",
+          "esults/experiments/exp09/metrics.json",
+          "esults/experiments/exp09/per_sample.csv",
+          "esults/experiments/exp10/meta.json",
+          "esults/experiments/exp10/metrics.json",
+          "esults/experiments/exp10/mode_legacy_fixed_per_sample.csv",
+          "esults/experiments/exp10/mode_legacy_fixed_per_sample.json",
+          "esults/experiments/exp10/mode_none_per_sample.csv",
+          "esults/experiments/exp10/mode_none_per_sample.json",
+          "esults/experiments/exp10/per_sample.csv",
+          "esults/experiments/exp11/cpu_meta.json",
+          "esults/experiments/exp11/cpu_per_sample.csv",
+          "esults/experiments/exp11/cpu_per_sample.json",
+          "esults/experiments/exp11/gpu_meta.json",
+          "esults/experiments/exp11/gpu_per_sample.csv",
+          "esults/experiments/exp11/gpu_per_sample.json",
+          "esults/experiments/exp11/metrics.json",
+          "esults/experiments/exp11/per_sample.csv",
+          "esults/experiments/exp12/memory_timeline.csv",
+          "esults/experiments/exp12/meta.json",
+          "esults/experiments/exp12/metrics.json",
+          "esults/experiments/exp12/pass1_per_sample.csv",
+          "esults/experiments/exp12/pass1_per_sample.json",
+          "esults/experiments/exp12/pass2_per_sample.csv",
+          "esults/experiments/exp12/pass2_per_sample.json",
+          "esults/experiments/exp12/per_sample.csv",
+          "esults/experiments/master/meta.json",
+          "esults/experiments/master/per_sample.csv",
+          "esults/experiments/master/per_sample.json",
+          "esults/gui_records.csv",
+          "esults/gui_smoke/pytest_after_gui.log",
+          "esults/gui_smoke/records.csv",
+          "esults/gui_smoke/records_before_correction.csv",
+          "esults/gui_smoke/smoke_summary.json",
+          "esults/reports/analysis_summary.txt",
+          "esults/reports/channel_order_ablation.json",
+          "esults/reports/experiment_results.json",
+          "un.py",
+          "cripts/assemble_report.py",
+          "cripts/build_report.py",
+          "cripts/experiments/analysis.py",
+          "cripts/experiments/build_experiment_report.py",
+          "cripts/experiments/eval_lib.py",
+          "cripts/experiments/make_figures.py",
+          "cripts/gui_smoke.py",
+          "cripts/prepare_dataset.py",
+          "cripts/run_experiments.py",
+          "rc/config.py",
+          "rc/detector.py",
+          "rc/image_enhancement.py",
+          "rc/image_quality.py",
+          "rc/perspective.py",
+          "rc/pipeline.py",
+          "rc/plate_validator.py",
+          "rc/recognizer.py",
+          "ests/test_core.py",
+          "ests/test_innovation.py"
+        ],
+        "untracked_top": [
+          "docs/figures/gui_batch_dev.png",
+          "docs/figures/perf_baseline_stages.png",
+          "docs/figures/perf_before_after_exp11.png",
+          "docs/figures/perf_benchmark_10ms.png",
+          "docs/reports/baseline_v1/",
+          "docs/reports/parts/p5b_ch10_perf.md",
+          "docs/reports/parts/p6_ch11_appendices.md",
+          "scripts/benchmark.py",
+          "scripts/experiments/before_after_optimization.py",
+          "scripts/experiments/build_det_diag.py",
+          "scripts/experiments/build_results_md.py",
+          "scripts/experiments/freeze_snapshot.py",
+          "scripts/experiments/rerun_health.py",
+          "scripts/experiments/run_final.sh",
+          "scripts/experiments/run_final_b.sh",
+          "scripts/make_perf_figures.py"
+        ],
+        "src_sha256": {
+          "config.py": "fae7c4fa6cd60a58579c7708209509ebe24706517d75101190db034a91b2906e",
+          "detector.py": "6d011e904d2ba813a48e6b21519f2e44df4ea1ab092ec2c8228d07a2cf37f2e4",
+          "image_enhancement.py": "3f904f95546aa3e383e1e34cb40688b8cc6b50d56ae7a5d3b9ed6d5b84bd8090",
+          "image_quality.py": "13ea1dc0e5c72f84d58dd50ae18dee74300b77f44a2161d55f1c1be91f5295e7",
+          "perspective.py": "b85250b7aa4ca18a02e6c33ecbbafb9a168307b8870be3da6bcb43b8cfcaa44a",
+          "pipeline.py": "beb74a76696509e112155daa8e572f62de1b2faeb718af9dd22f88fb670705c3",
+          "plate_region.py": "2c3919b2e13185ef6e76257a5bd8af29a59bab2e76254eadccbc1f50641b96a4",
+          "plate_validator.py": "7c2d11109b6a6f9313d0bd7649282dcab3d05c94419e26e97a56be71b2f00ca2",
+          "recognizer.py": "a7cc5bc977220fe27e4c149e180aebba4a3b92732a2cc1b53f0dcf393a86fe02",
+          "visualize.py": "933eed3ea00e1c13b6de113e1af970bc429a1872b59a75e022853dde419947f5"
+        },
+        "src_mtime": {
+          "config.py": "2026-12-22 20:58:23",
+          "detector.py": "2026-12-22 21:06:53",
+          "image_enhancement.py": "2026-12-22 19:55:16",
+          "image_quality.py": "2026-12-22 21:12:21",
+          "perspective.py": "2026-12-22 20:29:56",
+          "pipeline.py": "2026-12-22 21:07:02",
+          "plate_region.py": "2026-12-22 15:48:59",
+          "plate_validator.py": "2026-12-22 20:12:04",
+          "recognizer.py": "2026-12-22 20:56:48",
+          "visualize.py": "2026-12-22 15:13:30"
+        }
+      },
+      "detector_info": {
+        "fast_mode": "predict",
+        "fast_error": "非 CUDA 设备，使用 ultralytics predict",
+        "half": false,
+        "fast": true,
+        "load_info": {
+          "fast_mode": "predict",
+          "fast_error": "非 CUDA 设备，使用 ultralytics predict",
+          "fast_imgsz": [
+            480,
+            288
+          ],
+          "device": "cpu",
+          "half": false
+        }
+      },
+      "fallback": {
+        "warmup_triggers": 0,
+        "formal_triggers": 0,
+        "formal_calls": 100,
+        "formal_rate": 0.0
+      },
+      "gpu_peak_memory": null
+    },
+    {
+      "tag": "final",
+      "device": "cpu",
+      "device_arg": "cpu",
+      "sample_id": "p001",
+      "cat_code": "P1",
+      "kind": "crop",
+      "shape": [
+        95,
+        219,
+        3
+      ],
+      "gt_plate": "皖A8J058",
+      "warmup": 20,
+      "iters": 100,
+      "stages": {
+        "wall": {
+          "n": 100,
+          "mean_ms": 7.189,
+          "median_ms": 7.249,
+          "p95_ms": 7.681,
+          "max_ms": 7.838,
+          "min_ms": 6.248,
+          "std_ms": 0.357
+        },
+        "total_inference": {
+          "n": 100,
+          "mean_ms": 5.544,
+          "median_ms": 5.587,
+          "p95_ms": 5.914,
+          "max_ms": 6.166,
+          "min_ms": 4.718,
+          "std_ms": 0.283
+        },
+        "detection": {
+          "n": 100,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 100,
+          "mean_ms": 0.112,
+          "median_ms": 0.096,
+          "p95_ms": 0.189,
+          "max_ms": 0.204,
+          "min_ms": 0.073,
+          "std_ms": 0.03
+        },
+        "enhancement": {
+          "n": 100,
+          "mean_ms": 0.014,
+          "median_ms": 0.013,
+          "p95_ms": 0.023,
+          "max_ms": 0.031,
+          "min_ms": 0.009,
+          "std_ms": 0.004
+        },
+        "recognition": {
+          "n": 100,
+          "mean_ms": 5.418,
+          "median_ms": 5.469,
+          "p95_ms": 5.765,
+          "max_ms": 6.045,
+          "min_ms": 4.594,
+          "std_ms": 0.279
+        },
+        "quality_total": {
+          "n": 100,
+          "mean_ms": 0.502,
+          "median_ms": 0.489,
+          "p95_ms": 0.685,
+          "max_ms": 0.795,
+          "min_ms": 0.326,
+          "std_ms": 0.091
+        },
+        "quality_original": {
+          "n": 100,
+          "mean_ms": 0.106,
+          "median_ms": 0.11,
+          "p95_ms": 0.121,
+          "max_ms": 0.136,
+          "min_ms": 0.081,
+          "std_ms": 0.013
+        },
+        "other": {
+          "n": 100,
+          "mean_ms": 1.144,
+          "median_ms": 1.18,
+          "p95_ms": 1.294,
+          "max_ms": 1.339,
+          "min_ms": 0.837,
+          "std_ms": 0.11
+        }
+      },
+      "warmup_stats": {
+        "wall": {
+          "n": 20,
+          "mean_ms": 7.321,
+          "median_ms": 7.399,
+          "p95_ms": 7.86,
+          "max_ms": 8.18,
+          "min_ms": 6.282,
+          "std_ms": 0.461
+        },
+        "total_inference": {
+          "n": 20,
+          "mean_ms": 5.635,
+          "median_ms": 5.664,
+          "p95_ms": 6.146,
+          "max_ms": 6.236,
+          "min_ms": 4.894,
+          "std_ms": 0.341
+        },
+        "detection": {
+          "n": 20,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 20,
+          "mean_ms": 0.118,
+          "median_ms": 0.099,
+          "p95_ms": 0.18,
+          "max_ms": 0.202,
+          "min_ms": 0.084,
+          "std_ms": 0.035
+        },
+        "enhancement": {
+          "n": 20,
+          "mean_ms": 0.015,
+          "median_ms": 0.012,
+          "p95_ms": 0.026,
+          "max_ms": 0.027,
+          "min_ms": 0.01,
+          "std_ms": 0.006
+        },
+        "recognition": {
+          "n": 20,
+          "mean_ms": 5.502,
+          "median_ms": 5.541,
+          "p95_ms": 6.017,
+          "max_ms": 6.04,
+          "min_ms": 4.792,
+          "std_ms": 0.327
+        },
+        "quality_total": {
+          "n": 20,
+          "mean_ms": 0.49,
+          "median_ms": 0.479,
+          "p95_ms": 0.653,
+          "max_ms": 0.743,
+          "min_ms": 0.369,
+          "std_ms": 0.091
+        },
+        "other": {
+          "n": 20,
+          "mean_ms": 1.196,
+          "median_ms": 1.208,
+          "p95_ms": 1.393,
+          "max_ms": 1.473,
+          "min_ms": 0.981,
+          "std_ms": 0.123
+        }
+      },
+      "output": {
+        "plate_text": "皖A8J058",
+        "status": "success",
+        "confidence": 0.8952,
+        "n_detections": [
+          0
+        ],
+        "rect_method": [
+          "crop_passthrough"
+        ]
+      },
+      "captured_at": "2026-12-22 21:25:17",
+      "env": {
+        "timestamp": "2026-12-22 21:25:08",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.14",
+        "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+        "cpu_count": 24,
+        "torch": "2.9.1+cu128",
+        "cuda_available": true,
+        "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+        "gpu_count": 1,
+        "torch_threads": 8,
+        "cv2": "5.1.0",
+        "ultralytics": "8.4.253",
+        "numpy": "2.5.5",
+        "cv2_threads_before_imports": 24,
+        "torch_threads_before": 8,
+        "cpu_model": "AMD Ryzen 9 7845HX with Radeon Graphics",
+        "git_head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "torch_num_threads": 8,
+        "torch_interop_threads": 12,
+        "cuda_version": "12.8",
+        "cv2_threads_after_imports": 24,
+        "cv2_threads_at_run": 8,
+        "torch_threads_at_run": 8
+      },
+      "config": {
+        "CV2_NUM_THREADS": 8,
+        "DET_FAST": true,
+        "DET_FAST_IMGSZ": 640,
+        "DET_IMGSZ": 640,
+        "DET_CONF": 0.25,
+        "DET_IOU": 0.45,
+        "DET_MAX_DET": 10,
+        "RECOGNIZER_CHANNEL_ORDER": "rgb",
+        "CROP_PASSTHROUGH_MAX_HEIGHT": 240,
+        "CROP_PASSTHROUGH_MIN_ASPECT": 1.8,
+        "ENHANCEMENT_MODES": null
+      },
+      "repo": {
+        "head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "head_subject": "b5f836b chore: 刷新 git_log.txt 以包含回填提交",
+        "modified_files": [
+          "HIRD_PARTY_LICENSES.md",
+          "ataset/annotations/README.md",
+          "ataset/annotations/dataset_stats.json",
+          "ataset/annotations/ground_truth.csv",
+          "ocs/architecture_contract.md",
+          "ocs/dataset_analysis.md",
+          "ocs/demo_guide.md",
+          "ocs/experiment_report.md",
+          "ocs/figures/gui_batch.png",
+          "ocs/figures/gui_c7_foreign_pending.png",
+          "ocs/figures/gui_correction.png",
+          "ocs/figures/gui_failed.png",
+          "ocs/figures/gui_main.png",
+          "ocs/figures/gui_result.png",
+          "ocs/gui_design.md",
+          "ocs/innovation_spec.md",
+          "ocs/reports/parts/p1_ch1_ch2.md",
+          "ocs/reports/parts/p2_ch3.md",
+          "ocs/reports/parts/p4_ch7_ch8.md",
+          "ocs/reports/parts/p5_ch9.md",
+          "ocs/reports/parts/p6_ch10_ch11.md",
+          "ocs/technical_report.md",
+          "ui/main.py",
+          "ui/records.py",
+          "ui/theme.py",
+          "ui/worker.py",
+          "esults/experiments/ablation/meta.json",
+          "esults/experiments/ablation/metrics.json",
+          "esults/experiments/ablation/per_sample.csv",
+          "esults/experiments/ablation/per_sample.json",
+          "esults/experiments/detection/det_per_sample.csv",
+          "esults/experiments/detection/raw_detections.json",
+          "esults/experiments/exp01/metrics.json",
+          "esults/experiments/exp01/per_sample.csv",
+          "esults/experiments/exp02/metrics.json",
+          "esults/experiments/exp02/per_sample.csv",
+          "esults/experiments/exp03/metrics.json",
+          "esults/experiments/exp03/per_sample.csv",
+          "esults/experiments/exp04/metrics.json",
+          "esults/experiments/exp04/per_sample.csv",
+          "esults/experiments/exp05/metrics.json",
+          "esults/experiments/exp05/per_sample.csv",
+          "esults/experiments/exp06/metrics.json",
+          "esults/experiments/exp06/per_sample.csv",
+          "esults/experiments/exp07/metrics.json",
+          "esults/experiments/exp07/per_sample.csv",
+          "esults/experiments/exp08/metrics.json",
+          "esults/experiments/exp08/per_sample.csv",
+          "esults/experiments/exp09/metrics.json",
+          "esults/experiments/exp09/per_sample.csv",
+          "esults/experiments/exp10/meta.json",
+          "esults/experiments/exp10/metrics.json",
+          "esults/experiments/exp10/mode_legacy_fixed_per_sample.csv",
+          "esults/experiments/exp10/mode_legacy_fixed_per_sample.json",
+          "esults/experiments/exp10/mode_none_per_sample.csv",
+          "esults/experiments/exp10/mode_none_per_sample.json",
+          "esults/experiments/exp10/per_sample.csv",
+          "esults/experiments/exp11/cpu_meta.json",
+          "esults/experiments/exp11/cpu_per_sample.csv",
+          "esults/experiments/exp11/cpu_per_sample.json",
+          "esults/experiments/exp11/gpu_meta.json",
+          "esults/experiments/exp11/gpu_per_sample.csv",
+          "esults/experiments/exp11/gpu_per_sample.json",
+          "esults/experiments/exp11/metrics.json",
+          "esults/experiments/exp11/per_sample.csv",
+          "esults/experiments/exp12/memory_timeline.csv",
+          "esults/experiments/exp12/meta.json",
+          "esults/experiments/exp12/metrics.json",
+          "esults/experiments/exp12/pass1_per_sample.csv",
+          "esults/experiments/exp12/pass1_per_sample.json",
+          "esults/experiments/exp12/pass2_per_sample.csv",
+          "esults/experiments/exp12/pass2_per_sample.json",
+          "esults/experiments/exp12/per_sample.csv",
+          "esults/experiments/master/meta.json",
+          "esults/experiments/master/per_sample.csv",
+          "esults/experiments/master/per_sample.json",
+          "esults/gui_records.csv",
+          "esults/gui_smoke/pytest_after_gui.log",
+          "esults/gui_smoke/records.csv",
+          "esults/gui_smoke/records_before_correction.csv",
+          "esults/gui_smoke/smoke_summary.json",
+          "esults/reports/analysis_summary.txt",
+          "esults/reports/channel_order_ablation.json",
+          "esults/reports/experiment_results.json",
+          "un.py",
+          "cripts/assemble_report.py",
+          "cripts/build_report.py",
+          "cripts/experiments/analysis.py",
+          "cripts/experiments/build_experiment_report.py",
+          "cripts/experiments/eval_lib.py",
+          "cripts/experiments/make_figures.py",
+          "cripts/gui_smoke.py",
+          "cripts/prepare_dataset.py",
+          "cripts/run_experiments.py",
+          "rc/config.py",
+          "rc/detector.py",
+          "rc/image_enhancement.py",
+          "rc/image_quality.py",
+          "rc/perspective.py",
+          "rc/pipeline.py",
+          "rc/plate_validator.py",
+          "rc/recognizer.py",
+          "ests/test_core.py",
+          "ests/test_innovation.py"
+        ],
+        "untracked_top": [
+          "docs/figures/gui_batch_dev.png",
+          "docs/figures/perf_baseline_stages.png",
+          "docs/figures/perf_before_after_exp11.png",
+          "docs/figures/perf_benchmark_10ms.png",
+          "docs/reports/baseline_v1/",
+          "docs/reports/parts/p5b_ch10_perf.md",
+          "docs/reports/parts/p6_ch11_appendices.md",
+          "scripts/benchmark.py",
+          "scripts/experiments/before_after_optimization.py",
+          "scripts/experiments/build_det_diag.py",
+          "scripts/experiments/build_results_md.py",
+          "scripts/experiments/freeze_snapshot.py",
+          "scripts/experiments/rerun_health.py",
+          "scripts/experiments/run_final.sh",
+          "scripts/experiments/run_final_b.sh",
+          "scripts/make_perf_figures.py"
+        ],
+        "src_sha256": {
+          "config.py": "fae7c4fa6cd60a58579c7708209509ebe24706517d75101190db034a91b2906e",
+          "detector.py": "6d011e904d2ba813a48e6b21519f2e44df4ea1ab092ec2c8228d07a2cf37f2e4",
+          "image_enhancement.py": "3f904f95546aa3e383e1e34cb40688b8cc6b50d56ae7a5d3b9ed6d5b84bd8090",
+          "image_quality.py": "13ea1dc0e5c72f84d58dd50ae18dee74300b77f44a2161d55f1c1be91f5295e7",
+          "perspective.py": "b85250b7aa4ca18a02e6c33ecbbafb9a168307b8870be3da6bcb43b8cfcaa44a",
+          "pipeline.py": "beb74a76696509e112155daa8e572f62de1b2faeb718af9dd22f88fb670705c3",
+          "plate_region.py": "2c3919b2e13185ef6e76257a5bd8af29a59bab2e76254eadccbc1f50641b96a4",
+          "plate_validator.py": "7c2d11109b6a6f9313d0bd7649282dcab3d05c94419e26e97a56be71b2f00ca2",
+          "recognizer.py": "a7cc5bc977220fe27e4c149e180aebba4a3b92732a2cc1b53f0dcf393a86fe02",
+          "visualize.py": "933eed3ea00e1c13b6de113e1af970bc429a1872b59a75e022853dde419947f5"
+        },
+        "src_mtime": {
+          "config.py": "2026-12-22 20:58:23",
+          "detector.py": "2026-12-22 21:06:53",
+          "image_enhancement.py": "2026-12-22 19:55:16",
+          "image_quality.py": "2026-12-22 21:12:21",
+          "perspective.py": "2026-12-22 20:29:56",
+          "pipeline.py": "2026-12-22 21:07:02",
+          "plate_region.py": "2026-12-22 15:48:59",
+          "plate_validator.py": "2026-12-22 20:12:04",
+          "recognizer.py": "2026-12-22 20:56:48",
+          "visualize.py": "2026-12-22 15:13:30"
+        }
+      },
+      "detector_info": {
+        "fast_mode": "predict",
+        "fast_error": "非 CUDA 设备，使用 ultralytics predict",
+        "half": false,
+        "fast": true,
+        "load_info": {
+          "fast_mode": "predict",
+          "fast_error": "非 CUDA 设备，使用 ultralytics predict",
+          "fast_imgsz": [
+            480,
+            288
+          ],
+          "device": "cpu",
+          "half": false
+        }
+      },
+      "fallback": {
+        "warmup_triggers": 0,
+        "formal_triggers": 0,
+        "formal_calls": 100,
+        "formal_rate": 0.0
+      },
+      "gpu_peak_memory": null
+    },
+    {
+      "tag": "final",
+      "device": "cpu",
+      "device_arg": "cpu",
+      "sample_id": "p031",
+      "cat_code": "P2",
+      "kind": "crop",
+      "shape": [
+        71,
+        184,
+        3
+      ],
+      "gt_plate": "皖AF07376",
+      "warmup": 20,
+      "iters": 100,
+      "stages": {
+        "wall": {
+          "n": 100,
+          "mean_ms": 7.18,
+          "median_ms": 7.247,
+          "p95_ms": 7.616,
+          "max_ms": 7.826,
+          "min_ms": 6.247,
+          "std_ms": 0.333
+        },
+        "total_inference": {
+          "n": 100,
+          "mean_ms": 5.528,
+          "median_ms": 5.59,
+          "p95_ms": 5.865,
+          "max_ms": 5.941,
+          "min_ms": 4.761,
+          "std_ms": 0.243
+        },
+        "detection": {
+          "n": 100,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 100,
+          "mean_ms": 0.1,
+          "median_ms": 0.091,
+          "p95_ms": 0.148,
+          "max_ms": 0.173,
+          "min_ms": 0.068,
+          "std_ms": 0.025
+        },
+        "enhancement": {
+          "n": 100,
+          "mean_ms": 0.013,
+          "median_ms": 0.011,
+          "p95_ms": 0.022,
+          "max_ms": 0.037,
+          "min_ms": 0.009,
+          "std_ms": 0.005
+        },
+        "recognition": {
+          "n": 100,
+          "mean_ms": 5.414,
+          "median_ms": 5.48,
+          "p95_ms": 5.737,
+          "max_ms": 5.832,
+          "min_ms": 4.67,
+          "std_ms": 0.241
+        },
+        "quality_total": {
+          "n": 100,
+          "mean_ms": 0.468,
+          "median_ms": 0.461,
+          "p95_ms": 0.664,
+          "max_ms": 0.813,
+          "min_ms": 0.33,
+          "std_ms": 0.092
+        },
+        "quality_original": {
+          "n": 100,
+          "mean_ms": 0.087,
+          "median_ms": 0.089,
+          "p95_ms": 0.098,
+          "max_ms": 0.104,
+          "min_ms": 0.068,
+          "std_ms": 0.008
+        },
+        "other": {
+          "n": 100,
+          "mean_ms": 1.184,
+          "median_ms": 1.21,
+          "p95_ms": 1.302,
+          "max_ms": 1.333,
+          "min_ms": 0.936,
+          "std_ms": 0.1
+        }
+      },
+      "warmup_stats": {
+        "wall": {
+          "n": 20,
+          "mean_ms": 7.005,
+          "median_ms": 7.109,
+          "p95_ms": 7.47,
+          "max_ms": 7.478,
+          "min_ms": 6.195,
+          "std_ms": 0.376
+        },
+        "total_inference": {
+          "n": 20,
+          "mean_ms": 5.397,
+          "median_ms": 5.423,
+          "p95_ms": 5.766,
+          "max_ms": 5.816,
+          "min_ms": 4.871,
+          "std_ms": 0.271
+        },
+        "detection": {
+          "n": 20,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 20,
+          "mean_ms": 0.098,
+          "median_ms": 0.091,
+          "p95_ms": 0.148,
+          "max_ms": 0.154,
+          "min_ms": 0.066,
+          "std_ms": 0.023
+        },
+        "enhancement": {
+          "n": 20,
+          "mean_ms": 0.012,
+          "median_ms": 0.011,
+          "p95_ms": 0.016,
+          "max_ms": 0.017,
+          "min_ms": 0.009,
+          "std_ms": 0.002
+        },
+        "recognition": {
+          "n": 20,
+          "mean_ms": 5.287,
+          "median_ms": 5.313,
+          "p95_ms": 5.62,
+          "max_ms": 5.708,
+          "min_ms": 4.794,
+          "std_ms": 0.267
+        },
+        "quality_total": {
+          "n": 20,
+          "mean_ms": 0.476,
+          "median_ms": 0.491,
+          "p95_ms": 0.527,
+          "max_ms": 0.53,
+          "min_ms": 0.337,
+          "std_ms": 0.048
+        },
+        "other": {
+          "n": 20,
+          "mean_ms": 1.132,
+          "median_ms": 1.119,
+          "p95_ms": 1.276,
+          "max_ms": 1.322,
+          "min_ms": 0.987,
+          "std_ms": 0.112
+        }
+      },
+      "output": {
+        "plate_text": "皖AF07376",
+        "status": "success",
+        "confidence": 0.8604,
+        "n_detections": [
+          0
+        ],
+        "rect_method": [
+          "crop_passthrough"
+        ]
+      },
+      "captured_at": "2026-12-22 21:25:17",
+      "env": {
+        "timestamp": "2026-12-22 21:25:08",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.14",
+        "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+        "cpu_count": 24,
+        "torch": "2.9.1+cu128",
+        "cuda_available": true,
+        "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+        "gpu_count": 1,
+        "torch_threads": 8,
+        "cv2": "5.1.0",
+        "ultralytics": "8.4.253",
+        "numpy": "2.5.5",
+        "cv2_threads_before_imports": 24,
+        "torch_threads_before": 8,
+        "cpu_model": "AMD Ryzen 9 7845HX with Radeon Graphics",
+        "git_head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "torch_num_threads": 8,
+        "torch_interop_threads": 12,
+        "cuda_version": "12.8",
+        "cv2_threads_after_imports": 24,
+        "cv2_threads_at_run": 8,
+        "torch_threads_at_run": 8
+      },
+      "config": {
+        "CV2_NUM_THREADS": 8,
+        "DET_FAST": true,
+        "DET_FAST_IMGSZ": 640,
+        "DET_IMGSZ": 640,
+        "DET_CONF": 0.25,
+        "DET_IOU": 0.45,
+        "DET_MAX_DET": 10,
+        "RECOGNIZER_CHANNEL_ORDER": "rgb",
+        "CROP_PASSTHROUGH_MAX_HEIGHT": 240,
+        "CROP_PASSTHROUGH_MIN_ASPECT": 1.8,
+        "ENHANCEMENT_MODES": null
+      },
+      "repo": {
+        "head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+        "head_subject": "b5f836b chore: 刷新 git_log.txt 以包含回填提交",
+        "modified_files": [
+          "HIRD_PARTY_LICENSES.md",
+          "ataset/annotations/README.md",
+          "ataset/annotations/dataset_stats.json",
+          "ataset/annotations/ground_truth.csv",
+          "ocs/architecture_contract.md",
+          "ocs/dataset_analysis.md",
+          "ocs/demo_guide.md",
+          "ocs/experiment_report.md",
+          "ocs/figures/gui_batch.png",
+          "ocs/figures/gui_c7_foreign_pending.png",
+          "ocs/figures/gui_correction.png",
+          "ocs/figures/gui_failed.png",
+          "ocs/figures/gui_main.png",
+          "ocs/figures/gui_result.png",
+          "ocs/gui_design.md",
+          "ocs/innovation_spec.md",
+          "ocs/reports/parts/p1_ch1_ch2.md",
+          "ocs/reports/parts/p2_ch3.md",
+          "ocs/reports/parts/p4_ch7_ch8.md",
+          "ocs/reports/parts/p5_ch9.md",
+          "ocs/reports/parts/p6_ch10_ch11.md",
+          "ocs/technical_report.md",
+          "ui/main.py",
+          "ui/records.py",
+          "ui/theme.py",
+          "ui/worker.py",
+          "esults/experiments/ablation/meta.json",
+          "esults/experiments/ablation/metrics.json",
+          "esults/experiments/ablation/per_sample.csv",
+          "esults/experiments/ablation/per_sample.json",
+          "esults/experiments/detection/det_per_sample.csv",
+          "esults/experiments/detection/raw_detections.json",
+          "esults/experiments/exp01/metrics.json",
+          "esults/experiments/exp01/per_sample.csv",
+          "esults/experiments/exp02/metrics.json",
+          "esults/experiments/exp02/per_sample.csv",
+          "esults/experiments/exp03/metrics.json",
+          "esults/experiments/exp03/per_sample.csv",
+          "esults/experiments/exp04/metrics.json",
+          "esults/experiments/exp04/per_sample.csv",
+          "esults/experiments/exp05/metrics.json",
+          "esults/experiments/exp05/per_sample.csv",
+          "esults/experiments/exp06/metrics.json",
+          "esults/experiments/exp06/per_sample.csv",
+          "esults/experiments/exp07/metrics.json",
+          "esults/experiments/exp07/per_sample.csv",
+          "esults/experiments/exp08/metrics.json",
+          "esults/experiments/exp08/per_sample.csv",
+          "esults/experiments/exp09/metrics.json",
+          "esults/experiments/exp09/per_sample.csv",
+          "esults/experiments/exp10/meta.json",
+          "esults/experiments/exp10/metrics.json",
+          "esults/experiments/exp10/mode_legacy_fixed_per_sample.csv",
+          "esults/experiments/exp10/mode_legacy_fixed_per_sample.json",
+          "esults/experiments/exp10/mode_none_per_sample.csv",
+          "esults/experiments/exp10/mode_none_per_sample.json",
+          "esults/experiments/exp10/per_sample.csv",
+          "esults/experiments/exp11/cpu_meta.json",
+          "esults/experiments/exp11/cpu_per_sample.csv",
+          "esults/experiments/exp11/cpu_per_sample.json",
+          "esults/experiments/exp11/gpu_meta.json",
+          "esults/experiments/exp11/gpu_per_sample.csv",
+          "esults/experiments/exp11/gpu_per_sample.json",
+          "esults/experiments/exp11/metrics.json",
+          "esults/experiments/exp11/per_sample.csv",
+          "esults/experiments/exp12/memory_timeline.csv",
+          "esults/experiments/exp12/meta.json",
+          "esults/experiments/exp12/metrics.json",
+          "esults/experiments/exp12/pass1_per_sample.csv",
+          "esults/experiments/exp12/pass1_per_sample.json",
+          "esults/experiments/exp12/pass2_per_sample.csv",
+          "esults/experiments/exp12/pass2_per_sample.json",
+          "esults/experiments/exp12/per_sample.csv",
+          "esults/experiments/master/meta.json",
+          "esults/experiments/master/per_sample.csv",
+          "esults/experiments/master/per_sample.json",
+          "esults/gui_records.csv",
+          "esults/gui_smoke/pytest_after_gui.log",
+          "esults/gui_smoke/records.csv",
+          "esults/gui_smoke/records_before_correction.csv",
+          "esults/gui_smoke/smoke_summary.json",
+          "esults/reports/analysis_summary.txt",
+          "esults/reports/channel_order_ablation.json",
+          "esults/reports/experiment_results.json",
+          "un.py",
+          "cripts/assemble_report.py",
+          "cripts/build_report.py",
+          "cripts/experiments/analysis.py",
+          "cripts/experiments/build_experiment_report.py",
+          "cripts/experiments/eval_lib.py",
+          "cripts/experiments/make_figures.py",
+          "cripts/gui_smoke.py",
+          "cripts/prepare_dataset.py",
+          "cripts/run_experiments.py",
+          "rc/config.py",
+          "rc/detector.py",
+          "rc/image_enhancement.py",
+          "rc/image_quality.py",
+          "rc/perspective.py",
+          "rc/pipeline.py",
+          "rc/plate_validator.py",
+          "rc/recognizer.py",
+          "ests/test_core.py",
+          "ests/test_innovation.py"
+        ],
+        "untracked_top": [
+          "docs/figures/gui_batch_dev.png",
+          "docs/figures/perf_baseline_stages.png",
+          "docs/figures/perf_before_after_exp11.png",
+          "docs/figures/perf_benchmark_10ms.png",
+          "docs/reports/baseline_v1/",
+          "docs/reports/parts/p5b_ch10_perf.md",
+          "docs/reports/parts/p6_ch11_appendices.md",
+          "scripts/benchmark.py",
+          "scripts/experiments/before_after_optimization.py",
+          "scripts/experiments/build_det_diag.py",
+          "scripts/experiments/build_results_md.py",
+          "scripts/experiments/freeze_snapshot.py",
+          "scripts/experiments/rerun_health.py",
+          "scripts/experiments/run_final.sh",
+          "scripts/experiments/run_final_b.sh",
+          "scripts/make_perf_figures.py"
+        ],
+        "src_sha256": {
+          "config.py": "fae7c4fa6cd60a58579c7708209509ebe24706517d75101190db034a91b2906e",
+          "detector.py": "6d011e904d2ba813a48e6b21519f2e44df4ea1ab092ec2c8228d07a2cf37f2e4",
+          "image_enhancement.py": "3f904f95546aa3e383e1e34cb40688b8cc6b50d56ae7a5d3b9ed6d5b84bd8090",
+          "image_quality.py": "13ea1dc0e5c72f84d58dd50ae18dee74300b77f44a2161d55f1c1be91f5295e7",
+          "perspective.py": "b85250b7aa4ca18a02e6c33ecbbafb9a168307b8870be3da6bcb43b8cfcaa44a",
+          "pipeline.py": "beb74a76696509e112155daa8e572f62de1b2faeb718af9dd22f88fb670705c3",
+          "plate_region.py": "2c3919b2e13185ef6e76257a5bd8af29a59bab2e76254eadccbc1f50641b96a4",
+          "plate_validator.py": "7c2d11109b6a6f9313d0bd7649282dcab3d05c94419e26e97a56be71b2f00ca2",
+          "recognizer.py": "a7cc5bc977220fe27e4c149e180aebba4a3b92732a2cc1b53f0dcf393a86fe02",
+          "visualize.py": "933eed3ea00e1c13b6de113e1af970bc429a1872b59a75e022853dde419947f5"
+        },
+        "src_mtime": {
+          "config.py": "2026-12-22 20:58:23",
+          "detector.py": "2026-12-22 21:06:53",
+          "image_enhancement.py": "2026-12-22 19:55:16",
+          "image_quality.py": "2026-12-22 21:12:21",
+          "perspective.py": "2026-12-22 20:29:56",
+          "pipeline.py": "2026-12-22 21:07:02",
+          "plate_region.py": "2026-12-22 15:48:59",
+          "plate_validator.py": "2026-12-22 20:12:04",
+          "recognizer.py": "2026-12-22 20:56:48",
+          "visualize.py": "2026-12-22 15:13:30"
+        }
+      },
+      "detector_info": {
+        "fast_mode": "predict",
+        "fast_error": "非 CUDA 设备，使用 ultralytics predict",
+        "half": false,
+        "fast": true,
+        "load_info": {
+          "fast_mode": "predict",
+          "fast_error": "非 CUDA 设备，使用 ultralytics predict",
+          "fast_imgsz": [
+            480,
+            288
+          ],
+          "device": "cpu",
+          "half": false
+        }
+      },
+      "fallback": {
+        "warmup_triggers": 0,
+        "formal_triggers": 0,
+        "formal_calls": 100,
+        "formal_rate": 0.0
+      },
+      "gpu_peak_memory": null
+    }
+  ],
+  "speedup": {
+    "baseline": {
+      "v001": {
+        "wall": {
+          "gpu_mean_ms": 41.492,
+          "cpu_mean_ms": 79.725,
+          "speedup_mean": 1.92,
+          "gpu_median_ms": 40.063,
+          "cpu_median_ms": 79.708,
+          "gpu_p95_ms": 49.205,
+          "cpu_p95_ms": 86.852
+        },
+        "total_inference": {
+          "gpu_mean_ms": 24.323,
+          "cpu_mean_ms": 62.176,
+          "speedup_mean": 2.56,
+          "gpu_median_ms": 22.538,
+          "cpu_median_ms": 62.003,
+          "gpu_p95_ms": 30.245,
+          "cpu_p95_ms": 67.181
+        },
+        "detection": {
+          "gpu_mean_ms": 16.836,
+          "cpu_mean_ms": 51.229,
+          "speedup_mean": 3.04,
+          "gpu_median_ms": 15.5,
+          "cpu_median_ms": 51.312,
+          "gpu_p95_ms": 22.082,
+          "cpu_p95_ms": 55.847
+        },
+        "perspective": {
+          "gpu_mean_ms": 4.224,
+          "cpu_mean_ms": 4.065,
+          "speedup_mean": 0.96,
+          "gpu_median_ms": 4.14,
+          "cpu_median_ms": 4.06,
+          "gpu_p95_ms": 4.964,
+          "cpu_p95_ms": 4.609
+        },
+        "enhancement": {
+          "gpu_mean_ms": 0.018,
+          "cpu_mean_ms": 0.019,
+          "speedup_mean": 1.06,
+          "gpu_median_ms": 0.017,
+          "cpu_median_ms": 0.017,
+          "gpu_p95_ms": 0.027,
+          "cpu_p95_ms": 0.032
+        },
+        "recognition": {
+          "gpu_mean_ms": 3.245,
+          "cpu_mean_ms": 6.864,
+          "speedup_mean": 2.12,
+          "gpu_median_ms": 2.772,
+          "cpu_median_ms": 6.778,
+          "gpu_p95_ms": 4.351,
+          "cpu_p95_ms": 8.022
+        },
+        "quality_total": {
+          "gpu_mean_ms": 15.715,
+          "cpu_mean_ms": 16.468,
+          "speedup_mean": 1.05,
+          "gpu_median_ms": 15.706,
+          "cpu_median_ms": 16.335,
+          "gpu_p95_ms": 18.238,
+          "cpu_p95_ms": 19.795
+        },
+        "quality_original": {
+          "gpu_mean_ms": 15.088,
+          "cpu_mean_ms": 15.71,
+          "speedup_mean": 1.04,
+          "gpu_median_ms": 14.851,
+          "cpu_median_ms": 15.595,
+          "gpu_p95_ms": 18.019,
+          "cpu_p95_ms": 18.417
+        },
+        "other": {
+          "gpu_mean_ms": 1.455,
+          "cpu_mean_ms": 1.081,
+          "speedup_mean": 0.74,
+          "gpu_median_ms": 1.406,
+          "cpu_median_ms": 1.064,
+          "gpu_p95_ms": 1.828,
+          "cpu_p95_ms": 1.278
+        }
+      },
+      "p001": {
+        "wall": {
+          "gpu_mean_ms": 5.04,
+          "cpu_mean_ms": 8.204,
+          "speedup_mean": 1.63,
+          "gpu_median_ms": 4.901,
+          "cpu_median_ms": 8.187,
+          "gpu_p95_ms": 6.486,
+          "cpu_p95_ms": 9.388
+        },
+        "total_inference": {
+          "gpu_mean_ms": 2.991,
+          "cpu_mean_ms": 6.163,
+          "speedup_mean": 2.06,
+          "gpu_median_ms": 2.801,
+          "cpu_median_ms": 6.156,
+          "gpu_p95_ms": 4.457,
+          "cpu_p95_ms": 7.09
+        },
+        "perspective": {
+          "gpu_mean_ms": 0.082,
+          "cpu_mean_ms": 0.087,
+          "speedup_mean": 1.06,
+          "gpu_median_ms": 0.086,
+          "cpu_median_ms": 0.086,
+          "gpu_p95_ms": 0.098,
+          "cpu_p95_ms": 0.102
+        },
+        "enhancement": {
+          "gpu_mean_ms": 0.012,
+          "cpu_mean_ms": 0.013,
+          "speedup_mean": 1.08,
+          "gpu_median_ms": 0.012,
+          "cpu_median_ms": 0.012,
+          "gpu_p95_ms": 0.019,
+          "cpu_p95_ms": 0.02
+        },
+        "recognition": {
+          "gpu_mean_ms": 2.897,
+          "cpu_mean_ms": 6.063,
+          "speedup_mean": 2.09,
+          "gpu_median_ms": 2.7,
+          "cpu_median_ms": 6.061,
+          "gpu_p95_ms": 4.378,
+          "cpu_p95_ms": 6.975
+        },
+        "quality_total": {
+          "gpu_mean_ms": 1.414,
+          "cpu_mean_ms": 1.391,
+          "speedup_mean": 0.98,
+          "gpu_median_ms": 1.471,
+          "cpu_median_ms": 1.393,
+          "gpu_p95_ms": 1.584,
+          "cpu_p95_ms": 1.579
+        },
+        "quality_original": {
+          "gpu_mean_ms": 0.411,
+          "cpu_mean_ms": 0.425,
+          "speedup_mean": 1.03,
+          "gpu_median_ms": 0.427,
+          "cpu_median_ms": 0.413,
+          "gpu_p95_ms": 0.476,
+          "cpu_p95_ms": 0.496
+        },
+        "other": {
+          "gpu_mean_ms": 0.636,
+          "cpu_mean_ms": 0.649,
+          "speedup_mean": 1.02,
+          "gpu_median_ms": 0.661,
+          "cpu_median_ms": 0.642,
+          "gpu_p95_ms": 0.762,
+          "cpu_p95_ms": 0.776
+        }
+      },
+      "p031": {
+        "wall": {
+          "gpu_mean_ms": 3.742,
+          "cpu_mean_ms": 7.179,
+          "speedup_mean": 1.92,
+          "gpu_median_ms": 3.668,
+          "cpu_median_ms": 7.226,
+          "gpu_p95_ms": 4.192,
+          "cpu_p95_ms": 8.073
+        },
+        "total_inference": {
+          "gpu_mean_ms": 2.141,
+          "cpu_mean_ms": 5.422,
+          "speedup_mean": 2.53,
+          "gpu_median_ms": 2.095,
+          "cpu_median_ms": 5.405,
+          "gpu_p95_ms": 2.562,
+          "cpu_p95_ms": 6.229
+        },
+        "perspective": {
+          "gpu_mean_ms": 0.058,
+          "cpu_mean_ms": 0.067,
+          "speedup_mean": 1.16,
+          "gpu_median_ms": 0.056,
+          "cpu_median_ms": 0.071,
+          "gpu_p95_ms": 0.076,
+          "cpu_p95_ms": 0.076
+        },
+        "enhancement": {
+          "gpu_mean_ms": 0.009,
+          "cpu_mean_ms": 0.01,
+          "speedup_mean": 1.11,
+          "gpu_median_ms": 0.008,
+          "cpu_median_ms": 0.01,
+          "gpu_p95_ms": 0.012,
+          "cpu_p95_ms": 0.013
+        },
+        "recognition": {
+          "gpu_mean_ms": 2.073,
+          "cpu_mean_ms": 5.345,
+          "speedup_mean": 2.58,
+          "gpu_median_ms": 2.03,
+          "cpu_median_ms": 5.324,
+          "gpu_p95_ms": 2.496,
+          "cpu_p95_ms": 6.146
+        },
+        "quality_total": {
+          "gpu_mean_ms": 1.086,
+          "cpu_mean_ms": 1.176,
+          "speedup_mean": 1.08,
+          "gpu_median_ms": 1.054,
+          "cpu_median_ms": 1.222,
+          "gpu_p95_ms": 1.206,
+          "cpu_p95_ms": 1.32
+        },
+        "quality_original": {
+          "gpu_mean_ms": 0.259,
+          "cpu_mean_ms": 0.288,
+          "speedup_mean": 1.11,
+          "gpu_median_ms": 0.252,
+          "cpu_median_ms": 0.294,
+          "gpu_p95_ms": 0.322,
+          "cpu_p95_ms": 0.329
+        },
+        "other": {
+          "gpu_mean_ms": 0.516,
+          "cpu_mean_ms": 0.581,
+          "speedup_mean": 1.13,
+          "gpu_median_ms": 0.502,
+          "cpu_median_ms": 0.607,
+          "gpu_p95_ms": 0.588,
+          "cpu_p95_ms": 0.68
+        }
+      }
+    },
+    "final": {
+      "v001": {
+        "wall": {
+          "gpu_mean_ms": 7.62,
+          "cpu_mean_ms": 53.546,
+          "speedup_mean": 7.03,
+          "gpu_median_ms": 7.526,
+          "cpu_median_ms": 53.819,
+          "gpu_p95_ms": 8.146,
+          "cpu_p95_ms": 56.029
+        },
+        "total_inference": {
+          "gpu_mean_ms": 5.99,
+          "cpu_mean_ms": 51.105,
+          "speedup_mean": 8.53,
+          "gpu_median_ms": 5.934,
+          "cpu_median_ms": 51.404,
+          "gpu_p95_ms": 6.364,
+          "cpu_p95_ms": 53.356
+        },
+        "detection": {
+          "gpu_mean_ms": 3.784,
+          "cpu_mean_ms": 43.413,
+          "speedup_mean": 11.47,
+          "gpu_median_ms": 3.729,
+          "cpu_median_ms": 43.625,
+          "gpu_p95_ms": 3.94,
+          "cpu_p95_ms": 45.409
+        },
+        "perspective": {
+          "gpu_mean_ms": 1.517,
+          "cpu_mean_ms": 1.838,
+          "speedup_mean": 1.21,
+          "gpu_median_ms": 1.499,
+          "cpu_median_ms": 1.841,
+          "gpu_p95_ms": 1.686,
+          "cpu_p95_ms": 2.015
+        },
+        "enhancement": {
+          "gpu_mean_ms": 0.01,
+          "cpu_mean_ms": 0.014,
+          "speedup_mean": 1.4,
+          "gpu_median_ms": 0.009,
+          "cpu_median_ms": 0.013,
+          "gpu_p95_ms": 0.017,
+          "cpu_p95_ms": 0.017
+        },
+        "recognition": {
+          "gpu_mean_ms": 0.679,
+          "cpu_mean_ms": 5.84,
+          "speedup_mean": 8.6,
+          "gpu_median_ms": 0.666,
+          "cpu_median_ms": 5.902,
+          "gpu_p95_ms": 0.76,
+          "cpu_p95_ms": 6.313
+        },
+        "quality_total": {
+          "gpu_mean_ms": 2.508,
+          "cpu_mean_ms": 3.26,
+          "speedup_mean": 1.3,
+          "gpu_median_ms": 2.486,
+          "cpu_median_ms": 3.267,
+          "gpu_p95_ms": 2.733,
+          "cpu_p95_ms": 3.623
+        },
+        "quality_original": {
+          "gpu_mean_ms": 1.968,
+          "cpu_mean_ms": 2.36,
+          "speedup_mean": 1.2,
+          "gpu_median_ms": 1.937,
+          "cpu_median_ms": 2.371,
+          "gpu_p95_ms": 2.193,
+          "cpu_p95_ms": 2.639
+        },
+        "other": {
+          "gpu_mean_ms": -0.878,
+          "cpu_mean_ms": -0.819,
+          "speedup_mean": 0.93,
+          "gpu_median_ms": -0.894,
+          "cpu_median_ms": -0.823,
+          "gpu_p95_ms": -0.531,
+          "cpu_p95_ms": -0.438
+        }
+      },
+      "p001": {
+        "wall": {
+          "gpu_mean_ms": 2.126,
+          "cpu_mean_ms": 7.189,
+          "speedup_mean": 3.38,
+          "gpu_median_ms": 2.048,
+          "cpu_median_ms": 7.249,
+          "gpu_p95_ms": 2.52,
+          "cpu_p95_ms": 7.681
+        },
+        "total_inference": {
+          "gpu_mean_ms": 0.733,
+          "cpu_mean_ms": 5.544,
+          "speedup_mean": 7.56,
+          "gpu_median_ms": 0.713,
+          "cpu_median_ms": 5.587,
+          "gpu_p95_ms": 0.862,
+          "cpu_p95_ms": 5.914
+        },
+        "perspective": {
+          "gpu_mean_ms": 0.101,
+          "cpu_mean_ms": 0.112,
+          "speedup_mean": 1.11,
+          "gpu_median_ms": 0.097,
+          "cpu_median_ms": 0.096,
+          "gpu_p95_ms": 0.142,
+          "cpu_p95_ms": 0.189
+        },
+        "enhancement": {
+          "gpu_mean_ms": 0.011,
+          "cpu_mean_ms": 0.014,
+          "speedup_mean": 1.27,
+          "gpu_median_ms": 0.01,
+          "cpu_median_ms": 0.013,
+          "gpu_p95_ms": 0.02,
+          "cpu_p95_ms": 0.023
+        },
+        "recognition": {
+          "gpu_mean_ms": 0.621,
+          "cpu_mean_ms": 5.418,
+          "speedup_mean": 8.72,
+          "gpu_median_ms": 0.608,
+          "cpu_median_ms": 5.469,
+          "gpu_p95_ms": 0.712,
+          "cpu_p95_ms": 5.765
+        },
+        "quality_total": {
+          "gpu_mean_ms": 0.407,
+          "cpu_mean_ms": 0.502,
+          "speedup_mean": 1.23,
+          "gpu_median_ms": 0.385,
+          "cpu_median_ms": 0.489,
+          "gpu_p95_ms": 0.54,
+          "cpu_p95_ms": 0.685
+        },
+        "quality_original": {
+          "gpu_mean_ms": 0.091,
+          "cpu_mean_ms": 0.106,
+          "speedup_mean": 1.16,
+          "gpu_median_ms": 0.085,
+          "cpu_median_ms": 0.11,
+          "gpu_p95_ms": 0.12,
+          "cpu_p95_ms": 0.121
+        },
+        "other": {
+          "gpu_mean_ms": 0.986,
+          "cpu_mean_ms": 1.144,
+          "speedup_mean": 1.16,
+          "gpu_median_ms": 0.942,
+          "cpu_median_ms": 1.18,
+          "gpu_p95_ms": 1.212,
+          "cpu_p95_ms": 1.294
+        }
+      },
+      "p031": {
+        "wall": {
+          "gpu_mean_ms": 2.187,
+          "cpu_mean_ms": 7.18,
+          "speedup_mean": 3.28,
+          "gpu_median_ms": 2.109,
+          "cpu_median_ms": 7.247,
+          "gpu_p95_ms": 2.465,
+          "cpu_p95_ms": 7.616
+        },
+        "total_inference": {
+          "gpu_mean_ms": 0.766,
+          "cpu_mean_ms": 5.528,
+          "speedup_mean": 7.22,
+          "gpu_median_ms": 0.748,
+          "cpu_median_ms": 5.59,
+          "gpu_p95_ms": 0.836,
+          "cpu_p95_ms": 5.865
+        },
+        "perspective": {
+          "gpu_mean_ms": 0.086,
+          "cpu_mean_ms": 0.1,
+          "speedup_mean": 1.16,
+          "gpu_median_ms": 0.084,
+          "cpu_median_ms": 0.091,
+          "gpu_p95_ms": 0.089,
+          "cpu_p95_ms": 0.148
+        },
+        "enhancement": {
+          "gpu_mean_ms": 0.011,
+          "cpu_mean_ms": 0.013,
+          "speedup_mean": 1.18,
+          "gpu_median_ms": 0.01,
+          "cpu_median_ms": 0.011,
+          "gpu_p95_ms": 0.017,
+          "cpu_p95_ms": 0.022
+        },
+        "recognition": {
+          "gpu_mean_ms": 0.669,
+          "cpu_mean_ms": 5.414,
+          "speedup_mean": 8.09,
+          "gpu_median_ms": 0.654,
+          "cpu_median_ms": 5.48,
+          "gpu_p95_ms": 0.735,
+          "cpu_p95_ms": 5.737
+        },
+        "quality_total": {
+          "gpu_mean_ms": 0.405,
+          "cpu_mean_ms": 0.468,
+          "speedup_mean": 1.16,
+          "gpu_median_ms": 0.386,
+          "cpu_median_ms": 0.461,
+          "gpu_p95_ms": 0.487,
+          "cpu_p95_ms": 0.664
+        },
+        "quality_original": {
+          "gpu_mean_ms": 0.077,
+          "cpu_mean_ms": 0.087,
+          "speedup_mean": 1.13,
+          "gpu_median_ms": 0.07,
+          "cpu_median_ms": 0.089,
+          "gpu_p95_ms": 0.12,
+          "cpu_p95_ms": 0.098
+        },
+        "other": {
+          "gpu_mean_ms": 1.016,
+          "cpu_mean_ms": 1.184,
+          "speedup_mean": 1.17,
+          "gpu_median_ms": 0.972,
+          "cpu_median_ms": 1.21,
+          "gpu_p95_ms": 1.178,
+          "cpu_p95_ms": 1.302
+        }
+      }
+    }
+  },
+  "deltas": {
+    "gpu": {
+      "v001": {
+        "wall": {
+          "baseline_mean_ms": 41.492,
+          "final_mean_ms": 7.62,
+          "delta_ms": -33.872,
+          "delta_pct": -81.6,
+          "baseline_median_ms": 40.063,
+          "final_median_ms": 7.526,
+          "baseline_p95_ms": 49.205,
+          "final_p95_ms": 8.146,
+          "speedup_mean": 5.45
+        },
+        "total_inference": {
+          "baseline_mean_ms": 24.323,
+          "final_mean_ms": 5.99,
+          "delta_ms": -18.333,
+          "delta_pct": -75.4,
+          "baseline_median_ms": 22.538,
+          "final_median_ms": 5.934,
+          "baseline_p95_ms": 30.245,
+          "final_p95_ms": 6.364,
+          "speedup_mean": 4.06
+        },
+        "detection": {
+          "baseline_mean_ms": 16.836,
+          "final_mean_ms": 3.784,
+          "delta_ms": -13.052,
+          "delta_pct": -77.5,
+          "baseline_median_ms": 15.5,
+          "final_median_ms": 3.729,
+          "baseline_p95_ms": 22.082,
+          "final_p95_ms": 3.94,
+          "speedup_mean": 4.45
+        },
+        "perspective": {
+          "baseline_mean_ms": 4.224,
+          "final_mean_ms": 1.517,
+          "delta_ms": -2.707,
+          "delta_pct": -64.1,
+          "baseline_median_ms": 4.14,
+          "final_median_ms": 1.499,
+          "baseline_p95_ms": 4.964,
+          "final_p95_ms": 1.686,
+          "speedup_mean": 2.78
+        },
+        "enhancement": {
+          "baseline_mean_ms": 0.018,
+          "final_mean_ms": 0.01,
+          "delta_ms": -0.008,
+          "delta_pct": -44.4,
+          "baseline_median_ms": 0.017,
+          "final_median_ms": 0.009,
+          "baseline_p95_ms": 0.027,
+          "final_p95_ms": 0.017,
+          "speedup_mean": 1.8
+        },
+        "recognition": {
+          "baseline_mean_ms": 3.245,
+          "final_mean_ms": 0.679,
+          "delta_ms": -2.566,
+          "delta_pct": -79.1,
+          "baseline_median_ms": 2.772,
+          "final_median_ms": 0.666,
+          "baseline_p95_ms": 4.351,
+          "final_p95_ms": 0.76,
+          "speedup_mean": 4.78
+        },
+        "quality_total": {
+          "baseline_mean_ms": 15.715,
+          "final_mean_ms": 2.508,
+          "delta_ms": -13.207,
+          "delta_pct": -84.0,
+          "baseline_median_ms": 15.706,
+          "final_median_ms": 2.486,
+          "baseline_p95_ms": 18.238,
+          "final_p95_ms": 2.733,
+          "speedup_mean": 6.27
+        },
+        "quality_original": {
+          "baseline_mean_ms": 15.088,
+          "final_mean_ms": 1.968,
+          "delta_ms": -13.12,
+          "delta_pct": -87.0,
+          "baseline_median_ms": 14.851,
+          "final_median_ms": 1.937,
+          "baseline_p95_ms": 18.019,
+          "final_p95_ms": 2.193,
+          "speedup_mean": 7.67
+        },
+        "other": {
+          "baseline_mean_ms": 1.455,
+          "final_mean_ms": -0.878,
+          "delta_ms": -2.333,
+          "delta_pct": -160.3,
+          "baseline_median_ms": 1.406,
+          "final_median_ms": -0.894,
+          "baseline_p95_ms": 1.828,
+          "final_p95_ms": -0.531,
+          "speedup_mean": -1.66
+        }
+      },
+      "p001": {
+        "wall": {
+          "baseline_mean_ms": 5.04,
+          "final_mean_ms": 2.126,
+          "delta_ms": -2.914,
+          "delta_pct": -57.8,
+          "baseline_median_ms": 4.901,
+          "final_median_ms": 2.048,
+          "baseline_p95_ms": 6.486,
+          "final_p95_ms": 2.52,
+          "speedup_mean": 2.37
+        },
+        "total_inference": {
+          "baseline_mean_ms": 2.991,
+          "final_mean_ms": 0.733,
+          "delta_ms": -2.258,
+          "delta_pct": -75.5,
+          "baseline_median_ms": 2.801,
+          "final_median_ms": 0.713,
+          "baseline_p95_ms": 4.457,
+          "final_p95_ms": 0.862,
+          "speedup_mean": 4.08
+        },
+        "detection": {
+          "baseline_mean_ms": 0.0,
+          "final_mean_ms": 0.0,
+          "delta_ms": 0.0,
+          "delta_pct": null,
+          "baseline_median_ms": 0.0,
+          "final_median_ms": 0.0,
+          "baseline_p95_ms": 0.0,
+          "final_p95_ms": 0.0,
+          "speedup_mean": null
+        },
+        "perspective": {
+          "baseline_mean_ms": 0.082,
+          "final_mean_ms": 0.101,
+          "delta_ms": 0.019,
+          "delta_pct": 23.2,
+          "baseline_median_ms": 0.086,
+          "final_median_ms": 0.097,
+          "baseline_p95_ms": 0.098,
+          "final_p95_ms": 0.142,
+          "speedup_mean": 0.81
+        },
+        "enhancement": {
+          "baseline_mean_ms": 0.012,
+          "final_mean_ms": 0.011,
+          "delta_ms": -0.001,
+          "delta_pct": -8.3,
+          "baseline_median_ms": 0.012,
+          "final_median_ms": 0.01,
+          "baseline_p95_ms": 0.019,
+          "final_p95_ms": 0.02,
+          "speedup_mean": 1.09
+        },
+        "recognition": {
+          "baseline_mean_ms": 2.897,
+          "final_mean_ms": 0.621,
+          "delta_ms": -2.276,
+          "delta_pct": -78.6,
+          "baseline_median_ms": 2.7,
+          "final_median_ms": 0.608,
+          "baseline_p95_ms": 4.378,
+          "final_p95_ms": 0.712,
+          "speedup_mean": 4.67
+        },
+        "quality_total": {
+          "baseline_mean_ms": 1.414,
+          "final_mean_ms": 0.407,
+          "delta_ms": -1.007,
+          "delta_pct": -71.2,
+          "baseline_median_ms": 1.471,
+          "final_median_ms": 0.385,
+          "baseline_p95_ms": 1.584,
+          "final_p95_ms": 0.54,
+          "speedup_mean": 3.47
+        },
+        "quality_original": {
+          "baseline_mean_ms": 0.411,
+          "final_mean_ms": 0.091,
+          "delta_ms": -0.32,
+          "delta_pct": -77.9,
+          "baseline_median_ms": 0.427,
+          "final_median_ms": 0.085,
+          "baseline_p95_ms": 0.476,
+          "final_p95_ms": 0.12,
+          "speedup_mean": 4.52
+        },
+        "other": {
+          "baseline_mean_ms": 0.636,
+          "final_mean_ms": 0.986,
+          "delta_ms": 0.35,
+          "delta_pct": 55.0,
+          "baseline_median_ms": 0.661,
+          "final_median_ms": 0.942,
+          "baseline_p95_ms": 0.762,
+          "final_p95_ms": 1.212,
+          "speedup_mean": 0.65
+        }
+      },
+      "p031": {
+        "wall": {
+          "baseline_mean_ms": 3.742,
+          "final_mean_ms": 2.187,
+          "delta_ms": -1.555,
+          "delta_pct": -41.6,
+          "baseline_median_ms": 3.668,
+          "final_median_ms": 2.109,
+          "baseline_p95_ms": 4.192,
+          "final_p95_ms": 2.465,
+          "speedup_mean": 1.71
+        },
+        "total_inference": {
+          "baseline_mean_ms": 2.141,
+          "final_mean_ms": 0.766,
+          "delta_ms": -1.375,
+          "delta_pct": -64.2,
+          "baseline_median_ms": 2.095,
+          "final_median_ms": 0.748,
+          "baseline_p95_ms": 2.562,
+          "final_p95_ms": 0.836,
+          "speedup_mean": 2.8
+        },
+        "detection": {
+          "baseline_mean_ms": 0.0,
+          "final_mean_ms": 0.0,
+          "delta_ms": 0.0,
+          "delta_pct": null,
+          "baseline_median_ms": 0.0,
+          "final_median_ms": 0.0,
+          "baseline_p95_ms": 0.0,
+          "final_p95_ms": 0.0,
+          "speedup_mean": null
+        },
+        "perspective": {
+          "baseline_mean_ms": 0.058,
+          "final_mean_ms": 0.086,
+          "delta_ms": 0.028,
+          "delta_pct": 48.3,
+          "baseline_median_ms": 0.056,
+          "final_median_ms": 0.084,
+          "baseline_p95_ms": 0.076,
+          "final_p95_ms": 0.089,
+          "speedup_mean": 0.67
+        },
+        "enhancement": {
+          "baseline_mean_ms": 0.009,
+          "final_mean_ms": 0.011,
+          "delta_ms": 0.002,
+          "delta_pct": 22.2,
+          "baseline_median_ms": 0.008,
+          "final_median_ms": 0.01,
+          "baseline_p95_ms": 0.012,
+          "final_p95_ms": 0.017,
+          "speedup_mean": 0.82
+        },
+        "recognition": {
+          "baseline_mean_ms": 2.073,
+          "final_mean_ms": 0.669,
+          "delta_ms": -1.404,
+          "delta_pct": -67.7,
+          "baseline_median_ms": 2.03,
+          "final_median_ms": 0.654,
+          "baseline_p95_ms": 2.496,
+          "final_p95_ms": 0.735,
+          "speedup_mean": 3.1
+        },
+        "quality_total": {
+          "baseline_mean_ms": 1.086,
+          "final_mean_ms": 0.405,
+          "delta_ms": -0.681,
+          "delta_pct": -62.7,
+          "baseline_median_ms": 1.054,
+          "final_median_ms": 0.386,
+          "baseline_p95_ms": 1.206,
+          "final_p95_ms": 0.487,
+          "speedup_mean": 2.68
+        },
+        "quality_original": {
+          "baseline_mean_ms": 0.259,
+          "final_mean_ms": 0.077,
+          "delta_ms": -0.182,
+          "delta_pct": -70.3,
+          "baseline_median_ms": 0.252,
+          "final_median_ms": 0.07,
+          "baseline_p95_ms": 0.322,
+          "final_p95_ms": 0.12,
+          "speedup_mean": 3.36
+        },
+        "other": {
+          "baseline_mean_ms": 0.516,
+          "final_mean_ms": 1.016,
+          "delta_ms": 0.5,
+          "delta_pct": 96.9,
+          "baseline_median_ms": 0.502,
+          "final_median_ms": 0.972,
+          "baseline_p95_ms": 0.588,
+          "final_p95_ms": 1.178,
+          "speedup_mean": 0.51
+        }
+      }
+    },
+    "cpu": {
+      "v001": {
+        "wall": {
+          "baseline_mean_ms": 79.725,
+          "final_mean_ms": 53.546,
+          "delta_ms": -26.179,
+          "delta_pct": -32.8,
+          "baseline_median_ms": 79.708,
+          "final_median_ms": 53.819,
+          "baseline_p95_ms": 86.852,
+          "final_p95_ms": 56.029,
+          "speedup_mean": 1.49
+        },
+        "total_inference": {
+          "baseline_mean_ms": 62.176,
+          "final_mean_ms": 51.105,
+          "delta_ms": -11.071,
+          "delta_pct": -17.8,
+          "baseline_median_ms": 62.003,
+          "final_median_ms": 51.404,
+          "baseline_p95_ms": 67.181,
+          "final_p95_ms": 53.356,
+          "speedup_mean": 1.22
+        },
+        "detection": {
+          "baseline_mean_ms": 51.229,
+          "final_mean_ms": 43.413,
+          "delta_ms": -7.816,
+          "delta_pct": -15.3,
+          "baseline_median_ms": 51.312,
+          "final_median_ms": 43.625,
+          "baseline_p95_ms": 55.847,
+          "final_p95_ms": 45.409,
+          "speedup_mean": 1.18
+        },
+        "perspective": {
+          "baseline_mean_ms": 4.065,
+          "final_mean_ms": 1.838,
+          "delta_ms": -2.227,
+          "delta_pct": -54.8,
+          "baseline_median_ms": 4.06,
+          "final_median_ms": 1.841,
+          "baseline_p95_ms": 4.609,
+          "final_p95_ms": 2.015,
+          "speedup_mean": 2.21
+        },
+        "enhancement": {
+          "baseline_mean_ms": 0.019,
+          "final_mean_ms": 0.014,
+          "delta_ms": -0.005,
+          "delta_pct": -26.3,
+          "baseline_median_ms": 0.017,
+          "final_median_ms": 0.013,
+          "baseline_p95_ms": 0.032,
+          "final_p95_ms": 0.017,
+          "speedup_mean": 1.36
+        },
+        "recognition": {
+          "baseline_mean_ms": 6.864,
+          "final_mean_ms": 5.84,
+          "delta_ms": -1.024,
+          "delta_pct": -14.9,
+          "baseline_median_ms": 6.778,
+          "final_median_ms": 5.902,
+          "baseline_p95_ms": 8.022,
+          "final_p95_ms": 6.313,
+          "speedup_mean": 1.18
+        },
+        "quality_total": {
+          "baseline_mean_ms": 16.468,
+          "final_mean_ms": 3.26,
+          "delta_ms": -13.208,
+          "delta_pct": -80.2,
+          "baseline_median_ms": 16.335,
+          "final_median_ms": 3.267,
+          "baseline_p95_ms": 19.795,
+          "final_p95_ms": 3.623,
+          "speedup_mean": 5.05
+        },
+        "quality_original": {
+          "baseline_mean_ms": 15.71,
+          "final_mean_ms": 2.36,
+          "delta_ms": -13.35,
+          "delta_pct": -85.0,
+          "baseline_median_ms": 15.595,
+          "final_median_ms": 2.371,
+          "baseline_p95_ms": 18.417,
+          "final_p95_ms": 2.639,
+          "speedup_mean": 6.66
+        },
+        "other": {
+          "baseline_mean_ms": 1.081,
+          "final_mean_ms": -0.819,
+          "delta_ms": -1.9,
+          "delta_pct": -175.8,
+          "baseline_median_ms": 1.064,
+          "final_median_ms": -0.823,
+          "baseline_p95_ms": 1.278,
+          "final_p95_ms": -0.438,
+          "speedup_mean": -1.32
+        }
+      },
+      "p001": {
+        "wall": {
+          "baseline_mean_ms": 8.204,
+          "final_mean_ms": 7.189,
+          "delta_ms": -1.015,
+          "delta_pct": -12.4,
+          "baseline_median_ms": 8.187,
+          "final_median_ms": 7.249,
+          "baseline_p95_ms": 9.388,
+          "final_p95_ms": 7.681,
+          "speedup_mean": 1.14
+        },
+        "total_inference": {
+          "baseline_mean_ms": 6.163,
+          "final_mean_ms": 5.544,
+          "delta_ms": -0.619,
+          "delta_pct": -10.0,
+          "baseline_median_ms": 6.156,
+          "final_median_ms": 5.587,
+          "baseline_p95_ms": 7.09,
+          "final_p95_ms": 5.914,
+          "speedup_mean": 1.11
+        },
+        "detection": {
+          "baseline_mean_ms": 0.0,
+          "final_mean_ms": 0.0,
+          "delta_ms": 0.0,
+          "delta_pct": null,
+          "baseline_median_ms": 0.0,
+          "final_median_ms": 0.0,
+          "baseline_p95_ms": 0.0,
+          "final_p95_ms": 0.0,
+          "speedup_mean": null
+        },
+        "perspective": {
+          "baseline_mean_ms": 0.087,
+          "final_mean_ms": 0.112,
+          "delta_ms": 0.025,
+          "delta_pct": 28.7,
+          "baseline_median_ms": 0.086,
+          "final_median_ms": 0.096,
+          "baseline_p95_ms": 0.102,
+          "final_p95_ms": 0.189,
+          "speedup_mean": 0.78
+        },
+        "enhancement": {
+          "baseline_mean_ms": 0.013,
+          "final_mean_ms": 0.014,
+          "delta_ms": 0.001,
+          "delta_pct": 7.7,
+          "baseline_median_ms": 0.012,
+          "final_median_ms": 0.013,
+          "baseline_p95_ms": 0.02,
+          "final_p95_ms": 0.023,
+          "speedup_mean": 0.93
+        },
+        "recognition": {
+          "baseline_mean_ms": 6.063,
+          "final_mean_ms": 5.418,
+          "delta_ms": -0.645,
+          "delta_pct": -10.6,
+          "baseline_median_ms": 6.061,
+          "final_median_ms": 5.469,
+          "baseline_p95_ms": 6.975,
+          "final_p95_ms": 5.765,
+          "speedup_mean": 1.12
+        },
+        "quality_total": {
+          "baseline_mean_ms": 1.391,
+          "final_mean_ms": 0.502,
+          "delta_ms": -0.889,
+          "delta_pct": -63.9,
+          "baseline_median_ms": 1.393,
+          "final_median_ms": 0.489,
+          "baseline_p95_ms": 1.579,
+          "final_p95_ms": 0.685,
+          "speedup_mean": 2.77
+        },
+        "quality_original": {
+          "baseline_mean_ms": 0.425,
+          "final_mean_ms": 0.106,
+          "delta_ms": -0.319,
+          "delta_pct": -75.1,
+          "baseline_median_ms": 0.413,
+          "final_median_ms": 0.11,
+          "baseline_p95_ms": 0.496,
+          "final_p95_ms": 0.121,
+          "speedup_mean": 4.01
+        },
+        "other": {
+          "baseline_mean_ms": 0.649,
+          "final_mean_ms": 1.144,
+          "delta_ms": 0.495,
+          "delta_pct": 76.3,
+          "baseline_median_ms": 0.642,
+          "final_median_ms": 1.18,
+          "baseline_p95_ms": 0.776,
+          "final_p95_ms": 1.294,
+          "speedup_mean": 0.57
+        }
+      },
+      "p031": {
+        "wall": {
+          "baseline_mean_ms": 7.179,
+          "final_mean_ms": 7.18,
+          "delta_ms": 0.001,
+          "delta_pct": 0.0,
+          "baseline_median_ms": 7.226,
+          "final_median_ms": 7.247,
+          "baseline_p95_ms": 8.073,
+          "final_p95_ms": 7.616,
+          "speedup_mean": 1.0
+        },
+        "total_inference": {
+          "baseline_mean_ms": 5.422,
+          "final_mean_ms": 5.528,
+          "delta_ms": 0.106,
+          "delta_pct": 2.0,
+          "baseline_median_ms": 5.405,
+          "final_median_ms": 5.59,
+          "baseline_p95_ms": 6.229,
+          "final_p95_ms": 5.865,
+          "speedup_mean": 0.98
+        },
+        "detection": {
+          "baseline_mean_ms": 0.0,
+          "final_mean_ms": 0.0,
+          "delta_ms": 0.0,
+          "delta_pct": null,
+          "baseline_median_ms": 0.0,
+          "final_median_ms": 0.0,
+          "baseline_p95_ms": 0.0,
+          "final_p95_ms": 0.0,
+          "speedup_mean": null
+        },
+        "perspective": {
+          "baseline_mean_ms": 0.067,
+          "final_mean_ms": 0.1,
+          "delta_ms": 0.033,
+          "delta_pct": 49.3,
+          "baseline_median_ms": 0.071,
+          "final_median_ms": 0.091,
+          "baseline_p95_ms": 0.076,
+          "final_p95_ms": 0.148,
+          "speedup_mean": 0.67
+        },
+        "enhancement": {
+          "baseline_mean_ms": 0.01,
+          "final_mean_ms": 0.013,
+          "delta_ms": 0.003,
+          "delta_pct": 30.0,
+          "baseline_median_ms": 0.01,
+          "final_median_ms": 0.011,
+          "baseline_p95_ms": 0.013,
+          "final_p95_ms": 0.022,
+          "speedup_mean": 0.77
+        },
+        "recognition": {
+          "baseline_mean_ms": 5.345,
+          "final_mean_ms": 5.414,
+          "delta_ms": 0.069,
+          "delta_pct": 1.3,
+          "baseline_median_ms": 5.324,
+          "final_median_ms": 5.48,
+          "baseline_p95_ms": 6.146,
+          "final_p95_ms": 5.737,
+          "speedup_mean": 0.99
+        },
+        "quality_total": {
+          "baseline_mean_ms": 1.176,
+          "final_mean_ms": 0.468,
+          "delta_ms": -0.708,
+          "delta_pct": -60.2,
+          "baseline_median_ms": 1.222,
+          "final_median_ms": 0.461,
+          "baseline_p95_ms": 1.32,
+          "final_p95_ms": 0.664,
+          "speedup_mean": 2.51
+        },
+        "quality_original": {
+          "baseline_mean_ms": 0.288,
+          "final_mean_ms": 0.087,
+          "delta_ms": -0.201,
+          "delta_pct": -69.8,
+          "baseline_median_ms": 0.294,
+          "final_median_ms": 0.089,
+          "baseline_p95_ms": 0.329,
+          "final_p95_ms": 0.098,
+          "speedup_mean": 3.31
+        },
+        "other": {
+          "baseline_mean_ms": 0.581,
+          "final_mean_ms": 1.184,
+          "delta_ms": 0.603,
+          "delta_pct": 103.8,
+          "baseline_median_ms": 0.607,
+          "final_median_ms": 1.21,
+          "baseline_p95_ms": 0.68,
+          "final_p95_ms": 1.302,
+          "speedup_mean": 0.49
+        }
+      }
+    }
+  },
+  "old_exp11": {
+    "generated_at": "2026-12-22 16:43:55",
+    "dev280": {
+      "gpu": {
+        "all_280": {
+          "wall": {
+            "mean_ms": 124.75,
+            "median_ms": 141.34,
+            "p95_ms": 184.15,
+            "max_ms": 2941.67
+          },
+          "total_inference": {
+            "mean_ms": 111.73,
+            "median_ms": 128.6,
+            "p95_ms": 168.06,
+            "max_ms": 2449.49
+          },
+          "detection": {
+            "mean_ms": 10.27,
+            "median_ms": 12.84,
+            "p95_ms": 16.81,
+            "max_ms": 22.57
+          },
+          "perspective": {
+            "mean_ms": 89.01,
+            "median_ms": 98.94,
+            "p95_ms": 139.34,
+            "max_ms": 2431.51
+          },
+          "enhancement": {
+            "mean_ms": 1.72,
+            "median_ms": 0.02,
+            "p95_ms": 8.55,
+            "max_ms": 20.18
+          },
+          "recognition": {
+            "mean_ms": 2.25,
+            "median_ms": 2.69,
+            "p95_ms": 3.29,
+            "max_ms": 3.69
+          },
+          "quality_total": {
+            "mean_ms": 20.75,
+            "median_ms": 12.98,
+            "p95_ms": 39.31,
+            "max_ms": 554.91
+          }
+        },
+        "cars_210": {
+          "wall": {
+            "mean_ms": 164.41
+          },
+          "total_inference": {
+            "mean_ms": 147.66
+          },
+          "detection": {
+            "mean_ms": 13.69
+          },
+          "perspective": {
+            "mean_ms": 118.65
+          },
+          "enhancement": {
+            "mean_ms": 1.82
+          },
+          "recognition": {
+            "mean_ms": 2.21
+          },
+          "quality_total": {
+            "mean_ms": 27.18
+          }
+        },
+        "crops_70": {
+          "wall": {
+            "mean_ms": 5.78
+          },
+          "total_inference": {
+            "mean_ms": 3.95
+          },
+          "detection": {
+            "mean_ms": 0.0
+          },
+          "perspective": {
+            "mean_ms": 0.11
+          },
+          "enhancement": {
+            "mean_ms": 1.44
+          },
+          "recognition": {
+            "mean_ms": 2.39
+          },
+          "quality_total": {
+            "mean_ms": 1.46
+          }
+        }
+      },
+      "cpu": {
+        "all_280": {
+          "wall": {
+            "mean_ms": 159.54,
+            "median_ms": 191.54,
+            "p95_ms": 231.04,
+            "max_ms": 3027.53
+          },
+          "total_inference": {
+            "mean_ms": 145.36,
+            "median_ms": 177.42,
+            "p95_ms": 209.52,
+            "max_ms": 2503.55
+          },
+          "detection": {
+            "mean_ms": 36.41,
+            "median_ms": 45.82,
+            "p95_ms": 60.03,
+            "max_ms": 77.41
+          },
+          "perspective": {
+            "mean_ms": 92.76,
+            "median_ms": 110.1,
+            "p95_ms": 142.92,
+            "max_ms": 2439.42
+          },
+          "enhancement": {
+            "mean_ms": 1.82,
+            "median_ms": 0.03,
+            "p95_ms": 9.34,
+            "max_ms": 19.95
+          },
+          "recognition": {
+            "mean_ms": 5.16,
+            "median_ms": 6.19,
+            "p95_ms": 7.18,
+            "max_ms": 9.01
+          },
+          "quality_total": {
+            "mean_ms": 22.71,
+            "median_ms": 14.33,
+            "p95_ms": 43.73,
+            "max_ms": 591.56
+          }
+        },
+        "cars_210": {
+          "wall": {
+            "mean_ms": 209.47
+          },
+          "total_inference": {
+            "mean_ms": 191.25
+          },
+          "detection": {
+            "mean_ms": 48.55
+          },
+          "perspective": {
+            "mean_ms": 123.64
+          },
+          "enhancement": {
+            "mean_ms": 1.94
+          },
+          "recognition": {
+            "mean_ms": 4.83
+          },
+          "quality_total": {
+            "mean_ms": 29.74
+          }
+        },
+        "crops_70": {
+          "wall": {
+            "mean_ms": 9.74
+          },
+          "total_inference": {
+            "mean_ms": 7.69
+          },
+          "detection": {
+            "mean_ms": 0.0
+          },
+          "perspective": {
+            "mean_ms": 0.12
+          },
+          "enhancement": {
+            "mean_ms": 1.44
+          },
+          "recognition": {
+            "mean_ms": 6.13
+          },
+          "quality_total": {
+            "mean_ms": 1.6
+          }
+        }
+      }
+    },
+    "source": "results/reports/baseline_v1/experiment_results.json",
+    "same_samples": {
+      "gpu": {
+        "v001": {
+          "stages": {
+            "wall": {
+              "n": 3,
+              "mean_ms": 160.313,
+              "median_ms": 168.02,
+              "p95_ms": 168.362,
+              "max_ms": 168.4,
+              "min_ms": 144.52,
+              "std_ms": 13.679
+            },
+            "total_inference": {
+              "n": 3,
+              "mean_ms": 140.936,
+              "median_ms": 144.298,
+              "p95_ms": 148.766,
+              "max_ms": 149.263,
+              "min_ms": 129.246,
+              "std_ms": 10.423
+            },
+            "detection": {
+              "n": 3,
+              "mean_ms": 15.404,
+              "median_ms": 16.207,
+              "p95_ms": 16.879,
+              "max_ms": 16.954,
+              "min_ms": 13.05,
+              "std_ms": 2.072
+            },
+            "perspective": {
+              "n": 3,
+              "mean_ms": 122.68,
+              "median_ms": 125.837,
+              "p95_ms": 128.322,
+              "max_ms": 128.598,
+              "min_ms": 113.605,
+              "std_ms": 7.979
+            },
+            "enhancement": {
+              "n": 3,
+              "mean_ms": 0.017,
+              "median_ms": 0.016,
+              "p95_ms": 0.019,
+              "max_ms": 0.019,
+              "min_ms": 0.016,
+              "std_ms": 0.002
+            },
+            "recognition": {
+              "n": 3,
+              "mean_ms": 2.835,
+              "median_ms": 2.576,
+              "p95_ms": 3.583,
+              "max_ms": 3.695,
+              "min_ms": 2.235,
+              "std_ms": 0.764
+            },
+            "quality_total": {
+              "n": 3,
+              "mean_ms": 18.179,
+              "median_ms": 17.428,
+              "p95_ms": 22.418,
+              "max_ms": 22.973,
+              "min_ms": 14.135,
+              "std_ms": 4.466
+            }
+          },
+          "n_records": 3,
+          "source": "results/experiments/_archive/baseline_v1_16h43/exp11/gpu_per_sample.csv"
+        },
+        "p001": {
+          "stages": {
+            "wall": {
+              "n": 3,
+              "mean_ms": 5.06,
+              "median_ms": 5.46,
+              "p95_ms": 5.586,
+              "max_ms": 5.6,
+              "min_ms": 4.12,
+              "std_ms": 0.817
+            },
+            "total_inference": {
+              "n": 3,
+              "mean_ms": 2.889,
+              "median_ms": 3.052,
+              "p95_ms": 3.273,
+              "max_ms": 3.297,
+              "min_ms": 2.317,
+              "std_ms": 0.51
+            },
+            "detection": {
+              "n": 3,
+              "mean_ms": 0.0,
+              "median_ms": 0.0,
+              "p95_ms": 0.0,
+              "max_ms": 0.0,
+              "min_ms": 0.0,
+              "std_ms": 0.0
+            },
+            "perspective": {
+              "n": 3,
+              "mean_ms": 0.1,
+              "median_ms": 0.101,
+              "p95_ms": 0.123,
+              "max_ms": 0.125,
+              "min_ms": 0.074,
+              "std_ms": 0.026
+            },
+            "enhancement": {
+              "n": 3,
+              "mean_ms": 0.015,
+              "median_ms": 0.016,
+              "p95_ms": 0.017,
+              "max_ms": 0.017,
+              "min_ms": 0.011,
+              "std_ms": 0.003
+            },
+            "recognition": {
+              "n": 3,
+              "mean_ms": 2.774,
+              "median_ms": 2.91,
+              "p95_ms": 3.153,
+              "max_ms": 3.18,
+              "min_ms": 2.232,
+              "std_ms": 0.489
+            },
+            "quality_total": {
+              "n": 3,
+              "mean_ms": 1.575,
+              "median_ms": 1.723,
+              "p95_ms": 1.726,
+              "max_ms": 1.726,
+              "min_ms": 1.276,
+              "std_ms": 0.259
+            }
+          },
+          "n_records": 3,
+          "source": "results/experiments/_archive/baseline_v1_16h43/exp11/gpu_per_sample.csv"
+        },
+        "p031": {
+          "stages": {
+            "wall": {
+              "n": 3,
+              "mean_ms": 3.75,
+              "median_ms": 3.65,
+              "p95_ms": 3.956,
+              "max_ms": 3.99,
+              "min_ms": 3.61,
+              "std_ms": 0.209
+            },
+            "total_inference": {
+              "n": 3,
+              "mean_ms": 2.213,
+              "median_ms": 2.17,
+              "p95_ms": 2.414,
+              "max_ms": 2.442,
+              "min_ms": 2.027,
+              "std_ms": 0.211
+            },
+            "detection": {
+              "n": 3,
+              "mean_ms": 0.0,
+              "median_ms": 0.0,
+              "p95_ms": 0.0,
+              "max_ms": 0.0,
+              "min_ms": 0.0,
+              "std_ms": 0.0
+            },
+            "perspective": {
+              "n": 3,
+              "mean_ms": 0.056,
+              "median_ms": 0.056,
+              "p95_ms": 0.056,
+              "max_ms": 0.056,
+              "min_ms": 0.055,
+              "std_ms": 0.0
+            },
+            "enhancement": {
+              "n": 3,
+              "mean_ms": 0.011,
+              "median_ms": 0.009,
+              "p95_ms": 0.014,
+              "max_ms": 0.015,
+              "min_ms": 0.009,
+              "std_ms": 0.004
+            },
+            "recognition": {
+              "n": 3,
+              "mean_ms": 2.147,
+              "median_ms": 2.099,
+              "p95_ms": 2.35,
+              "max_ms": 2.378,
+              "min_ms": 1.963,
+              "std_ms": 0.212
+            },
+            "quality_total": {
+              "n": 3,
+              "mean_ms": 1.062,
+              "median_ms": 1.065,
+              "p95_ms": 1.102,
+              "max_ms": 1.106,
+              "min_ms": 1.014,
+              "std_ms": 0.046
+            }
+          },
+          "n_records": 3,
+          "source": "results/experiments/_archive/baseline_v1_16h43/exp11/gpu_per_sample.csv"
+        }
+      },
+      "cpu": {
+        "v001": {
+          "stages": {
+            "wall": {
+              "n": 3,
+              "mean_ms": 230.843,
+              "median_ms": 230.62,
+              "p95_ms": 237.397,
+              "max_ms": 238.15,
+              "min_ms": 223.76,
+              "std_ms": 7.198
+            },
+            "total_inference": {
+              "n": 3,
+              "mean_ms": 209.902,
+              "median_ms": 212.675,
+              "p95_ms": 212.768,
+              "max_ms": 212.779,
+              "min_ms": 204.253,
+              "std_ms": 4.893
+            },
+            "detection": {
+              "n": 3,
+              "mean_ms": 55.811,
+              "median_ms": 56.277,
+              "p95_ms": 57.637,
+              "max_ms": 57.788,
+              "min_ms": 53.368,
+              "std_ms": 2.247
+            },
+            "perspective": {
+              "n": 3,
+              "mean_ms": 147.199,
+              "median_ms": 148.779,
+              "p95_ms": 149.446,
+              "max_ms": 149.52,
+              "min_ms": 143.298,
+              "std_ms": 3.399
+            },
+            "enhancement": {
+              "n": 3,
+              "mean_ms": 0.025,
+              "median_ms": 0.023,
+              "p95_ms": 0.029,
+              "max_ms": 0.03,
+              "min_ms": 0.022,
+              "std_ms": 0.004
+            },
+            "recognition": {
+              "n": 3,
+              "mean_ms": 6.868,
+              "median_ms": 6.856,
+              "p95_ms": 7.487,
+              "max_ms": 7.557,
+              "min_ms": 6.189,
+              "std_ms": 0.684
+            },
+            "quality_total": {
+              "n": 3,
+              "mean_ms": 19.729,
+              "median_ms": 18.18,
+              "p95_ms": 23.663,
+              "max_ms": 24.272,
+              "min_ms": 16.736,
+              "std_ms": 4.0
+            }
+          },
+          "n_records": 3,
+          "source": "results/experiments/_archive/baseline_v1_16h43/exp11/cpu_per_sample.csv"
+        },
+        "p001": {
+          "stages": {
+            "wall": {
+              "n": 3,
+              "mean_ms": 8.37,
+              "median_ms": 8.4,
+              "p95_ms": 8.814,
+              "max_ms": 8.86,
+              "min_ms": 7.85,
+              "std_ms": 0.506
+            },
+            "total_inference": {
+              "n": 3,
+              "mean_ms": 6.062,
+              "median_ms": 6.045,
+              "p95_ms": 6.593,
+              "max_ms": 6.654,
+              "min_ms": 5.489,
+              "std_ms": 0.583
+            },
+            "detection": {
+              "n": 3,
+              "mean_ms": 0.0,
+              "median_ms": 0.0,
+              "p95_ms": 0.0,
+              "max_ms": 0.0,
+              "min_ms": 0.0,
+              "std_ms": 0.0
+            },
+            "perspective": {
+              "n": 3,
+              "mean_ms": 0.098,
+              "median_ms": 0.104,
+              "p95_ms": 0.104,
+              "max_ms": 0.104,
+              "min_ms": 0.085,
+              "std_ms": 0.011
+            },
+            "enhancement": {
+              "n": 3,
+              "mean_ms": 0.022,
+              "median_ms": 0.018,
+              "p95_ms": 0.03,
+              "max_ms": 0.031,
+              "min_ms": 0.016,
+              "std_ms": 0.008
+            },
+            "recognition": {
+              "n": 3,
+              "mean_ms": 5.943,
+              "median_ms": 5.924,
+              "p95_ms": 6.477,
+              "max_ms": 6.538,
+              "min_ms": 5.366,
+              "std_ms": 0.586
+            },
+            "quality_total": {
+              "n": 3,
+              "mean_ms": 1.627,
+              "median_ms": 1.658,
+              "p95_ms": 1.664,
+              "max_ms": 1.664,
+              "min_ms": 1.558,
+              "std_ms": 0.06
+            }
+          },
+          "n_records": 3,
+          "source": "results/experiments/_archive/baseline_v1_16h43/exp11/cpu_per_sample.csv"
+        },
+        "p031": {
+          "stages": {
+            "wall": {
+              "n": 3,
+              "mean_ms": 9.043,
+              "median_ms": 8.37,
+              "p95_ms": 10.242,
+              "max_ms": 10.45,
+              "min_ms": 8.31,
+              "std_ms": 1.219
+            },
+            "total_inference": {
+              "n": 3,
+              "mean_ms": 6.763,
+              "median_ms": 6.203,
+              "p95_ms": 7.795,
+              "max_ms": 7.972,
+              "min_ms": 6.114,
+              "std_ms": 1.048
+            },
+            "detection": {
+              "n": 3,
+              "mean_ms": 0.0,
+              "median_ms": 0.0,
+              "p95_ms": 0.0,
+              "max_ms": 0.0,
+              "min_ms": 0.0,
+              "std_ms": 0.0
+            },
+            "perspective": {
+              "n": 3,
+              "mean_ms": 0.085,
+              "median_ms": 0.084,
+              "p95_ms": 0.088,
+              "max_ms": 0.089,
+              "min_ms": 0.083,
+              "std_ms": 0.003
+            },
+            "enhancement": {
+              "n": 3,
+              "mean_ms": 0.025,
+              "median_ms": 0.021,
+              "p95_ms": 0.034,
+              "max_ms": 0.035,
+              "min_ms": 0.019,
+              "std_ms": 0.008
+            },
+            "recognition": {
+              "n": 3,
+              "mean_ms": 6.652,
+              "median_ms": 6.1,
+              "p95_ms": 7.678,
+              "max_ms": 7.854,
+              "min_ms": 6.004,
+              "std_ms": 1.041
+            },
+            "quality_total": {
+              "n": 3,
+              "mean_ms": 1.458,
+              "median_ms": 1.391,
+              "p95_ms": 1.586,
+              "max_ms": 1.608,
+              "min_ms": 1.375,
+              "std_ms": 0.13
+            }
+          },
+          "n_records": 3,
+          "source": "results/experiments/_archive/baseline_v1_16h43/exp11/cpu_per_sample.csv"
+        }
+      }
+    }
+  },
+  "artifacts": {
+    "long_table": "results/benchmark.csv",
+    "per_call_csv": "results/benchmark/<tag>_<gpu|cpu>_per_call.csv",
+    "meta": "results/benchmark/<tag>_<gpu|cpu>_meta.json",
+    "report": "results/reports/performance_report.md",
+    "baseline_v1_json": "results/reports/baseline_v1/experiment_results.json"
+  },
+  "notes": [
+    "单图微基准（固定样本循环），与旧 exp11「dev 280 逐图 3 次重复」的混合场景均值口径不同，二者并列仅作参考，不直接相减得结论。",
+    "GPU 为 RTX 5060 Laptop 8GB（torch 2.9.1+cu128，CUDA 12.8）；CPU 为 Ryzen 9 7845HX，PyTorch 默认线程（未固定线程数，见 env.torch_threads）。",
+    "「10ms 目标」以墙钟 wall 与核心推理 total_inference 对照；各阶段为 pipeline 现有计时字段，未改 src/ 计时实现。"
+  ]
+}

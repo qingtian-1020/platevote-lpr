@@ -1,0 +1,754 @@
+{
+  "tag": "baseline",
+  "device": "cpu",
+  "device_arg": "cpu",
+  "captured_at": "2026-12-22 19:49:27",
+  "finished_at": "2026-12-22 19:49:27",
+  "elapsed_s": 13.2,
+  "params": {
+    "warmup": 20,
+    "iters": 100,
+    "samples": [
+      "v001",
+      "p001",
+      "p031"
+    ],
+    "channel_order": "rgb",
+    "enhancement_mode": "adaptive",
+    "crop_mode": "auto",
+    "explicit_crop_flag": true,
+    "input": "预解码 ndarray（wall 不含读图/写盘/绘图）",
+    "gpu_sync": false,
+    "stats": "mean / median(p50) / p95(线性插值 percentile) / max / min / std(ddof=1)",
+    "other_definition": "wall − total_inference − quality_total（含校验/格式化/组装等公共开销）"
+  },
+  "stage_order": [
+    "wall",
+    "total_inference",
+    "detection",
+    "perspective",
+    "enhancement",
+    "recognition",
+    "quality_total",
+    "quality_original",
+    "other"
+  ],
+  "stage_label": {
+    "wall": "端到端 wall（含全流程+原图质量）",
+    "total_inference": "核心推理 total（检测+透视+增强+识别）",
+    "detection": "YOLO 检测（detector.detect）",
+    "perspective": "透视矫正（perspective.rectify）",
+    "enhancement": "增强（质量分析+增强，enhancement_time_ms）",
+    "recognition": "LPRNet 识别（recognize）",
+    "quality_total": "质量分析合计（原图+矫正车牌，quality_time_ms）",
+    "quality_original": "原图质量分析（墙钟外单独计时 analyze_quality(img)）",
+    "other": "其他公共开销（wall − total − quality_total）"
+  },
+  "samples": [
+    {
+      "id": "v001",
+      "cat_code": "C1",
+      "kind": "vehicle",
+      "plate_crop": false,
+      "region_hint": "mainland",
+      "gt_plate": "皖AM195A",
+      "rel_path": "vehicles/dev/v001_c1_normal.jpg",
+      "shape": [
+        1160,
+        720,
+        3
+      ]
+    },
+    {
+      "id": "p001",
+      "cat_code": "P1",
+      "kind": "crop",
+      "plate_crop": true,
+      "region_hint": "mainland",
+      "gt_plate": "皖A8J058",
+      "rel_path": "plates/dev/p001_p1_blue.jpg",
+      "shape": [
+        95,
+        219,
+        3
+      ]
+    },
+    {
+      "id": "p031",
+      "cat_code": "P2",
+      "kind": "crop",
+      "plate_crop": true,
+      "region_hint": "mainland",
+      "gt_plate": "皖AF07376",
+      "rel_path": "plates/dev/p031_p2_green.jpg",
+      "shape": [
+        71,
+        184,
+        3
+      ]
+    }
+  ],
+  "sample_stats": {
+    "v001": {
+      "id": "v001",
+      "cat_code": "C1",
+      "kind": "vehicle",
+      "plate_crop": false,
+      "region_hint": "mainland",
+      "gt_plate": "皖AM195A",
+      "rel_path": "vehicles/dev/v001_c1_normal.jpg",
+      "shape": [
+        1160,
+        720,
+        3
+      ],
+      "warmup": {
+        "wall": {
+          "n": 20,
+          "mean_ms": 80.169,
+          "median_ms": 79.48,
+          "p95_ms": 84.873,
+          "max_ms": 103.361,
+          "min_ms": 70.651,
+          "std_ms": 6.237
+        },
+        "total_inference": {
+          "n": 20,
+          "mean_ms": 62.299,
+          "median_ms": 62.286,
+          "p95_ms": 65.781,
+          "max_ms": 77.477,
+          "min_ms": 55.112,
+          "std_ms": 4.319
+        },
+        "detection": {
+          "n": 20,
+          "mean_ms": 51.423,
+          "median_ms": 51.292,
+          "p95_ms": 54.392,
+          "max_ms": 65.663,
+          "min_ms": 46.058,
+          "std_ms": 3.916
+        },
+        "perspective": {
+          "n": 20,
+          "mean_ms": 4.173,
+          "median_ms": 4.061,
+          "p95_ms": 5.179,
+          "max_ms": 5.454,
+          "min_ms": 3.681,
+          "std_ms": 0.466
+        },
+        "enhancement": {
+          "n": 20,
+          "mean_ms": 0.021,
+          "median_ms": 0.017,
+          "p95_ms": 0.039,
+          "max_ms": 0.072,
+          "min_ms": 0.012,
+          "std_ms": 0.013
+        },
+        "recognition": {
+          "n": 20,
+          "mean_ms": 6.683,
+          "median_ms": 6.785,
+          "p95_ms": 7.384,
+          "max_ms": 7.7,
+          "min_ms": 5.343,
+          "std_ms": 0.548
+        },
+        "quality_total": {
+          "n": 20,
+          "mean_ms": 16.817,
+          "median_ms": 16.452,
+          "p95_ms": 18.468,
+          "max_ms": 24.735,
+          "min_ms": 14.674,
+          "std_ms": 2.099
+        },
+        "other": {
+          "n": 20,
+          "mean_ms": 1.053,
+          "median_ms": 1.056,
+          "p95_ms": 1.185,
+          "max_ms": 1.188,
+          "min_ms": 0.866,
+          "std_ms": 0.093
+        }
+      },
+      "formal": {
+        "wall": {
+          "n": 100,
+          "mean_ms": 79.725,
+          "median_ms": 79.708,
+          "p95_ms": 86.852,
+          "max_ms": 91.453,
+          "min_ms": 67.056,
+          "std_ms": 4.493
+        },
+        "total_inference": {
+          "n": 100,
+          "mean_ms": 62.176,
+          "median_ms": 62.003,
+          "p95_ms": 67.181,
+          "max_ms": 70.266,
+          "min_ms": 51.614,
+          "std_ms": 3.345
+        },
+        "detection": {
+          "n": 100,
+          "mean_ms": 51.229,
+          "median_ms": 51.312,
+          "p95_ms": 55.847,
+          "max_ms": 58.573,
+          "min_ms": 42.836,
+          "std_ms": 3.045
+        },
+        "perspective": {
+          "n": 100,
+          "mean_ms": 4.065,
+          "median_ms": 4.06,
+          "p95_ms": 4.609,
+          "max_ms": 4.854,
+          "min_ms": 3.437,
+          "std_ms": 0.283
+        },
+        "enhancement": {
+          "n": 100,
+          "mean_ms": 0.019,
+          "median_ms": 0.017,
+          "p95_ms": 0.032,
+          "max_ms": 0.048,
+          "min_ms": 0.011,
+          "std_ms": 0.007
+        },
+        "recognition": {
+          "n": 100,
+          "mean_ms": 6.864,
+          "median_ms": 6.778,
+          "p95_ms": 8.022,
+          "max_ms": 9.073,
+          "min_ms": 5.097,
+          "std_ms": 0.69
+        },
+        "quality_total": {
+          "n": 100,
+          "mean_ms": 16.468,
+          "median_ms": 16.335,
+          "p95_ms": 19.795,
+          "max_ms": 22.691,
+          "min_ms": 13.38,
+          "std_ms": 1.704
+        },
+        "quality_original": {
+          "n": 100,
+          "mean_ms": 15.71,
+          "median_ms": 15.595,
+          "p95_ms": 18.417,
+          "max_ms": 19.242,
+          "min_ms": 12.708,
+          "std_ms": 1.548
+        },
+        "other": {
+          "n": 100,
+          "mean_ms": 1.081,
+          "median_ms": 1.064,
+          "p95_ms": 1.278,
+          "max_ms": 1.797,
+          "min_ms": 0.863,
+          "std_ms": 0.153
+        }
+      },
+      "output": {
+        "plate_text": "皖AM195A",
+        "status": "warning",
+        "confidence": 1.0,
+        "n_detections": [
+          1
+        ],
+        "rect_method": [
+          "keypoints"
+        ]
+      },
+      "formal_elapsed_s": 9.6,
+      "warmup_elapsed_s": 11.2,
+      "n_errors": 0
+    },
+    "p001": {
+      "id": "p001",
+      "cat_code": "P1",
+      "kind": "crop",
+      "plate_crop": true,
+      "region_hint": "mainland",
+      "gt_plate": "皖A8J058",
+      "rel_path": "plates/dev/p001_p1_blue.jpg",
+      "shape": [
+        95,
+        219,
+        3
+      ],
+      "warmup": {
+        "wall": {
+          "n": 20,
+          "mean_ms": 7.919,
+          "median_ms": 7.668,
+          "p95_ms": 9.212,
+          "max_ms": 9.469,
+          "min_ms": 6.771,
+          "std_ms": 0.988
+        },
+        "total_inference": {
+          "n": 20,
+          "mean_ms": 5.937,
+          "median_ms": 5.69,
+          "p95_ms": 7.013,
+          "max_ms": 7.2,
+          "min_ms": 5.035,
+          "std_ms": 0.777
+        },
+        "detection": {
+          "n": 20,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 20,
+          "mean_ms": 0.09,
+          "median_ms": 0.087,
+          "p95_ms": 0.127,
+          "max_ms": 0.162,
+          "min_ms": 0.068,
+          "std_ms": 0.023
+        },
+        "enhancement": {
+          "n": 20,
+          "mean_ms": 0.013,
+          "median_ms": 0.012,
+          "p95_ms": 0.02,
+          "max_ms": 0.02,
+          "min_ms": 0.009,
+          "std_ms": 0.004
+        },
+        "recognition": {
+          "n": 20,
+          "mean_ms": 5.834,
+          "median_ms": 5.578,
+          "p95_ms": 6.906,
+          "max_ms": 7.081,
+          "min_ms": 4.952,
+          "std_ms": 0.761
+        },
+        "quality_total": {
+          "n": 20,
+          "mean_ms": 1.386,
+          "median_ms": 1.362,
+          "p95_ms": 1.596,
+          "max_ms": 1.709,
+          "min_ms": 1.211,
+          "std_ms": 0.157
+        },
+        "other": {
+          "n": 20,
+          "mean_ms": 0.595,
+          "median_ms": 0.545,
+          "p95_ms": 0.73,
+          "max_ms": 0.736,
+          "min_ms": 0.496,
+          "std_ms": 0.094
+        }
+      },
+      "formal": {
+        "wall": {
+          "n": 100,
+          "mean_ms": 8.204,
+          "median_ms": 8.187,
+          "p95_ms": 9.388,
+          "max_ms": 9.84,
+          "min_ms": 6.542,
+          "std_ms": 0.663
+        },
+        "total_inference": {
+          "n": 100,
+          "mean_ms": 6.163,
+          "median_ms": 6.156,
+          "p95_ms": 7.09,
+          "max_ms": 7.664,
+          "min_ms": 4.822,
+          "std_ms": 0.548
+        },
+        "detection": {
+          "n": 100,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 100,
+          "mean_ms": 0.087,
+          "median_ms": 0.086,
+          "p95_ms": 0.102,
+          "max_ms": 0.165,
+          "min_ms": 0.067,
+          "std_ms": 0.014
+        },
+        "enhancement": {
+          "n": 100,
+          "mean_ms": 0.013,
+          "median_ms": 0.012,
+          "p95_ms": 0.02,
+          "max_ms": 0.031,
+          "min_ms": 0.009,
+          "std_ms": 0.004
+        },
+        "recognition": {
+          "n": 100,
+          "mean_ms": 6.063,
+          "median_ms": 6.061,
+          "p95_ms": 6.975,
+          "max_ms": 7.559,
+          "min_ms": 4.746,
+          "std_ms": 0.542
+        },
+        "quality_total": {
+          "n": 100,
+          "mean_ms": 1.391,
+          "median_ms": 1.393,
+          "p95_ms": 1.579,
+          "max_ms": 1.622,
+          "min_ms": 1.123,
+          "std_ms": 0.124
+        },
+        "quality_original": {
+          "n": 100,
+          "mean_ms": 0.425,
+          "median_ms": 0.413,
+          "p95_ms": 0.496,
+          "max_ms": 0.554,
+          "min_ms": 0.342,
+          "std_ms": 0.045
+        },
+        "other": {
+          "n": 100,
+          "mean_ms": 0.649,
+          "median_ms": 0.642,
+          "p95_ms": 0.776,
+          "max_ms": 0.931,
+          "min_ms": 0.499,
+          "std_ms": 0.079
+        }
+      },
+      "output": {
+        "plate_text": "皖A8J058",
+        "status": "success",
+        "confidence": 0.8952,
+        "n_detections": [
+          0
+        ],
+        "rect_method": [
+          "crop_passthrough"
+        ]
+      },
+      "formal_elapsed_s": 0.9,
+      "warmup_elapsed_s": 1.0,
+      "n_errors": 0
+    },
+    "p031": {
+      "id": "p031",
+      "cat_code": "P2",
+      "kind": "crop",
+      "plate_crop": true,
+      "region_hint": "mainland",
+      "gt_plate": "皖AF07376",
+      "rel_path": "plates/dev/p031_p2_green.jpg",
+      "shape": [
+        71,
+        184,
+        3
+      ],
+      "warmup": {
+        "wall": {
+          "n": 20,
+          "mean_ms": 7.818,
+          "median_ms": 7.961,
+          "p95_ms": 8.203,
+          "max_ms": 8.257,
+          "min_ms": 6.828,
+          "std_ms": 0.402
+        },
+        "total_inference": {
+          "n": 20,
+          "mean_ms": 5.943,
+          "median_ms": 6.052,
+          "p95_ms": 6.29,
+          "max_ms": 6.359,
+          "min_ms": 5.233,
+          "std_ms": 0.319
+        },
+        "detection": {
+          "n": 20,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 20,
+          "mean_ms": 0.072,
+          "median_ms": 0.072,
+          "p95_ms": 0.08,
+          "max_ms": 0.083,
+          "min_ms": 0.058,
+          "std_ms": 0.006
+        },
+        "enhancement": {
+          "n": 20,
+          "mean_ms": 0.011,
+          "median_ms": 0.01,
+          "p95_ms": 0.013,
+          "max_ms": 0.017,
+          "min_ms": 0.009,
+          "std_ms": 0.002
+        },
+        "recognition": {
+          "n": 20,
+          "mean_ms": 5.86,
+          "median_ms": 5.968,
+          "p95_ms": 6.201,
+          "max_ms": 6.267,
+          "min_ms": 5.166,
+          "std_ms": 0.314
+        },
+        "quality_total": {
+          "n": 20,
+          "mean_ms": 1.275,
+          "median_ms": 1.289,
+          "p95_ms": 1.312,
+          "max_ms": 1.324,
+          "min_ms": 1.097,
+          "std_ms": 0.06
+        },
+        "other": {
+          "n": 20,
+          "mean_ms": 0.6,
+          "median_ms": 0.613,
+          "p95_ms": 0.636,
+          "max_ms": 0.64,
+          "min_ms": 0.498,
+          "std_ms": 0.041
+        }
+      },
+      "formal": {
+        "wall": {
+          "n": 100,
+          "mean_ms": 7.179,
+          "median_ms": 7.226,
+          "p95_ms": 8.073,
+          "max_ms": 8.481,
+          "min_ms": 5.689,
+          "std_ms": 0.557
+        },
+        "total_inference": {
+          "n": 100,
+          "mean_ms": 5.422,
+          "median_ms": 5.405,
+          "p95_ms": 6.229,
+          "max_ms": 6.696,
+          "min_ms": 4.153,
+          "std_ms": 0.441
+        },
+        "detection": {
+          "n": 100,
+          "mean_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "std_ms": 0.0
+        },
+        "perspective": {
+          "n": 100,
+          "mean_ms": 0.067,
+          "median_ms": 0.071,
+          "p95_ms": 0.076,
+          "max_ms": 0.086,
+          "min_ms": 0.056,
+          "std_ms": 0.007
+        },
+        "enhancement": {
+          "n": 100,
+          "mean_ms": 0.01,
+          "median_ms": 0.01,
+          "p95_ms": 0.013,
+          "max_ms": 0.017,
+          "min_ms": 0.008,
+          "std_ms": 0.002
+        },
+        "recognition": {
+          "n": 100,
+          "mean_ms": 5.345,
+          "median_ms": 5.324,
+          "p95_ms": 6.146,
+          "max_ms": 6.621,
+          "min_ms": 4.086,
+          "std_ms": 0.437
+        },
+        "quality_total": {
+          "n": 100,
+          "mean_ms": 1.176,
+          "median_ms": 1.222,
+          "p95_ms": 1.32,
+          "max_ms": 1.471,
+          "min_ms": 1.01,
+          "std_ms": 0.105
+        },
+        "quality_original": {
+          "n": 100,
+          "mean_ms": 0.288,
+          "median_ms": 0.294,
+          "p95_ms": 0.329,
+          "max_ms": 0.385,
+          "min_ms": 0.249,
+          "std_ms": 0.028
+        },
+        "other": {
+          "n": 100,
+          "mean_ms": 0.581,
+          "median_ms": 0.607,
+          "p95_ms": 0.68,
+          "max_ms": 0.746,
+          "min_ms": 0.485,
+          "std_ms": 0.066
+        }
+      },
+      "output": {
+        "plate_text": "皖AF07376",
+        "status": "success",
+        "confidence": 0.8604,
+        "n_detections": [
+          0
+        ],
+        "rect_method": [
+          "crop_passthrough"
+        ]
+      },
+      "formal_elapsed_s": 0.8,
+      "warmup_elapsed_s": 0.9,
+      "n_errors": 0
+    }
+  },
+  "config": {
+    "CV2_NUM_THREADS": 8,
+    "DET_FAST": true,
+    "DET_FAST_IMGSZ": 640,
+    "DET_IMGSZ": 640,
+    "DET_CONF": 0.25,
+    "DET_IOU": 0.45,
+    "DET_MAX_DET": 10,
+    "RECOGNIZER_CHANNEL_ORDER": "rgb",
+    "CROP_PASSTHROUGH_MAX_HEIGHT": 240,
+    "CROP_PASSTHROUGH_MIN_ASPECT": 1.8,
+    "ENHANCEMENT_MODES": null
+  },
+  "repo": {
+    "head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+    "head_subject": "b5f836b chore: 刷新 git_log.txt 以包含回填提交",
+    "modified_files": [
+      "HIRD_PARTY_LICENSES.md",
+      "ocs/demo_guide.md",
+      "ocs/figures/gui_batch.png",
+      "ocs/figures/gui_c7_foreign_pending.png",
+      "ocs/figures/gui_correction.png",
+      "ocs/figures/gui_failed.png",
+      "ocs/figures/gui_main.png",
+      "ocs/figures/gui_result.png",
+      "ocs/reports/parts/p1_ch1_ch2.md",
+      "ocs/reports/parts/p2_ch3.md",
+      "ocs/reports/parts/p5_ch9.md",
+      "ocs/reports/parts/p6_ch10_ch11.md",
+      "ui/main.py",
+      "ui/records.py",
+      "ui/theme.py",
+      "ui/worker.py",
+      "esults/gui_smoke/pytest_after_gui.log",
+      "esults/gui_smoke/records.csv",
+      "esults/gui_smoke/records_before_correction.csv",
+      "esults/gui_smoke/smoke_summary.json",
+      "cripts/assemble_report.py",
+      "cripts/build_report.py",
+      "cripts/gui_smoke.py",
+      "rc/config.py",
+      "rc/detector.py",
+      "rc/perspective.py"
+    ],
+    "untracked_top": [
+      "docs/reports/baseline_v1/",
+      "docs/reports/parts/p5b_ch10_perf.md",
+      "docs/reports/parts/p6_ch11_appendices.md",
+      "scripts/benchmark.py"
+    ],
+    "src_sha256": {
+      "config.py": "e82ad58bacb28eaa5e256511ca7d6759d5876f56de3167f1d5c1c78f82888a7a",
+      "detector.py": "25fd55f5f09616071f044b4e001aec9dd8a44c9983cd23206d6535d0a8654653",
+      "image_enhancement.py": "0e40cde110d31be4b667b7f6beb68377aaa8bdc67ea7b7c3594c22f37b2573b5",
+      "image_quality.py": "903a3f2d9581bac820024926c1359836524aa9bb232363c9a6a3283ae864bf5b",
+      "perspective.py": "2c9294686f19f2d744aa019a8cc471b05fbbd7e26b5c0a1f3b23f4ccfb9294a4",
+      "pipeline.py": "30519de8fb3d2c3affcf00cc711a5231b848c162f47bc6762a025aeebb155157",
+      "plate_region.py": "2c3919b2e13185ef6e76257a5bd8af29a59bab2e76254eadccbc1f50641b96a4",
+      "plate_validator.py": "1e57d25e46ee8420556b40151bb8253d9a738148c7b0e0b17d1fe8f584f3e0ea",
+      "recognizer.py": "4be4b27df5cc11e2b29eedcbdd46996cf13f0557a96a7bd963c5a3e1ecc8db27",
+      "visualize.py": "933eed3ea00e1c13b6de113e1af970bc429a1872b59a75e022853dde419947f5"
+    },
+    "src_mtime": {
+      "config.py": "2026-12-22 19:45:16",
+      "detector.py": "2026-12-22 19:45:38",
+      "image_enhancement.py": "2026-12-22 15:30:13",
+      "image_quality.py": "2026-12-22 15:22:04",
+      "perspective.py": "2026-12-22 18:26:44",
+      "pipeline.py": "2026-12-22 15:38:17",
+      "plate_region.py": "2026-12-22 15:48:59",
+      "plate_validator.py": "2026-12-22 15:49:01",
+      "recognizer.py": "2026-12-22 15:35:42",
+      "visualize.py": "2026-12-22 15:13:30"
+    }
+  },
+  "env": {
+    "timestamp": "2026-12-22 19:49:13",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.14",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "cpu_count": 24,
+    "torch": "2.9.1+cu128",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "gpu_count": 1,
+    "torch_threads": 12,
+    "cv2": "5.1.0",
+    "ultralytics": "8.4.253",
+    "numpy": "2.5.5",
+    "cv2_threads_before_imports": 24,
+    "torch_threads_before": 12,
+    "cpu_model": "AMD Ryzen 9 7845HX with Radeon Graphics",
+    "git_head": "b5f836bf400d5ad0e0d79f00a7f881d3d75bcfcf",
+    "torch_num_threads": 12,
+    "torch_interop_threads": 12,
+    "cuda_version": "12.8",
+    "cv2_threads_after_imports": 24,
+    "cv2_threads_at_run": 8,
+    "torch_threads_at_run": 8
+  },
+  "detector_device": "cpu",
+  "recognizer_device": "cpu",
+  "gpu_peak_memory": null,
+  "artifacts": {
+    "per_call_csv": "results/benchmark/baseline_cpu_per_call.csv"
+  }
+}

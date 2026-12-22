@@ -9,57 +9,57 @@
       "recognition": {
         "n": 20,
         "whole": {
-          "correct": 15,
+          "correct": 17,
           "n": 20,
-          "acc": 0.75,
+          "acc": 0.85,
           "ci95": [
-            0.5313,
-            0.8881
+            0.6396,
+            0.9476
           ]
         },
         "char": {
-          "correct": 129,
+          "correct": 137,
           "total": 140,
-          "acc_micro": 0.9214,
-          "acc_macro": 0.9214,
-          "ed_sum": 11
+          "acc_micro": 0.9786,
+          "acc_macro": 0.9786,
+          "ed_sum": 3
         },
         "per_position": [
           {
             "pos": 1,
-            "correct": 18,
+            "correct": 19,
             "total": 20,
-            "acc": 0.9
+            "acc": 0.95
           },
           {
             "pos": 2,
-            "correct": 19,
+            "correct": 20,
             "total": 20,
-            "acc": 0.95
+            "acc": 1.0
           },
           {
             "pos": 3,
-            "correct": 18,
-            "total": 20,
-            "acc": 0.9
-          },
-          {
-            "pos": 4,
             "correct": 19,
             "total": 20,
             "acc": 0.95
           },
           {
-            "pos": 5,
-            "correct": 18,
+            "pos": 4,
+            "correct": 20,
             "total": 20,
-            "acc": 0.9
+            "acc": 1.0
+          },
+          {
+            "pos": 5,
+            "correct": 20,
+            "total": 20,
+            "acc": 1.0
           },
           {
             "pos": 6,
-            "correct": 18,
+            "correct": 20,
             "total": 20,
-            "acc": 0.9
+            "acc": 1.0
           },
           {
             "pos": 7,
@@ -71,97 +71,95 @@
         "by_len": {
           "7": {
             "n": 20,
-            "whole_correct": 15,
-            "ed_sum": 11,
+            "whole_correct": 17,
+            "ed_sum": 3,
             "gt_chars": 140,
-            "whole_acc": 0.75,
-            "char_acc_micro": 0.9214,
-            "char_correct": 129
+            "whole_acc": 0.85,
+            "char_acc_micro": 0.9786,
+            "char_correct": 137
           }
         },
         "status_counts": {
-          "warning": 19,
-          "failed": 1
+          "warning": 20
         },
-        "failed": 1
+        "failed": 0
       },
       "status": {
         "n": 20,
         "status": {
           "success": 0,
-          "warning": 19,
-          "failed": 1,
+          "warning": 20,
+          "failed": 0,
           "error": 0
         },
         "status_all": {
-          "warning": 19,
-          "failed": 1
+          "warning": 20
         }
       },
       "timing": {
         "n": 20,
         "total_ms": {
           "n": 20,
-          "mean": 124.68,
-          "median": 128.04,
-          "p95": 143.44,
-          "max": 149.21,
-          "min": 20.74,
-          "std": 24.83
+          "mean": 9.24,
+          "median": 8.79,
+          "p95": 12.92,
+          "max": 14.91,
+          "min": 7.18,
+          "std": 1.86
         },
         "detection_ms": {
           "n": 20,
-          "mean": 11.49,
-          "median": 10.69,
-          "p95": 14.84,
-          "max": 18.44,
-          "min": 10.24,
-          "std": 1.89
+          "mean": 3.95,
+          "median": 3.95,
+          "p95": 4.14,
+          "max": 4.26,
+          "min": 3.69,
+          "std": 0.15
         },
         "perspective_ms": {
           "n": 20,
-          "mean": 104.76,
-          "median": 108.68,
-          "p95": 116.94,
-          "max": 121.1,
-          "min": 0.0,
-          "std": 24.4
+          "mean": 2.07,
+          "median": 1.86,
+          "p95": 3.4,
+          "max": 4.46,
+          "min": 1.32,
+          "std": 0.77
         },
         "enhancement_ms": {
           "n": 20,
-          "mean": 5.46,
-          "median": 6.65,
-          "p95": 7.78,
-          "max": 13.55,
-          "min": 0.0,
-          "std": 3.0
+          "mean": 2.05,
+          "median": 1.79,
+          "p95": 3.5,
+          "max": 4.48,
+          "min": 1.02,
+          "std": 0.8
         },
         "recognition_ms": {
           "n": 20,
-          "mean": 2.46,
-          "median": 2.42,
-          "p95": 3.35,
-          "max": 3.67,
-          "min": 0.0,
-          "std": 0.69
+          "mean": 1.17,
+          "median": 1.06,
+          "p95": 1.92,
+          "max": 2.25,
+          "min": 0.92,
+          "std": 0.36
         },
         "quality_ms": {
           "n": 20,
-          "mean": 12.63,
-          "median": 12.27,
-          "p95": 17.14,
-          "max": 18.91,
-          "min": 10.13,
-          "std": 2.08
+          "mean": 2.65,
+          "median": 2.56,
+          "p95": 3.09,
+          "max": 3.25,
+          "min": 2.38,
+          "std": 0.23
         },
         "wall_ms": {
           "n": 20,
-          "mean": 137.87,
-          "median": 140.91,
-          "p95": 161.55,
-          "max": 163.03,
-          "min": 20.79,
-          "std": 28.09
+          "mean": 11.39,
+          "median": 10.73,
+          "p95": 15.36,
+          "max": 17.78,
+          "min": 8.97,
+          "std": 2.09
         }
       },
       "crop_summary": {
@@ -175,54 +173,52 @@
           "detected": 20
         },
         "rect_method": {
-          "keypoints": 19,
-          "none": 1
+          "keypoints": 20
         }
       },
       "enhancement": {
         "n": 20,
-        "applied": 19,
-        "applied_rate": 0.95,
+        "applied": 20,
+        "applied_rate": 1.0,
         "methods": {
-          "gamma": 17,
-          "clahe": 19,
-          "unsharp": 19
+          "gamma": 18,
+          "clahe": 20,
+          "unsharp": 20
         },
         "fallback": 0,
         "quality_score": {
-          "n": 19,
-          "before_mean": 0.435,
-          "after_mean": 0.858,
-          "delta_mean": -0.423
+          "n": 20,
+          "before_mean": 0.424,
+          "after_mean": 0.852,
+          "delta_mean": -0.428
         },
         "brightness": {
-          "n": 19,
-          "before_mean": 45.23,
-          "after_mean": 122.212,
-          "delta_mean": -76.981
+          "n": 20,
+          "before_mean": 43.712,
+          "after_mean": 121.253,
+          "delta_mean": -77.541
         },
         "contrast": {
-          "n": 19,
-          "before_mean": 15.69,
-          "after_mean": 47.265,
-          "delta_mean": -31.575
+          "n": 20,
+          "before_mean": 15.719,
+          "after_mean": 46.131,
+          "delta_mean": -30.412
         },
         "sharpness": {
-          "n": 19,
-          "before_mean": 18.025,
-          "after_mean": 807.368,
-          "delta_mean": -789.343
+          "n": 20,
+          "before_mean": 15.123,
+          "after_mean": 593.552,
+          "delta_mean": -578.428
         },
         "noise": {
-          "n": 19,
-          "before_mean": 0.401,
-          "after_mean": 3.385,
-          "delta_mean": -2.984
+          "n": 20,
+          "before_mean": 0.232,
+          "after_mean": 2.636,
+          "delta_mean": -2.403
         },
         "after_quality_levels": {
-          "normal": 11,
-          "low_contrast": 8,
-          "unchanged/none": 1
+          "normal": 12,
+          "low_contrast": 8
         },
         "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
       },
@@ -237,71 +233,90 @@
         "plate_quality_levels": {
           "blurry": 6,
           "mixed": 13,
-          "unknown": 1
+          "low_contrast": 1
         },
         "quality_score_mean": 0.634,
         "brightness_mean": 50.759,
         "contrast_mean": 39.169,
         "sharpness_mean": 117.282,
         "noise_mean": 0.083,
-        "plate_quality_score_mean": 0.435,
-        "plate_brightness_mean": 45.23
+        "plate_quality_score_mean": 0.424,
+        "plate_brightness_mean": 43.712
+      },
+      "detection_fallback": {
+        "n": 20,
+        "triggered": 0,
+        "rate": 0.0,
+        "by_cat": {
+          "C3": {
+            "n": 20,
+            "triggered": 0,
+            "rate": 0.0
+          }
+        },
+        "by_mode": {
+          "main": {
+            "n": 20,
+            "triggered": 0,
+            "rate": 0.0
+          }
+        }
       },
       "recognition_splits": {
         "dev": {
           "n": 14,
           "whole": {
-            "correct": 10,
+            "correct": 12,
             "n": 14,
-            "acc": 0.7143,
+            "acc": 0.8571,
             "ci95": [
-              0.4535,
-              0.8828
+              0.6006,
+              0.9599
             ]
           },
           "char": {
-            "correct": 88,
+            "correct": 96,
             "total": 98,
-            "acc_micro": 0.898,
-            "acc_macro": 0.898,
-            "ed_sum": 10
+            "acc_micro": 0.9796,
+            "acc_macro": 0.9796,
+            "ed_sum": 2
           },
           "per_position": [
             {
               "pos": 1,
-              "correct": 12,
+              "correct": 13,
               "total": 14,
-              "acc": 0.8571
+              "acc": 0.9286
             },
             {
               "pos": 2,
-              "correct": 13,
+              "correct": 14,
               "total": 14,
-              "acc": 0.9286
+              "acc": 1.0
             },
             {
               "pos": 3,
-              "correct": 13,
+              "correct": 14,
               "total": 14,
-              "acc": 0.9286
+              "acc": 1.0
             },
             {
               "pos": 4,
-              "correct": 13,
+              "correct": 14,
               "total": 14,
-              "acc": 0.9286
+              "acc": 1.0
             },
             {
               "pos": 5,
-              "correct": 12,
+              "correct": 14,
               "total": 14,
-              "acc": 0.8571
+              "acc": 1.0
             },
             {
               "pos": 6,
-              "correct": 12,
+              "correct": 14,
               "total": 14,
-              "acc": 0.8571
+              "acc": 1.0
             },
             {
               "pos": 7,
@@ -313,19 +328,18 @@
           "by_len": {
             "7": {
               "n": 14,
-              "whole_correct": 10,
-              "ed_sum": 10,
+              "whole_correct": 12,
+              "ed_sum": 2,
               "gt_chars": 98,
-              "whole_acc": 0.7143,
-              "char_acc_micro": 0.898,
-              "char_correct": 88
+              "whole_acc": 0.8571,
+              "char_acc_micro": 0.9796,
+              "char_correct": 96
             }
           },
           "status_counts": {
-            "warning": 13,
-            "failed": 1
+            "warning": 14
           },
-          "failed": 1
+          "failed": 0
         },
         "test": {
           "n": 6,
@@ -408,57 +422,57 @@
         "main": {
           "n": 20,
           "whole": {
-            "correct": 15,
+            "correct": 17,
             "n": 20,
-            "acc": 0.75,
+            "acc": 0.85,
             "ci95": [
-              0.5313,
-              0.8881
+              0.6396,
+              0.9476
             ]
           },
           "char": {
-            "correct": 129,
+            "correct": 137,
             "total": 140,
-            "acc_micro": 0.9214,
-            "acc_macro": 0.9214,
-            "ed_sum": 11
+            "acc_micro": 0.9786,
+            "acc_macro": 0.9786,
+            "ed_sum": 3
           },
           "per_position": [
             {
               "pos": 1,
-              "correct": 18,
+              "correct": 19,
               "total": 20,
-              "acc": 0.9
+              "acc": 0.95
             },
             {
               "pos": 2,
-              "correct": 19,
+              "correct": 20,
               "total": 20,
-              "acc": 0.95
+              "acc": 1.0
             },
             {
               "pos": 3,
-              "correct": 18,
-              "total": 20,
-              "acc": 0.9
-            },
-            {
-              "pos": 4,
               "correct": 19,
               "total": 20,
               "acc": 0.95
             },
             {
-              "pos": 5,
-              "correct": 18,
+              "pos": 4,
+              "correct": 20,
               "total": 20,
-              "acc": 0.9
+              "acc": 1.0
+            },
+            {
+              "pos": 5,
+              "correct": 20,
+              "total": 20,
+              "acc": 1.0
             },
             {
               "pos": 6,
-              "correct": 18,
+              "correct": 20,
               "total": 20,
-              "acc": 0.9
+              "acc": 1.0
             },
             {
               "pos": 7,
@@ -470,19 +484,18 @@
           "by_len": {
             "7": {
               "n": 20,
-              "whole_correct": 15,
-              "ed_sum": 11,
+              "whole_correct": 17,
+              "ed_sum": 3,
               "gt_chars": 140,
-              "whole_acc": 0.75,
-              "char_acc_micro": 0.9214,
-              "char_correct": 129
+              "whole_acc": 0.85,
+              "char_acc_micro": 0.9786,
+              "char_correct": 137
             }
           },
           "status_counts": {
-            "warning": 19,
-            "failed": 1
+            "warning": 20
           },
-          "failed": 1
+          "failed": 0
         },
         "blind": {
           "n": 0,
@@ -511,13 +524,12 @@
           "n": 14,
           "status": {
             "success": 0,
-            "warning": 13,
-            "failed": 1,
+            "warning": 14,
+            "failed": 0,
             "error": 0
           },
           "status_all": {
-            "warning": 13,
-            "failed": 1
+            "warning": 14
           }
         },
         "test": {
@@ -536,13 +548,12 @@
           "n": 20,
           "status": {
             "success": 0,
-            "warning": 19,
-            "failed": 1,
+            "warning": 20,
+            "failed": 0,
             "error": 0
           },
           "status_all": {
-            "warning": 19,
-            "failed": 1
+            "warning": 20
           }
         },
         "blind": {
@@ -563,36 +574,36 @@
           "iou": 0.5,
           "top1": {
             "n": 20,
-            "tp": 18,
+            "tp": 19,
             "fp": 1,
-            "fn": 2,
-            "precision": 0.9474,
-            "recall": 0.9,
-            "f1": 0.9231,
+            "fn": 1,
+            "precision": 0.95,
+            "recall": 0.95,
+            "f1": 0.95,
             "precision_ci95": [
-              0.7536,
-              0.9906
+              0.7639,
+              0.9911
             ],
             "recall_ci95": [
-              0.699,
-              0.9721
+              0.7639,
+              0.9911
             ]
           },
           "all": {
             "n": 20,
-            "tp": 18,
+            "tp": 19,
             "fp": 1,
-            "fn": 2,
-            "precision": 0.9474,
-            "recall": 0.9,
-            "f1": 0.9231,
+            "fn": 1,
+            "precision": 0.95,
+            "recall": 0.95,
+            "f1": 0.95,
             "precision_ci95": [
-              0.7536,
-              0.9906
+              0.7639,
+              0.9911
             ],
             "recall_ci95": [
-              0.699,
-              0.9721
+              0.7639,
+              0.9911
             ]
           }
         },
@@ -601,159 +612,159 @@
             "0.10": {
               "0.3": {
                 "n": 20,
-                "tp": 19,
+                "tp": 20,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.95,
-                "f1": 0.9744,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.8318,
+                  0.8389,
                   1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
                 ],
                 "recall_ci95": [
                   0.7639,
                   0.9911
                 ]
               },
-              "0.5": {
+              "0.7": {
                 "n": 20,
                 "tp": 18,
-                "fp": 1,
+                "fp": 2,
                 "fn": 2,
-                "precision": 0.9474,
+                "precision": 0.9,
                 "recall": 0.9,
-                "f1": 0.9231,
+                "f1": 0.9,
                 "precision_ci95": [
-                  0.7536,
-                  0.9906
+                  0.699,
+                  0.9721
                 ],
                 "recall_ci95": [
                   0.699,
                   0.9721
-                ]
-              },
-              "0.7": {
-                "n": 20,
-                "tp": 14,
-                "fp": 5,
-                "fn": 6,
-                "precision": 0.7368,
-                "recall": 0.7,
-                "f1": 0.7179,
-                "precision_ci95": [
-                  0.5121,
-                  0.8819
-                ],
-                "recall_ci95": [
-                  0.481,
-                  0.8545
                 ]
               }
             },
             "0.25": {
               "0.3": {
                 "n": 20,
-                "tp": 19,
+                "tp": 20,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.95,
-                "f1": 0.9744,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.8318,
+                  0.8389,
                   1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
                 ],
                 "recall_ci95": [
                   0.7639,
                   0.9911
                 ]
               },
-              "0.5": {
+              "0.7": {
                 "n": 20,
                 "tp": 18,
-                "fp": 1,
+                "fp": 2,
                 "fn": 2,
-                "precision": 0.9474,
+                "precision": 0.9,
                 "recall": 0.9,
-                "f1": 0.9231,
+                "f1": 0.9,
                 "precision_ci95": [
-                  0.7536,
-                  0.9906
+                  0.699,
+                  0.9721
                 ],
                 "recall_ci95": [
                   0.699,
                   0.9721
-                ]
-              },
-              "0.7": {
-                "n": 20,
-                "tp": 14,
-                "fp": 5,
-                "fn": 6,
-                "precision": 0.7368,
-                "recall": 0.7,
-                "f1": 0.7179,
-                "precision_ci95": [
-                  0.5121,
-                  0.8819
-                ],
-                "recall_ci95": [
-                  0.481,
-                  0.8545
                 ]
               }
             },
             "0.50": {
               "0.3": {
                 "n": 20,
-                "tp": 19,
+                "tp": 20,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.95,
-                "f1": 0.9744,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.8318,
+                  0.8389,
                   1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
                 ],
                 "recall_ci95": [
                   0.7639,
                   0.9911
                 ]
               },
-              "0.5": {
+              "0.7": {
                 "n": 20,
                 "tp": 18,
-                "fp": 1,
+                "fp": 2,
                 "fn": 2,
-                "precision": 0.9474,
+                "precision": 0.9,
                 "recall": 0.9,
-                "f1": 0.9231,
+                "f1": 0.9,
                 "precision_ci95": [
-                  0.7536,
-                  0.9906
+                  0.699,
+                  0.9721
                 ],
                 "recall_ci95": [
                   0.699,
                   0.9721
-                ]
-              },
-              "0.7": {
-                "n": 20,
-                "tp": 14,
-                "fp": 5,
-                "fn": 6,
-                "precision": 0.7368,
-                "recall": 0.7,
-                "f1": 0.7179,
-                "precision_ci95": [
-                  0.5121,
-                  0.8819
-                ],
-                "recall_ci95": [
-                  0.481,
-                  0.8545
                 ]
               }
             }
@@ -762,159 +773,159 @@
             "0.10": {
               "0.3": {
                 "n": 20,
-                "tp": 19,
+                "tp": 20,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.95,
-                "f1": 0.9744,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.8318,
+                  0.8389,
                   1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
                 ],
                 "recall_ci95": [
                   0.7639,
                   0.9911
                 ]
               },
-              "0.5": {
+              "0.7": {
                 "n": 20,
                 "tp": 18,
-                "fp": 1,
+                "fp": 2,
                 "fn": 2,
-                "precision": 0.9474,
+                "precision": 0.9,
                 "recall": 0.9,
-                "f1": 0.9231,
+                "f1": 0.9,
                 "precision_ci95": [
-                  0.7536,
-                  0.9906
+                  0.699,
+                  0.9721
                 ],
                 "recall_ci95": [
                   0.699,
                   0.9721
-                ]
-              },
-              "0.7": {
-                "n": 20,
-                "tp": 14,
-                "fp": 5,
-                "fn": 6,
-                "precision": 0.7368,
-                "recall": 0.7,
-                "f1": 0.7179,
-                "precision_ci95": [
-                  0.5121,
-                  0.8819
-                ],
-                "recall_ci95": [
-                  0.481,
-                  0.8545
                 ]
               }
             },
             "0.25": {
               "0.3": {
                 "n": 20,
-                "tp": 19,
+                "tp": 20,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.95,
-                "f1": 0.9744,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.8318,
+                  0.8389,
                   1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
                 ],
                 "recall_ci95": [
                   0.7639,
                   0.9911
                 ]
               },
-              "0.5": {
+              "0.7": {
                 "n": 20,
                 "tp": 18,
-                "fp": 1,
+                "fp": 2,
                 "fn": 2,
-                "precision": 0.9474,
+                "precision": 0.9,
                 "recall": 0.9,
-                "f1": 0.9231,
+                "f1": 0.9,
                 "precision_ci95": [
-                  0.7536,
-                  0.9906
+                  0.699,
+                  0.9721
                 ],
                 "recall_ci95": [
                   0.699,
                   0.9721
-                ]
-              },
-              "0.7": {
-                "n": 20,
-                "tp": 14,
-                "fp": 5,
-                "fn": 6,
-                "precision": 0.7368,
-                "recall": 0.7,
-                "f1": 0.7179,
-                "precision_ci95": [
-                  0.5121,
-                  0.8819
-                ],
-                "recall_ci95": [
-                  0.481,
-                  0.8545
                 ]
               }
             },
             "0.50": {
               "0.3": {
                 "n": 20,
-                "tp": 19,
+                "tp": 20,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.95,
-                "f1": 0.9744,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.8318,
+                  0.8389,
                   1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
                 ],
                 "recall_ci95": [
                   0.7639,
                   0.9911
                 ]
               },
-              "0.5": {
+              "0.7": {
                 "n": 20,
                 "tp": 18,
-                "fp": 1,
+                "fp": 2,
                 "fn": 2,
-                "precision": 0.9474,
+                "precision": 0.9,
                 "recall": 0.9,
-                "f1": 0.9231,
+                "f1": 0.9,
                 "precision_ci95": [
-                  0.7536,
-                  0.9906
+                  0.699,
+                  0.9721
                 ],
                 "recall_ci95": [
                   0.699,
                   0.9721
-                ]
-              },
-              "0.7": {
-                "n": 20,
-                "tp": 14,
-                "fp": 5,
-                "fn": 6,
-                "precision": 0.7368,
-                "recall": 0.7,
-                "f1": 0.7179,
-                "precision_ci95": [
-                  0.5121,
-                  0.8819
-                ],
-                "recall_ci95": [
-                  0.481,
-                  0.8545
                 ]
               }
             }
@@ -944,10 +955,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "warning",
-          "confidence": 1.0,
-          "trust_score": 0.9533,
+          "confidence": 0.9986,
+          "trust_score": 0.9485,
           "det_count": 1,
-          "detection_confidence": 0.9041,
+          "detection_confidence": 0.8843,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -964,9 +975,9 @@
           "issues": [],
           "warnings": [
             "原车图画质：图像偏暗（平均亮度 43.8 < 70）",
-            "矫正车牌画质：图像偏暗（平均亮度 33.2 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 21.9 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 6.5 < 100）"
+            "矫正车牌画质：图像偏暗（平均亮度 32.9 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 20.8 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 6.8 < 100）"
           ]
         },
         {
@@ -990,10 +1001,10 @@
           "format_valid": true,
           "plate_type": "黑牌",
           "status": "warning",
-          "confidence": 0.978,
-          "trust_score": 0.9593,
+          "confidence": 0.9852,
+          "trust_score": 0.9372,
           "det_count": 1,
-          "detection_confidence": 0.8962,
+          "detection_confidence": 0.7643,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1009,9 +1020,9 @@
           "error": null,
           "issues": [],
           "warnings": [
-            "矫正车牌画质：图像偏暗（平均亮度 28.1 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 24.6 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 9.6 < 100）"
+            "矫正车牌画质：图像偏暗（平均亮度 27.8 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 23.4 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 9.2 < 100）"
           ]
         },
         {
@@ -1035,10 +1046,10 @@
           "format_valid": true,
           "plate_type": "黑牌",
           "status": "warning",
-          "confidence": 0.9985,
-          "trust_score": 0.9208,
+          "confidence": 0.9981,
+          "trust_score": 0.9242,
           "det_count": 1,
-          "detection_confidence": 0.8477,
+          "detection_confidence": 0.8657,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1058,8 +1069,8 @@
             "原车图画质：对比度偏低（灰度标准差 25.3 < 40）",
             "原车图画质：图像偏模糊（Laplacian 方差 26.4 < 100）",
             "矫正车牌画质：图像偏暗（平均亮度 28.4 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 12.1 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 5.4 < 100）"
+            "矫正车牌画质：对比度偏低（灰度标准差 11.8 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 3.8 < 100）"
           ]
         },
         {
@@ -1083,10 +1094,10 @@
           "format_valid": true,
           "plate_type": "黑牌",
           "status": "warning",
-          "confidence": 0.9586,
-          "trust_score": 0.9061,
+          "confidence": 0.9951,
+          "trust_score": 0.9315,
           "det_count": 1,
-          "detection_confidence": 0.8801,
+          "detection_confidence": 0.8975,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1106,8 +1117,8 @@
             "原车图画质：对比度偏低（灰度标准差 26.0 < 40）",
             "原车图画质：图像偏模糊（Laplacian 方差 63.5 < 100）",
             "矫正车牌画质：图像偏暗（平均亮度 20.8 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 6.5 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 4.8 < 100）"
+            "矫正车牌画质：对比度偏低（灰度标准差 6.2 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 3.2 < 100）"
           ]
         },
         {
@@ -1119,8 +1130,8 @@
           "input_mode": "vehicle",
           "plate_crop": false,
           "source_mode": "detected",
-          "pred_raw": "皖AG549X",
-          "pred_norm": "皖AG549X",
+          "pred_raw": "皖AG569X",
+          "pred_norm": "皖AG569X",
           "gt_norm": "皖AG569X",
           "expected_region": null,
           "region_pred": "mainland",
@@ -1131,10 +1142,10 @@
           "format_valid": true,
           "plate_type": "黑牌",
           "status": "warning",
-          "confidence": 0.8564,
-          "trust_score": 0.8369,
+          "confidence": 0.9589,
+          "trust_score": 0.8975,
           "det_count": 1,
-          "detection_confidence": 0.8982,
+          "detection_confidence": 0.8935,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1144,8 +1155,8 @@
           ],
           "quality_level": "mixed",
           "plate_quality_level": "blurry",
-          "whole_match": 0,
-          "edit": 1,
+          "whole_match": 1,
+          "edit": 0,
           "ref_match": null,
           "error": null,
           "issues": [],
@@ -1153,9 +1164,9 @@
             "原车图画质：图像偏暗（平均亮度 24.0 < 70）",
             "原车图画质：对比度偏低（灰度标准差 18.4 < 40）",
             "原车图画质：图像偏模糊（Laplacian 方差 9.7 < 100）",
-            "矫正车牌画质：图像偏暗（平均亮度 26.8 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 8.9 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 4.1 < 100）"
+            "矫正车牌画质：图像偏暗（平均亮度 26.5 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 8.8 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 2.7 < 100）"
           ]
         },
         {
@@ -1179,10 +1190,10 @@
           "format_valid": true,
           "plate_type": "黑牌",
           "status": "warning",
-          "confidence": 0.9967,
-          "trust_score": 0.9302,
+          "confidence": 0.9675,
+          "trust_score": 0.9172,
           "det_count": 1,
-          "detection_confidence": 0.8999,
+          "detection_confidence": 0.9226,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1201,9 +1212,9 @@
             "原车图画质：图像偏暗（平均亮度 21.8 < 70）",
             "原车图画质：对比度偏低（灰度标准差 29.1 < 40）",
             "原车图画质：图像偏模糊（Laplacian 方差 28.2 < 100）",
-            "矫正车牌画质：图像偏暗（平均亮度 22.4 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 10.1 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 5.7 < 100）"
+            "矫正车牌画质：图像偏暗（平均亮度 21.6 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 10.3 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 3.9 < 100）"
           ]
         },
         {
@@ -1227,10 +1238,10 @@
           "format_valid": true,
           "plate_type": "黑牌",
           "status": "warning",
-          "confidence": 0.9523,
-          "trust_score": 0.8997,
+          "confidence": 0.9997,
+          "trust_score": 0.9368,
           "det_count": 1,
-          "detection_confidence": 0.8298,
+          "detection_confidence": 0.873,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1250,8 +1261,8 @@
             "原车图画质：对比度偏低（灰度标准差 36.7 < 40）",
             "原车图画质：图像偏模糊（Laplacian 方差 88.3 < 100）",
             "矫正车牌画质：图像偏暗（平均亮度 13.0 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 15.8 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 14.5 < 100）"
+            "矫正车牌画质：对比度偏低（灰度标准差 15.5 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 10.5 < 100）"
           ]
         },
         {
@@ -1275,10 +1286,10 @@
           "format_valid": true,
           "plate_type": "黑牌",
           "status": "warning",
-          "confidence": 0.9493,
-          "trust_score": 0.9341,
+          "confidence": 0.9564,
+          "trust_score": 0.9372,
           "det_count": 1,
-          "detection_confidence": 0.9114,
+          "detection_confidence": 0.9058,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1295,9 +1306,9 @@
           "issues": [],
           "warnings": [
             "原车图画质：图像偏暗（平均亮度 48.9 < 70）",
-            "矫正车牌画质：图像偏暗（平均亮度 31.8 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 17.3 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 37.5 < 100）"
+            "矫正车牌画质：图像偏暗（平均亮度 31.7 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 16.5 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 27.2 < 100）"
           ]
         },
         {
@@ -1321,10 +1332,10 @@
           "format_valid": true,
           "plate_type": "绿牌",
           "status": "warning",
-          "confidence": 0.999,
-          "trust_score": 0.952,
+          "confidence": 0.9832,
+          "trust_score": 0.9516,
           "det_count": 1,
-          "detection_confidence": 0.8144,
+          "detection_confidence": 0.86,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1332,15 +1343,15 @@
             "unsharp"
           ],
           "quality_level": "normal",
-          "plate_quality_level": "mixed",
+          "plate_quality_level": "low_contrast",
           "whole_match": 1,
           "edit": 0,
           "ref_match": null,
           "error": null,
           "issues": [],
           "warnings": [
-            "矫正车牌画质：对比度偏低（灰度标准差 26.4 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 72.7 < 100）"
+            "矫正车牌画质：对比度偏低（灰度标准差 29.1 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 86.4 < 100）"
           ]
         },
         {
@@ -1364,10 +1375,10 @@
           "format_valid": true,
           "plate_type": "绿牌",
           "status": "warning",
-          "confidence": 0.9873,
-          "trust_score": 0.95,
+          "confidence": 0.9628,
+          "trust_score": 0.9395,
           "det_count": 1,
-          "detection_confidence": 0.8738,
+          "detection_confidence": 0.8949,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1383,8 +1394,8 @@
           "issues": [],
           "warnings": [
             "原车图画质：图像偏模糊（Laplacian 方差 94.5 < 100）",
-            "矫正车牌画质：对比度偏低（灰度标准差 24.2 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 21.2 < 100）"
+            "矫正车牌画质：对比度偏低（灰度标准差 25.7 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 14.7 < 100）"
           ]
         },
         {
@@ -1408,10 +1419,10 @@
           "format_valid": true,
           "plate_type": "黑牌",
           "status": "warning",
-          "confidence": 0.8686,
-          "trust_score": 0.8406,
+          "confidence": 0.8573,
+          "trust_score": 0.842,
           "det_count": 1,
-          "detection_confidence": 0.8574,
+          "detection_confidence": 0.8984,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1427,13 +1438,13 @@
           "error": null,
           "issues": [],
           "warnings": [
-            "存在低置信度字符：第 1 位 '浙'（0.35）（< 0.50），建议人工核对",
+            "存在低置信度字符：第 1 位 '浙'（0.49）（< 0.50），建议人工核对",
             "原车图画质：图像偏暗（平均亮度 23.7 < 70）",
             "原车图画质：对比度偏低（灰度标准差 24.5 < 40）",
             "原车图画质：图像偏模糊（Laplacian 方差 15.4 < 100）",
-            "矫正车牌画质：图像偏暗（平均亮度 21.0 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 9.5 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 6.3 < 100）"
+            "矫正车牌画质：图像偏暗（平均亮度 20.6 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 9.6 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 4.3 < 100）"
           ]
         },
         {
@@ -1457,10 +1468,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "warning",
-          "confidence": 0.9992,
-          "trust_score": 0.9517,
+          "confidence": 0.9998,
+          "trust_score": 0.9586,
           "det_count": 1,
-          "detection_confidence": 0.8745,
+          "detection_confidence": 0.9068,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1477,9 +1488,9 @@
           "issues": [],
           "warnings": [
             "原车图画质：图像偏模糊（Laplacian 方差 20.6 < 100）",
-            "矫正车牌画质：图像偏暗（平均亮度 16.6 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 15.2 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 8.3 < 100）"
+            "矫正车牌画质：图像偏暗（平均亮度 17.1 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 17.2 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 6.3 < 100）"
           ]
         },
         {
@@ -1491,8 +1502,8 @@
           "input_mode": "vehicle",
           "plate_crop": false,
           "source_mode": "detected",
-          "pred_raw": "皖A751F8",
-          "pred_norm": "皖A751F8",
+          "pred_raw": "皖A751P8",
+          "pred_norm": "皖A751P8",
           "gt_norm": "皖A751P8",
           "expected_region": null,
           "region_pred": "mainland",
@@ -1503,10 +1514,10 @@
           "format_valid": true,
           "plate_type": "黑牌",
           "status": "warning",
-          "confidence": 0.9325,
-          "trust_score": 0.8866,
+          "confidence": 0.9997,
+          "trust_score": 0.9369,
           "det_count": 1,
-          "detection_confidence": 0.8238,
+          "detection_confidence": 0.8738,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1516,8 +1527,8 @@
           ],
           "quality_level": "blurry",
           "plate_quality_level": "blurry",
-          "whole_match": 0,
-          "edit": 1,
+          "whole_match": 1,
+          "edit": 0,
           "ref_match": null,
           "error": null,
           "issues": [],
@@ -1525,9 +1536,9 @@
             "原车图画质：图像偏暗（平均亮度 51.6 < 70）",
             "原车图画质：对比度偏低（灰度标准差 39.5 < 40）",
             "原车图画质：图像偏模糊（Laplacian 方差 28.2 < 100）",
-            "矫正车牌画质：图像偏暗（平均亮度 31.5 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 13.7 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 9.6 < 100）"
+            "矫正车牌画质：图像偏暗（平均亮度 32.6 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 14.8 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 6.5 < 100）"
           ]
         },
         {
@@ -1551,10 +1562,10 @@
           "format_valid": true,
           "plate_type": "黑牌",
           "status": "warning",
-          "confidence": 0.9994,
-          "trust_score": 0.9323,
+          "confidence": 0.9999,
+          "trust_score": 0.9382,
           "det_count": 1,
-          "detection_confidence": 0.8111,
+          "detection_confidence": 0.8387,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1571,9 +1582,9 @@
           "issues": [],
           "warnings": [
             "原车图画质：图像偏暗（平均亮度 29.3 < 70）",
-            "矫正车牌画质：图像偏暗（平均亮度 17.2 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 20.7 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 28.5 < 100）"
+            "矫正车牌画质：图像偏暗（平均亮度 16.8 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 21.0 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 29.3 < 100）"
           ]
         },
         {
@@ -1597,10 +1608,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "warning",
-          "confidence": 0.8474,
-          "trust_score": 0.8324,
+          "confidence": 0.9734,
+          "trust_score": 0.9143,
           "det_count": 1,
-          "detection_confidence": 0.6744,
+          "detection_confidence": 0.7062,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1616,10 +1627,9 @@
           "error": null,
           "issues": [],
           "warnings": [
-            "存在低置信度字符：第 3 位 '3'（0.47）（< 0.50），建议人工核对",
-            "矫正车牌画质：图像偏暗（平均亮度 25.3 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 29.9 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 44.8 < 100）"
+            "矫正车牌画质：图像偏暗（平均亮度 28.2 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 33.6 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 39.0 < 100）"
           ]
         },
         {
@@ -1643,10 +1653,10 @@
           "format_valid": true,
           "plate_type": "黑牌",
           "status": "warning",
-          "confidence": 0.9992,
-          "trust_score": 0.9077,
+          "confidence": 0.9823,
+          "trust_score": 0.9094,
           "det_count": 1,
-          "detection_confidence": 0.8065,
+          "detection_confidence": 0.8659,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1665,9 +1675,9 @@
             "原车图画质：图像偏暗（平均亮度 20.5 < 70）",
             "原车图画质：对比度偏低（灰度标准差 19.2 < 40）",
             "原车图画质：图像偏模糊（Laplacian 方差 22.9 < 100）",
-            "矫正车牌画质：图像偏暗（平均亮度 23.5 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 10.1 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 12.6 < 100）"
+            "矫正车牌画质：图像偏暗（平均亮度 23.0 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 9.6 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 8.3 < 100）"
           ]
         },
         {
@@ -1691,10 +1701,10 @@
           "format_valid": true,
           "plate_type": "黑牌",
           "status": "warning",
-          "confidence": 0.9744,
-          "trust_score": 0.8885,
+          "confidence": 0.9584,
+          "trust_score": 0.882,
           "det_count": 1,
-          "detection_confidence": 0.8108,
+          "detection_confidence": 0.8259,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1713,9 +1723,9 @@
             "原车图画质：图像偏暗（平均亮度 13.9 < 70）",
             "原车图画质：对比度偏低（灰度标准差 10.7 < 40）",
             "原车图画质：图像偏模糊（Laplacian 方差 21.4 < 100）",
-            "矫正车牌画质：图像偏暗（平均亮度 21.3 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 9.7 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 20.5 < 100）"
+            "矫正车牌画质：图像偏暗（平均亮度 20.7 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 9.4 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 13.1 < 100）"
           ]
         },
         {
@@ -1739,10 +1749,10 @@
           "format_valid": true,
           "plate_type": "黑牌",
           "status": "warning",
-          "confidence": 0.9541,
-          "trust_score": 0.8894,
+          "confidence": 0.9986,
+          "trust_score": 0.9227,
           "det_count": 1,
-          "detection_confidence": 0.7969,
+          "detection_confidence": 0.8297,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1761,9 +1771,9 @@
             "原车图画质：图像偏暗（平均亮度 44.7 < 70）",
             "原车图画质：对比度偏低（灰度标准差 33.7 < 40）",
             "原车图画质：图像偏模糊（Laplacian 方差 22.7 < 100）",
-            "矫正车牌画质：图像偏暗（平均亮度 24.8 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 9.4 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 11.9 < 100）"
+            "矫正车牌画质：图像偏暗（平均亮度 24.9 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 9.6 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 8.4 < 100）"
           ]
         },
         {
@@ -1775,43 +1785,45 @@
           "input_mode": "vehicle",
           "plate_crop": false,
           "source_mode": "detected",
-          "pred_raw": "",
-          "pred_norm": "",
+          "pred_raw": "皖A92L2",
+          "pred_norm": "皖A92L2",
           "gt_norm": "皖A92L20",
           "expected_region": null,
-          "region_pred": "unknown",
-          "region_supported": false,
+          "region_pred": "mainland",
+          "region_supported": true,
           "region_match": null,
           "pending_extension": false,
           "needs_review": true,
           "format_valid": false,
           "plate_type": "未知",
-          "status": "failed",
-          "confidence": 0.0,
-          "trust_score": 0.0836,
-          "det_count": 0,
-          "detection_confidence": null,
-          "rect_method": null,
-          "enhancement_applied": false,
-          "enhancement_methods": [],
-          "quality_level": "mixed",
-          "plate_quality_level": null,
-          "whole_match": 0,
-          "edit": 7,
-          "ref_match": null,
-          "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
-          "issues": [
-            "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
-            "未检测到车牌（检测结果中 bbox 为空）",
-            "车牌识别结果为空（未识别到有效车牌文本）"
+          "status": "warning",
+          "confidence": 0.9041,
+          "trust_score": 0.7377,
+          "det_count": 1,
+          "detection_confidence": 0.7581,
+          "rect_method": "keypoints",
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "gamma",
+            "clahe",
+            "unsharp"
           ],
+          "quality_level": "mixed",
+          "plate_quality_level": "mixed",
+          "whole_match": 0,
+          "edit": 1,
+          "ref_match": null,
+          "error": null,
+          "issues": [],
           "warnings": [
-            "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
-            "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
             "原车图画质：图像偏暗（平均亮度 12.3 < 70）",
             "原车图画质：对比度偏低（灰度标准差 17.6 < 40）",
             "原车图画质：图像偏模糊（Laplacian 方差 18.3 < 100）",
-            "可信度评分 0.08 低于复核阈值 0.55，强烈建议人工复核"
+            "矫正车牌画质：图像偏暗（平均亮度 16.2 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 9.8 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 7.1 < 100）",
+            "车牌格式校验未通过：长度 6 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
+            "可信度评分 0.74 低于成功阈值 0.80，建议人工复核"
           ]
         },
         {
@@ -1835,10 +1847,10 @@
           "format_valid": true,
           "plate_type": "黑牌",
           "status": "warning",
-          "confidence": 0.9996,
-          "trust_score": 0.8798,
+          "confidence": 0.9932,
+          "trust_score": 0.8849,
           "det_count": 1,
-          "detection_confidence": 0.6688,
+          "detection_confidence": 0.7135,
           "rect_method": "keypoints",
           "enhancement_applied": true,
           "enhancement_methods": [
@@ -1857,9 +1869,9 @@
             "原车图画质：图像偏暗（平均亮度 23.2 < 70）",
             "原车图画质：对比度偏低（灰度标准差 15.5 < 40）",
             "原车图画质：图像偏模糊（Laplacian 方差 25.0 < 100）",
-            "矫正车牌画质：图像偏暗（平均亮度 23.1 < 70）",
-            "矫正车牌画质：对比度偏低（灰度标准差 12.1 < 40）",
-            "矫正车牌画质：图像偏模糊（Laplacian 方差 18.0 < 100）"
+            "矫正车牌画质：图像偏暗（平均亮度 23.4 < 70）",
+            "矫正车牌画质：对比度偏低（灰度标准差 11.7 < 40）",
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 11.8 < 100）"
           ]
         }
       ]
@@ -1892,79 +1904,79 @@
         "n": 17,
         "status": {
           "success": 0,
-          "warning": 8,
-          "failed": 9,
+          "warning": 7,
+          "failed": 10,
           "error": 0
         },
         "status_all": {
-          "failed": 9,
-          "warning": 8
+          "failed": 10,
+          "warning": 7
         }
       },
       "timing": {
         "n": 17,
         "total_ms": {
           "n": 17,
-          "mean": 659.17,
-          "median": 267.61,
-          "p95": 1455.13,
-          "max": 2259.31,
-          "min": 65.1,
-          "std": 609.61
+          "mean": 7.44,
+          "median": 4.0,
+          "p95": 15.24,
+          "max": 16.59,
+          "min": 2.99,
+          "std": 4.87
         },
         "detection_ms": {
           "n": 17,
-          "mean": 19.13,
-          "median": 15.12,
-          "p95": 41.71,
-          "max": 44.08,
-          "min": 11.95,
-          "std": 9.71
+          "mean": 4.43,
+          "median": 4.0,
+          "p95": 7.3,
+          "max": 8.96,
+          "min": 2.99,
+          "std": 1.45
         },
         "perspective_ms": {
           "n": 17,
-          "mean": 545.94,
+          "mean": 1.47,
           "median": 0.0,
-          "p95": 1424.1,
-          "max": 2237.38,
+          "p95": 4.26,
+          "max": 6.0,
           "min": 0.0,
-          "std": 674.45
+          "std": 1.91
         },
         "enhancement_ms": {
           "n": 17,
-          "mean": 2.08,
+          "mean": 0.56,
           "median": 0.0,
-          "p95": 7.89,
-          "max": 9.39,
+          "p95": 1.93,
+          "max": 2.01,
           "min": 0.0,
-          "std": 3.07
+          "std": 0.77
         },
         "recognition_ms": {
           "n": 17,
-          "mean": 1.54,
+          "mean": 0.98,
           "median": 0.0,
-          "p95": 4.95,
-          "max": 6.99,
+          "p95": 4.43,
+          "max": 5.79,
           "min": 0.0,
-          "std": 1.95
+          "std": 1.6
         },
         "quality_ms": {
           "n": 17,
-          "mean": 218.63,
-          "median": 245.44,
-          "p95": 344.69,
-          "max": 485.59,
-          "min": 34.68,
-          "std": 115.61
+          "mean": 10.59,
+          "median": 11.38,
+          "p95": 14.77,
+          "max": 19.02,
+          "min": 5.18,
+          "std": 3.54
         },
         "wall_ms": {
           "n": 17,
-          "mean": 788.08,
-          "median": 307.45,
-          "p95": 1799.41,
-          "max": 2746.39,
-          "min": 65.2,
-          "std": 764.77
+          "mean": 13.32,
+          "median": 13.56,
+          "p95": 19.52,
+          "max": 21.18,
+          "min": 6.15,
+          "std": 4.37
         }
       },
       "crop_summary": {
@@ -1978,78 +1990,98 @@
           "detected": 17
         },
         "rect_method": {
-          "none": 9,
-          "keypoints": 8
+          "none": 10,
+          "keypoints": 7
         }
       },
       "enhancement": {
         "n": 17,
-        "applied": 7,
-        "applied_rate": 0.4118,
+        "applied": 6,
+        "applied_rate": 0.3529,
         "methods": {
-          "gamma": 4,
           "clahe": 6,
-          "unsharp": 2
+          "unsharp": 2,
+          "gamma": 3
         },
         "fallback": 0,
         "quality_score": {
-          "n": 7,
-          "before_mean": 0.667,
-          "after_mean": 0.866,
-          "delta_mean": -0.199
+          "n": 6,
+          "before_mean": 0.714,
+          "after_mean": 0.897,
+          "delta_mean": -0.182
         },
         "brightness": {
-          "n": 7,
-          "before_mean": 85.604,
-          "after_mean": 131.604,
-          "delta_mean": -46.0
+          "n": 6,
+          "before_mean": 89.329,
+          "after_mean": 131.742,
+          "delta_mean": -42.414
         },
         "contrast": {
-          "n": 7,
-          "before_mean": 26.399,
-          "after_mean": 43.575,
-          "delta_mean": -17.176
+          "n": 6,
+          "before_mean": 30.602,
+          "after_mean": 49.029,
+          "delta_mean": -18.426
         },
         "sharpness": {
-          "n": 7,
-          "before_mean": 157.095,
-          "after_mean": 576.665,
-          "delta_mean": -419.57
+          "n": 6,
+          "before_mean": 189.111,
+          "after_mean": 829.608,
+          "delta_mean": -640.496
         },
         "noise": {
-          "n": 7,
-          "before_mean": 1.184,
-          "after_mean": 3.694,
-          "delta_mean": -2.51
+          "n": 6,
+          "before_mean": 1.381,
+          "after_mean": 4.641,
+          "delta_mean": -3.26
         },
         "after_quality_levels": {
-          "unchanged/none": 9,
-          "low_contrast": 3,
-          "normal": 5
+          "unchanged/none": 10,
+          "normal": 7
         },
         "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
       },
       "quality": {
         "n": 17,
         "quality_levels": {
-          "blurry": 15,
-          "dark": 1,
-          "mixed": 1
+          "blurry": 4,
+          "mixed": 2,
+          "dark": 8,
+          "normal": 2,
+          "low_contrast": 1
         },
         "plate_quality_levels": {
-          "unknown": 9,
+          "unknown": 10,
           "blurry": 2,
-          "low_contrast": 3,
           "dark": 2,
-          "normal": 1
+          "normal": 1,
+          "low_contrast": 2
         },
-        "quality_score_mean": 0.568,
-        "brightness_mean": 54.665,
-        "contrast_mean": 30.108,
-        "sharpness_mean": 37.167,
-        "noise_mean": 0.722,
-        "plate_quality_score_mean": 0.69,
-        "plate_brightness_mean": 91.756
+        "quality_score_mean": 0.643,
+        "brightness_mean": 54.664,
+        "contrast_mean": 29.897,
+        "sharpness_mean": 135.77,
+        "noise_mean": 1.17,
+        "plate_quality_score_mean": 0.736,
+        "plate_brightness_mean": 95.427
+      },
+      "detection_fallback": {
+        "n": 17,
+        "triggered": 1,
+        "rate": 0.0588,
+        "by_cat": {
+          "C3": {
+            "n": 17,
+            "triggered": 1,
+            "rate": 0.0588
+          }
+        },
+        "by_mode": {
+          "main": {
+            "n": 17,
+            "triggered": 1,
+            "rate": 0.0588
+          }
+        }
       },
       "recognition_splits": {
         "dev": {
@@ -2155,26 +2187,26 @@
           "n": 5,
           "status": {
             "success": 0,
-            "warning": 3,
-            "failed": 2,
+            "warning": 2,
+            "failed": 3,
             "error": 0
           },
           "status_all": {
-            "warning": 3,
-            "failed": 2
+            "failed": 3,
+            "warning": 2
           }
         },
         "main": {
           "n": 17,
           "status": {
             "success": 0,
-            "warning": 8,
-            "failed": 9,
+            "warning": 7,
+            "failed": 10,
             "error": 0
           },
           "status_all": {
-            "failed": 9,
-            "warning": 8
+            "failed": 10,
+            "warning": 7
           }
         },
         "blind": {
@@ -2229,21 +2261,21 @@
         "n": 3,
         "total_ms": {
           "n": 3,
-          "mean": 47.09,
-          "median": 47.94,
-          "p95": 49.18,
-          "max": 49.32,
-          "min": 44.02,
-          "std": 2.25
+          "mean": 3.27,
+          "median": 3.27,
+          "p95": 3.31,
+          "max": 3.31,
+          "min": 3.25,
+          "std": 0.03
         },
         "detection_ms": {
           "n": 3,
-          "mean": 10.71,
-          "median": 10.11,
-          "p95": 11.86,
-          "max": 12.05,
-          "min": 9.96,
-          "std": 0.95
+          "mean": 3.27,
+          "median": 3.27,
+          "p95": 3.31,
+          "max": 3.31,
+          "min": 3.25,
+          "std": 0.03
         },
         "perspective_ms": {
           "n": 3,
@@ -2274,21 +2306,21 @@
         },
         "quality_ms": {
           "n": 3,
-          "mean": 36.28,
-          "median": 37.16,
-          "p95": 37.81,
-          "max": 37.88,
-          "min": 33.81,
-          "std": 1.77
+          "mean": 5.43,
+          "median": 5.43,
+          "p95": 5.67,
+          "max": 5.69,
+          "min": 5.18,
+          "std": 0.21
         },
         "wall_ms": {
           "n": 3,
-          "mean": 47.17,
-          "median": 48.01,
-          "p95": 49.26,
-          "max": 49.4,
-          "min": 44.09,
-          "std": 2.25
+          "mean": 6.93,
+          "median": 6.4,
+          "p95": 8.05,
+          "max": 8.23,
+          "min": 6.15,
+          "std": 0.93
         }
       },
       "crop_summary": {
@@ -2329,13 +2361,32 @@
         "plate_quality_levels": {
           "unknown": 3
         },
-        "quality_score_mean": 0.829,
+        "quality_score_mean": 0.855,
         "brightness_mean": 86.992,
-        "contrast_mean": 56.075,
-        "sharpness_mean": 135.881,
+        "contrast_mean": 55.829,
+        "sharpness_mean": 239.48,
         "noise_mean": 0.553,
         "plate_quality_score_mean": null,
         "plate_brightness_mean": null
+      },
+      "detection_fallback": {
+        "n": 3,
+        "triggered": 0,
+        "rate": 0.0,
+        "by_cat": {
+          "C3": {
+            "n": 3,
+            "triggered": 0,
+            "rate": 0.0
+          }
+        },
+        "by_mode": {
+          "main": {
+            "n": 3,
+            "triggered": 0,
+            "rate": 0.0
+          }
+        }
       },
       "recognition_splits": {
         "dev": {
@@ -2503,7 +2554,7 @@
           "plate_type": "未知",
           "status": "failed",
           "confidence": 0.0,
-          "trust_score": 0.124,
+          "trust_score": 0.1263,
           "det_count": 0,
           "detection_confidence": null,
           "rect_method": null,
@@ -2523,7 +2574,7 @@
           "warnings": [
             "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
             "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
-            "可信度评分 0.12 低于复核阈值 0.55，强烈建议人工复核"
+            "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
           ]
         },
         {
@@ -2548,7 +2599,7 @@
           "plate_type": "未知",
           "status": "failed",
           "confidence": 0.0,
-          "trust_score": 0.1227,
+          "trust_score": 0.125,
           "det_count": 0,
           "detection_confidence": null,
           "rect_method": null,
@@ -2593,7 +2644,7 @@
           "plate_type": "未知",
           "status": "failed",
           "confidence": 0.0,
-          "trust_score": 0.122,
+          "trust_score": 0.1251,
           "det_count": 0,
           "detection_confidence": null,
           "rect_method": null,
@@ -2613,7 +2664,7 @@
           "warnings": [
             "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
             "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
-            "可信度评分 0.12 低于复核阈值 0.55，强烈建议人工复核"
+            "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核"
           ]
         }
       ]
@@ -2624,57 +2675,57 @@
       "recognition": {
         "n": 20,
         "whole": {
-          "correct": 15,
+          "correct": 17,
           "n": 20,
-          "acc": 0.75,
+          "acc": 0.85,
           "ci95": [
-            0.5313,
-            0.8881
+            0.6396,
+            0.9476
           ]
         },
         "char": {
-          "correct": 129,
+          "correct": 137,
           "total": 140,
-          "acc_micro": 0.9214,
-          "acc_macro": 0.9214,
-          "ed_sum": 11
+          "acc_micro": 0.9786,
+          "acc_macro": 0.9786,
+          "ed_sum": 3
         },
         "per_position": [
           {
             "pos": 1,
-            "correct": 18,
+            "correct": 19,
             "total": 20,
-            "acc": 0.9
+            "acc": 0.95
           },
           {
             "pos": 2,
-            "correct": 19,
+            "correct": 20,
             "total": 20,
-            "acc": 0.95
+            "acc": 1.0
           },
           {
             "pos": 3,
-            "correct": 18,
-            "total": 20,
-            "acc": 0.9
-          },
-          {
-            "pos": 4,
             "correct": 19,
             "total": 20,
             "acc": 0.95
           },
           {
-            "pos": 5,
-            "correct": 18,
+            "pos": 4,
+            "correct": 20,
             "total": 20,
-            "acc": 0.9
+            "acc": 1.0
+          },
+          {
+            "pos": 5,
+            "correct": 20,
+            "total": 20,
+            "acc": 1.0
           },
           {
             "pos": 6,
-            "correct": 18,
+            "correct": 20,
             "total": 20,
-            "acc": 0.9
+            "acc": 1.0
           },
           {
             "pos": 7,
@@ -2686,19 +2737,18 @@
         "by_len": {
           "7": {
             "n": 20,
-            "whole_correct": 15,
-            "ed_sum": 11,
+            "whole_correct": 17,
+            "ed_sum": 3,
             "gt_chars": 140,
-            "whole_acc": 0.75,
-            "char_acc_micro": 0.9214,
-            "char_correct": 129
+            "whole_acc": 0.85,
+            "char_acc_micro": 0.9786,
+            "char_correct": 137
           }
         },
         "status_counts": {
-          "warning": 19,
-          "failed": 1
+          "warning": 20
         },
-        "failed": 1
+        "failed": 0
       },
       "status": {
         "n": 40,
@@ -2717,66 +2767,66 @@
         "n": 40,
         "total_ms": {
           "n": 40,
-          "mean": 346.02,
-          "median": 131.6,
-          "p95": 1251.73,
-          "max": 2259.31,
-          "min": 20.74,
-          "std": 480.75
+          "mean": 8.03,
+          "median": 8.1,
+          "p95": 14.9,
+          "max": 16.59,
+          "min": 2.99,
+          "std": 3.79
         },
         "detection_ms": {
           "n": 40,
-          "mean": 14.68,
-          "median": 12.23,
-          "p95": 32.91,
-          "max": 44.08,
-          "min": 9.96,
-          "std": 7.53
+          "mean": 4.1,
+          "median": 3.91,
+          "p95": 5.27,
+          "max": 8.96,
+          "min": 2.99,
+          "std": 1.01
         },
         "perspective_ms": {
           "n": 40,
-          "mean": 284.4,
-          "median": 107.54,
-          "p95": 1201.25,
-          "max": 2237.38,
+          "mean": 1.66,
+          "median": 1.64,
+          "p95": 3.86,
+          "max": 6.0,
           "min": 0.0,
-          "std": 494.87
+          "std": 1.47
         },
         "enhancement_ms": {
           "n": 40,
-          "mean": 3.61,
-          "median": 2.57,
-          "p95": 7.6,
-          "max": 13.55,
+          "mean": 1.26,
+          "median": 1.49,
+          "p95": 3.13,
+          "max": 4.48,
           "min": 0.0,
-          "std": 3.49
+          "std": 1.1
         },
         "recognition_ms": {
           "n": 40,
-          "mean": 1.88,
-          "median": 2.33,
-          "p95": 3.71,
-          "max": 6.99,
+          "mean": 1.0,
+          "median": 0.96,
+          "p95": 2.34,
+          "max": 5.79,
           "min": 0.0,
-          "std": 1.53
+          "std": 1.12
         },
         "quality_ms": {
           "n": 40,
-          "mean": 101.95,
-          "median": 26.36,
-          "p95": 291.98,
-          "max": 485.59,
-          "min": 10.13,
-          "std": 125.62
+          "mean": 6.23,
+          "median": 4.22,
+          "p95": 12.93,
+          "max": 19.02,
+          "min": 2.38,
+          "std": 4.46
         },
         "wall_ms": {
           "n": 40,
-          "mean": 407.4,
-          "median": 145.32,
-          "p95": 1547.8,
-          "max": 2746.39,
-          "min": 20.79,
-          "std": 597.17
+          "mean": 11.88,
+          "median": 11.41,
+          "p95": 17.85,
+          "max": 21.18,
+          "min": 6.15,
+          "std": 3.63
         }
       },
       "crop_summary": {
@@ -2800,43 +2850,43 @@
         "applied_rate": 0.65,
         "methods": {
           "gamma": 21,
-          "clahe": 25,
-          "unsharp": 21
+          "clahe": 26,
+          "unsharp": 22
         },
         "fallback": 0,
         "quality_score": {
           "n": 26,
-          "before_mean": 0.498,
-          "after_mean": 0.86,
-          "delta_mean": -0.363
+          "before_mean": 0.491,
+          "after_mean": 0.862,
+          "delta_mean": -0.371
         },
         "brightness": {
           "n": 26,
-          "before_mean": 56.1,
-          "after_mean": 124.74,
-          "delta_mean": -68.64
+          "before_mean": 54.239,
+          "after_mean": 123.674,
+          "delta_mean": -69.434
         },
         "contrast": {
           "n": 26,
-          "before_mean": 18.573,
-          "after_mean": 46.272,
-          "delta_mean": -27.698
+          "before_mean": 19.153,
+          "after_mean": 46.8,
+          "delta_mean": -27.646
         },
         "sharpness": {
           "n": 26,
-          "before_mean": 55.467,
-          "after_mean": 745.256,
-          "delta_mean": -689.789
+          "before_mean": 55.274,
+          "after_mean": 648.026,
+          "delta_mean": -592.752
         },
         "noise": {
           "n": 26,
-          "before_mean": 0.612,
-          "after_mean": 3.468,
-          "delta_mean": -2.856
+          "before_mean": 0.497,
+          "after_mean": 3.098,
+          "delta_mean": -2.601
         },
         "after_quality_levels": {
-          "normal": 16,
-          "low_contrast": 11,
+          "normal": 19,
+          "low_contrast": 8,
           "unchanged/none": 13
         },
         "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
@@ -2844,82 +2894,102 @@
       "quality": {
         "n": 40,
         "quality_levels": {
-          "dark": 6,
-          "normal": 6,
-          "mixed": 9,
-          "blurry": 19
+          "dark": 13,
+          "normal": 8,
+          "mixed": 10,
+          "blurry": 8,
+          "low_contrast": 1
         },
         "plate_quality_levels": {
           "blurry": 8,
           "mixed": 13,
-          "unknown": 13,
           "low_contrast": 3,
+          "unknown": 13,
           "dark": 2,
           "normal": 1
         },
-        "quality_score_mean": 0.621,
+        "quality_score_mean": 0.655,
         "brightness_mean": 55.136,
-        "contrast_mean": 36.586,
-        "sharpness_mean": 84.628,
-        "noise_mean": 0.39,
-        "plate_quality_score_mean": 0.511,
-        "plate_brightness_mean": 59.016
+        "contrast_mean": 36.478,
+        "sharpness_mean": 134.304,
+        "noise_mean": 0.58,
+        "plate_quality_score_mean": 0.505,
+        "plate_brightness_mean": 57.12
+      },
+      "detection_fallback": {
+        "n": 40,
+        "triggered": 1,
+        "rate": 0.025,
+        "by_cat": {
+          "C3": {
+            "n": 40,
+            "triggered": 1,
+            "rate": 0.025
+          }
+        },
+        "by_mode": {
+          "main": {
+            "n": 40,
+            "triggered": 1,
+            "rate": 0.025
+          }
+        }
       },
       "recognition_splits": {
         "dev": {
           "n": 14,
           "whole": {
-            "correct": 10,
+            "correct": 12,
             "n": 14,
-            "acc": 0.7143,
+            "acc": 0.8571,
             "ci95": [
-              0.4535,
-              0.8828
+              0.6006,
+              0.9599
             ]
           },
           "char": {
-            "correct": 88,
+            "correct": 96,
             "total": 98,
-            "acc_micro": 0.898,
-            "acc_macro": 0.898,
-            "ed_sum": 10
+            "acc_micro": 0.9796,
+            "acc_macro": 0.9796,
+            "ed_sum": 2
           },
           "per_position": [
             {
               "pos": 1,
-              "correct": 12,
+              "correct": 13,
               "total": 14,
-              "acc": 0.8571
+              "acc": 0.9286
             },
             {
               "pos": 2,
-              "correct": 13,
+              "correct": 14,
               "total": 14,
-              "acc": 0.9286
+              "acc": 1.0
             },
             {
               "pos": 3,
-              "correct": 13,
+              "correct": 14,
               "total": 14,
-              "acc": 0.9286
+              "acc": 1.0
             },
             {
               "pos": 4,
-              "correct": 13,
+              "correct": 14,
               "total": 14,
-              "acc": 0.9286
+              "acc": 1.0
             },
             {
               "pos": 5,
-              "correct": 12,
+              "correct": 14,
               "total": 14,
-              "acc": 0.8571
+              "acc": 1.0
             },
             {
               "pos": 6,
-              "correct": 12,
+              "correct": 14,
               "total": 14,
-              "acc": 0.8571
+              "acc": 1.0
             },
             {
               "pos": 7,
@@ -2931,19 +3001,18 @@
           "by_len": {
             "7": {
               "n": 14,
-              "whole_correct": 10,
-              "ed_sum": 10,
+              "whole_correct": 12,
+              "ed_sum": 2,
               "gt_chars": 98,
-              "whole_acc": 0.7143,
-              "char_acc_micro": 0.898,
-              "char_correct": 88
+              "whole_acc": 0.8571,
+              "char_acc_micro": 0.9796,
+              "char_correct": 96
             }
           },
           "status_counts": {
-            "warning": 13,
-            "failed": 1
+            "warning": 14
           },
-          "failed": 1
+          "failed": 0
         },
         "test": {
           "n": 6,
@@ -3026,57 +3095,57 @@
         "main": {
           "n": 20,
           "whole": {
-            "correct": 15,
+            "correct": 17,
             "n": 20,
-            "acc": 0.75,
+            "acc": 0.85,
             "ci95": [
-              0.5313,
-              0.8881
+              0.6396,
+              0.9476
             ]
           },
           "char": {
-            "correct": 129,
+            "correct": 137,
             "total": 140,
-            "acc_micro": 0.9214,
-            "acc_macro": 0.9214,
-            "ed_sum": 11
+            "acc_micro": 0.9786,
+            "acc_macro": 0.9786,
+            "ed_sum": 3
           },
           "per_position": [
             {
               "pos": 1,
-              "correct": 18,
+              "correct": 19,
               "total": 20,
-              "acc": 0.9
+              "acc": 0.95
             },
             {
               "pos": 2,
-              "correct": 19,
+              "correct": 20,
               "total": 20,
-              "acc": 0.95
+              "acc": 1.0
             },
             {
               "pos": 3,
-              "correct": 18,
-              "total": 20,
-              "acc": 0.9
-            },
-            {
-              "pos": 4,
               "correct": 19,
               "total": 20,
               "acc": 0.95
             },
             {
-              "pos": 5,
-              "correct": 18,
+              "pos": 4,
+              "correct": 20,
               "total": 20,
-              "acc": 0.9
+              "acc": 1.0
+            },
+            {
+              "pos": 5,
+              "correct": 20,
+              "total": 20,
+              "acc": 1.0
             },
             {
               "pos": 6,
-              "correct": 18,
+              "correct": 20,
               "total": 20,
-              "acc": 0.9
+              "acc": 1.0
             },
             {
               "pos": 7,
@@ -3088,19 +3157,18 @@
           "by_len": {
             "7": {
               "n": 20,
-              "whole_correct": 15,
-              "ed_sum": 11,
+              "whole_correct": 17,
+              "ed_sum": 3,
               "gt_chars": 140,
-              "whole_acc": 0.75,
-              "char_acc_micro": 0.9214,
-              "char_correct": 129
+              "whole_acc": 0.85,
+              "char_acc_micro": 0.9786,
+              "char_correct": 137
             }
           },
           "status_counts": {
-            "warning": 19,
-            "failed": 1
+            "warning": 20
           },
-          "failed": 1
+          "failed": 0
         },
         "blind": {
           "n": 0,
@@ -3129,26 +3197,26 @@
           "n": 28,
           "status": {
             "success": 0,
-            "warning": 18,
-            "failed": 10,
+            "warning": 19,
+            "failed": 9,
             "error": 0
           },
           "status_all": {
-            "warning": 18,
-            "failed": 10
+            "warning": 19,
+            "failed": 9
           }
         },
         "test": {
           "n": 12,
           "status": {
             "success": 0,
-            "warning": 9,
-            "failed": 3,
+            "warning": 8,
+            "failed": 4,
             "error": 0
           },
           "status_all": {
-            "warning": 9,
-            "failed": 3
+            "warning": 8,
+            "failed": 4
           }
         },
         "main": {
@@ -3185,36 +3253,36 @@
         "iou": 0.5,
         "top1": {
           "n": 20,
-          "tp": 18,
+          "tp": 19,
           "fp": 1,
-          "fn": 2,
-          "precision": 0.9474,
-          "recall": 0.9,
-          "f1": 0.9231,
+          "fn": 1,
+          "precision": 0.95,
+          "recall": 0.95,
+          "f1": 0.95,
           "precision_ci95": [
-            0.7536,
-            0.9906
+            0.7639,
+            0.9911
           ],
           "recall_ci95": [
-            0.699,
-            0.9721
+            0.7639,
+            0.9911
           ]
         },
         "all": {
           "n": 20,
-          "tp": 18,
+          "tp": 19,
           "fp": 1,
-          "fn": 2,
-          "precision": 0.9474,
-          "recall": 0.9,
-          "f1": 0.9231,
+          "fn": 1,
+          "precision": 0.95,
+          "recall": 0.95,
+          "f1": 0.95,
           "precision_ci95": [
-            0.7536,
-            0.9906
+            0.7639,
+            0.9911
           ],
           "recall_ci95": [
-            0.699,
-            0.9721
+            0.7639,
+            0.9911
           ]
         }
       },
@@ -3223,159 +3291,159 @@
           "0.10": {
             "0.3": {
               "n": 20,
-              "tp": 19,
+              "tp": 20,
               "fp": 0,
-              "fn": 1,
+              "fn": 0,
               "precision": 1.0,
-              "recall": 0.95,
-              "f1": 0.9744,
+              "recall": 1.0,
+              "f1": 1.0,
               "precision_ci95": [
-                0.8318,
+                0.8389,
                 1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 19,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.95,
+              "recall": 0.95,
+              "f1": 0.95,
+              "precision_ci95": [
+                0.7639,
+                0.9911
               ],
               "recall_ci95": [
                 0.7639,
                 0.9911
               ]
             },
-            "0.5": {
+            "0.7": {
               "n": 20,
               "tp": 18,
-              "fp": 1,
+              "fp": 2,
               "fn": 2,
-              "precision": 0.9474,
+              "precision": 0.9,
               "recall": 0.9,
-              "f1": 0.9231,
+              "f1": 0.9,
               "precision_ci95": [
-                0.7536,
-                0.9906
+                0.699,
+                0.9721
               ],
               "recall_ci95": [
                 0.699,
                 0.9721
-              ]
-            },
-            "0.7": {
-              "n": 20,
-              "tp": 14,
-              "fp": 5,
-              "fn": 6,
-              "precision": 0.7368,
-              "recall": 0.7,
-              "f1": 0.7179,
-              "precision_ci95": [
-                0.5121,
-                0.8819
-              ],
-              "recall_ci95": [
-                0.481,
-                0.8545
               ]
             }
           },
           "0.25": {
             "0.3": {
               "n": 20,
-              "tp": 19,
+              "tp": 20,
               "fp": 0,
-              "fn": 1,
+              "fn": 0,
               "precision": 1.0,
-              "recall": 0.95,
-              "f1": 0.9744,
+              "recall": 1.0,
+              "f1": 1.0,
               "precision_ci95": [
-                0.8318,
+                0.8389,
                 1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 19,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.95,
+              "recall": 0.95,
+              "f1": 0.95,
+              "precision_ci95": [
+                0.7639,
+                0.9911
               ],
               "recall_ci95": [
                 0.7639,
                 0.9911
               ]
             },
-            "0.5": {
+            "0.7": {
               "n": 20,
               "tp": 18,
-              "fp": 1,
+              "fp": 2,
               "fn": 2,
-              "precision": 0.9474,
+              "precision": 0.9,
               "recall": 0.9,
-              "f1": 0.9231,
+              "f1": 0.9,
               "precision_ci95": [
-                0.7536,
-                0.9906
+                0.699,
+                0.9721
               ],
               "recall_ci95": [
                 0.699,
                 0.9721
-              ]
-            },
-            "0.7": {
-              "n": 20,
-              "tp": 14,
-              "fp": 5,
-              "fn": 6,
-              "precision": 0.7368,
-              "recall": 0.7,
-              "f1": 0.7179,
-              "precision_ci95": [
-                0.5121,
-                0.8819
-              ],
-              "recall_ci95": [
-                0.481,
-                0.8545
               ]
             }
           },
           "0.50": {
             "0.3": {
               "n": 20,
-              "tp": 19,
+              "tp": 20,
               "fp": 0,
-              "fn": 1,
+              "fn": 0,
               "precision": 1.0,
-              "recall": 0.95,
-              "f1": 0.9744,
+              "recall": 1.0,
+              "f1": 1.0,
               "precision_ci95": [
-                0.8318,
+                0.8389,
                 1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 19,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.95,
+              "recall": 0.95,
+              "f1": 0.95,
+              "precision_ci95": [
+                0.7639,
+                0.9911
               ],
               "recall_ci95": [
                 0.7639,
                 0.9911
               ]
             },
-            "0.5": {
+            "0.7": {
               "n": 20,
               "tp": 18,
-              "fp": 1,
+              "fp": 2,
               "fn": 2,
-              "precision": 0.9474,
+              "precision": 0.9,
               "recall": 0.9,
-              "f1": 0.9231,
+              "f1": 0.9,
               "precision_ci95": [
-                0.7536,
-                0.9906
+                0.699,
+                0.9721
               ],
               "recall_ci95": [
                 0.699,
                 0.9721
-              ]
-            },
-            "0.7": {
-              "n": 20,
-              "tp": 14,
-              "fp": 5,
-              "fn": 6,
-              "precision": 0.7368,
-              "recall": 0.7,
-              "f1": 0.7179,
-              "precision_ci95": [
-                0.5121,
-                0.8819
-              ],
-              "recall_ci95": [
-                0.481,
-                0.8545
               ]
             }
           }
@@ -3384,159 +3452,159 @@
           "0.10": {
             "0.3": {
               "n": 20,
-              "tp": 19,
+              "tp": 20,
               "fp": 0,
-              "fn": 1,
+              "fn": 0,
               "precision": 1.0,
-              "recall": 0.95,
-              "f1": 0.9744,
+              "recall": 1.0,
+              "f1": 1.0,
               "precision_ci95": [
-                0.8318,
+                0.8389,
                 1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 19,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.95,
+              "recall": 0.95,
+              "f1": 0.95,
+              "precision_ci95": [
+                0.7639,
+                0.9911
               ],
               "recall_ci95": [
                 0.7639,
                 0.9911
               ]
             },
-            "0.5": {
+            "0.7": {
               "n": 20,
               "tp": 18,
-              "fp": 1,
+              "fp": 2,
               "fn": 2,
-              "precision": 0.9474,
+              "precision": 0.9,
               "recall": 0.9,
-              "f1": 0.9231,
+              "f1": 0.9,
               "precision_ci95": [
-                0.7536,
-                0.9906
+                0.699,
+                0.9721
               ],
               "recall_ci95": [
                 0.699,
                 0.9721
-              ]
-            },
-            "0.7": {
-              "n": 20,
-              "tp": 14,
-              "fp": 5,
-              "fn": 6,
-              "precision": 0.7368,
-              "recall": 0.7,
-              "f1": 0.7179,
-              "precision_ci95": [
-                0.5121,
-                0.8819
-              ],
-              "recall_ci95": [
-                0.481,
-                0.8545
               ]
             }
           },
           "0.25": {
             "0.3": {
               "n": 20,
-              "tp": 19,
+              "tp": 20,
               "fp": 0,
-              "fn": 1,
+              "fn": 0,
               "precision": 1.0,
-              "recall": 0.95,
-              "f1": 0.9744,
+              "recall": 1.0,
+              "f1": 1.0,
               "precision_ci95": [
-                0.8318,
+                0.8389,
                 1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 19,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.95,
+              "recall": 0.95,
+              "f1": 0.95,
+              "precision_ci95": [
+                0.7639,
+                0.9911
               ],
               "recall_ci95": [
                 0.7639,
                 0.9911
               ]
             },
-            "0.5": {
+            "0.7": {
               "n": 20,
               "tp": 18,
-              "fp": 1,
+              "fp": 2,
               "fn": 2,
-              "precision": 0.9474,
+              "precision": 0.9,
               "recall": 0.9,
-              "f1": 0.9231,
+              "f1": 0.9,
               "precision_ci95": [
-                0.7536,
-                0.9906
+                0.699,
+                0.9721
               ],
               "recall_ci95": [
                 0.699,
                 0.9721
-              ]
-            },
-            "0.7": {
-              "n": 20,
-              "tp": 14,
-              "fp": 5,
-              "fn": 6,
-              "precision": 0.7368,
-              "recall": 0.7,
-              "f1": 0.7179,
-              "precision_ci95": [
-                0.5121,
-                0.8819
-              ],
-              "recall_ci95": [
-                0.481,
-                0.8545
               ]
             }
           },
           "0.50": {
             "0.3": {
               "n": 20,
-              "tp": 19,
+              "tp": 20,
               "fp": 0,
-              "fn": 1,
+              "fn": 0,
               "precision": 1.0,
-              "recall": 0.95,
-              "f1": 0.9744,
+              "recall": 1.0,
+              "f1": 1.0,
               "precision_ci95": [
-                0.8318,
+                0.8389,
                 1.0
+              ],
+              "recall_ci95": [
+                0.8389,
+                1.0
+              ]
+            },
+            "0.5": {
+              "n": 20,
+              "tp": 19,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.95,
+              "recall": 0.95,
+              "f1": 0.95,
+              "precision_ci95": [
+                0.7639,
+                0.9911
               ],
               "recall_ci95": [
                 0.7639,
                 0.9911
               ]
             },
-            "0.5": {
+            "0.7": {
               "n": 20,
               "tp": 18,
-              "fp": 1,
+              "fp": 2,
               "fn": 2,
-              "precision": 0.9474,
+              "precision": 0.9,
               "recall": 0.9,
-              "f1": 0.9231,
+              "f1": 0.9,
               "precision_ci95": [
-                0.7536,
-                0.9906
+                0.699,
+                0.9721
               ],
               "recall_ci95": [
                 0.699,
                 0.9721
-              ]
-            },
-            "0.7": {
-              "n": 20,
-              "tp": 14,
-              "fp": 5,
-              "fn": 6,
-              "precision": 0.7368,
-              "recall": 0.7,
-              "f1": 0.7179,
-              "precision_ci95": [
-                0.5121,
-                0.8819
-              ],
-              "recall_ci95": [
-                0.481,
-                0.8545
               ]
             }
           }
@@ -3552,36 +3620,36 @@
           "iou": 0.5,
           "top1": {
             "n": 14,
-            "tp": 13,
+            "tp": 14,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "precision": 1.0,
-            "recall": 0.9286,
-            "f1": 0.963,
+            "recall": 1.0,
+            "f1": 1.0,
             "precision_ci95": [
-              0.7719,
+              0.7847,
               1.0
             ],
             "recall_ci95": [
-              0.6853,
-              0.9873
+              0.7847,
+              1.0
             ]
           },
           "all": {
             "n": 14,
-            "tp": 13,
+            "tp": 14,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "precision": 1.0,
-            "recall": 0.9286,
-            "f1": 0.963,
+            "recall": 1.0,
+            "f1": 1.0,
             "precision_ci95": [
-              0.7719,
+              0.7847,
               1.0
             ],
             "recall_ci95": [
-              0.6853,
-              0.9873
+              0.7847,
+              1.0
             ]
           }
         },
@@ -3590,159 +3658,159 @@
             "0.10": {
               "0.3": {
                 "n": 14,
-                "tp": 13,
+                "tp": 14,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.9286,
-                "f1": 0.963,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.7719,
+                  0.7847,
                   1.0
                 ],
                 "recall_ci95": [
-                  0.6853,
-                  0.9873
+                  0.7847,
+                  1.0
                 ]
               },
               "0.5": {
                 "n": 14,
-                "tp": 13,
+                "tp": 14,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.9286,
-                "f1": 0.963,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.7719,
+                  0.7847,
                   1.0
                 ],
                 "recall_ci95": [
-                  0.6853,
-                  0.9873
+                  0.7847,
+                  1.0
                 ]
               },
               "0.7": {
                 "n": 14,
-                "tp": 11,
-                "fp": 2,
-                "fn": 3,
-                "precision": 0.8462,
-                "recall": 0.7857,
-                "f1": 0.8148,
+                "tp": 13,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.9286,
+                "recall": 0.9286,
+                "f1": 0.9286,
                 "precision_ci95": [
-                  0.5777,
-                  0.9567
+                  0.6853,
+                  0.9873
                 ],
                 "recall_ci95": [
-                  0.5241,
-                  0.9243
+                  0.6853,
+                  0.9873
                 ]
               }
             },
             "0.25": {
               "0.3": {
                 "n": 14,
-                "tp": 13,
+                "tp": 14,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.9286,
-                "f1": 0.963,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.7719,
+                  0.7847,
                   1.0
                 ],
                 "recall_ci95": [
-                  0.6853,
-                  0.9873
+                  0.7847,
+                  1.0
                 ]
               },
               "0.5": {
                 "n": 14,
-                "tp": 13,
+                "tp": 14,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.9286,
-                "f1": 0.963,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.7719,
+                  0.7847,
                   1.0
                 ],
                 "recall_ci95": [
-                  0.6853,
-                  0.9873
+                  0.7847,
+                  1.0
                 ]
               },
               "0.7": {
                 "n": 14,
-                "tp": 11,
-                "fp": 2,
-                "fn": 3,
-                "precision": 0.8462,
-                "recall": 0.7857,
-                "f1": 0.8148,
+                "tp": 13,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.9286,
+                "recall": 0.9286,
+                "f1": 0.9286,
                 "precision_ci95": [
-                  0.5777,
-                  0.9567
+                  0.6853,
+                  0.9873
                 ],
                 "recall_ci95": [
-                  0.5241,
-                  0.9243
+                  0.6853,
+                  0.9873
                 ]
               }
             },
             "0.50": {
               "0.3": {
                 "n": 14,
-                "tp": 13,
+                "tp": 14,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.9286,
-                "f1": 0.963,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.7719,
+                  0.7847,
                   1.0
                 ],
                 "recall_ci95": [
-                  0.6853,
-                  0.9873
+                  0.7847,
+                  1.0
                 ]
               },
               "0.5": {
                 "n": 14,
-                "tp": 13,
+                "tp": 14,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.9286,
-                "f1": 0.963,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.7719,
+                  0.7847,
                   1.0
                 ],
                 "recall_ci95": [
-                  0.6853,
-                  0.9873
+                  0.7847,
+                  1.0
                 ]
               },
               "0.7": {
                 "n": 14,
-                "tp": 11,
-                "fp": 2,
-                "fn": 3,
-                "precision": 0.8462,
-                "recall": 0.7857,
-                "f1": 0.8148,
+                "tp": 13,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.9286,
+                "recall": 0.9286,
+                "f1": 0.9286,
                 "precision_ci95": [
-                  0.5777,
-                  0.9567
+                  0.6853,
+                  0.9873
                 ],
                 "recall_ci95": [
-                  0.5241,
-                  0.9243
+                  0.6853,
+                  0.9873
                 ]
               }
             }
@@ -3751,159 +3819,159 @@
             "0.10": {
               "0.3": {
                 "n": 14,
-                "tp": 13,
+                "tp": 14,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.9286,
-                "f1": 0.963,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.7719,
+                  0.7847,
                   1.0
                 ],
                 "recall_ci95": [
-                  0.6853,
-                  0.9873
+                  0.7847,
+                  1.0
                 ]
               },
               "0.5": {
                 "n": 14,
-                "tp": 13,
+                "tp": 14,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.9286,
-                "f1": 0.963,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.7719,
+                  0.7847,
                   1.0
                 ],
                 "recall_ci95": [
-                  0.6853,
-                  0.9873
+                  0.7847,
+                  1.0
                 ]
               },
               "0.7": {
                 "n": 14,
-                "tp": 11,
-                "fp": 2,
-                "fn": 3,
-                "precision": 0.8462,
-                "recall": 0.7857,
-                "f1": 0.8148,
+                "tp": 13,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.9286,
+                "recall": 0.9286,
+                "f1": 0.9286,
                 "precision_ci95": [
-                  0.5777,
-                  0.9567
+                  0.6853,
+                  0.9873
                 ],
                 "recall_ci95": [
-                  0.5241,
-                  0.9243
+                  0.6853,
+                  0.9873
                 ]
               }
             },
             "0.25": {
               "0.3": {
                 "n": 14,
-                "tp": 13,
+                "tp": 14,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.9286,
-                "f1": 0.963,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.7719,
+                  0.7847,
                   1.0
                 ],
                 "recall_ci95": [
-                  0.6853,
-                  0.9873
+                  0.7847,
+                  1.0
                 ]
               },
               "0.5": {
                 "n": 14,
-                "tp": 13,
+                "tp": 14,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.9286,
-                "f1": 0.963,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.7719,
+                  0.7847,
                   1.0
                 ],
                 "recall_ci95": [
-                  0.6853,
-                  0.9873
+                  0.7847,
+                  1.0
                 ]
               },
               "0.7": {
                 "n": 14,
-                "tp": 11,
-                "fp": 2,
-                "fn": 3,
-                "precision": 0.8462,
-                "recall": 0.7857,
-                "f1": 0.8148,
+                "tp": 13,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.9286,
+                "recall": 0.9286,
+                "f1": 0.9286,
                 "precision_ci95": [
-                  0.5777,
-                  0.9567
+                  0.6853,
+                  0.9873
                 ],
                 "recall_ci95": [
-                  0.5241,
-                  0.9243
+                  0.6853,
+                  0.9873
                 ]
               }
             },
             "0.50": {
               "0.3": {
                 "n": 14,
-                "tp": 13,
+                "tp": 14,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.9286,
-                "f1": 0.963,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.7719,
+                  0.7847,
                   1.0
                 ],
                 "recall_ci95": [
-                  0.6853,
-                  0.9873
+                  0.7847,
+                  1.0
                 ]
               },
               "0.5": {
                 "n": 14,
-                "tp": 13,
+                "tp": 14,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.9286,
-                "f1": 0.963,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.7719,
+                  0.7847,
                   1.0
                 ],
                 "recall_ci95": [
-                  0.6853,
-                  0.9873
+                  0.7847,
+                  1.0
                 ]
               },
               "0.7": {
                 "n": 14,
-                "tp": 11,
-                "fp": 2,
-                "fn": 3,
-                "precision": 0.8462,
-                "recall": 0.7857,
-                "f1": 0.8148,
+                "tp": 13,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.9286,
+                "recall": 0.9286,
+                "f1": 0.9286,
                 "precision_ci95": [
-                  0.5777,
-                  0.9567
+                  0.6853,
+                  0.9873
                 ],
                 "recall_ci95": [
-                  0.5241,
-                  0.9243
+                  0.6853,
+                  0.9873
                 ]
               }
             }
@@ -3990,19 +4058,19 @@
               },
               "0.7": {
                 "n": 6,
-                "tp": 3,
-                "fp": 3,
-                "fn": 3,
-                "precision": 0.5,
-                "recall": 0.5,
-                "f1": 0.5,
+                "tp": 5,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.8333,
+                "recall": 0.8333,
+                "f1": 0.8333,
                 "precision_ci95": [
-                  0.1876,
-                  0.8124
+                  0.4365,
+                  0.9699
                 ],
                 "recall_ci95": [
-                  0.1876,
-                  0.8124
+                  0.4365,
+                  0.9699
                 ]
               }
             },
@@ -4043,19 +4111,19 @@
               },
               "0.7": {
                 "n": 6,
-                "tp": 3,
-                "fp": 3,
-                "fn": 3,
-                "precision": 0.5,
-                "recall": 0.5,
-                "f1": 0.5,
+                "tp": 5,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.8333,
+                "recall": 0.8333,
+                "f1": 0.8333,
                 "precision_ci95": [
-                  0.1876,
-                  0.8124
+                  0.4365,
+                  0.9699
                 ],
                 "recall_ci95": [
-                  0.1876,
-                  0.8124
+                  0.4365,
+                  0.9699
                 ]
               }
             },
@@ -4096,19 +4164,19 @@
               },
               "0.7": {
                 "n": 6,
-                "tp": 3,
-                "fp": 3,
-                "fn": 3,
-                "precision": 0.5,
-                "recall": 0.5,
-                "f1": 0.5,
+                "tp": 5,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.8333,
+                "recall": 0.8333,
+                "f1": 0.8333,
                 "precision_ci95": [
-                  0.1876,
-                  0.8124
+                  0.4365,
+                  0.9699
                 ],
                 "recall_ci95": [
-                  0.1876,
-                  0.8124
+                  0.4365,
+                  0.9699
                 ]
               }
             }
@@ -4151,19 +4219,19 @@
               },
               "0.7": {
                 "n": 6,
-                "tp": 3,
-                "fp": 3,
-                "fn": 3,
-                "precision": 0.5,
-                "recall": 0.5,
-                "f1": 0.5,
+                "tp": 5,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.8333,
+                "recall": 0.8333,
+                "f1": 0.8333,
                 "precision_ci95": [
-                  0.1876,
-                  0.8124
+                  0.4365,
+                  0.9699
                 ],
                 "recall_ci95": [
-                  0.1876,
-                  0.8124
+                  0.4365,
+                  0.9699
                 ]
               }
             },
@@ -4204,19 +4272,19 @@
               },
               "0.7": {
                 "n": 6,
-                "tp": 3,
-                "fp": 3,
-                "fn": 3,
-                "precision": 0.5,
-                "recall": 0.5,
-                "f1": 0.5,
+                "tp": 5,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.8333,
+                "recall": 0.8333,
+                "f1": 0.8333,
                 "precision_ci95": [
-                  0.1876,
-                  0.8124
+                  0.4365,
+                  0.9699
                 ],
                 "recall_ci95": [
-                  0.1876,
-                  0.8124
+                  0.4365,
+                  0.9699
                 ]
               }
             },
@@ -4257,19 +4325,19 @@
               },
               "0.7": {
                 "n": 6,
-                "tp": 3,
-                "fp": 3,
-                "fn": 3,
-                "precision": 0.5,
-                "recall": 0.5,
-                "f1": 0.5,
+                "tp": 5,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.8333,
+                "recall": 0.8333,
+                "f1": 0.8333,
                 "precision_ci95": [
-                  0.1876,
-                  0.8124
+                  0.4365,
+                  0.9699
                 ],
                 "recall_ci95": [
-                  0.1876,
-                  0.8124
+                  0.4365,
+                  0.9699
                 ]
               }
             }
@@ -4284,36 +4352,36 @@
           "iou": 0.5,
           "top1": {
             "n": 20,
-            "tp": 18,
+            "tp": 19,
             "fp": 1,
-            "fn": 2,
-            "precision": 0.9474,
-            "recall": 0.9,
-            "f1": 0.9231,
+            "fn": 1,
+            "precision": 0.95,
+            "recall": 0.95,
+            "f1": 0.95,
             "precision_ci95": [
-              0.7536,
-              0.9906
+              0.7639,
+              0.9911
             ],
             "recall_ci95": [
-              0.699,
-              0.9721
+              0.7639,
+              0.9911
             ]
           },
           "all": {
             "n": 20,
-            "tp": 18,
+            "tp": 19,
             "fp": 1,
-            "fn": 2,
-            "precision": 0.9474,
-            "recall": 0.9,
-            "f1": 0.9231,
+            "fn": 1,
+            "precision": 0.95,
+            "recall": 0.95,
+            "f1": 0.95,
             "precision_ci95": [
-              0.7536,
-              0.9906
+              0.7639,
+              0.9911
             ],
             "recall_ci95": [
-              0.699,
-              0.9721
+              0.7639,
+              0.9911
             ]
           }
         },
@@ -4322,159 +4390,159 @@
             "0.10": {
               "0.3": {
                 "n": 20,
-                "tp": 19,
+                "tp": 20,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.95,
-                "f1": 0.9744,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.8318,
+                  0.8389,
                   1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
                 ],
                 "recall_ci95": [
                   0.7639,
                   0.9911
                 ]
               },
-              "0.5": {
+              "0.7": {
                 "n": 20,
                 "tp": 18,
-                "fp": 1,
+                "fp": 2,
                 "fn": 2,
-                "precision": 0.9474,
+                "precision": 0.9,
                 "recall": 0.9,
-                "f1": 0.9231,
+                "f1": 0.9,
                 "precision_ci95": [
-                  0.7536,
-                  0.9906
+                  0.699,
+                  0.9721
                 ],
                 "recall_ci95": [
                   0.699,
                   0.9721
-                ]
-              },
-              "0.7": {
-                "n": 20,
-                "tp": 14,
-                "fp": 5,
-                "fn": 6,
-                "precision": 0.7368,
-                "recall": 0.7,
-                "f1": 0.7179,
-                "precision_ci95": [
-                  0.5121,
-                  0.8819
-                ],
-                "recall_ci95": [
-                  0.481,
-                  0.8545
                 ]
               }
             },
             "0.25": {
               "0.3": {
                 "n": 20,
-                "tp": 19,
+                "tp": 20,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.95,
-                "f1": 0.9744,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.8318,
+                  0.8389,
                   1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
                 ],
                 "recall_ci95": [
                   0.7639,
                   0.9911
                 ]
               },
-              "0.5": {
+              "0.7": {
                 "n": 20,
                 "tp": 18,
-                "fp": 1,
+                "fp": 2,
                 "fn": 2,
-                "precision": 0.9474,
+                "precision": 0.9,
                 "recall": 0.9,
-                "f1": 0.9231,
+                "f1": 0.9,
                 "precision_ci95": [
-                  0.7536,
-                  0.9906
+                  0.699,
+                  0.9721
                 ],
                 "recall_ci95": [
                   0.699,
                   0.9721
-                ]
-              },
-              "0.7": {
-                "n": 20,
-                "tp": 14,
-                "fp": 5,
-                "fn": 6,
-                "precision": 0.7368,
-                "recall": 0.7,
-                "f1": 0.7179,
-                "precision_ci95": [
-                  0.5121,
-                  0.8819
-                ],
-                "recall_ci95": [
-                  0.481,
-                  0.8545
                 ]
               }
             },
             "0.50": {
               "0.3": {
                 "n": 20,
-                "tp": 19,
+                "tp": 20,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.95,
-                "f1": 0.9744,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.8318,
+                  0.8389,
                   1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
                 ],
                 "recall_ci95": [
                   0.7639,
                   0.9911
                 ]
               },
-              "0.5": {
+              "0.7": {
                 "n": 20,
                 "tp": 18,
-                "fp": 1,
+                "fp": 2,
                 "fn": 2,
-                "precision": 0.9474,
+                "precision": 0.9,
                 "recall": 0.9,
-                "f1": 0.9231,
+                "f1": 0.9,
                 "precision_ci95": [
-                  0.7536,
-                  0.9906
+                  0.699,
+                  0.9721
                 ],
                 "recall_ci95": [
                   0.699,
                   0.9721
-                ]
-              },
-              "0.7": {
-                "n": 20,
-                "tp": 14,
-                "fp": 5,
-                "fn": 6,
-                "precision": 0.7368,
-                "recall": 0.7,
-                "f1": 0.7179,
-                "precision_ci95": [
-                  0.5121,
-                  0.8819
-                ],
-                "recall_ci95": [
-                  0.481,
-                  0.8545
                 ]
               }
             }
@@ -4483,159 +4551,159 @@
             "0.10": {
               "0.3": {
                 "n": 20,
-                "tp": 19,
+                "tp": 20,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.95,
-                "f1": 0.9744,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.8318,
+                  0.8389,
                   1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
                 ],
                 "recall_ci95": [
                   0.7639,
                   0.9911
                 ]
               },
-              "0.5": {
+              "0.7": {
                 "n": 20,
                 "tp": 18,
-                "fp": 1,
+                "fp": 2,
                 "fn": 2,
-                "precision": 0.9474,
+                "precision": 0.9,
                 "recall": 0.9,
-                "f1": 0.9231,
+                "f1": 0.9,
                 "precision_ci95": [
-                  0.7536,
-                  0.9906
+                  0.699,
+                  0.9721
                 ],
                 "recall_ci95": [
                   0.699,
                   0.9721
-                ]
-              },
-              "0.7": {
-                "n": 20,
-                "tp": 14,
-                "fp": 5,
-                "fn": 6,
-                "precision": 0.7368,
-                "recall": 0.7,
-                "f1": 0.7179,
-                "precision_ci95": [
-                  0.5121,
-                  0.8819
-                ],
-                "recall_ci95": [
-                  0.481,
-                  0.8545
                 ]
               }
             },
             "0.25": {
               "0.3": {
                 "n": 20,
-                "tp": 19,
+                "tp": 20,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.95,
-                "f1": 0.9744,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.8318,
+                  0.8389,
                   1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
                 ],
                 "recall_ci95": [
                   0.7639,
                   0.9911
                 ]
               },
-              "0.5": {
+              "0.7": {
                 "n": 20,
                 "tp": 18,
-                "fp": 1,
+                "fp": 2,
                 "fn": 2,
-                "precision": 0.9474,
+                "precision": 0.9,
                 "recall": 0.9,
-                "f1": 0.9231,
+                "f1": 0.9,
                 "precision_ci95": [
-                  0.7536,
-                  0.9906
+                  0.699,
+                  0.9721
                 ],
                 "recall_ci95": [
                   0.699,
                   0.9721
-                ]
-              },
-              "0.7": {
-                "n": 20,
-                "tp": 14,
-                "fp": 5,
-                "fn": 6,
-                "precision": 0.7368,
-                "recall": 0.7,
-                "f1": 0.7179,
-                "precision_ci95": [
-                  0.5121,
-                  0.8819
-                ],
-                "recall_ci95": [
-                  0.481,
-                  0.8545
                 ]
               }
             },
             "0.50": {
               "0.3": {
                 "n": 20,
-                "tp": 19,
+                "tp": 20,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "precision": 1.0,
-                "recall": 0.95,
-                "f1": 0.9744,
+                "recall": 1.0,
+                "f1": 1.0,
                 "precision_ci95": [
-                  0.8318,
+                  0.8389,
                   1.0
+                ],
+                "recall_ci95": [
+                  0.8389,
+                  1.0
+                ]
+              },
+              "0.5": {
+                "n": 20,
+                "tp": 19,
+                "fp": 1,
+                "fn": 1,
+                "precision": 0.95,
+                "recall": 0.95,
+                "f1": 0.95,
+                "precision_ci95": [
+                  0.7639,
+                  0.9911
                 ],
                 "recall_ci95": [
                   0.7639,
                   0.9911
                 ]
               },
-              "0.5": {
+              "0.7": {
                 "n": 20,
                 "tp": 18,
-                "fp": 1,
+                "fp": 2,
                 "fn": 2,
-                "precision": 0.9474,
+                "precision": 0.9,
                 "recall": 0.9,
-                "f1": 0.9231,
+                "f1": 0.9,
                 "precision_ci95": [
-                  0.7536,
-                  0.9906
+                  0.699,
+                  0.9721
                 ],
                 "recall_ci95": [
                   0.699,
                   0.9721
-                ]
-              },
-              "0.7": {
-                "n": 20,
-                "tp": 14,
-                "fp": 5,
-                "fn": 6,
-                "precision": 0.7368,
-                "recall": 0.7,
-                "f1": 0.7179,
-                "precision_ci95": [
-                  0.5121,
-                  0.8819
-                ],
-                "recall_ci95": [
-                  0.481,
-                  0.8545
                 ]
               }
             }
@@ -4649,69 +4717,70 @@
   "adverse_Night_quality": {
     "n": 17,
     "quality_levels": {
-      "blurry": 15,
-      "dark": 1,
-      "mixed": 1
+      "blurry": 4,
+      "mixed": 2,
+      "dark": 8,
+      "normal": 2,
+      "low_contrast": 1
     },
     "plate_quality_levels": {
-      "unknown": 9,
+      "unknown": 10,
       "blurry": 2,
-      "low_contrast": 3,
       "dark": 2,
-      "normal": 1
+      "normal": 1,
+      "low_contrast": 2
     },
-    "quality_score_mean": 0.568,
-    "brightness_mean": 54.665,
-    "contrast_mean": 30.108,
-    "sharpness_mean": 37.167,
-    "noise_mean": 0.722,
-    "plate_quality_score_mean": 0.69,
-    "plate_brightness_mean": 91.756
+    "quality_score_mean": 0.643,
+    "brightness_mean": 54.664,
+    "contrast_mean": 29.897,
+    "sharpness_mean": 135.77,
+    "noise_mean": 1.17,
+    "plate_quality_score_mean": 0.736,
+    "plate_brightness_mean": 95.427
   },
   "adverse_Night_enhancement": {
     "n": 17,
-    "applied": 7,
-    "applied_rate": 0.4118,
+    "applied": 6,
+    "applied_rate": 0.3529,
     "methods": {
-      "gamma": 4,
       "clahe": 6,
-      "unsharp": 2
+      "unsharp": 2,
+      "gamma": 3
     },
     "fallback": 0,
     "quality_score": {
-      "n": 7,
-      "before_mean": 0.667,
-      "after_mean": 0.866,
-      "delta_mean": -0.199
+      "n": 6,
+      "before_mean": 0.714,
+      "after_mean": 0.897,
+      "delta_mean": -0.182
     },
     "brightness": {
-      "n": 7,
-      "before_mean": 85.604,
-      "after_mean": 131.604,
-      "delta_mean": -46.0
+      "n": 6,
+      "before_mean": 89.329,
+      "after_mean": 131.742,
+      "delta_mean": -42.414
     },
     "contrast": {
-      "n": 7,
-      "before_mean": 26.399,
-      "after_mean": 43.575,
-      "delta_mean": -17.176
+      "n": 6,
+      "before_mean": 30.602,
+      "after_mean": 49.029,
+      "delta_mean": -18.426
     },
     "sharpness": {
-      "n": 7,
-      "before_mean": 157.095,
-      "after_mean": 576.665,
-      "delta_mean": -419.57
+      "n": 6,
+      "before_mean": 189.111,
+      "after_mean": 829.608,
+      "delta_mean": -640.496
     },
     "noise": {
-      "n": 7,
-      "before_mean": 1.184,
-      "after_mean": 3.694,
-      "delta_mean": -2.51
+      "n": 6,
+      "before_mean": 1.381,
+      "after_mean": 4.641,
+      "delta_mean": -3.26
     },
     "after_quality_levels": {
-      "unchanged/none": 9,
-      "low_contrast": 3,
-      "normal": 5
+      "unchanged/none": 10,
+      "normal": 7
     },
     "note": "增强前=透视矫正图质量(plate_quality)；增强后=enhanced_image 的 analyze_quality；未触发增强的行 after 视为未改变"
   },
@@ -4738,7 +4807,7 @@
       "plate_type": "未知",
       "status": "failed",
       "confidence": 0.0,
-      "trust_score": 0.0943,
+      "trust_score": 0.097,
       "det_count": 0,
       "detection_confidence": null,
       "rect_method": null,
@@ -4759,9 +4828,9 @@
         "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
         "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
         "原车图画质：图像偏暗（平均亮度 47.3 < 70）",
-        "原车图画质：对比度偏低（灰度标准差 28.5 < 40）",
-        "原车图画质：图像偏模糊（Laplacian 方差 16.6 < 100）",
-        "可信度评分 0.09 低于复核阈值 0.55，强烈建议人工复核"
+        "原车图画质：对比度偏低（灰度标准差 28.4 < 40）",
+        "原车图画质：图像偏模糊（Laplacian 方差 30.5 < 100）",
+        "可信度评分 0.10 低于复核阈值 0.55，强烈建议人工复核"
       ]
     },
     {
@@ -4786,13 +4855,13 @@
       "plate_type": "未知",
       "status": "failed",
       "confidence": 0.0,
-      "trust_score": 0.0921,
+      "trust_score": 0.095,
       "det_count": 0,
       "detection_confidence": null,
       "rect_method": null,
       "enhancement_applied": false,
       "enhancement_methods": [],
-      "quality_level": "blurry",
+      "quality_level": "mixed",
       "plate_quality_level": null,
       "whole_match": null,
       "edit": null,
@@ -4808,63 +4877,12 @@
         "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
         "原车图画质：图像偏暗（平均亮度 38.5 < 70）",
         "原车图画质：对比度偏低（灰度标准差 26.7 < 40）",
-        "原车图画质：图像偏模糊（Laplacian 方差 17.5 < 100）",
+        "原车图画质：图像偏模糊（Laplacian 方差 34.8 < 100）",
         "可信度评分 0.09 低于复核阈值 0.55，强烈建议人工复核"
       ]
     },
     {
       "id": "v123",
-      "cat_code": "C3",
-      "sub_name": "adverse_lpr Night 夜间",
-      "eval_split": "dev",
-      "label_scope": "none",
-      "input_mode": "vehicle",
-      "plate_crop": false,
-      "source_mode": "detected",
-      "pred_raw": "皖AF7CX795",
-      "pred_norm": "皖AF7CX795",
-      "gt_norm": "",
-      "expected_region": null,
-      "region_pred": "mainland",
-      "region_supported": true,
-      "region_match": null,
-      "pending_extension": false,
-      "needs_review": true,
-      "format_valid": false,
-      "plate_type": "未知",
-      "status": "warning",
-      "confidence": 0.828,
-      "trust_score": 0.6985,
-      "det_count": 1,
-      "detection_confidence": 0.7455,
-      "rect_method": "keypoints",
-      "enhancement_applied": true,
-      "enhancement_methods": [
-        "gamma",
-        "clahe",
-        "unsharp"
-      ],
-      "quality_level": "blurry",
-      "plate_quality_level": "blurry",
-      "whole_match": null,
-      "edit": null,
-      "ref_match": null,
-      "error": null,
-      "issues": [],
-      "warnings": [
-        "存在低置信度字符：第 3 位 'F'（0.32）（< 0.50），建议人工核对",
-        "原车图画质：图像偏暗（平均亮度 38.1 < 70）",
-        "原车图画质：对比度偏低（灰度标准差 33.3 < 40）",
-        "原车图画质：图像偏模糊（Laplacian 方差 10.7 < 100）",
-        "矫正车牌画质：图像偏暗（平均亮度 47.7 < 70）",
-        "矫正车牌画质：对比度偏低（灰度标准差 15.2 < 40）",
-        "矫正车牌画质：图像偏模糊（Laplacian 方差 3.6 < 100）",
-        "车牌格式校验未通过：长度 9 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
-        "可信度评分 0.70 低于成功阈值 0.80，建议人工复核"
-      ]
-    },
-    {
-      "id": "v124",
       "cat_code": "C3",
       "sub_name": "adverse_lpr Night 夜间",
       "eval_split": "dev",
@@ -4885,13 +4903,13 @@
       "plate_type": "未知",
       "status": "failed",
       "confidence": 0.0,
-      "trust_score": 0.1146,
+      "trust_score": 0.0953,
       "det_count": 0,
       "detection_confidence": null,
       "rect_method": null,
       "enhancement_applied": false,
       "enhancement_methods": [],
-      "quality_level": "dark",
+      "quality_level": "blurry",
       "plate_quality_level": null,
       "whole_match": null,
       "edit": null,
@@ -4905,8 +4923,57 @@
       "warnings": [
         "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
         "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "原车图画质：图像偏暗（平均亮度 38.1 < 70）",
+        "原车图画质：对比度偏低（灰度标准差 33.3 < 40）",
+        "原车图画质：图像偏模糊（Laplacian 方差 19.6 < 100）",
+        "可信度评分 0.10 低于复核阈值 0.55，强烈建议人工复核"
+      ]
+    },
+    {
+      "id": "v124",
+      "cat_code": "C3",
+      "sub_name": "adverse_lpr Night 夜间",
+      "eval_split": "dev",
+      "label_scope": "none",
+      "input_mode": "vehicle",
+      "plate_crop": false,
+      "source_mode": "detected",
+      "pred_raw": "皖ADQA0",
+      "pred_norm": "皖ADQA0",
+      "gt_norm": "",
+      "expected_region": null,
+      "region_pred": "mainland",
+      "region_supported": true,
+      "region_match": null,
+      "pending_extension": false,
+      "needs_review": true,
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "warning",
+      "confidence": 0.9477,
+      "trust_score": 0.6757,
+      "det_count": 1,
+      "detection_confidence": 0.1725,
+      "rect_method": "keypoints",
+      "enhancement_applied": true,
+      "enhancement_methods": [
+        "clahe",
+        "unsharp"
+      ],
+      "quality_level": "dark",
+      "plate_quality_level": "blurry",
+      "whole_match": null,
+      "edit": null,
+      "ref_match": null,
+      "error": null,
+      "issues": [],
+      "warnings": [
+        "检测置信度低（0.17 < 预警阈值 0.30），检测结果可能不可靠",
         "原车图画质：图像偏暗（平均亮度 56.1 < 70）",
-        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+        "矫正车牌画质：对比度偏低（灰度标准差 28.1 < 40）",
+        "矫正车牌画质：图像偏模糊（Laplacian 方差 29.9 < 100）",
+        "车牌格式校验未通过：长度 6 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
+        "可信度评分 0.68 低于成功阈值 0.80，建议人工复核"
       ]
     },
     {
@@ -4918,41 +4985,40 @@
       "input_mode": "vehicle",
       "plate_crop": false,
       "source_mode": "detected",
-      "pred_raw": "皖AT68UE",
-      "pred_norm": "皖AT68UE",
+      "pred_raw": "",
+      "pred_norm": "",
       "gt_norm": "",
       "expected_region": null,
-      "region_pred": "mainland",
-      "region_supported": true,
+      "region_pred": "unknown",
+      "region_supported": false,
       "region_match": null,
       "pending_extension": false,
       "needs_review": true,
-      "format_valid": true,
-      "plate_type": "蓝牌",
-      "status": "warning",
-      "confidence": 0.6005,
-      "trust_score": 0.6516,
-      "det_count": 1,
-      "detection_confidence": 0.5877,
-      "rect_method": "keypoints",
-      "enhancement_applied": true,
-      "enhancement_methods": [
-        "clahe"
-      ],
-      "quality_level": "blurry",
-      "plate_quality_level": "low_contrast",
+      "format_valid": false,
+      "plate_type": "未知",
+      "status": "failed",
+      "confidence": 0.0,
+      "trust_score": 0.1189,
+      "det_count": 0,
+      "detection_confidence": null,
+      "rect_method": null,
+      "enhancement_applied": false,
+      "enhancement_methods": [],
+      "quality_level": "normal",
+      "plate_quality_level": null,
       "whole_match": null,
       "edit": null,
       "ref_match": null,
-      "error": null,
-      "issues": [],
+      "error": "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+      "issues": [
+        "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+        "未检测到车牌（检测结果中 bbox 为空）",
+        "车牌识别结果为空（未识别到有效车牌文本）"
+      ],
       "warnings": [
-        "检测框长宽比异常（0.97，正常车牌约 2.5–4.5），疑似误检或框选不准",
-        "识别置信度评分 0.60 低于预警阈值 0.65，识别结果可能不可靠",
-        "存在低置信度字符：第 3 位 'T'（0.49）、第 5 位 '8'（0.31）、第 6 位 'U'（0.35） 等 4 个（< 0.50），建议人工核对",
-        "原车图画质：图像偏模糊（Laplacian 方差 68.5 < 100）",
-        "矫正车牌画质：对比度偏低（灰度标准差 27.4 < 40）",
-        "可信度评分 0.65 低于成功阈值 0.80，建议人工复核"
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
+        "可信度评分 0.12 低于复核阈值 0.55，强烈建议人工复核"
       ]
     },
     {
@@ -4977,13 +5043,13 @@
       "plate_type": "未知",
       "status": "failed",
       "confidence": 0.0,
-      "trust_score": 0.1007,
+      "trust_score": 0.1125,
       "det_count": 0,
       "detection_confidence": null,
       "rect_method": null,
       "enhancement_applied": false,
       "enhancement_methods": [],
-      "quality_level": "blurry",
+      "quality_level": "low_contrast",
       "plate_quality_level": null,
       "whole_match": null,
       "edit": null,
@@ -4997,9 +5063,8 @@
       "warnings": [
         "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
         "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
-        "原车图画质：对比度偏低（灰度标准差 32.4 < 40）",
-        "原车图画质：图像偏模糊（Laplacian 方差 9.0 < 100）",
-        "可信度评分 0.10 低于复核阈值 0.55，强烈建议人工复核"
+        "原车图画质：对比度偏低（灰度标准差 32.3 < 40）",
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
       ]
     },
     {
@@ -5011,8 +5076,8 @@
       "input_mode": "vehicle",
       "plate_crop": false,
       "source_mode": "detected",
-      "pred_raw": "皖A0NBK6",
-      "pred_norm": "皖A0NBK6",
+      "pred_raw": "皖AXNBR7",
+      "pred_norm": "皖AXNBR7",
       "gt_norm": "",
       "expected_region": null,
       "region_pred": "mainland",
@@ -5023,17 +5088,17 @@
       "format_valid": true,
       "plate_type": "黄牌",
       "status": "warning",
-      "confidence": 0.8301,
-      "trust_score": 0.7754,
+      "confidence": 0.7844,
+      "trust_score": 0.7917,
       "det_count": 1,
-      "detection_confidence": 0.6328,
+      "detection_confidence": 0.789,
       "rect_method": "keypoints",
       "enhancement_applied": true,
       "enhancement_methods": [
         "gamma",
         "clahe"
       ],
-      "quality_level": "blurry",
+      "quality_level": "dark",
       "plate_quality_level": "dark",
       "whole_match": null,
       "edit": null,
@@ -5041,13 +5106,12 @@
       "error": null,
       "issues": [],
       "warnings": [
-        "存在低置信度字符：第 3 位 '0'（0.35）、第 7 位 '6'（0.49）（< 0.50），建议人工核对",
+        "存在低置信度字符：第 3 位 'X'（0.20）（< 0.50），建议人工核对",
         "原车图画质：图像偏暗（平均亮度 46.0 < 70）",
-        "原车图画质：对比度偏低（灰度标准差 27.1 < 40）",
-        "原车图画质：图像偏模糊（Laplacian 方差 8.8 < 100）",
-        "矫正车牌画质：图像偏暗（平均亮度 67.2 < 70）",
-        "矫正车牌画质：对比度偏低（灰度标准差 32.5 < 40）",
-        "可信度评分 0.78 低于成功阈值 0.80，建议人工复核"
+        "原车图画质：对比度偏低（灰度标准差 26.9 < 40）",
+        "矫正车牌画质：图像偏暗（平均亮度 66.3 < 70）",
+        "矫正车牌画质：对比度偏低（灰度标准差 31.1 < 40）",
+        "可信度评分 0.79 低于成功阈值 0.80，建议人工复核"
       ]
     },
     {
@@ -5059,8 +5123,8 @@
       "input_mode": "vehicle",
       "plate_crop": false,
       "source_mode": "detected",
-      "pred_raw": "皖ANMTWRZ",
-      "pred_norm": "皖ANMTWRZ",
+      "pred_raw": "皖AMTWRZ",
+      "pred_norm": "皖AMTWRZ",
       "gt_norm": "",
       "expected_region": null,
       "region_pred": "mainland",
@@ -5068,19 +5132,20 @@
       "region_match": null,
       "pending_extension": false,
       "needs_review": true,
-      "format_valid": false,
-      "plate_type": "8 位新能源车牌",
+      "format_valid": true,
+      "plate_type": "黑牌",
       "status": "warning",
-      "confidence": 0.8471,
-      "trust_score": 0.7315,
+      "confidence": 0.8992,
+      "trust_score": 0.867,
       "det_count": 1,
-      "detection_confidence": 0.7944,
+      "detection_confidence": 0.7734,
       "rect_method": "keypoints",
       "enhancement_applied": true,
       "enhancement_methods": [
-        "gamma"
+        "gamma",
+        "clahe"
       ],
-      "quality_level": "blurry",
+      "quality_level": "dark",
       "plate_quality_level": "dark",
       "whole_match": null,
       "edit": null,
@@ -5088,13 +5153,10 @@
       "error": null,
       "issues": [],
       "warnings": [
-        "存在低置信度字符：第 3 位 'N'（0.47）、第 4 位 'M'（0.32）（< 0.50），建议人工核对",
         "原车图画质：图像偏暗（平均亮度 67.2 < 70）",
-        "原车图画质：对比度偏低（灰度标准差 38.3 < 40）",
-        "原车图画质：图像偏模糊（Laplacian 方差 27.4 < 100）",
-        "矫正车牌画质：图像偏暗（平均亮度 69.4 < 70）",
-        "车牌格式校验未通过：8 位新能源号牌第 3 位或末位必须为 D/F（纯电/混动标识），当前均不是",
-        "可信度评分 0.73 低于成功阈值 0.80，建议人工复核"
+        "原车图画质：对比度偏低（灰度标准差 38.0 < 40）",
+        "矫正车牌画质：图像偏暗（平均亮度 67.7 < 70）",
+        "矫正车牌画质：对比度偏低（灰度标准差 39.9 < 40）"
       ]
     },
     {
@@ -5119,13 +5181,13 @@
       "plate_type": "未知",
       "status": "failed",
       "confidence": 0.0,
-      "trust_score": 0.1086,
+      "trust_score": 0.1156,
       "det_count": 0,
       "detection_confidence": null,
       "rect_method": null,
       "enhancement_applied": false,
       "enhancement_methods": [],
-      "quality_level": "blurry",
+      "quality_level": "normal",
       "plate_quality_level": null,
       "whole_match": null,
       "edit": null,
@@ -5139,8 +5201,7 @@
       "warnings": [
         "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
         "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
-        "原车图画质：图像偏模糊（Laplacian 方差 27.9 < 100）",
-        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核"
+        "可信度评分 0.12 低于复核阈值 0.55，强烈建议人工复核"
       ]
     },
     {
@@ -5152,8 +5213,8 @@
       "input_mode": "vehicle",
       "plate_crop": false,
       "source_mode": "detected",
-      "pred_raw": "皖1W115M",
-      "pred_norm": "皖1W115M",
+      "pred_raw": "鲁WT176",
+      "pred_norm": "鲁WT176",
       "gt_norm": "",
       "expected_region": null,
       "region_pred": "mainland",
@@ -5162,16 +5223,16 @@
       "pending_extension": false,
       "needs_review": true,
       "format_valid": false,
-      "plate_type": "白牌",
+      "plate_type": "未知",
       "status": "warning",
-      "confidence": 0.7301,
-      "trust_score": 0.6015,
+      "confidence": 0.5971,
+      "trust_score": 0.5912,
       "det_count": 1,
-      "detection_confidence": 0.4998,
+      "detection_confidence": 0.8239,
       "rect_method": "keypoints",
       "enhancement_applied": false,
       "enhancement_methods": [],
-      "quality_level": "blurry",
+      "quality_level": "dark",
       "plate_quality_level": "normal",
       "whole_match": null,
       "edit": null,
@@ -5179,12 +5240,12 @@
       "error": null,
       "issues": [],
       "warnings": [
-        "存在低置信度字符：第 1 位 '皖'（0.42）、第 7 位 'M'（0.25）（< 0.50），建议人工核对",
+        "识别置信度评分 0.60 低于预警阈值 0.65，识别结果可能不可靠",
+        "存在低置信度字符：第 5 位 '7'（0.43）、第 6 位 '6'（0.31）（< 0.50），建议人工核对",
         "原车图画质：图像偏暗（平均亮度 56.0 < 70）",
-        "原车图画质：对比度偏低（灰度标准差 32.6 < 40）",
-        "原车图画质：图像偏模糊（Laplacian 方差 67.7 < 100）",
-        "车牌格式校验未通过：格式不符：第 2 位 '1' 应为字母（发牌机关代号，不含 I、O）",
-        "可信度评分 0.60 低于成功阈值 0.80，建议人工复核"
+        "原车图画质：对比度偏低（灰度标准差 32.3 < 40）",
+        "车牌格式校验未通过：长度 6 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
+        "可信度评分 0.59 低于成功阈值 0.80，建议人工复核"
       ]
     },
     {
@@ -5209,13 +5270,13 @@
       "plate_type": "未知",
       "status": "failed",
       "confidence": 0.0,
-      "trust_score": 0.087,
+      "trust_score": 0.0931,
       "det_count": 0,
       "detection_confidence": null,
       "rect_method": null,
       "enhancement_applied": false,
       "enhancement_methods": [],
-      "quality_level": "blurry",
+      "quality_level": "mixed",
       "plate_quality_level": null,
       "whole_match": null,
       "edit": null,
@@ -5230,8 +5291,8 @@
         "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
         "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
         "原车图画质：图像偏暗（平均亮度 39.5 < 70）",
-        "原车图画质：对比度偏低（灰度标准差 17.2 < 40）",
-        "原车图画质：图像偏模糊（Laplacian 方差 13.7 < 100）",
+        "原车图画质：对比度偏低（灰度标准差 17.1 < 40）",
+        "原车图画质：图像偏模糊（Laplacian 方差 55.7 < 100）",
         "可信度评分 0.09 低于复核阈值 0.55，强烈建议人工复核"
       ]
     },
@@ -5244,8 +5305,8 @@
       "input_mode": "vehicle",
       "plate_crop": false,
       "source_mode": "detected",
-      "pred_raw": "皖A81295",
-      "pred_norm": "皖A81295",
+      "pred_raw": "皖A61285",
+      "pred_norm": "皖A61285",
       "gt_norm": "",
       "expected_region": null,
       "region_pred": "mainland",
@@ -5256,16 +5317,16 @@
       "format_valid": true,
       "plate_type": "蓝牌",
       "status": "warning",
-      "confidence": 0.8166,
-      "trust_score": 0.7356,
+      "confidence": 0.7539,
+      "trust_score": 0.7175,
       "det_count": 1,
-      "detection_confidence": 0.4244,
+      "detection_confidence": 0.4766,
       "rect_method": "keypoints",
       "enhancement_applied": true,
       "enhancement_methods": [
         "clahe"
       ],
-      "quality_level": "blurry",
+      "quality_level": "dark",
       "plate_quality_level": "low_contrast",
       "whole_match": null,
       "edit": null,
@@ -5273,11 +5334,11 @@
       "error": null,
       "issues": [],
       "warnings": [
+        "存在低置信度字符：第 3 位 '6'（0.36）、第 6 位 '8'（0.36）（< 0.50），建议人工核对",
         "原车图画质：图像偏暗（平均亮度 65.7 < 70）",
-        "原车图画质：对比度偏低（灰度标准差 32.2 < 40）",
-        "原车图画质：图像偏模糊（Laplacian 方差 23.4 < 100）",
-        "矫正车牌画质：对比度偏低（灰度标准差 18.5 < 40）",
-        "可信度评分 0.74 低于成功阈值 0.80，建议人工复核"
+        "原车图画质：对比度偏低（灰度标准差 31.9 < 40）",
+        "矫正车牌画质：对比度偏低（灰度标准差 33.0 < 40）",
+        "可信度评分 0.72 低于成功阈值 0.80，建议人工复核"
       ]
     },
     {
@@ -5289,8 +5350,8 @@
       "input_mode": "vehicle",
       "plate_crop": false,
       "source_mode": "detected",
-      "pred_raw": "皖D4033",
-      "pred_norm": "皖D4033",
+      "pred_raw": "皖D4008",
+      "pred_norm": "皖D4008",
       "gt_norm": "",
       "expected_region": null,
       "region_pred": "mainland",
@@ -5301,10 +5362,10 @@
       "format_valid": false,
       "plate_type": "未知",
       "status": "warning",
-      "confidence": 0.8134,
-      "trust_score": 0.7165,
+      "confidence": 0.7826,
+      "trust_score": 0.7105,
       "det_count": 1,
-      "detection_confidence": 0.8725,
+      "detection_confidence": 0.8728,
       "rect_method": "keypoints",
       "enhancement_applied": true,
       "enhancement_methods": [
@@ -5318,13 +5379,13 @@
       "error": null,
       "issues": [],
       "warnings": [
-        "存在低置信度字符：第 3 位 '4'（0.42）（< 0.50），建议人工核对",
+        "存在低置信度字符：第 5 位 '0'（0.34）（< 0.50），建议人工核对",
         "原车图画质：图像偏暗（平均亮度 64.5 < 70）",
-        "原车图画质：对比度偏低（灰度标准差 31.7 < 40）",
-        "原车图画质：图像偏模糊（Laplacian 方差 4.9 < 100）",
-        "矫正车牌画质：对比度偏低（灰度标准差 35.8 < 40）",
+        "原车图画质：对比度偏低（灰度标准差 31.6 < 40）",
+        "原车图画质：图像偏模糊（Laplacian 方差 87.6 < 100）",
+        "矫正车牌画质：对比度偏低（灰度标准差 36.9 < 40）",
         "车牌格式校验未通过：长度 6 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
-        "可信度评分 0.72 低于成功阈值 0.80，建议人工复核"
+        "可信度评分 0.71 低于成功阈值 0.80，建议人工复核"
       ]
     },
     {
@@ -5349,7 +5410,7 @@
       "plate_type": "未知",
       "status": "failed",
       "confidence": 0.0,
-      "trust_score": 0.0932,
+      "trust_score": 0.1005,
       "det_count": 0,
       "detection_confidence": null,
       "rect_method": null,
@@ -5370,9 +5431,9 @@
         "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
         "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
         "原车图画质：图像偏暗（平均亮度 57.6 < 70）",
-        "原车图画质：对比度偏低（灰度标准差 25.5 < 40）",
-        "原车图画质：图像偏模糊（Laplacian 方差 10.7 < 100）",
-        "可信度评分 0.09 低于复核阈值 0.55，强烈建议人工复核"
+        "原车图画质：对比度偏低（灰度标准差 25.4 < 40）",
+        "原车图画质：图像偏模糊（Laplacian 方差 57.4 < 100）",
+        "可信度评分 0.10 低于复核阈值 0.55，强烈建议人工复核"
       ]
     },
     {
@@ -5384,8 +5445,8 @@
       "input_mode": "vehicle",
       "plate_crop": false,
       "source_mode": "detected",
-      "pred_raw": "皖AQ02223",
-      "pred_norm": "皖AQ02223",
+      "pred_raw": "皖A0123",
+      "pred_norm": "皖A0123",
       "gt_norm": "",
       "expected_region": null,
       "region_pred": "mainland",
@@ -5394,12 +5455,12 @@
       "pending_extension": false,
       "needs_review": true,
       "format_valid": false,
-      "plate_type": "8 位新能源车牌",
+      "plate_type": "未知",
       "status": "warning",
-      "confidence": 0.6788,
-      "trust_score": 0.6016,
+      "confidence": 0.6882,
+      "trust_score": 0.6304,
       "det_count": 1,
-      "detection_confidence": 0.7586,
+      "detection_confidence": 0.8031,
       "rect_method": "keypoints",
       "enhancement_applied": true,
       "enhancement_methods": [
@@ -5407,7 +5468,7 @@
         "clahe",
         "unsharp"
       ],
-      "quality_level": "blurry",
+      "quality_level": "dark",
       "plate_quality_level": "blurry",
       "whole_match": null,
       "edit": null,
@@ -5415,15 +5476,13 @@
       "error": null,
       "issues": [],
       "warnings": [
-        "存在低置信度字符：第 3 位 'Q'（0.41）、第 4 位 '0'（0.40）、第 5 位 '2'（0.46）（< 0.50），建议人工核对",
         "原车图画质：图像偏暗（平均亮度 35.0 < 70）",
-        "原车图画质：对比度偏低（灰度标准差 17.9 < 40）",
-        "原车图画质：图像偏模糊（Laplacian 方差 5.2 < 100）",
-        "矫正车牌画质：图像偏暗（平均亮度 41.9 < 70）",
-        "矫正车牌画质：对比度偏低（灰度标准差 13.8 < 40）",
-        "矫正车牌画质：图像偏模糊（Laplacian 方差 13.0 < 100）",
-        "车牌格式校验未通过：8 位新能源号牌第 3 位或末位必须为 D/F（纯电/混动标识），当前均不是",
-        "可信度评分 0.60 低于成功阈值 0.80，建议人工复核"
+        "原车图画质：对比度偏低（灰度标准差 17.7 < 40）",
+        "矫正车牌画质：图像偏暗（平均亮度 39.6 < 70）",
+        "矫正车牌画质：对比度偏低（灰度标准差 14.7 < 40）",
+        "矫正车牌画质：图像偏模糊（Laplacian 方差 14.1 < 100）",
+        "车牌格式校验未通过：长度 6 位，不符合中国大陆号牌 7 位（普通）或 8 位（新能源）",
+        "可信度评分 0.63 低于成功阈值 0.80，建议人工复核"
       ]
     },
     {
@@ -5448,13 +5507,13 @@
       "plate_type": "未知",
       "status": "failed",
       "confidence": 0.0,
-      "trust_score": 0.0899,
+      "trust_score": 0.1006,
       "det_count": 0,
       "detection_confidence": null,
       "rect_method": null,
       "enhancement_applied": false,
       "enhancement_methods": [],
-      "quality_level": "mixed",
+      "quality_level": "dark",
       "plate_quality_level": null,
       "whole_match": null,
       "edit": null,
@@ -5469,9 +5528,8 @@
         "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
         "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
         "原车图画质：图像偏暗（平均亮度 28.9 < 70）",
-        "原车图画质：对比度偏低（灰度标准差 21.2 < 40）",
-        "原车图画质：图像偏模糊（Laplacian 方差 28.8 < 100）",
-        "可信度评分 0.09 低于复核阈值 0.55，强烈建议人工复核"
+        "原车图画质：对比度偏低（灰度标准差 20.6 < 40）",
+        "可信度评分 0.10 低于复核阈值 0.55，强烈建议人工复核"
       ]
     },
     {
@@ -5496,13 +5554,13 @@
       "plate_type": "未知",
       "status": "failed",
       "confidence": 0.0,
-      "trust_score": 0.0824,
+      "trust_score": 0.0945,
       "det_count": 0,
       "detection_confidence": null,
       "rect_method": null,
       "enhancement_applied": false,
       "enhancement_methods": [],
-      "quality_level": "blurry",
+      "quality_level": "dark",
       "plate_quality_level": null,
       "whole_match": null,
       "edit": null,
@@ -5517,10 +5575,29 @@
         "缺少检测置信度（detection_confidence），按 0 计入可信度评分",
         "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠",
         "原车图画质：图像偏暗（平均亮度 39.8 < 70）",
-        "原车图画质：对比度偏低（灰度标准差 14.3 < 40）",
-        "原车图画质：图像偏模糊（Laplacian 方差 5.6 < 100）",
-        "可信度评分 0.08 低于复核阈值 0.55，强烈建议人工复核"
+        "原车图画质：对比度偏低（灰度标准差 14.0 < 40）",
+        "原车图画质：图像偏模糊（Laplacian 方差 94.2 < 100）",
+        "可信度评分 0.09 低于复核阈值 0.55，强烈建议人工复核"
       ]
     }
-  ]
+  ],
+  "detection_fallback": {
+    "n": 40,
+    "triggered": 1,
+    "rate": 0.025,
+    "by_cat": {
+      "C3": {
+        "n": 40,
+        "triggered": 1,
+        "rate": 0.025
+      }
+    },
+    "by_mode": {
+      "main": {
+        "n": 40,
+        "triggered": 1,
+        "rate": 0.025
+      }
+    }
+  }
 }

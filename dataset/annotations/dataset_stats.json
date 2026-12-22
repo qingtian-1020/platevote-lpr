@@ -523,6 +523,16 @@
         "gt_caveat": "night_dashcam;low_confidence_manual;paired_plate=p062"
       },
       {
+        "id": "v260",
+        "type": "车辆照片",
+        "cat": "C7",
+        "source": "AMVD",
+        "label_level": "weak",
+        "plate_text_raw": "BA-D0000",
+        "plate_text_norm": "BAD0000",
+        "gt_caveat": "foreign_class_mislabeled_cn_green;true_text=闽AD00008;manual_recheck"
+      },
+      {
         "id": "p061",
         "type": "车牌照片",
         "cat": "P3",
@@ -604,9 +614,9 @@
       },
       "foreign_reference/vehicles": {
         "n": 31,
-        "strict": 31,
+        "strict": 30,
         "chars": 251,
-        "strict_chars": 251,
+        "strict_chars": 244,
         "dev": 21,
         "test": 10,
         "blind": 0,
@@ -2977,7 +2987,7 @@
     }
   },
   "schema_version": "1.0",
-  "generated_at": "2026-12-22T15:22:58+08:00",
+  "generated_at": "2026-12-22T20:17:35+08:00",
   "paths": {
     "repo_root": "D:\\项目\\数据结构-车牌识别",
     "src": "D:\\workbuddyhuancun\\车牌识别\\dataset",
@@ -2986,7 +2996,7 @@
     "stats_json": "D:\\项目\\数据结构-车牌识别\\dataset\\annotations\\dataset_stats.json"
   },
   "args": {
-    "copy": "auto",
+    "copy": "skip",
     "skip_image_decode": false,
     "skip_xlsx": false
   },
@@ -4216,8 +4226,8 @@
       "plate_text",
       "bbox"
     ],
-    "gt_sha256": "e9279f94823d81bf3a60266caab71d85e7ed7eb507779d83d12541afd6078e40",
+    "gt_sha256": "4f5c81900ee4bd9ba33145eb4334f7244e56fe445c782fdbd742e91cb5762d59",
     "stats_json": "D:\\项目\\数据结构-车牌识别\\dataset\\annotations\\dataset_stats.json",
-    "elapsed_sec": 2.98
+    "elapsed_sec": 4.86
   }
 }

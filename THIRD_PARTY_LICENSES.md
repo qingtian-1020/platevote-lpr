@@ -134,7 +134,7 @@
 - `README.md`：项目简介、运行方式、交付清单、已知限制。
 - `docs/repository_analysis.md` §10：仓库许可、权重来源与限制的实测证据。
 - `docs/dataset_analysis.md` §1、§4：数据来源、配额、许可与真值等级。
-- `docs/technical_report.md`：第 3 章（系统组成与开源/自主边界）、第 9 章（实验口径与局限）、第 10 章（合规与未来工作）。
+- `docs/technical_report.md`：第 3 章（系统组成与开源/自主边界）、第 9 章（实验口径与局限）、第 11 章（合规与未来工作）。
 - `requirements.txt`：实际安装版本与来源命令。
 
 ---

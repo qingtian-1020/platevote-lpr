@@ -1,0 +1,195 @@
+{
+  "image_path": null,
+  "input_mode": "vehicle",
+  "plate_crop": false,
+  "source_mode": "detected",
+  "bbox": [
+    281.7749328613281,
+    535.5169677734375,
+    455.062255859375,
+    612.1582641601562
+  ],
+  "keypoints": [
+    [
+      288.66748046875,
+      534.1968994140625
+    ],
+    [
+      454.6486511230469,
+      553.7448120117188
+    ],
+    [
+      450.0492858886719,
+      612.3085327148438
+    ],
+    [
+      284.073974609375,
+      592.8800048828125
+    ]
+  ],
+  "plate_text": "皖AM195A",
+  "confidence": 0.9999994720731463,
+  "char_confidences": [
+    1.0,
+    0.9999972581863403,
+    0.9999990463256836,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "detection_confidence": 0.874845564365387,
+  "trust_score": 0.9534711454234985,
+  "status": "success",
+  "region": "mainland",
+  "region_supported": true,
+  "plate_type": "蓝牌",
+  "plate_type_cn": "蓝牌",
+  "format_valid": true,
+  "issues": [],
+  "warnings": [
+    "原车图画质：图像偏暗（平均亮度 56.6 < 70）"
+  ],
+  "needs_review": false,
+  "suggestion": "识别结果通过格式与可信度校验，可直接使用；可信度为启发式评分（非校准概率），重要场景建议抽检",
+  "quality": {
+    "brightness": 56.557891522988506,
+    "contrast": 48.840049002825396,
+    "sharpness": 338.8327550854133,
+    "noise": 0.3315148965900355,
+    "is_dark": true,
+    "is_low_contrast": false,
+    "is_blurry": false,
+    "is_noisy": false,
+    "level": "dark",
+    "issues": [
+      "图像偏暗（平均亮度 56.6 < 70）"
+    ],
+    "quality_score": 0.7850234930653337,
+    "elapsed_ms": 10.722600000008242
+  },
+  "plate_quality": {
+    "brightness": 115.39311688311689,
+    "contrast": 56.60592276064175,
+    "sharpness": 122.90940653962515,
+    "noise": 1.6575744829501775,
+    "is_dark": false,
+    "is_low_contrast": false,
+    "is_blurry": false,
+    "is_noisy": false,
+    "level": "normal",
+    "issues": [],
+    "quality_score": 0.87615074463414,
+    "elapsed_ms": 0.2549999999246211
+  },
+  "enhancement": {
+    "mode": "adaptive",
+    "applied": false,
+    "methods": [],
+    "params": {},
+    "elapsed_ms": 0.01900000006571645,
+    "before_quality": {
+      "brightness": 115.39311688311689,
+      "contrast": 56.60592276064175,
+      "sharpness": 122.90940653962515,
+      "noise": 1.6575744829501775,
+      "is_dark": false,
+      "is_low_contrast": false,
+      "is_blurry": false,
+      "is_noisy": false,
+      "level": "normal",
+      "issues": [],
+      "quality_score": 0.87615074463414,
+      "elapsed_ms": 0.2549999999246211
+    },
+    "after_quality": {
+      "brightness": 115.39311688311689,
+      "contrast": 56.60592276064175,
+      "sharpness": 122.90940653962515,
+      "noise": 1.6575744829501775,
+      "is_dark": false,
+      "is_low_contrast": false,
+      "is_blurry": false,
+      "is_noisy": false,
+      "level": "normal",
+      "issues": [],
+      "quality_score": 0.87615074463414,
+      "elapsed_ms": 0.2549999999246211
+    },
+    "note": "原图质量正常，未做增强（原样返回，像素不变）"
+  },
+  "enhancement_mode": "adaptive",
+  "detection_time_ms": 15.771899999890593,
+  "perspective_time_ms": 5.564199999753328,
+  "enhancement_time_ms": 0.01900000006571645,
+  "recognition_time_ms": 299.2491999998492,
+  "quality_time_ms": 11.074399999870366,
+  "total_inference_time_ms": 320.60429999955886,
+  "detections": [
+    {
+      "bbox": [
+        281.7749328613281,
+        535.5169677734375,
+        455.062255859375,
+        612.1582641601562
+      ],
+      "keypoints": [
+        [
+          288.66748046875,
+          534.1968994140625
+        ],
+        [
+          454.6486511230469,
+          553.7448120117188
+        ],
+        [
+          450.0492858886719,
+          612.3085327148438
+        ],
+        [
+          284.073974609375,
+          592.8800048828125
+        ]
+      ],
+      "raw_keypoints": [
+        [
+          288.66748046875,
+          534.1968994140625
+        ],
+        [
+          454.6486511230469,
+          553.7448120117188
+        ],
+        [
+          450.0492858886719,
+          612.3085327148438
+        ],
+        [
+          284.073974609375,
+          592.8800048828125
+        ]
+      ],
+      "keypoint_confidences": [
+        0.9999017715454102,
+        0.9999784231185913,
+        0.99993896484375,
+        0.9999309778213501
+      ],
+      "confidence": 0.874845564365387
+    }
+  ],
+  "region_hint": null,
+  "error": null,
+  "saved_paths": {},
+  "detection_validation": {
+    "ok": true,
+    "issues": [],
+    "warnings": []
+  },
+  "rectification": {
+    "method": "keypoints",
+    "warnings": [],
+    "error": null
+  },
+  "timestamp": "2026-12-22T20:06:22"
+}

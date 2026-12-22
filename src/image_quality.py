@@ -53,6 +53,20 @@
 
 输入约定：接受 uint8 的 BGR（H×W×3）图像，也兼容灰度（H×W）与 BGRA（H×W×4）；
 ``None``、非 ndarray、空图、非 uint8、通道数非法、尺寸小于 3×3 等非法输入抛 ``ValueError``。
+
+实现与性能（2026-12 提速，指标定义不变）
+----------------------------------------
+内部改用与旧实现数学等价的高速路径（440×140 车牌图约 0.2 ms、720×1160 整图约 3 ms）：
+- ``brightness`` / ``contrast``：一次 ``cv2.meanStdDev(gray)``（替代 float32 转换 + mean/std）；
+- ``sharpness``：单次 ``cv2.Laplacian(gray, CV_16S, ksize=1)`` 的整数响应（值域
+  [-1020, 1020]）经 ``cv2.meanStdDev`` 得标准差再平方（与原 ``CV_64F`` 的 ``var()``
+  数学等价，实测相对误差 < 1e-12）；
+- ``noise``：复用同一份 ``CV_16S`` Laplacian 响应，对 ``|lap|``（0..1020 整数）转
+  ``uint16`` 后用 ``cv2.calcHist`` 直方图 + 前缀和取中位数（等价于
+  ``np.median(|lap|)``，实测差 0），避免排序/分区与浮点转换；720×1160 整图
+  ``noise`` 估计约 1.4 ms（占 ``analyze_quality`` 约 3.0 ms 的一半）。
+与旧实现逐图对拍（合成图 + dev 全量）：brightness/contrast 差 ≤ 2e-5、sharpness 差 ≤ 3e-12、
+noise 差 0；标签/level/quality_score 在默认阈值下不变（详见 docs/innovation_spec.md §9）。
 """
 
 from __future__ import annotations
@@ -83,6 +97,8 @@ DOMINANCE_RATIO = 1.5                    # 多标签时“主导项”所需严�
 # 拉普拉斯 MAD 噪声估计常数：median(|lap|) ≈ 0.6745 * sqrt(20) * sigma
 _LAPLACIAN_MAD_FACTOR = 1.0 / (0.6745 * math.sqrt(20.0))
 _MIN_IMAGE_SIDE = 3                      # 小于 3×3 无法做 3×3 拉普拉斯
+# ksize=1 拉普拉斯核 [[0,1,0],[1,-4,1],[0,1,0]] 对 uint8 输入的最大 |响应| = 4*255 = 1020
+_LAPLACIAN_MAX_ABS = 4 * 255
 
 
 def _to_gray_bgr(image_bgr: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -115,11 +131,34 @@ def _to_gray_bgr(image_bgr: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return bgr, gray
 
 
+def _median_abs_laplacian(lap16: np.ndarray) -> float:
+    """对 CV_16S 的 3×3 Laplacian 响应取 ``|lap|`` 的中位数（整数直方图 + 前缀和）。
+
+    与 ``np.median(np.abs(lap))`` 精确等价：``|lap| ∈ [0, 1020]`` 为整数，转成
+    ``uint16`` 后用 ``cv2.calcHist``（1021 个 bin，区间 [0, 1021)）统计每个取值的
+    出现次数，再对前缀和做二分定位两个中位位置（偶数个元素取中间两数的平均）。
+    比 ``np.median``/``np.partition`` 与 ``np.bincount``（内部需 int64 转换）快
+    （720×1160 整图约 1.4 ms vs 2.5 ms；避免排序/分区与 int→float 转换）。
+    """
+    n = lap16.size
+    abs_u16 = np.abs(lap16).astype(np.uint16)
+    hist = cv2.calcHist(
+        [abs_u16], [0], None, [_LAPLACIAN_MAX_ABS + 1], [0, _LAPLACIAN_MAX_ABS + 1]
+    ).ravel()
+    cdf = np.cumsum(hist.astype(np.int64))
+    k1 = (n - 1) // 2  # 0-based 下中位
+    k2 = n // 2        # 0-based 上中位
+    m1, m2 = np.searchsorted(cdf, (k1 + 1, k2 + 1))  # 累计数 > k 的最小取值
+    return 0.5 * (float(m1) + float(m2))
+
+
 def estimate_noise(gray: np.ndarray) -> float:
-    """基于 Laplacian 残差 MAD 的鲁棒噪声 sigma 估计（见模块 docstring）。"""
-    lap = cv2.Laplacian(gray, cv2.CV_32F, ksize=1)
-    mad = float(np.median(np.abs(lap)))
-    return float(mad * _LAPLACIAN_MAD_FACTOR)
+    """基于 Laplacian 残差 MAD 的鲁棒噪声 sigma 估计（见模块 docstring）。
+
+    实现：``cv2.Laplacian(gray, CV_16S, ksize=1)`` → ``|lap|`` 中位数 → 乘 MAD 常数。
+    """
+    lap = cv2.Laplacian(gray, cv2.CV_16S, ksize=1)
+    return float(_median_abs_laplacian(lap) * _LAPLACIAN_MAD_FACTOR)
 
 
 def analyze_quality(
@@ -167,11 +206,16 @@ def analyze_quality(
         if not math.isfinite(value) or value <= 0:
             raise ValueError(f"{name} 必须为正的有限数，实际为 {value!r}")
 
-    gray_f = gray.astype(np.float32)
-    brightness = float(gray_f.mean())
-    contrast = float(gray_f.std())
-    sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
-    noise = estimate_noise(gray)
+    # ── 指标计算（高速等价路径，见模块 docstring「实现与性能」）──
+    # brightness/contrast：一次 meanStdDev（uint8 输入，内部双精度累加）
+    gray_mean, gray_std = cv2.meanStdDev(gray)
+    brightness = float(gray_mean[0, 0])
+    contrast = float(gray_std[0, 0])
+    # 单次 CV_16S Laplacian：方差 = meanStdDev 标准差²；噪声 = |lap| 中位数 × MAD 常数
+    lap = cv2.Laplacian(gray, cv2.CV_16S, ksize=1)
+    _, lap_std = cv2.meanStdDev(lap)
+    sharpness = float(lap_std[0, 0]) ** 2
+    noise = float(_median_abs_laplacian(lap) * _LAPLACIAN_MAD_FACTOR)
 
     is_dark = brightness < dark_thr
     is_low_contrast = contrast < contrast_thr

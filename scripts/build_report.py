@@ -7,12 +7,12 @@
 
 功能：
     - 读取 Markdown（标题/段落/粗体/行内代码/列表/引用/代码块/表格/图片），生成规范排版的 DOCX
-    - 封面（docs/reports/report_meta.json）+ 摘要 + 目录域 + 正文十章 + 参考文献/附录
+    - 封面（docs/reports/report_meta.json）+ 摘要 + 目录域 + 正文十一章 + 参考文献/附录
     - 页眉页脚（页眉：报告标题 + “技术报告”；页脚：第 X 页 / 共 Y 页 域）
     - 中文字体：正文宋体 + Times New Roman，标题微软雅黑，代码 Consolas
     - 三线表（表头浅蓝底、跨页重复表头、固定列宽），图题居中、表题居中
     - 可选调用本机 Microsoft Word（COM）更新目录域并导出预览 PDF（docs/reports/technical_report_preview.pdf）
-    - 构建后校验：DOCX 可打开、章节数（须 10 章）、图片数、表格数、字数、目录条目数、页数；
+    - 构建后校验：DOCX 可打开、章节数（须 11 章）、图片数、表格数、字数、目录条目数、页数；
       结果打印为 JSON 并写入 docs/reports/report_build_log.json
     - 校验失败（缺图、章节数不符、DOCX 无法打开、图片/表格数不一致）时退出码为 2
 """
@@ -1164,8 +1164,8 @@ def validate(docx_path: Path, build_info: dict, pdf_path: Path | None,
     })
 
     # 4) 断言
-    if len(chapters) != 10:
-        errors.append(f"章节数应为 10 章，实际 {len(chapters)}：{chapters}")
+    if len(chapters) != 11:
+        errors.append(f"章节数应为 11 章，实际 {len(chapters)}：{chapters}")
     for i, t in enumerate(chapters, 1):
         if not re.match(rf"^第\s*{i}\s*章", t):
             warnings.append(f"第 {i} 个一级章节标题顺序异常：{t}")
@@ -1187,7 +1187,7 @@ def validate(docx_path: Path, build_info: dict, pdf_path: Path | None,
         errors.append(f"缺少图片：{build_info['missing_images']}")
     if build_info["toc_entries"] and len(toc_lines) == 0:
         warnings.append("目录条目数为 0（目录域尚未更新）")
-    if chapters and len(chapters) == 10 and len(h2) < 30:
+    if chapters and len(chapters) == 11 and len(h2) < 30:
         warnings.append(f"二级标题仅 {len(h2)} 个，请确认章节结构")
 
     # 5) Word 更新信息

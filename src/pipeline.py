@@ -27,6 +27,8 @@ import json
 import os
 import time
 from datetime import datetime
+import math
+import threading
 from pathlib import Path
 
 import cv2
@@ -39,16 +41,24 @@ from src.config import (
     DET_IMGSZ,
     DET_IOU,
     LPR_WEIGHTS,
+    QUALITY_IMAGE_MAX_PIXELS,
     RECTIFY_H,
     RECTIFY_W,
     RECOGNIZER_CHANNEL_ORDER,
     RESULTS_DIR,
+    TILT_DUAL_GEOMETRY,
     YOLO_WEIGHTS,
 )
 from src.detector import PlateDetector
 from src.image_enhancement import adaptive_enhance, legacy_fixed_enhance
 from src.image_quality import analyze_quality
-from src.perspective import rectify_with_fallback, validate_corners
+from src.perspective import (
+    rectify_plate,
+    rectify_with_fallback,
+    rectprior_quad,
+    tilt_rect_trigger,
+    validate_corners,
+)
 from src.plate_validator import validate_detection, validate_plate
 from src.recognizer import LPRRecognizer
 from src.visualize import draw_overlay, imread_bgr, imwrite_bgr, make_enhancement_compare
@@ -72,6 +82,23 @@ def is_plate_crop_image(image) -> bool:
     if h <= 0 or w <= 0:
         return False
     return h <= CROP_PASSTHROUGH_MAX_HEIGHT and (w / float(h)) >= CROP_PASSTHROUGH_MIN_ASPECT
+
+
+def _quality_input_image(image: np.ndarray) -> np.ndarray:
+    """原图质量分析的输入：像素数超过 ``QUALITY_IMAGE_MAX_PIXELS`` 时先 INTER_AREA 缩到上限附近。
+
+    720×1160（C1/C2/C5/C6 标定分辨率，0.84MP）及以下（P1–P5、C7）不缩放，质量指标与阈值口径
+    不变；仅 C3/C4 的 12–24MP 大图被缩小，避免质量分析占 50–120ms（缩小到与标定分辨率同量级）。
+    """
+    if image is None or not isinstance(image, np.ndarray) or image.ndim < 2:
+        return image
+    h, w = int(image.shape[0]), int(image.shape[1])
+    if h <= 0 or w <= 0 or h * w <= QUALITY_IMAGE_MAX_PIXELS:
+        return image
+    scale = math.sqrt(QUALITY_IMAGE_MAX_PIXELS / float(h * w))
+    new_w = max(1, int(round(w * scale)))
+    new_h = max(1, int(round(h * scale)))
+    return cv2.resize(image, (new_w, new_h), interpolation=cv2.INTER_AREA)
 
 
 def _fail_result(plate_text: str = "") -> dict:
@@ -111,11 +138,14 @@ def _fail_result(plate_text: str = "") -> dict:
         },
         "enhancement_mode": "none",
         "detection_time_ms": 0.0,
+        "detection_fallback": False,
+        "detection_fallback_conf": None,
         "perspective_time_ms": 0.0,
         "enhancement_time_ms": 0.0,
         "recognition_time_ms": 0.0,
         "quality_time_ms": 0.0,
         "total_inference_time_ms": 0.0,
+        "wall_time_ms": 0.0,
         "detections": [],
         "region_hint": None,
         "error": None,
@@ -123,8 +153,21 @@ def _fail_result(plate_text: str = "") -> dict:
         "logits": None,
         "detection_validation": None,
         "rectification": None,
+        "dual_geometry": None,
         "timestamp": datetime.now().isoformat(timespec="seconds"),
     }
+
+
+def _core_stage_sum(result: dict) -> float:
+    """核心推理链路耗时 = 检测 + 透视 + 增强 + 识别（不含原图质量、读图、画图与写盘）。
+
+    成功与失败分支统一用同一公式，保证 ``total_inference_time_ms`` 口径一致；
+    未执行到的阶段其分项为 0。端到端耗时见 ``wall_time_ms``。
+    """
+    return float(
+        result.get("detection_time_ms", 0.0) + result.get("perspective_time_ms", 0.0)
+        + result.get("enhancement_time_ms", 0.0) + result.get("recognition_time_ms", 0.0)
+    )
 
 
 class PlateRecognitionPipeline:
@@ -186,6 +229,15 @@ class PlateRecognitionPipeline:
             try:
                 self.detector.warmup(synthetic_vehicle, runs=runs)
                 self.recognizer.warmup(runs=runs)
+                # 自适应增强预热：OpenCV 首次 cvtColor(BGR→Lab) 惰性初始化约 20ms（实测 v047
+                # 首张需增强图 enh=21ms），这里用偏暗合成车牌图把 adaptive 路径走通 2 次。
+                try:
+                    dark = np.full((RECTIFY_H, RECTIFY_W, 3), 80, dtype=np.uint8)
+                    pq = analyze_quality(dark)
+                    for _ in range(2):
+                        self._enhance(dark, pq, "adaptive")
+                except Exception:  # pragma: no cover - 预热失败不影响功能
+                    pass
                 self._warmed = True
                 return
             except Exception as exc:  # noqa: BLE001 - 记录后重试
@@ -421,6 +473,30 @@ class PlateRecognitionPipeline:
                           plate_crop: bool | None = None) -> dict:
         """识别单张车辆图像（或车牌裁剪图），返回统一结果 dict（见模块 docstring 与契约 §2）。
 
+        除结果字段外，额外写入 ``wall_time_ms``：本次调用完整端到端耗时（含读图、原图质量分析、
+        检测/矫正/增强/识别、校验与保存），便于 GUI 与基准区分「推理耗时 total_inference_time_ms」
+        与「端到端耗时 wall_time_ms」。
+        """
+        t_wall = time.perf_counter()
+        result = self._recognize_vehicle_impl(
+            image,
+            enable_enhancement=enable_enhancement,
+            enhancement_mode=enhancement_mode,
+            region_hint=region_hint,
+            save_dir=save_dir,
+            save_prediction=save_prediction,
+            return_images=return_images,
+            plate_crop=plate_crop,
+        )
+        result["wall_time_ms"] = (time.perf_counter() - t_wall) * 1000.0
+        return result
+
+    def _recognize_vehicle_impl(self, image, *, enable_enhancement=None, enhancement_mode=None,
+                                region_hint: str | None = None, save_dir=None,
+                                save_prediction: bool = False, return_images: bool = True,
+                                plate_crop: bool | None = None) -> dict:
+        """recognize_vehicle 的实现体（不含端到端 wall 计时包装）。
+
         ``plate_crop``：``None``（默认）按图像尺寸自动判定是否车牌裁剪图
         （见 ``is_plate_crop_image``：高<=240 且宽/高>=1.8 → 直通模式跳过 YOLO 检测，
         原图直接缩放到 440×140 后进入质量分析/增强/LPRNet）；``True``/``False`` 显式指定。
@@ -439,22 +515,44 @@ class PlateRecognitionPipeline:
             img, image_path = self._load_input(image)
         except Exception as exc:
             result["image_path"] = str(image) if isinstance(image, (str, os.PathLike)) else None
-            result["total_inference_time_ms"] = (time.perf_counter() - t_all) * 1000.0
             return self._finalize_failed(result, f"读取图片失败：{exc}")
         result["image_path"] = image_path
         result["original_image"] = img
         stem = Path(image_path).stem if image_path else "image"
 
         # 2) 原图质量分析（创新一；不参与 total_inference_time_ms，单独计时）
+        #    放到后台线程与检测/矫正/增强/识别重叠执行，隐藏端到端耗时；结果在车牌校验前汇合。
+        q_state: dict = {"quality": None, "ms": 0.0, "error": None}
+
+        def _run_quality() -> None:
+            t0 = time.perf_counter()
+            try:
+                q_state["quality"] = analyze_quality(_quality_input_image(img))
+            except Exception as exc:  # pragma: no cover - 防御
+                q_state["error"] = f"{type(exc).__name__}: {exc}"
+            finally:
+                q_state["ms"] = (time.perf_counter() - t0) * 1000.0
+
+        q_thread = threading.Thread(target=_run_quality, name="quality-analysis", daemon=True)
+        q_thread.start()
         quality = None
         quality_time = 0.0
-        try:
-            t0 = time.perf_counter()
-            quality = analyze_quality(img)
-            quality_time += (time.perf_counter() - t0) * 1000.0
-        except Exception as exc:
-            result["warnings"].append(f"原图质量分析失败：{exc}")
-        result["quality"] = quality
+        q_joined = False
+        result["quality"] = None
+
+        def _join_quality() -> None:
+            nonlocal quality, quality_time, q_joined
+            if q_joined:
+                return
+            q_thread.join()
+            q_joined = True
+            quality = q_state["quality"]
+            # 原图质量分析在后台线程完成；quality_time 还累计了车牌质量分析与双几何备选质量分析耗时
+            quality_time = float(q_state["ms"]) + quality_time
+            result["quality"] = quality
+            result["quality_time_ms"] = quality_time
+            if q_state["error"]:
+                result["warnings"].append(f"原图质量分析失败：{q_state['error']}")
 
         # 3) 输入模式判定：车辆图 → YOLOv11-Pose 检测；车牌裁剪图 → 直通（跳过检测）
         auto_crop = bool(is_plate_crop_image(img))
@@ -495,8 +593,8 @@ class PlateRecognitionPipeline:
             result["perspective_time_ms"] = (time.perf_counter() - t0) * 1000.0
             result["rectification"] = rect_info
             if rectified is None:
-                result["quality_time_ms"] = quality_time
-                result["total_inference_time_ms"] = (time.perf_counter() - t_all) * 1000.0
+                _join_quality()
+                result["total_inference_time_ms"] = _core_stage_sum(result)
                 result["saved_paths"] = self._maybe_save(result, save_dir, save_prediction, stem)
                 return self._finalize_failed(
                     result, f"裁剪图直通缩放失败：{rect_info.get('error') or '未知原因'}",
@@ -508,18 +606,20 @@ class PlateRecognitionPipeline:
             try:
                 det_res = self.detector.detect(img)
             except Exception as exc:
-                result["quality_time_ms"] = quality_time
-                result["total_inference_time_ms"] = (time.perf_counter() - t_all) * 1000.0
+                _join_quality()
+                result["total_inference_time_ms"] = _core_stage_sum(result)
                 result["saved_paths"] = self._maybe_save(result, save_dir, save_prediction, stem)
                 return self._finalize_failed(result, f"车牌检测失败：{exc}", quality=quality,
                                              region_hint=hint_used)
             detections = det_res.get("detections") or []
             result["detections"] = detections
             result["detection_time_ms"] = float(det_res.get("elapsed_ms", 0.0))
+            result["detection_fallback"] = bool(det_res.get("fallback", False))
+            result["detection_fallback_conf"] = det_res.get("fallback_conf")
 
             if not detections:
-                result["quality_time_ms"] = quality_time
-                result["total_inference_time_ms"] = (time.perf_counter() - t_all) * 1000.0
+                _join_quality()
+                result["total_inference_time_ms"] = _core_stage_sum(result)
                 result["saved_paths"] = self._maybe_save(result, save_dir, save_prediction, stem)
                 return self._finalize_failed(
                     result, "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
@@ -562,8 +662,8 @@ class PlateRecognitionPipeline:
             result["perspective_time_ms"] = perspective_time
             result["rectification"] = rect_info
             if rectified is None:
-                result["quality_time_ms"] = quality_time
-                result["total_inference_time_ms"] = (time.perf_counter() - t_all) * 1000.0
+                _join_quality()
+                result["total_inference_time_ms"] = _core_stage_sum(result)
                 result["saved_paths"] = self._maybe_save(result, save_dir, save_prediction, stem)
                 return self._finalize_failed(
                     result,
@@ -584,7 +684,6 @@ class PlateRecognitionPipeline:
         except Exception as exc:
             result["warnings"].append(f"车牌质量分析失败：{exc}")
         result["plate_quality"] = plate_quality
-        result["quality_time_ms"] = quality_time
 
         # 6) 质量感知自适应增强 / 固定增强 / 不增强
         mode = self._resolve_mode(enable_enhancement, enhancement_mode)
@@ -597,15 +696,13 @@ class PlateRecognitionPipeline:
         if enh_warning:
             result["warnings"].append(enh_warning)
 
-        # 7) LPRNet 字符识别
+        # 7) LPRNet 字符识别（增强与未增强内容不同时，recognizer 内部启用可选 gamma TTA 候选）
         try:
-            rec = self.recognizer.recognize(cropped)
+            rec = self.recognizer.recognize(cropped, raw_bgr=rectified)
         except Exception as exc:
             result["recognition_time_ms"] = 0.0
-            result["total_inference_time_ms"] = (
-                result["detection_time_ms"] + result["perspective_time_ms"]
-                + result["enhancement_time_ms"] + result["recognition_time_ms"]
-            )
+            _join_quality()
+            result["total_inference_time_ms"] = _core_stage_sum(result)
             result["saved_paths"] = self._maybe_save(result, save_dir, save_prediction, stem)
             return self._finalize_failed(
                 result, f"LPRNet 字符识别失败：{exc}",
@@ -621,12 +718,85 @@ class PlateRecognitionPipeline:
         result["char_confidences"] = char_confs
         result["recognition_time_ms"] = float(rec.get("recognition_time_ms", 0.0))
         result["logits"] = rec.get("logits")
-        result["total_inference_time_ms"] = float(
-            result["detection_time_ms"] + result["perspective_time_ms"]
-            + result["enhancement_time_ms"] + result["recognition_time_ms"]
-        )
+        result["total_inference_time_ms"] = _core_stage_sum(result)
+
+        # 7.5) C2 倾斜场景：触发式双几何候选
+        #   触发条件见 perspective.tilt_rect_trigger（高度方向塌缩 |v|/|u|<0.28 或倾斜角异常）；
+        #   触发时用 rectprior_quad 按「质心 + 水平边方向 + 先验长宽比」重建四边形，独立跑
+        #   质量→增强→识别，取识别置信度高者（相同时保留 base）。额外开销按实际发生计入
+        #   perspective/enhancement/recognition 字段，total_inference_time_ms 同步重算。
+        dual_info = {"triggered": False, "trigger": None, "chosen": "base",
+                     "base_confidence": round(confidence, 4), "alt_confidence": None}
+        if TILT_DUAL_GEOMETRY and not passthrough and keypoints is not None:
+            trigger = tilt_rect_trigger(keypoints)
+            if trigger:
+                dual_info["triggered"] = True
+                dual_info["trigger"] = trigger
+                alt_quad = rectprior_quad(keypoints)
+                alt_rect = None
+                alt_persp_ms = 0.0
+                if alt_quad is not None:
+                    t0 = time.perf_counter()
+                    try:
+                        alt_rect = rectify_plate(img, alt_quad)
+                    except Exception:
+                        alt_rect = None
+                    alt_persp_ms = (time.perf_counter() - t0) * 1000.0
+                if alt_rect is not None:
+                    alt_pq = None
+                    alt_q_ms = 0.0
+                    try:
+                        t0 = time.perf_counter()
+                        alt_pq = analyze_quality(alt_rect)
+                        alt_q_ms = (time.perf_counter() - t0) * 1000.0
+                    except Exception:
+                        alt_pq = None
+                    alt_cropped, alt_enhanced, alt_enh_info, alt_enh_ms, alt_enh_warning = self._enhance(
+                        alt_rect, alt_pq, mode)
+                    alt_rec = None
+                    try:
+                        alt_rec = self.recognizer.recognize(alt_cropped, raw_bgr=alt_rect)
+                    except Exception:
+                        alt_rec = None
+                    if alt_rec is not None:
+                        alt_conf = float(alt_rec.get("confidence", 0.0))
+                        dual_info["alt_confidence"] = round(alt_conf, 4)
+                        # 如实计入额外开销；原图质量线程尚未 join，备选车牌质量耗时先累加到
+                        # 局部 quality_time，稍后由 _join_quality() 与原图质量耗时一起写回。
+                        result["perspective_time_ms"] = float(result["perspective_time_ms"]) + alt_persp_ms
+                        quality_time = float(quality_time) + alt_q_ms
+                        result["enhancement_time_ms"] = float(result["enhancement_time_ms"]) + float(alt_enh_ms)
+                        result["recognition_time_ms"] = float(result["recognition_time_ms"]) + float(
+                            alt_rec.get("recognition_time_ms", 0.0))
+                        if alt_conf > confidence + 1e-9:
+                            dual_info["chosen"] = "rectprior"
+                            rectified = alt_rect
+                            plate_quality = alt_pq
+                            cropped, enhanced, enh_info = alt_cropped, alt_enhanced, alt_enh_info
+                            rec = alt_rec
+                            plate_text = str(alt_rec.get("plate_text", ""))
+                            confidence = alt_conf
+                            char_confs = [float(v) for v in (alt_rec.get("char_confidences") or [])]
+                            result["rectified_image"] = rectified
+                            result["plate_quality"] = plate_quality
+                            result["cropped_plate"] = cropped
+                            result["enhanced_image"] = enhanced
+                            result["enhancement"] = enh_info
+                            result["plate_text"] = plate_text
+                            result["confidence"] = confidence
+                            result["char_confidences"] = char_confs
+                            result["logits"] = alt_rec.get("logits")
+                            result["rectification"] = {
+                                "method": "keypoints_rectprior", "warnings": [], "error": None,
+                            }
+                            if alt_enh_warning:
+                                result["warnings"].append(alt_enh_warning)
+                        result["total_inference_time_ms"] = _core_stage_sum(result)
+        result["dual_geometry"] = dual_info
 
         # 8) 车牌校验 + 可信度评分（创新二/三：地区/格式/空/低置信/框异常）
+        #    先汇合后台原图质量分析线程（正常路径下此时早已完成，join 几乎零等待）。
+        _join_quality()
         try:
             val = validate_plate(
                 plate_text,
@@ -763,9 +933,11 @@ def _summary(result: dict) -> dict:
         "image_path", "input_mode", "plate_crop", "source_mode",
         "plate_text", "confidence", "trust_score", "status", "region",
         "region_supported", "plate_type", "format_valid", "needs_review",
-        "bbox", "keypoints", "detection_confidence", "issues", "warnings",
+        "bbox", "keypoints", "detection_confidence", "detection_fallback",
+        "detection_fallback_conf", "dual_geometry", "issues", "warnings",
         "detection_time_ms", "perspective_time_ms", "enhancement_time_ms",
         "recognition_time_ms", "quality_time_ms", "total_inference_time_ms",
+        "wall_time_ms",
         "enhancement_mode", "saved_paths", "error",
     ]
     out = {k: result.get(k) for k in keys}

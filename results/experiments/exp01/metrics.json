@@ -80,88 +80,88 @@
           }
         },
         "status_counts": {
-          "warning": 8,
-          "success": 42
+          "success": 46,
+          "warning": 4
         },
         "failed": 0
       },
       "status": {
         "n": 50,
         "status": {
-          "success": 42,
-          "warning": 8,
+          "success": 46,
+          "warning": 4,
           "failed": 0,
           "error": 0
         },
         "status_all": {
-          "warning": 8,
-          "success": 42
+          "success": 46,
+          "warning": 4
         }
       },
       "timing": {
         "n": 50,
         "total_ms": {
           "n": 50,
-          "mean": 122.09,
-          "median": 120.74,
-          "p95": 127.56,
-          "max": 154.45,
-          "min": 118.26,
-          "std": 5.42
+          "mean": 9.91,
+          "median": 7.82,
+          "p95": 17.09,
+          "max": 19.28,
+          "min": 6.0,
+          "std": 3.77
         },
         "detection_ms": {
           "n": 50,
-          "mean": 11.65,
-          "median": 10.71,
-          "p95": 12.42,
-          "max": 45.1,
-          "min": 10.13,
-          "std": 4.87
+          "mean": 6.32,
+          "median": 4.55,
+          "p95": 9.93,
+          "max": 11.84,
+          "min": 3.77,
+          "std": 2.63
         },
         "perspective_ms": {
           "n": 50,
-          "mean": 107.94,
-          "median": 107.29,
-          "p95": 111.94,
-          "max": 116.19,
-          "min": 105.28,
-          "std": 2.15
+          "mean": 1.87,
+          "median": 1.8,
+          "p95": 2.86,
+          "max": 3.68,
+          "min": 1.43,
+          "std": 0.46
         },
         "enhancement_ms": {
           "n": 50,
-          "mean": 0.02,
-          "median": 0.02,
-          "p95": 0.03,
-          "max": 0.04,
+          "mean": 0.08,
+          "median": 0.01,
+          "p95": 0.49,
+          "max": 1.13,
           "min": 0.01,
-          "std": 0.01
+          "std": 0.22
         },
         "recognition_ms": {
           "n": 50,
-          "mean": 2.48,
-          "median": 2.4,
-          "p95": 2.92,
-          "max": 3.08,
-          "min": 2.16,
-          "std": 0.23
+          "mean": 1.64,
+          "median": 1.06,
+          "p95": 5.38,
+          "max": 7.06,
+          "min": 0.65,
+          "std": 1.39
         },
         "quality_ms": {
           "n": 50,
-          "mean": 12.58,
-          "median": 12.06,
-          "p95": 16.06,
-          "max": 23.32,
-          "min": 10.61,
-          "std": 2.04
+          "mean": 2.75,
+          "median": 2.73,
+          "p95": 3.17,
+          "max": 3.43,
+          "min": 2.25,
+          "std": 0.25
         },
         "wall_ms": {
           "n": 50,
-          "mean": 135.79,
-          "median": 134.32,
-          "p95": 142.37,
-          "max": 178.99,
-          "min": 130.34,
-          "std": 7.1
+          "mean": 12.17,
+          "median": 10.44,
+          "p95": 19.17,
+          "max": 21.42,
+          "min": 7.86,
+          "std": 3.83
         }
       },
       "crop_summary": {
@@ -180,15 +180,43 @@
       },
       "enhancement": {
         "n": 50,
-        "applied": 0,
-        "applied_rate": 0.0,
-        "methods": {},
+        "applied": 4,
+        "applied_rate": 0.08,
+        "methods": {
+          "clahe": 2,
+          "unsharp": 2
+        },
         "fallback": 0,
-        "quality_score": null,
-        "brightness": null,
-        "contrast": null,
-        "sharpness": null,
-        "noise": null,
+        "quality_score": {
+          "n": 4,
+          "before_mean": 0.835,
+          "after_mean": 0.914,
+          "delta_mean": -0.079
+        },
+        "brightness": {
+          "n": 4,
+          "before_mean": 114.88,
+          "after_mean": 119.46,
+          "delta_mean": -4.58
+        },
+        "contrast": {
+          "n": 4,
+          "before_mean": 49.604,
+          "after_mean": 58.827,
+          "delta_mean": -9.223
+        },
+        "sharpness": {
+          "n": 4,
+          "before_mean": 139.982,
+          "after_mean": 473.183,
+          "delta_mean": -333.201
+        },
+        "noise": {
+          "n": 4,
+          "before_mean": 1.492,
+          "after_mean": 2.652,
+          "delta_mean": -1.16
+        },
         "after_quality_levels": {
           "normal": 50
         },
@@ -202,15 +230,36 @@
           "blurry": 7
         },
         "plate_quality_levels": {
-          "normal": 50
+          "normal": 46,
+          "low_contrast": 2,
+          "blurry": 2
         },
         "quality_score_mean": 0.905,
         "brightness_mean": 124.241,
         "contrast_mean": 67.708,
         "sharpness_mean": 223.275,
         "noise_mean": 0.192,
-        "plate_quality_score_mean": 0.887,
-        "plate_brightness_mean": 116.863
+        "plate_quality_score_mean": 0.871,
+        "plate_brightness_mean": 116.791
+      },
+      "detection_fallback": {
+        "n": 50,
+        "triggered": 0,
+        "rate": 0.0,
+        "by_cat": {
+          "C1": {
+            "n": 50,
+            "triggered": 0,
+            "rate": 0.0
+          }
+        },
+        "by_mode": {
+          "main": {
+            "n": 50,
+            "triggered": 0,
+            "rate": 0.0
+          }
+        }
       },
       "recognition_splits": {
         "dev": {
@@ -287,8 +336,8 @@
             }
           },
           "status_counts": {
-            "warning": 6,
-            "success": 29
+            "success": 32,
+            "warning": 3
           },
           "failed": 0
         },
@@ -366,8 +415,8 @@
             }
           },
           "status_counts": {
-            "success": 13,
-            "warning": 2
+            "success": 14,
+            "warning": 1
           },
           "failed": 0
         },
@@ -445,8 +494,8 @@
             }
           },
           "status_counts": {
-            "warning": 8,
-            "success": 42
+            "success": 46,
+            "warning": 4
           },
           "failed": 0
         },
@@ -476,40 +525,40 @@
         "dev": {
           "n": 35,
           "status": {
-            "success": 29,
-            "warning": 6,
+            "success": 32,
+            "warning": 3,
             "failed": 0,
             "error": 0
           },
           "status_all": {
-            "warning": 6,
-            "success": 29
+            "success": 32,
+            "warning": 3
           }
         },
         "test": {
           "n": 15,
           "status": {
-            "success": 13,
-            "warning": 2,
+            "success": 14,
+            "warning": 1,
             "failed": 0,
             "error": 0
           },
           "status_all": {
-            "success": 13,
-            "warning": 2
+            "success": 14,
+            "warning": 1
           }
         },
         "main": {
           "n": 50,
           "status": {
-            "success": 42,
-            "warning": 8,
+            "success": 46,
+            "warning": 4,
             "failed": 0,
             "error": 0
           },
           "status_all": {
-            "warning": 8,
-            "success": 42
+            "success": 46,
+            "warning": 4
           }
         },
         "blind": {
@@ -907,14 +956,14 @@
           "region_supported": true,
           "region_match": null,
           "pending_extension": false,
-          "needs_review": true,
+          "needs_review": false,
           "format_valid": true,
           "plate_type": "蓝牌",
-          "status": "warning",
-          "confidence": 1.0,
-          "trust_score": 0.9536,
+          "status": "success",
+          "confidence": 0.9667,
+          "trust_score": 0.9328,
           "det_count": 1,
-          "detection_confidence": 0.8755,
+          "detection_confidence": 0.8715,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -951,9 +1000,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9636,
+          "trust_score": 0.9689,
           "det_count": 1,
-          "detection_confidence": 0.847,
+          "detection_confidence": 0.8736,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -988,9 +1037,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9606,
+          "trust_score": 0.9692,
           "det_count": 1,
-          "detection_confidence": 0.844,
+          "detection_confidence": 0.8868,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1024,10 +1073,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9924,
-          "trust_score": 0.9601,
+          "confidence": 0.9985,
+          "trust_score": 0.9709,
           "det_count": 1,
-          "detection_confidence": 0.8437,
+          "detection_confidence": 0.8797,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1062,9 +1111,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9578,
+          "trust_score": 0.9579,
           "det_count": 1,
-          "detection_confidence": 0.8375,
+          "detection_confidence": 0.8376,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1099,9 +1148,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9614,
+          "trust_score": 0.9673,
           "det_count": 1,
-          "detection_confidence": 0.8431,
+          "detection_confidence": 0.8726,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1136,9 +1185,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.96,
+          "trust_score": 0.9658,
           "det_count": 1,
-          "detection_confidence": 0.839,
+          "detection_confidence": 0.868,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1172,10 +1221,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9997,
-          "trust_score": 0.9547,
+          "confidence": 0.9953,
+          "trust_score": 0.9594,
           "det_count": 1,
-          "detection_confidence": 0.8334,
+          "detection_confidence": 0.8701,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1209,10 +1258,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9991,
-          "trust_score": 0.9599,
+          "confidence": 0.9981,
+          "trust_score": 0.9653,
           "det_count": 1,
-          "detection_confidence": 0.8388,
+          "detection_confidence": 0.8686,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1247,9 +1296,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9613,
+          "trust_score": 0.9702,
           "det_count": 1,
-          "detection_confidence": 0.8322,
+          "detection_confidence": 0.8766,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1284,9 +1333,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9611,
+          "trust_score": 0.9686,
           "det_count": 1,
-          "detection_confidence": 0.8388,
+          "detection_confidence": 0.8765,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1321,9 +1370,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.961,
+          "trust_score": 0.9732,
           "det_count": 1,
-          "detection_confidence": 0.8418,
+          "detection_confidence": 0.9029,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1357,10 +1406,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.945,
-          "trust_score": 0.9276,
+          "confidence": 0.9818,
+          "trust_score": 0.9617,
           "det_count": 1,
-          "detection_confidence": 0.8445,
+          "detection_confidence": 0.9045,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1394,10 +1443,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9746,
-          "trust_score": 0.944,
+          "confidence": 0.9808,
+          "trust_score": 0.9469,
           "det_count": 1,
-          "detection_confidence": 0.8347,
+          "detection_confidence": 0.8307,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1432,9 +1481,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.964,
+          "trust_score": 0.9629,
           "det_count": 1,
-          "detection_confidence": 0.8389,
+          "detection_confidence": 0.8334,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1469,9 +1518,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9561,
+          "trust_score": 0.9639,
           "det_count": 1,
-          "detection_confidence": 0.8357,
+          "detection_confidence": 0.8745,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1505,10 +1554,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 1.0,
-          "trust_score": 0.9641,
+          "confidence": 0.9937,
+          "trust_score": 0.9578,
           "det_count": 1,
-          "detection_confidence": 0.8475,
+          "detection_confidence": 0.8348,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1538,25 +1587,29 @@
           "region_supported": true,
           "region_match": null,
           "pending_extension": false,
-          "needs_review": false,
+          "needs_review": true,
           "format_valid": true,
           "plate_type": "蓝牌",
-          "status": "success",
-          "confidence": 0.9857,
-          "trust_score": 0.9522,
+          "status": "warning",
+          "confidence": 0.9998,
+          "trust_score": 0.9681,
           "det_count": 1,
-          "detection_confidence": 0.8417,
+          "detection_confidence": 0.8786,
           "rect_method": "keypoints",
-          "enhancement_applied": false,
-          "enhancement_methods": [],
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe"
+          ],
           "quality_level": "normal",
-          "plate_quality_level": "normal",
+          "plate_quality_level": "low_contrast",
           "whole_match": 1,
           "edit": 0,
           "ref_match": null,
           "error": null,
           "issues": [],
-          "warnings": []
+          "warnings": [
+            "矫正车牌画质：对比度偏低（灰度标准差 38.9 < 40）"
+          ]
         },
         {
           "id": "v019",
@@ -1580,9 +1633,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9589,
+          "trust_score": 0.9595,
           "det_count": 1,
-          "detection_confidence": 0.8349,
+          "detection_confidence": 0.8377,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1612,14 +1665,14 @@
           "region_supported": true,
           "region_match": null,
           "pending_extension": false,
-          "needs_review": true,
+          "needs_review": false,
           "format_valid": true,
           "plate_type": "蓝牌",
-          "status": "warning",
-          "confidence": 0.9998,
-          "trust_score": 0.951,
+          "status": "success",
+          "confidence": 0.9899,
+          "trust_score": 0.9525,
           "det_count": 1,
-          "detection_confidence": 0.8446,
+          "detection_confidence": 0.8822,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1651,14 +1704,14 @@
           "region_supported": true,
           "region_match": null,
           "pending_extension": false,
-          "needs_review": true,
+          "needs_review": false,
           "format_valid": true,
           "plate_type": "蓝牌",
-          "status": "warning",
+          "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9579,
+          "trust_score": 0.9568,
           "det_count": 1,
-          "detection_confidence": 0.8464,
+          "detection_confidence": 0.841,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1690,25 +1743,29 @@
           "region_supported": true,
           "region_match": null,
           "pending_extension": false,
-          "needs_review": false,
+          "needs_review": true,
           "format_valid": true,
           "plate_type": "蓝牌",
-          "status": "success",
-          "confidence": 0.9995,
-          "trust_score": 0.9605,
+          "status": "warning",
+          "confidence": 1.0,
+          "trust_score": 0.9603,
           "det_count": 1,
-          "detection_confidence": 0.8483,
+          "detection_confidence": 0.8457,
           "rect_method": "keypoints",
-          "enhancement_applied": false,
-          "enhancement_methods": [],
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "unsharp"
+          ],
           "quality_level": "normal",
-          "plate_quality_level": "normal",
+          "plate_quality_level": "blurry",
           "whole_match": 1,
           "edit": 0,
           "ref_match": null,
           "error": null,
           "issues": [],
-          "warnings": []
+          "warnings": [
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 96.4 < 100）"
+          ]
         },
         {
           "id": "v023",
@@ -1732,9 +1789,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9483,
+          "trust_score": 0.946,
           "det_count": 1,
-          "detection_confidence": 0.8285,
+          "detection_confidence": 0.817,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1768,10 +1825,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9869,
-          "trust_score": 0.9536,
+          "confidence": 0.9905,
+          "trust_score": 0.9548,
           "det_count": 1,
-          "detection_confidence": 0.8396,
+          "detection_confidence": 0.8349,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1805,10 +1862,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9999,
-          "trust_score": 0.9599,
+          "confidence": 0.9998,
+          "trust_score": 0.9581,
           "det_count": 1,
-          "detection_confidence": 0.8471,
+          "detection_confidence": 0.8387,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1843,9 +1900,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9605,
+          "trust_score": 0.9604,
           "det_count": 1,
-          "detection_confidence": 0.8421,
+          "detection_confidence": 0.8416,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1879,10 +1936,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9992,
-          "trust_score": 0.9558,
+          "confidence": 0.9996,
+          "trust_score": 0.9542,
           "det_count": 1,
-          "detection_confidence": 0.8434,
+          "detection_confidence": 0.8339,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1916,10 +1973,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 1.0,
-          "trust_score": 0.9647,
+          "confidence": 0.9577,
+          "trust_score": 0.9392,
           "det_count": 1,
-          "detection_confidence": 0.8396,
+          "detection_confidence": 0.8391,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1953,10 +2010,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9323,
-          "trust_score": 0.9173,
+          "confidence": 0.9918,
+          "trust_score": 0.9536,
           "det_count": 1,
-          "detection_confidence": 0.8337,
+          "detection_confidence": 0.8364,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -1991,9 +2048,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 0.9999,
-          "trust_score": 0.9601,
+          "trust_score": 0.9585,
           "det_count": 1,
-          "detection_confidence": 0.8514,
+          "detection_confidence": 0.8434,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2028,9 +2085,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9548,
+          "trust_score": 0.9547,
           "det_count": 1,
-          "detection_confidence": 0.838,
+          "detection_confidence": 0.8375,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2064,10 +2121,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9948,
-          "trust_score": 0.9559,
+          "confidence": 0.999,
+          "trust_score": 0.958,
           "det_count": 1,
-          "detection_confidence": 0.8366,
+          "detection_confidence": 0.8346,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2101,10 +2158,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9981,
-          "trust_score": 0.9612,
+          "confidence": 0.9961,
+          "trust_score": 0.9593,
           "det_count": 1,
-          "detection_confidence": 0.8395,
+          "detection_confidence": 0.8361,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2134,14 +2191,14 @@
           "region_supported": true,
           "region_match": null,
           "pending_extension": false,
-          "needs_review": true,
+          "needs_review": false,
           "format_valid": true,
           "plate_type": "蓝牌",
-          "status": "warning",
+          "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9495,
+          "trust_score": 0.9491,
           "det_count": 1,
-          "detection_confidence": 0.8437,
+          "detection_confidence": 0.8417,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2173,14 +2230,14 @@
           "region_supported": true,
           "region_match": null,
           "pending_extension": false,
-          "needs_review": true,
+          "needs_review": false,
           "format_valid": true,
           "plate_type": "蓝牌",
-          "status": "warning",
+          "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9554,
+          "trust_score": 0.9552,
           "det_count": 1,
-          "detection_confidence": 0.8381,
+          "detection_confidence": 0.8369,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2216,10 +2273,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9999,
-          "trust_score": 0.9619,
+          "confidence": 1.0,
+          "trust_score": 0.9621,
           "det_count": 1,
-          "detection_confidence": 0.8367,
+          "detection_confidence": 0.8376,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2254,9 +2311,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9598,
+          "trust_score": 0.96,
           "det_count": 1,
-          "detection_confidence": 0.8313,
+          "detection_confidence": 0.8325,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2293,7 +2350,7 @@
           "confidence": 1.0,
           "trust_score": 0.9599,
           "det_count": 1,
-          "detection_confidence": 0.8478,
+          "detection_confidence": 0.848,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2327,10 +2384,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9673,
-          "trust_score": 0.9416,
+          "confidence": 1.0,
+          "trust_score": 0.9589,
           "det_count": 1,
-          "detection_confidence": 0.8543,
+          "detection_confidence": 0.8424,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2364,8 +2421,8 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9992,
-          "trust_score": 0.9593,
+          "confidence": 1.0,
+          "trust_score": 0.9598,
           "det_count": 1,
           "detection_confidence": 0.8399,
           "rect_method": "keypoints",
@@ -2401,10 +2458,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9999,
-          "trust_score": 0.9614,
+          "confidence": 1.0,
+          "trust_score": 0.9606,
           "det_count": 1,
-          "detection_confidence": 0.8469,
+          "detection_confidence": 0.8425,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2434,14 +2491,14 @@
           "region_supported": true,
           "region_match": null,
           "pending_extension": false,
-          "needs_review": true,
+          "needs_review": false,
           "format_valid": true,
           "plate_type": "蓝牌",
-          "status": "warning",
+          "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9583,
+          "trust_score": 0.9596,
           "det_count": 1,
-          "detection_confidence": 0.8439,
+          "detection_confidence": 0.8507,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2477,10 +2534,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9996,
-          "trust_score": 0.9606,
+          "confidence": 1.0,
+          "trust_score": 0.9609,
           "det_count": 1,
-          "detection_confidence": 0.8406,
+          "detection_confidence": 0.8411,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2510,14 +2567,14 @@
           "region_supported": true,
           "region_match": null,
           "pending_extension": false,
-          "needs_review": true,
+          "needs_review": false,
           "format_valid": true,
           "plate_type": "蓝牌",
-          "status": "warning",
-          "confidence": 1.0,
-          "trust_score": 0.957,
+          "status": "success",
+          "confidence": 0.9855,
+          "trust_score": 0.9491,
           "det_count": 1,
-          "detection_confidence": 0.8446,
+          "detection_confidence": 0.8486,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2553,10 +2610,10 @@
           "format_valid": true,
           "plate_type": "蓝牌",
           "status": "success",
-          "confidence": 0.9998,
-          "trust_score": 0.9593,
+          "confidence": 0.9999,
+          "trust_score": 0.9589,
           "det_count": 1,
-          "detection_confidence": 0.8428,
+          "detection_confidence": 0.8404,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2591,9 +2648,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.9425,
+          "trust_score": 0.9424,
           "det_count": 1,
-          "detection_confidence": 0.8385,
+          "detection_confidence": 0.8382,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2623,25 +2680,29 @@
           "region_supported": true,
           "region_match": null,
           "pending_extension": false,
-          "needs_review": false,
+          "needs_review": true,
           "format_valid": true,
           "plate_type": "蓝牌",
-          "status": "success",
-          "confidence": 0.9989,
-          "trust_score": 0.962,
+          "status": "warning",
+          "confidence": 1.0,
+          "trust_score": 0.9633,
           "det_count": 1,
-          "detection_confidence": 0.8322,
+          "detection_confidence": 0.8353,
           "rect_method": "keypoints",
-          "enhancement_applied": false,
-          "enhancement_methods": [],
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "clahe"
+          ],
           "quality_level": "normal",
-          "plate_quality_level": "normal",
+          "plate_quality_level": "low_contrast",
           "whole_match": 1,
           "edit": 0,
           "ref_match": null,
           "error": null,
           "issues": [],
-          "warnings": []
+          "warnings": [
+            "矫正车牌画质：对比度偏低（灰度标准差 39.3 < 40）"
+          ]
         },
         {
           "id": "v048",
@@ -2660,25 +2721,29 @@
           "region_supported": true,
           "region_match": null,
           "pending_extension": false,
-          "needs_review": false,
+          "needs_review": true,
           "format_valid": true,
           "plate_type": "蓝牌",
-          "status": "success",
-          "confidence": 1.0,
-          "trust_score": 0.9555,
+          "status": "warning",
+          "confidence": 0.9998,
+          "trust_score": 0.955,
           "det_count": 1,
-          "detection_confidence": 0.8412,
+          "detection_confidence": 0.8392,
           "rect_method": "keypoints",
-          "enhancement_applied": false,
-          "enhancement_methods": [],
+          "enhancement_applied": true,
+          "enhancement_methods": [
+            "unsharp"
+          ],
           "quality_level": "normal",
-          "plate_quality_level": "normal",
+          "plate_quality_level": "blurry",
           "whole_match": 1,
           "edit": 0,
           "ref_match": null,
           "error": null,
           "issues": [],
-          "warnings": []
+          "warnings": [
+            "矫正车牌画质：图像偏模糊（Laplacian 方差 98.5 < 100）"
+          ]
         },
         {
           "id": "v049",
@@ -2697,14 +2762,14 @@
           "region_supported": true,
           "region_match": null,
           "pending_extension": false,
-          "needs_review": true,
+          "needs_review": false,
           "format_valid": true,
           "plate_type": "蓝牌",
-          "status": "warning",
-          "confidence": 0.9989,
-          "trust_score": 0.9512,
+          "status": "success",
+          "confidence": 0.8749,
+          "trust_score": 0.8811,
           "det_count": 1,
-          "detection_confidence": 0.8234,
+          "detection_confidence": 0.8449,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2741,9 +2806,9 @@
           "plate_type": "蓝牌",
           "status": "success",
           "confidence": 1.0,
-          "trust_score": 0.959,
+          "trust_score": 0.9594,
           "det_count": 1,
-          "detection_confidence": 0.8392,
+          "detection_confidence": 0.8412,
           "rect_method": "keypoints",
           "enhancement_applied": false,
           "enhancement_methods": [],
@@ -2764,20 +2829,20 @@
       "recognition": {
         "n": 30,
         "whole": {
-          "correct": 25,
+          "correct": 26,
           "n": 30,
-          "acc": 0.8333,
+          "acc": 0.8667,
           "ci95": [
-            0.6644,
-            0.9266
+            0.7032,
+            0.9469
           ]
         },
         "char": {
-          "correct": 204,
+          "correct": 205,
           "total": 210,
-          "acc_micro": 0.9714,
-          "acc_macro": 0.9714,
-          "ed_sum": 6
+          "acc_micro": 0.9762,
+          "acc_macro": 0.9762,
+          "ed_sum": 5
         },
         "per_position": [
           {
@@ -2826,43 +2891,43 @@
         "by_len": {
           "7": {
             "n": 30,
-            "whole_correct": 25,
-            "ed_sum": 6,
+            "whole_correct": 26,
+            "ed_sum": 5,
             "gt_chars": 210,
-            "whole_acc": 0.8333,
-            "char_acc_micro": 0.9714,
-            "char_correct": 204
+            "whole_acc": 0.8667,
+            "char_acc_micro": 0.9762,
+            "char_correct": 205
           }
         },
         "status_counts": {
-          "success": 24,
-          "warning": 6
+          "success": 23,
+          "warning": 7
         },
         "failed": 0
       },
       "status": {
         "n": 30,
         "status": {
-          "success": 24,
-          "warning": 6,
+          "success": 23,
+          "warning": 7,
           "failed": 0,
           "error": 0
         },
         "status_all": {
-          "success": 24,
-          "warning": 6
+          "success": 23,
+          "warning": 7
         }
       },
       "timing": {
         "n": 30,
         "total_ms": {
           "n": 30,
-          "mean": 3.13,
-          "median": 2.43,
-          "p95": 8.4,
-          "max": 11.63,
-          "min": 1.86,
-          "std": 2.2
+          "mean": 1.66,
+          "median": 1.03,
+          "p95": 4.35,
+          "max": 5.48,
+          "min": 0.81,
+          "std": 1.25
         },
         "detection_ms": {
           "n": 30,
@@ -2875,48 +2940,48 @@
         },
         "perspective_ms": {
           "n": 30,
-          "mean": 0.16,
-          "median": 0.1,
-          "p95": 0.5,
-          "max": 0.56,
-          "min": 0.07,
-          "std": 0.15
+          "mean": 0.19,
+          "median": 0.13,
+          "p95": 0.61,
+          "max": 0.67,
+          "min": 0.08,
+          "std": 0.17
         },
         "enhancement_ms": {
           "n": 30,
-          "mean": 0.7,
-          "median": 0.02,
-          "p95": 5.77,
-          "max": 8.94,
+          "mean": 0.12,
+          "median": 0.01,
+          "p95": 0.96,
+          "max": 1.27,
           "min": 0.01,
-          "std": 2.1
+          "std": 0.32
         },
         "recognition_ms": {
           "n": 30,
-          "mean": 2.27,
-          "median": 2.27,
-          "p95": 2.7,
-          "max": 3.29,
-          "min": 1.74,
-          "std": 0.32
+          "mean": 1.35,
+          "median": 0.82,
+          "p95": 4.19,
+          "max": 5.38,
+          "min": 0.68,
+          "std": 1.23
         },
         "quality_ms": {
           "n": 30,
-          "mean": 1.71,
-          "median": 1.57,
-          "p95": 2.46,
-          "max": 3.11,
-          "min": 1.11,
-          "std": 0.43
+          "mean": 0.55,
+          "median": 0.53,
+          "p95": 0.73,
+          "max": 0.84,
+          "min": 0.42,
+          "std": 0.09
         },
         "wall_ms": {
           "n": 30,
-          "mean": 5.42,
-          "median": 4.62,
-          "p95": 10.38,
-          "max": 14.14,
-          "min": 3.67,
-          "std": 2.26
+          "mean": 3.23,
+          "median": 2.75,
+          "p95": 5.99,
+          "max": 6.85,
+          "min": 2.16,
+          "std": 1.29
         }
       },
       "crop_summary": {
@@ -2994,24 +3059,48 @@
         "plate_quality_score_mean": 0.899,
         "plate_brightness_mean": 101.497
       },
+      "detection_fallback": {
+        "n": 30,
+        "triggered": 0,
+        "rate": 0.0,
+        "by_cat": {
+          "P1": {
+            "n": 30,
+            "triggered": 0,
+            "rate": 0.0
+          }
+        },
+        "by_mode": {
+          "main": {
+            "n": 21,
+            "triggered": 0,
+            "rate": 0.0
+          },
+          "stability": {
+            "n": 9,
+            "triggered": 0,
+            "rate": 0.0
+          }
+        }
+      },
       "recognition_splits": {
         "dev": {
           "n": 21,
           "whole": {
-            "correct": 17,
+            "correct": 18,
             "n": 21,
-            "acc": 0.8095,
+            "acc": 0.8571,
             "ci95": [
-              0.6,
-              0.9233
+              0.6536,
+              0.9502
             ]
           },
           "char": {
-            "correct": 142,
+            "correct": 143,
             "total": 147,
-            "acc_micro": 0.966,
-            "acc_macro": 0.966,
-            "ed_sum": 5
+            "acc_micro": 0.9728,
+            "acc_macro": 0.9728,
+            "ed_sum": 4
           },
           "per_position": [
             {
@@ -3060,17 +3149,17 @@
           "by_len": {
             "7": {
               "n": 21,
-              "whole_correct": 17,
-              "ed_sum": 5,
+              "whole_correct": 18,
+              "ed_sum": 4,
               "gt_chars": 147,
-              "whole_acc": 0.8095,
-              "char_acc_micro": 0.966,
-              "char_correct": 142
+              "whole_acc": 0.8571,
+              "char_acc_micro": 0.9728,
+              "char_correct": 143
             }
           },
           "status_counts": {
-            "success": 17,
-            "warning": 4
+            "success": 16,
+            "warning": 5
           },
           "failed": 0
         },
@@ -3098,20 +3187,20 @@
         "main": {
           "n": 21,
           "whole": {
-            "correct": 17,
+            "correct": 18,
             "n": 21,
-            "acc": 0.8095,
+            "acc": 0.8571,
             "ci95": [
-              0.6,
-              0.9233
+              0.6536,
+              0.9502
             ]
           },
           "char": {
-            "correct": 142,
+            "correct": 143,
             "total": 147,
-            "acc_micro": 0.966,
-            "acc_macro": 0.966,
-            "ed_sum": 5
+            "acc_micro": 0.9728,
+            "acc_macro": 0.9728,
+            "ed_sum": 4
           },
           "per_position": [
             {
@@ -3160,17 +3249,17 @@
           "by_len": {
             "7": {
               "n": 21,
-              "whole_correct": 17,
-              "ed_sum": 5,
+              "whole_correct": 18,
+              "ed_sum": 4,
               "gt_chars": 147,
-              "whole_acc": 0.8095,
-              "char_acc_micro": 0.966,
-              "char_correct": 142
+              "whole_acc": 0.8571,
+              "char_acc_micro": 0.9728,
+              "char_correct": 143
             }
           },
           "status_counts": {
-            "success": 17,
-            "warning": 4
+            "success": 16,
+            "warning": 5
           },
           "failed": 0
         },
@@ -3258,14 +3347,14 @@
         "dev": {
           "n": 21,
           "status": {
-            "success": 17,
-            "warning": 4,
+            "success": 16,
+            "warning": 5,
             "failed": 0,
             "error": 0
           },
           "status_all": {
-            "success": 17,
-            "warning": 4
+            "success": 16,
+            "warning": 5
           }
         },
         "test": {
@@ -3281,14 +3370,14 @@
         "main": {
           "n": 21,
           "status": {
-            "success": 17,
-            "warning": 4,
+            "success": 16,
+            "warning": 5,
             "failed": 0,
             "error": 0
           },
           "status_all": {
-            "success": 17,
-            "warning": 4
+            "success": 16,
+            "warning": 5
           }
         },
         "blind": {
@@ -3312,20 +3401,20 @@
       "recognition": {
         "n": 80,
         "whole": {
-          "correct": 75,
+          "correct": 76,
           "n": 80,
-          "acc": 0.9375,
+          "acc": 0.95,
           "ci95": [
-            0.8619,
-            0.973
+            0.8784,
+            0.9804
           ]
         },
         "char": {
-          "correct": 554,
+          "correct": 555,
           "total": 560,
-          "acc_micro": 0.9893,
-          "acc_macro": 0.9893,
-          "ed_sum": 6
+          "acc_micro": 0.9911,
+          "acc_macro": 0.9911,
+          "ed_sum": 5
         },
         "per_position": [
           {
@@ -3374,97 +3463,97 @@
         "by_len": {
           "7": {
             "n": 80,
-            "whole_correct": 75,
-            "ed_sum": 6,
+            "whole_correct": 76,
+            "ed_sum": 5,
             "gt_chars": 560,
-            "whole_acc": 0.9375,
-            "char_acc_micro": 0.9893,
-            "char_correct": 554
+            "whole_acc": 0.95,
+            "char_acc_micro": 0.9911,
+            "char_correct": 555
           }
         },
         "status_counts": {
-          "warning": 14,
-          "success": 66
+          "success": 69,
+          "warning": 11
         },
         "failed": 0
       },
       "status": {
         "n": 80,
         "status": {
-          "success": 66,
-          "warning": 14,
+          "success": 69,
+          "warning": 11,
           "failed": 0,
           "error": 0
         },
         "status_all": {
-          "warning": 14,
-          "success": 66
+          "success": 69,
+          "warning": 11
         }
       },
       "timing": {
         "n": 80,
         "total_ms": {
           "n": 80,
-          "mean": 77.48,
-          "median": 119.24,
-          "p95": 125.29,
-          "max": 154.45,
-          "min": 1.86,
-          "std": 57.77
+          "mean": 6.82,
+          "median": 6.58,
+          "p95": 15.26,
+          "max": 19.28,
+          "min": 0.81,
+          "std": 5.04
         },
         "detection_ms": {
           "n": 80,
-          "mean": 7.28,
-          "median": 10.44,
-          "p95": 11.98,
-          "max": 45.1,
+          "mean": 3.95,
+          "median": 3.94,
+          "p95": 9.84,
+          "max": 11.84,
           "min": 0.0,
-          "std": 6.83
+          "std": 3.7
         },
         "perspective_ms": {
           "n": 80,
-          "mean": 67.53,
-          "median": 106.27,
-          "p95": 110.49,
-          "max": 116.19,
-          "min": 0.07,
-          "std": 52.21
+          "mean": 1.24,
+          "median": 1.54,
+          "p95": 2.29,
+          "max": 3.68,
+          "min": 0.08,
+          "std": 0.9
         },
         "enhancement_ms": {
           "n": 80,
-          "mean": 0.27,
-          "median": 0.02,
-          "p95": 0.03,
-          "max": 8.94,
+          "mean": 0.09,
+          "median": 0.01,
+          "p95": 0.92,
+          "max": 1.27,
           "min": 0.01,
-          "std": 1.32
+          "std": 0.26
         },
         "recognition_ms": {
           "n": 80,
-          "mean": 2.4,
-          "median": 2.36,
-          "p95": 2.91,
-          "max": 3.29,
-          "min": 1.74,
-          "std": 0.28
+          "mean": 1.53,
+          "median": 0.9,
+          "p95": 5.36,
+          "max": 7.06,
+          "min": 0.65,
+          "std": 1.34
         },
         "quality_ms": {
           "n": 80,
-          "mean": 8.5,
-          "median": 11.26,
-          "p95": 14.33,
-          "max": 23.32,
-          "min": 1.11,
-          "std": 5.51
+          "mean": 1.93,
+          "median": 2.56,
+          "p95": 3.07,
+          "max": 3.43,
+          "min": 0.42,
+          "std": 1.08
         },
         "wall_ms": {
           "n": 80,
-          "mean": 86.9,
-          "median": 132.3,
-          "p95": 140.55,
-          "max": 178.99,
-          "min": 3.67,
-          "std": 63.37
+          "mean": 8.82,
+          "median": 8.84,
+          "p95": 18.03,
+          "max": 21.42,
+          "min": 2.16,
+          "std": 5.34
         }
       },
       "crop_summary": {
@@ -3487,41 +3576,43 @@
       },
       "enhancement": {
         "n": 80,
-        "applied": 3,
-        "applied_rate": 0.0375,
+        "applied": 7,
+        "applied_rate": 0.0875,
         "methods": {
+          "clahe": 2,
+          "unsharp": 2,
           "gamma": 3
         },
         "fallback": 0,
         "quality_score": {
-          "n": 3,
-          "before_mean": 0.854,
-          "after_mean": 0.933,
+          "n": 7,
+          "before_mean": 0.843,
+          "after_mean": 0.922,
           "delta_mean": -0.079
         },
         "brightness": {
-          "n": 3,
-          "before_mean": 66.52,
-          "after_mean": 109.998,
-          "delta_mean": -43.478
+          "n": 7,
+          "before_mean": 94.154,
+          "after_mean": 115.405,
+          "delta_mean": -21.25
         },
         "contrast": {
-          "n": 3,
-          "before_mean": 60.193,
-          "after_mean": 60.841,
-          "delta_mean": -0.649
+          "n": 7,
+          "before_mean": 54.142,
+          "after_mean": 59.69,
+          "delta_mean": -5.548
         },
         "sharpness": {
-          "n": 3,
-          "before_mean": 536.446,
-          "after_mean": 598.166,
-          "delta_mean": -61.72
+          "n": 7,
+          "before_mean": 309.895,
+          "after_mean": 526.747,
+          "delta_mean": -216.852
         },
         "noise": {
-          "n": 3,
-          "before_mean": 1.989,
-          "after_mean": 3.094,
-          "delta_mean": -1.105
+          "n": 7,
+          "before_mean": 1.705,
+          "after_mean": 2.842,
+          "delta_mean": -1.137
         },
         "after_quality_levels": {
           "normal": 80
@@ -3536,7 +3627,9 @@
           "blurry": 7
         },
         "plate_quality_levels": {
-          "normal": 77,
+          "normal": 73,
+          "low_contrast": 2,
+          "blurry": 2,
           "dark": 3
         },
         "quality_score_mean": 0.904,
@@ -3544,27 +3637,56 @@
         "contrast_mean": 65.423,
         "sharpness_mean": 470.931,
         "noise_mean": 1.14,
-        "plate_quality_score_mean": 0.891,
-        "plate_brightness_mean": 111.101
+        "plate_quality_score_mean": 0.882,
+        "plate_brightness_mean": 111.056
+      },
+      "detection_fallback": {
+        "n": 80,
+        "triggered": 0,
+        "rate": 0.0,
+        "by_cat": {
+          "C1": {
+            "n": 50,
+            "triggered": 0,
+            "rate": 0.0
+          },
+          "P1": {
+            "n": 30,
+            "triggered": 0,
+            "rate": 0.0
+          }
+        },
+        "by_mode": {
+          "main": {
+            "n": 71,
+            "triggered": 0,
+            "rate": 0.0
+          },
+          "stability": {
+            "n": 9,
+            "triggered": 0,
+            "rate": 0.0
+          }
+        }
       },
       "recognition_splits": {
         "dev": {
           "n": 56,
           "whole": {
-            "correct": 52,
+            "correct": 53,
             "n": 56,
-            "acc": 0.9286,
+            "acc": 0.9464,
             "ci95": [
-              0.8302,
-              0.9719
+              0.8539,
+              0.9816
             ]
           },
           "char": {
-            "correct": 387,
+            "correct": 388,
             "total": 392,
-            "acc_micro": 0.9872,
-            "acc_macro": 0.9872,
-            "ed_sum": 5
+            "acc_micro": 0.9898,
+            "acc_macro": 0.9898,
+            "ed_sum": 4
           },
           "per_position": [
             {
@@ -3613,17 +3735,17 @@
           "by_len": {
             "7": {
               "n": 56,
-              "whole_correct": 52,
-              "ed_sum": 5,
+              "whole_correct": 53,
+              "ed_sum": 4,
               "gt_chars": 392,
-              "whole_acc": 0.9286,
-              "char_acc_micro": 0.9872,
-              "char_correct": 387
+              "whole_acc": 0.9464,
+              "char_acc_micro": 0.9898,
+              "char_correct": 388
             }
           },
           "status_counts": {
-            "warning": 10,
-            "success": 46
+            "success": 48,
+            "warning": 8
           },
           "failed": 0
         },
@@ -3701,28 +3823,28 @@
             }
           },
           "status_counts": {
-            "success": 13,
-            "warning": 2
+            "success": 14,
+            "warning": 1
           },
           "failed": 0
         },
         "main": {
           "n": 71,
           "whole": {
-            "correct": 67,
+            "correct": 68,
             "n": 71,
-            "acc": 0.9437,
+            "acc": 0.9577,
             "ci95": [
-              0.8639,
-              0.9779
+              0.883,
+              0.9855
             ]
           },
           "char": {
-            "correct": 492,
+            "correct": 493,
             "total": 497,
-            "acc_micro": 0.9899,
-            "acc_macro": 0.9899,
-            "ed_sum": 5
+            "acc_micro": 0.992,
+            "acc_macro": 0.992,
+            "ed_sum": 4
           },
           "per_position": [
             {
@@ -3771,17 +3893,17 @@
           "by_len": {
             "7": {
               "n": 71,
-              "whole_correct": 67,
-              "ed_sum": 5,
+              "whole_correct": 68,
+              "ed_sum": 4,
               "gt_chars": 497,
-              "whole_acc": 0.9437,
-              "char_acc_micro": 0.9899,
-              "char_correct": 492
+              "whole_acc": 0.9577,
+              "char_acc_micro": 0.992,
+              "char_correct": 493
             }
           },
           "status_counts": {
-            "warning": 12,
-            "success": 59
+            "success": 62,
+            "warning": 9
           },
           "failed": 0
         },
@@ -3869,40 +3991,40 @@
         "dev": {
           "n": 56,
           "status": {
-            "success": 46,
-            "warning": 10,
+            "success": 48,
+            "warning": 8,
             "failed": 0,
             "error": 0
           },
           "status_all": {
-            "warning": 10,
-            "success": 46
+            "success": 48,
+            "warning": 8
           }
         },
         "test": {
           "n": 15,
           "status": {
-            "success": 13,
-            "warning": 2,
+            "success": 14,
+            "warning": 1,
             "failed": 0,
             "error": 0
           },
           "status_all": {
-            "success": 13,
-            "warning": 2
+            "success": 14,
+            "warning": 1
           }
         },
         "main": {
           "n": 71,
           "status": {
-            "success": 59,
-            "warning": 12,
+            "success": 62,
+            "warning": 9,
             "failed": 0,
             "error": 0
           },
           "status_all": {
-            "warning": 12,
-            "success": 59
+            "success": 62,
+            "warning": 9
           }
         },
         "blind": {
@@ -5393,5 +5515,34 @@
     "C1 为车辆图（CCPD-Base 正常光照正面），P1 为同源车牌裁剪图（整图即车牌，无 image 坐标 GT 框，不报检测指标）。",
     "P1 的检测不可评估：bbox_space=source_frame_crop_1.20x，不是 image 坐标；检测指标只在 C1（50 行）上报告。",
     "整牌/字符指标只在 label_scope=mainland_truth 上计算（C1 50 + P1 30 全部为 mainland_truth）。"
-  ]
+  ],
+  "detection_fallback": {
+    "n": 80,
+    "triggered": 0,
+    "rate": 0.0,
+    "by_cat": {
+      "C1": {
+        "n": 50,
+        "triggered": 0,
+        "rate": 0.0
+      },
+      "P1": {
+        "n": 30,
+        "triggered": 0,
+        "rate": 0.0
+      }
+    },
+    "by_mode": {
+      "main": {
+        "n": 71,
+        "triggered": 0,
+        "rate": 0.0
+      },
+      "stability": {
+        "n": 9,
+        "triggered": 0,
+        "rate": 0.0
+      }
+    }
+  }
 }

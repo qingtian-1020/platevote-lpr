@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22 15:34:22",
+  "generated_at": "2026-12-22 21:19:11",
   "detector": {
     "conf": 0.1,
     "iou": 0.45,
@@ -24,20 +24,20 @@
       "dets": [
         {
           "bbox": [
-            281.8,
-            535.57,
-            454.94,
-            612.14
+            282.0,
+            534.89,
+            454.22,
+            611.26
           ],
-          "conf": 0.87553
+          "conf": 0.87148
         }
       ],
-      "elapsed_ms": 15936.03,
+      "elapsed_ms": 22586.14,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15665.07
+      "detector_elapsed_ms": 113.27
     },
     "v002": {
       "rel_path": "vehicles/test/v002_c1_normal.jpg",
@@ -54,20 +54,20 @@
       "dets": [
         {
           "bbox": [
-            261.69,
-            516.64,
-            506.77,
-            612.95
+            262.23,
+            514.71,
+            507.39,
+            611.93
           ],
-          "conf": 0.84695
+          "conf": 0.87359
         }
       ],
-      "elapsed_ms": 17.56,
+      "elapsed_ms": 9.61,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 17.22
+      "detector_elapsed_ms": 9.59
     },
     "v003": {
       "rel_path": "vehicles/dev/v003_c1_normal.jpg",
@@ -84,20 +84,20 @@
       "dets": [
         {
           "bbox": [
-            404.97,
-            482.84,
-            621.73,
-            573.53
+            405.42,
+            482.78,
+            623.21,
+            573.18
           ],
-          "conf": 0.84399
+          "conf": 0.88677
         }
       ],
-      "elapsed_ms": 13.81,
+      "elapsed_ms": 9.65,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.49
+      "detector_elapsed_ms": 9.63
     },
     "v004": {
       "rel_path": "vehicles/dev/v004_c1_normal.jpg",
@@ -114,20 +114,20 @@
       "dets": [
         {
           "bbox": [
-            251.92,
-            409.9,
-            499.85,
-            512.06
+            251.61,
+            408.13,
+            500.01,
+            511.74
           ],
-          "conf": 0.84366
+          "conf": 0.87966
         }
       ],
-      "elapsed_ms": 13.87,
+      "elapsed_ms": 9.55,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.55
+      "detector_elapsed_ms": 9.54
     },
     "v005": {
       "rel_path": "vehicles/test/v005_c1_normal.jpg",
@@ -144,20 +144,20 @@
       "dets": [
         {
           "bbox": [
-            207.3,
-            485.07,
-            516.97,
-            575.38
+            207.67,
+            479.31,
+            517.96,
+            577.56
           ],
-          "conf": 0.83746
+          "conf": 0.83759
         }
       ],
-      "elapsed_ms": 15.9,
+      "elapsed_ms": 9.64,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.57
+      "detector_elapsed_ms": 9.63
     },
     "v006": {
       "rel_path": "vehicles/test/v006_c1_normal.jpg",
@@ -174,20 +174,20 @@
       "dets": [
         {
           "bbox": [
-            223.1,
-            523.32,
-            479.34,
-            619.31
+            221.58,
+            521.57,
+            479.36,
+            618.06
           ],
-          "conf": 0.84313
+          "conf": 0.87263
         }
       ],
-      "elapsed_ms": 14.46,
+      "elapsed_ms": 9.63,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.03
+      "detector_elapsed_ms": 9.61
     },
     "v007": {
       "rel_path": "vehicles/dev/v007_c1_normal.jpg",
@@ -204,20 +204,20 @@
       "dets": [
         {
           "bbox": [
-            235.92,
-            447.33,
-            523.38,
-            535.38
+            236.71,
+            444.04,
+            524.03,
+            536.09
           ],
-          "conf": 0.83896
+          "conf": 0.86802
         }
       ],
-      "elapsed_ms": 13.29,
+      "elapsed_ms": 9.32,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.01
+      "detector_elapsed_ms": 9.31
     },
     "v008": {
       "rel_path": "vehicles/dev/v008_c1_normal.jpg",
@@ -234,20 +234,20 @@
       "dets": [
         {
           "bbox": [
-            128.02,
-            526.99,
-            421.18,
-            613.97
+            128.67,
+            524.46,
+            419.76,
+            614.77
           ],
-          "conf": 0.83345
+          "conf": 0.87005
         }
       ],
-      "elapsed_ms": 13.1,
+      "elapsed_ms": 8.98,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.72
+      "detector_elapsed_ms": 8.97
     },
     "v009": {
       "rel_path": "vehicles/dev/v009_c1_normal.jpg",
@@ -264,20 +264,20 @@
       "dets": [
         {
           "bbox": [
-            98.4,
-            303.41,
-            370.84,
-            393.15
+            98.32,
+            300.94,
+            371.02,
+            392.59
           ],
-          "conf": 0.83881
+          "conf": 0.86859
         }
       ],
-      "elapsed_ms": 15.9,
+      "elapsed_ms": 9.25,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.43
+      "detector_elapsed_ms": 9.24
     },
     "v010": {
       "rel_path": "vehicles/dev/v010_c1_normal.jpg",
@@ -294,20 +294,20 @@
       "dets": [
         {
           "bbox": [
-            157.97,
-            518.17,
-            429.84,
-            609.6
+            159.26,
+            517.27,
+            428.36,
+            608.71
           ],
-          "conf": 0.83221
+          "conf": 0.87664
         }
       ],
-      "elapsed_ms": 12.74,
+      "elapsed_ms": 9.09,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.43
+      "detector_elapsed_ms": 9.08
     },
     "v011": {
       "rel_path": "vehicles/dev/v011_c1_normal.jpg",
@@ -324,20 +324,20 @@
       "dets": [
         {
           "bbox": [
-            253.92,
-            357.99,
-            550.04,
-            447.87
+            254.91,
+            353.87,
+            551.81,
+            447.89
           ],
-          "conf": 0.83884
+          "conf": 0.87654
         }
       ],
-      "elapsed_ms": 14.71,
+      "elapsed_ms": 3.73,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.63
+      "detector_elapsed_ms": 3.72
     },
     "v012": {
       "rel_path": "vehicles/test/v012_c1_normal.jpg",
@@ -354,20 +354,20 @@
       "dets": [
         {
           "bbox": [
-            216.59,
-            469.92,
-            503.33,
-            567.45
+            217.16,
+            465.83,
+            504.66,
+            567.47
           ],
-          "conf": 0.84179
+          "conf": 0.90294
         }
       ],
-      "elapsed_ms": 14.68,
+      "elapsed_ms": 4.24,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.26
+      "detector_elapsed_ms": 4.22
     },
     "v013": {
       "rel_path": "vehicles/test/v013_c1_normal.jpg",
@@ -384,20 +384,20 @@
       "dets": [
         {
           "bbox": [
-            230.34,
-            504.18,
-            514.95,
-            600.02
+            231.01,
+            501.5,
+            516.98,
+            600.05
           ],
-          "conf": 0.84449
+          "conf": 0.90447
         }
       ],
-      "elapsed_ms": 16.87,
+      "elapsed_ms": 3.96,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.89
+      "detector_elapsed_ms": 3.95
     },
     "v014": {
       "rel_path": "vehicles/test/v014_c1_normal.jpg",
@@ -414,20 +414,20 @@
       "dets": [
         {
           "bbox": [
-            158.76,
-            497.93,
-            474.59,
-            581.51
+            160.19,
+            494.98,
+            474.82,
+            583.21
           ],
-          "conf": 0.83468
+          "conf": 0.83066
         }
       ],
-      "elapsed_ms": 14.99,
+      "elapsed_ms": 3.91,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.65
+      "detector_elapsed_ms": 3.91
     },
     "v015": {
       "rel_path": "vehicles/dev/v015_c1_normal.jpg",
@@ -444,20 +444,20 @@
       "dets": [
         {
           "bbox": [
-            158.56,
-            549.27,
-            476.01,
-            640.16
+            158.75,
+            546.7,
+            477.35,
+            640.82
           ],
-          "conf": 0.83886
+          "conf": 0.83339
         }
       ],
-      "elapsed_ms": 14.26,
+      "elapsed_ms": 4.09,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.87
+      "detector_elapsed_ms": 4.08
     },
     "v016": {
       "rel_path": "vehicles/dev/v016_c1_normal.jpg",
@@ -474,20 +474,20 @@
       "dets": [
         {
           "bbox": [
-            185.01,
-            400.29,
-            459.51,
-            489.77
+            185.59,
+            397.75,
+            459.61,
+            489.64
           ],
-          "conf": 0.83566
+          "conf": 0.87447
         }
       ],
-      "elapsed_ms": 13.52,
+      "elapsed_ms": 3.97,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.1
+      "detector_elapsed_ms": 3.96
     },
     "v017": {
       "rel_path": "vehicles/dev/v017_c1_normal.jpg",
@@ -504,20 +504,20 @@
       "dets": [
         {
           "bbox": [
-            140.54,
-            318.37,
-            442.9,
-            427.91
+            139.34,
+            314.01,
+            445.33,
+            427.75
           ],
-          "conf": 0.84754
+          "conf": 0.83475
         }
       ],
-      "elapsed_ms": 13.23,
+      "elapsed_ms": 3.82,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.78
+      "detector_elapsed_ms": 3.82
     },
     "v018": {
       "rel_path": "vehicles/test/v018_c1_normal.jpg",
@@ -534,20 +534,20 @@
       "dets": [
         {
           "bbox": [
-            187.47,
-            500.18,
-            461.82,
-            598.98
+            187.19,
+            496.9,
+            463.37,
+            598.83
           ],
-          "conf": 0.84166
+          "conf": 0.87862
         }
       ],
-      "elapsed_ms": 15.86,
+      "elapsed_ms": 3.62,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.44
+      "detector_elapsed_ms": 3.61
     },
     "v019": {
       "rel_path": "vehicles/dev/v019_c1_normal.jpg",
@@ -564,20 +564,20 @@
       "dets": [
         {
           "bbox": [
-            171.41,
-            448.44,
-            511.91,
-            534.67
+            169.08,
+            444.9,
+            517.74,
+            537.73
           ],
-          "conf": 0.83493
+          "conf": 0.83766
         }
       ],
-      "elapsed_ms": 14.77,
+      "elapsed_ms": 3.55,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.44
+      "detector_elapsed_ms": 3.54
     },
     "v020": {
       "rel_path": "vehicles/test/v020_c1_normal.jpg",
@@ -594,20 +594,20 @@
       "dets": [
         {
           "bbox": [
-            238.27,
-            434.94,
-            509.05,
-            531.19
+            238.44,
+            433.44,
+            507.8,
+            530.49
           ],
-          "conf": 0.84462
+          "conf": 0.88224
         }
       ],
-      "elapsed_ms": 14.02,
+      "elapsed_ms": 3.89,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.74
+      "detector_elapsed_ms": 3.87
     },
     "v021": {
       "rel_path": "vehicles/dev/v021_c1_normal.jpg",
@@ -624,20 +624,20 @@
       "dets": [
         {
           "bbox": [
-            212.1,
-            445.14,
-            484.4,
-            552.62
+            209.39,
+            441.78,
+            484.43,
+            553.34
           ],
-          "conf": 0.84642
+          "conf": 0.84105
         }
       ],
-      "elapsed_ms": 13.68,
+      "elapsed_ms": 4.05,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.26
+      "detector_elapsed_ms": 4.04
     },
     "v022": {
       "rel_path": "vehicles/dev/v022_c1_normal.jpg",
@@ -654,20 +654,20 @@
       "dets": [
         {
           "bbox": [
-            221.22,
-            455.26,
-            505.51,
-            557.28
+            221.41,
+            452.58,
+            507.11,
+            557.45
           ],
-          "conf": 0.84828
+          "conf": 0.84574
         }
       ],
-      "elapsed_ms": 14.42,
+      "elapsed_ms": 3.83,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.09
+      "detector_elapsed_ms": 3.82
     },
     "v023": {
       "rel_path": "vehicles/dev/v023_c1_normal.jpg",
@@ -684,20 +684,20 @@
       "dets": [
         {
           "bbox": [
-            160.04,
-            479.8,
-            466.75,
-            574.45
+            153.88,
+            475.31,
+            472.06,
+            577.46
           ],
-          "conf": 0.82853
+          "conf": 0.81697
         }
       ],
-      "elapsed_ms": 12.83,
+      "elapsed_ms": 3.57,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.51
+      "detector_elapsed_ms": 3.57
     },
     "v024": {
       "rel_path": "vehicles/dev/v024_c1_normal.jpg",
@@ -714,20 +714,20 @@
       "dets": [
         {
           "bbox": [
-            171.49,
-            488.33,
-            491.07,
-            582.14
+            171.19,
+            484.7,
+            492.9,
+            582.98
           ],
-          "conf": 0.83963
+          "conf": 0.8349
         }
       ],
-      "elapsed_ms": 13.76,
+      "elapsed_ms": 3.51,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.44
+      "detector_elapsed_ms": 3.51
     },
     "v025": {
       "rel_path": "vehicles/dev/v025_c1_normal.jpg",
@@ -744,20 +744,20 @@
       "dets": [
         {
           "bbox": [
-            88.71,
-            313.07,
-            401.61,
-            420.67
+            88.68,
+            308.23,
+            403.72,
+            421.06
           ],
-          "conf": 0.84713
+          "conf": 0.83874
         }
       ],
-      "elapsed_ms": 15.08,
+      "elapsed_ms": 3.56,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.64
+      "detector_elapsed_ms": 3.55
     },
     "v026": {
       "rel_path": "vehicles/dev/v026_c1_normal.jpg",
@@ -774,20 +774,20 @@
       "dets": [
         {
           "bbox": [
-            176.34,
-            485.98,
-            490.23,
-            589.25
+            174.4,
+            482.77,
+            492.55,
+            592.76
           ],
-          "conf": 0.84206
+          "conf": 0.84163
         }
       ],
-      "elapsed_ms": 14.41,
+      "elapsed_ms": 3.82,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.02
+      "detector_elapsed_ms": 3.81
     },
     "v027": {
       "rel_path": "vehicles/test/v027_c1_normal.jpg",
@@ -804,20 +804,20 @@
       "dets": [
         {
           "bbox": [
-            234.04,
-            430.33,
-            569.77,
-            539.79
+            233.84,
+            427.89,
+            572.5,
+            539.78
           ],
-          "conf": 0.84337
+          "conf": 0.8339
         }
       ],
-      "elapsed_ms": 14.64,
+      "elapsed_ms": 3.93,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.28
+      "detector_elapsed_ms": 3.91
     },
     "v028": {
       "rel_path": "vehicles/test/v028_c1_normal.jpg",
@@ -834,20 +834,20 @@
       "dets": [
         {
           "bbox": [
-            220.31,
-            490.01,
-            532.34,
-            592.63
+            218.72,
+            485.34,
+            534.77,
+            594.77
           ],
-          "conf": 0.83965
+          "conf": 0.83906
         }
       ],
-      "elapsed_ms": 13.53,
+      "elapsed_ms": 4.08,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.13
+      "detector_elapsed_ms": 4.07
     },
     "v029": {
       "rel_path": "vehicles/test/v029_c1_normal.jpg",
@@ -864,20 +864,20 @@
       "dets": [
         {
           "bbox": [
-            178.8,
-            445.62,
-            553.53,
-            545.38
+            177.3,
+            440.6,
+            556.75,
+            548.67
           ],
-          "conf": 0.83367
+          "conf": 0.83644
         }
       ],
-      "elapsed_ms": 13.34,
+      "elapsed_ms": 3.84,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.96
+      "detector_elapsed_ms": 3.83
     },
     "v030": {
       "rel_path": "vehicles/dev/v030_c1_normal.jpg",
@@ -894,20 +894,20 @@
       "dets": [
         {
           "bbox": [
-            227.04,
-            496.37,
-            520.92,
-            615.0
+            225.24,
+            493.29,
+            522.38,
+            615.69
           ],
-          "conf": 0.85138
+          "conf": 0.84341
         }
       ],
-      "elapsed_ms": 12.21,
+      "elapsed_ms": 3.88,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 11.77
+      "detector_elapsed_ms": 3.87
     },
     "v031": {
       "rel_path": "vehicles/dev/v031_c1_normal.jpg",
@@ -924,20 +924,20 @@
       "dets": [
         {
           "bbox": [
-            180.75,
-            499.92,
-            513.83,
-            606.06
+            177.6,
+            495.27,
+            518.12,
+            609.06
           ],
-          "conf": 0.83803
+          "conf": 0.83752
         }
       ],
-      "elapsed_ms": 16.24,
+      "elapsed_ms": 3.75,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.82
+      "detector_elapsed_ms": 3.74
     },
     "v032": {
       "rel_path": "vehicles/test/v032_c1_normal.jpg",
@@ -954,20 +954,20 @@
       "dets": [
         {
           "bbox": [
-            98.32,
-            510.11,
-            479.22,
-            622.92
+            93.47,
+            503.89,
+            482.31,
+            625.52
           ],
-          "conf": 0.83664
+          "conf": 0.83457
         }
       ],
-      "elapsed_ms": 15.11,
+      "elapsed_ms": 3.88,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.8
+      "detector_elapsed_ms": 3.88
     },
     "v033": {
       "rel_path": "vehicles/dev/v033_c1_normal.jpg",
@@ -984,20 +984,20 @@
       "dets": [
         {
           "bbox": [
-            141.87,
-            476.47,
-            519.67,
-            578.62
+            139.52,
+            471.49,
+            521.75,
+            578.16
           ],
-          "conf": 0.83945
+          "conf": 0.83605
         }
       ],
-      "elapsed_ms": 13.65,
+      "elapsed_ms": 3.83,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.34
+      "detector_elapsed_ms": 3.82
     },
     "v034": {
       "rel_path": "vehicles/test/v034_c1_normal.jpg",
@@ -1014,20 +1014,20 @@
       "dets": [
         {
           "bbox": [
-            164.96,
-            405.49,
-            507.54,
-            511.98
+            163.48,
+            399.98,
+            509.79,
+            513.94
           ],
-          "conf": 0.84366
+          "conf": 0.84173
         }
       ],
-      "elapsed_ms": 13.68,
+      "elapsed_ms": 4.98,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.19
+      "detector_elapsed_ms": 4.97
     },
     "v035": {
       "rel_path": "vehicles/dev/v035_c1_normal.jpg",
@@ -1044,20 +1044,20 @@
       "dets": [
         {
           "bbox": [
-            201.55,
-            474.97,
-            557.66,
-            584.87
+            197.33,
+            470.78,
+            561.28,
+            586.41
           ],
-          "conf": 0.83808
+          "conf": 0.83693
         }
       ],
-      "elapsed_ms": 12.87,
+      "elapsed_ms": 6.27,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.42
+      "detector_elapsed_ms": 6.25
     },
     "v036": {
       "rel_path": "vehicles/dev/v036_c1_normal.jpg",
@@ -1074,20 +1074,20 @@
       "dets": [
         {
           "bbox": [
-            221.32,
-            431.64,
-            558.34,
-            537.67
+            221.69,
+            428.37,
+            561.37,
+            539.67
           ],
-          "conf": 0.83671
+          "conf": 0.83764
         }
       ],
-      "elapsed_ms": 13.17,
+      "elapsed_ms": 4.61,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.8
+      "detector_elapsed_ms": 4.6
     },
     "v037": {
       "rel_path": "vehicles/dev/v037_c1_normal.jpg",
@@ -1104,20 +1104,20 @@
       "dets": [
         {
           "bbox": [
-            177.61,
-            479.26,
-            561.8,
-            571.01
+            175.18,
+            474.94,
+            564.53,
+            573.66
           ],
-          "conf": 0.83133
+          "conf": 0.83248
         }
       ],
-      "elapsed_ms": 12.6,
+      "elapsed_ms": 4.94,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.17
+      "detector_elapsed_ms": 4.92
     },
     "v038": {
       "rel_path": "vehicles/dev/v038_c1_normal.jpg",
@@ -1134,20 +1134,20 @@
       "dets": [
         {
           "bbox": [
-            249.01,
-            452.21,
-            540.22,
-            585.93
+            246.59,
+            447.05,
+            544.24,
+            591.35
           ],
-          "conf": 0.84782
+          "conf": 0.84799
         }
       ],
-      "elapsed_ms": 13.55,
+      "elapsed_ms": 4.87,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.16
+      "detector_elapsed_ms": 4.86
     },
     "v039": {
       "rel_path": "vehicles/test/v039_c1_normal.jpg",
@@ -1164,20 +1164,20 @@
       "dets": [
         {
           "bbox": [
-            277.31,
-            481.7,
-            591.36,
-            609.91
+            277.69,
+            476.75,
+            593.28,
+            609.26
           ],
-          "conf": 0.85428
+          "conf": 0.84235
         }
       ],
-      "elapsed_ms": 16.05,
+      "elapsed_ms": 3.95,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.67
+      "detector_elapsed_ms": 3.94
     },
     "v040": {
       "rel_path": "vehicles/dev/v040_c1_normal.jpg",
@@ -1194,20 +1194,20 @@
       "dets": [
         {
           "bbox": [
-            238.7,
-            485.85,
-            602.56,
-            598.32
+            236.56,
+            480.64,
+            606.7,
+            601.04
           ],
           "conf": 0.83992
         }
       ],
-      "elapsed_ms": 12.92,
+      "elapsed_ms": 3.72,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.6
+      "detector_elapsed_ms": 3.72
     },
     "v041": {
       "rel_path": "vehicles/test/v041_c1_normal.jpg",
@@ -1224,20 +1224,20 @@
       "dets": [
         {
           "bbox": [
-            272.15,
-            461.06,
-            608.21,
-            582.13
+            269.61,
+            453.28,
+            614.04,
+            584.12
           ],
-          "conf": 0.84692
+          "conf": 0.84254
         }
       ],
-      "elapsed_ms": 14.06,
+      "elapsed_ms": 4.24,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.66
+      "detector_elapsed_ms": 4.23
     },
     "v042": {
       "rel_path": "vehicles/dev/v042_c1_normal.jpg",
@@ -1254,20 +1254,20 @@
       "dets": [
         {
           "bbox": [
-            176.19,
-            425.29,
-            490.2,
-            546.53
+            172.29,
+            420.51,
+            491.98,
+            550.12
           ],
-          "conf": 0.84391
+          "conf": 0.85068
         }
       ],
-      "elapsed_ms": 13.27,
+      "elapsed_ms": 3.74,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.84
+      "detector_elapsed_ms": 3.73
     },
     "v043": {
       "rel_path": "vehicles/dev/v043_c1_normal.jpg",
@@ -1284,20 +1284,20 @@
       "dets": [
         {
           "bbox": [
-            162.31,
-            445.1,
-            536.98,
-            556.77
+            159.67,
+            439.05,
+            540.2,
+            560.34
           ],
-          "conf": 0.8406
+          "conf": 0.84111
         }
       ],
-      "elapsed_ms": 13.42,
+      "elapsed_ms": 3.75,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.81
+      "detector_elapsed_ms": 3.75
     },
     "v044": {
       "rel_path": "vehicles/dev/v044_c1_normal.jpg",
@@ -1314,20 +1314,20 @@
       "dets": [
         {
           "bbox": [
-            102.28,
-            383.98,
-            421.62,
-            505.59
+            101.87,
+            379.23,
+            424.56,
+            506.8
           ],
-          "conf": 0.84461
+          "conf": 0.84863
         }
       ],
-      "elapsed_ms": 13.9,
+      "elapsed_ms": 3.56,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.5
+      "detector_elapsed_ms": 3.55
     },
     "v045": {
       "rel_path": "vehicles/dev/v045_c1_normal.jpg",
@@ -1344,20 +1344,20 @@
       "dets": [
         {
           "bbox": [
-            163.15,
-            369.67,
-            540.09,
-            484.34
+            158.35,
+            362.41,
+            543.29,
+            487.59
           ],
-          "conf": 0.84275
+          "conf": 0.84039
         }
       ],
-      "elapsed_ms": 13.74,
+      "elapsed_ms": 3.58,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.45
+      "detector_elapsed_ms": 3.58
     },
     "v046": {
       "rel_path": "vehicles/dev/v046_c1_normal.jpg",
@@ -1374,20 +1374,20 @@
       "dets": [
         {
           "bbox": [
-            97.03,
-            437.46,
-            439.48,
-            561.64
+            91.63,
+            432.65,
+            444.03,
+            567.74
           ],
-          "conf": 0.83847
+          "conf": 0.83816
         }
       ],
-      "elapsed_ms": 13.59,
+      "elapsed_ms": 3.57,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.24
+      "detector_elapsed_ms": 3.57
     },
     "v047": {
       "rel_path": "vehicles/dev/v047_c1_normal.jpg",
@@ -1404,20 +1404,20 @@
       "dets": [
         {
           "bbox": [
-            209.36,
-            423.88,
-            558.48,
-            537.77
+            205.73,
+            419.41,
+            562.14,
+            541.74
           ],
-          "conf": 0.83217
+          "conf": 0.83525
         }
       ],
-      "elapsed_ms": 13.57,
+      "elapsed_ms": 3.76,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.17
+      "detector_elapsed_ms": 3.75
     },
     "v048": {
       "rel_path": "vehicles/dev/v048_c1_normal.jpg",
@@ -1434,20 +1434,20 @@
       "dets": [
         {
           "bbox": [
-            164.14,
-            533.57,
-            502.51,
-            649.29
+            160.1,
+            529.34,
+            505.96,
+            653.46
           ],
-          "conf": 0.84117
+          "conf": 0.8392
         }
       ],
-      "elapsed_ms": 13.62,
+      "elapsed_ms": 3.89,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.26
+      "detector_elapsed_ms": 3.88
     },
     "v049": {
       "rel_path": "vehicles/dev/v049_c1_normal.jpg",
@@ -1464,20 +1464,20 @@
       "dets": [
         {
           "bbox": [
-            192.81,
-            446.6,
-            538.97,
-            578.65
+            190.12,
+            439.95,
+            544.11,
+            587.94
           ],
-          "conf": 0.82336
+          "conf": 0.84494
         }
       ],
-      "elapsed_ms": 14.47,
+      "elapsed_ms": 3.73,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.14
+      "detector_elapsed_ms": 3.73
     },
     "v050": {
       "rel_path": "vehicles/dev/v050_c1_normal.jpg",
@@ -1494,20 +1494,20 @@
       "dets": [
         {
           "bbox": [
-            173.83,
-            486.93,
-            536.98,
-            611.81
+            170.03,
+            481.11,
+            538.06,
+            617.85
           ],
-          "conf": 0.83918
+          "conf": 0.84123
         }
       ],
-      "elapsed_ms": 15.68,
+      "elapsed_ms": 4.11,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.82
+      "detector_elapsed_ms": 4.1
     },
     "v051": {
       "rel_path": "vehicles/dev/v051_c2_tilt.jpg",
@@ -1524,20 +1524,20 @@
       "dets": [
         {
           "bbox": [
-            203.33,
-            457.68,
-            346.58,
-            611.32
+            204.28,
+            453.34,
+            344.9,
+            611.38
           ],
-          "conf": 0.86486
+          "conf": 0.87617
         }
       ],
-      "elapsed_ms": 14.67,
+      "elapsed_ms": 3.95,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.34
+      "detector_elapsed_ms": 3.94
     },
     "v052": {
       "rel_path": "vehicles/dev/v052_c2_tilt.jpg",
@@ -1554,20 +1554,20 @@
       "dets": [
         {
           "bbox": [
-            269.41,
-            442.3,
-            448.41,
-            555.38
+            266.01,
+            439.34,
+            448.95,
+            556.0
           ],
-          "conf": 0.87587
+          "conf": 0.88827
         }
       ],
-      "elapsed_ms": 15.46,
+      "elapsed_ms": 3.99,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.06
+      "detector_elapsed_ms": 3.99
     },
     "v053": {
       "rel_path": "vehicles/dev/v053_c2_tilt.jpg",
@@ -1584,20 +1584,20 @@
       "dets": [
         {
           "bbox": [
-            267.14,
-            459.15,
-            438.02,
-            600.45
+            265.69,
+            452.71,
+            438.87,
+            601.08
           ],
-          "conf": 0.82666
+          "conf": 0.61204
         }
       ],
-      "elapsed_ms": 15.71,
+      "elapsed_ms": 3.98,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.29
+      "detector_elapsed_ms": 3.97
     },
     "v054": {
       "rel_path": "vehicles/dev/v054_c2_tilt.jpg",
@@ -1614,20 +1614,20 @@
       "dets": [
         {
           "bbox": [
-            203.47,
-            464.43,
-            424.48,
-            579.41
+            198.27,
+            462.28,
+            427.51,
+            580.13
           ],
-          "conf": 0.85497
+          "conf": 0.87085
         }
       ],
-      "elapsed_ms": 12.78,
+      "elapsed_ms": 3.84,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.45
+      "detector_elapsed_ms": 3.83
     },
     "v055": {
       "rel_path": "vehicles/dev/v055_c2_tilt.jpg",
@@ -1644,20 +1644,20 @@
       "dets": [
         {
           "bbox": [
-            323.33,
-            399.63,
-            497.05,
-            549.47
+            325.43,
+            395.12,
+            496.11,
+            550.6
           ],
-          "conf": 0.87221
+          "conf": 0.90475
         }
       ],
-      "elapsed_ms": 13.3,
+      "elapsed_ms": 3.89,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.91
+      "detector_elapsed_ms": 3.88
     },
     "v056": {
       "rel_path": "vehicles/dev/v056_c2_tilt.jpg",
@@ -1674,20 +1674,20 @@
       "dets": [
         {
           "bbox": [
-            289.93,
-            468.17,
-            483.73,
-            610.13
+            289.09,
+            464.97,
+            484.68,
+            610.33
           ],
-          "conf": 0.88164
+          "conf": 0.9205
         }
       ],
-      "elapsed_ms": 12.59,
+      "elapsed_ms": 3.89,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.24
+      "detector_elapsed_ms": 3.88
     },
     "v057": {
       "rel_path": "vehicles/dev/v057_c2_tilt.jpg",
@@ -1704,20 +1704,20 @@
       "dets": [
         {
           "bbox": [
-            395.89,
-            530.7,
-            570.19,
-            697.34
+            394.96,
+            527.38,
+            570.66,
+            698.21
           ],
-          "conf": 0.89494
+          "conf": 0.88544
         }
       ],
-      "elapsed_ms": 13.49,
+      "elapsed_ms": 3.82,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.1
+      "detector_elapsed_ms": 3.82
     },
     "v058": {
       "rel_path": "vehicles/dev/v058_c2_tilt.jpg",
@@ -1734,20 +1734,20 @@
       "dets": [
         {
           "bbox": [
-            188.64,
-            417.6,
-            391.99,
-            571.5
+            186.94,
+            415.43,
+            393.75,
+            573.05
           ],
-          "conf": 0.88654
+          "conf": 0.89718
         }
       ],
-      "elapsed_ms": 13.06,
+      "elapsed_ms": 3.93,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.6
+      "detector_elapsed_ms": 3.92
     },
     "v059": {
       "rel_path": "vehicles/test/v059_c2_tilt.jpg",
@@ -1764,20 +1764,20 @@
       "dets": [
         {
           "bbox": [
-            193.96,
-            458.95,
-            411.83,
-            595.88
+            191.39,
+            457.91,
+            414.1,
+            598.87
           ],
-          "conf": 0.83264
+          "conf": 0.85992
         }
       ],
-      "elapsed_ms": 15.7,
+      "elapsed_ms": 3.9,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.39
+      "detector_elapsed_ms": 3.89
     },
     "v060": {
       "rel_path": "vehicles/dev/v060_c2_tilt.jpg",
@@ -1794,20 +1794,20 @@
       "dets": [
         {
           "bbox": [
-            226.93,
-            459.95,
-            431.08,
-            626.95
+            230.1,
+            454.51,
+            431.16,
+            632.09
           ],
-          "conf": 0.81999
+          "conf": 0.87971
         }
       ],
-      "elapsed_ms": 15.15,
+      "elapsed_ms": 3.95,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.8
+      "detector_elapsed_ms": 3.94
     },
     "v061": {
       "rel_path": "vehicles/dev/v061_c2_tilt.jpg",
@@ -1824,20 +1824,20 @@
       "dets": [
         {
           "bbox": [
-            251.04,
-            452.68,
-            449.41,
-            584.64
+            247.51,
+            448.56,
+            452.17,
+            589.73
           ],
-          "conf": 0.87391
+          "conf": 0.90058
         }
       ],
-      "elapsed_ms": 16.8,
+      "elapsed_ms": 3.91,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.34
+      "detector_elapsed_ms": 3.9
     },
     "v062": {
       "rel_path": "vehicles/dev/v062_c2_tilt.jpg",
@@ -1854,20 +1854,20 @@
       "dets": [
         {
           "bbox": [
-            367.31,
-            467.5,
-            561.31,
-            634.44
+            367.22,
+            465.36,
+            564.15,
+            638.18
           ],
-          "conf": 0.80137
+          "conf": 0.82129
         }
       ],
-      "elapsed_ms": 16.12,
+      "elapsed_ms": 4.02,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.59
+      "detector_elapsed_ms": 4.02
     },
     "v063": {
       "rel_path": "vehicles/dev/v063_c2_tilt.jpg",
@@ -1884,20 +1884,20 @@
       "dets": [
         {
           "bbox": [
-            240.45,
-            479.0,
-            454.83,
-            647.56
+            241.76,
+            465.25,
+            457.82,
+            651.9
           ],
-          "conf": 0.80399
+          "conf": 0.88306
         }
       ],
-      "elapsed_ms": 15.88,
+      "elapsed_ms": 3.97,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.48
+      "detector_elapsed_ms": 3.96
     },
     "v064": {
       "rel_path": "vehicles/dev/v064_c2_tilt.jpg",
@@ -1914,20 +1914,20 @@
       "dets": [
         {
           "bbox": [
-            191.06,
-            362.22,
-            413.8,
-            509.8
+            187.44,
+            354.94,
+            423.13,
+            515.82
           ],
-          "conf": 0.82535
+          "conf": 0.86518
         }
       ],
-      "elapsed_ms": 16.26,
+      "elapsed_ms": 4.06,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.94
+      "detector_elapsed_ms": 4.05
     },
     "v065": {
       "rel_path": "vehicles/dev/v065_c2_tilt.jpg",
@@ -1944,20 +1944,20 @@
       "dets": [
         {
           "bbox": [
-            240.35,
-            466.58,
-            440.35,
-            624.7
+            239.52,
+            463.03,
+            441.53,
+            629.77
           ],
-          "conf": 0.82295
+          "conf": 0.82926
         }
       ],
-      "elapsed_ms": 14.05,
+      "elapsed_ms": 3.86,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.67
+      "detector_elapsed_ms": 3.85
     },
     "v066": {
       "rel_path": "vehicles/dev/v066_c2_tilt.jpg",
@@ -1974,20 +1974,20 @@
       "dets": [
         {
           "bbox": [
-            255.91,
-            385.45,
-            462.14,
-            565.83
+            252.09,
+            371.05,
+            466.96,
+            572.92
           ],
-          "conf": 0.81206
+          "conf": 0.89066
         }
       ],
-      "elapsed_ms": 14.25,
+      "elapsed_ms": 4.0,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.78
+      "detector_elapsed_ms": 3.99
     },
     "v067": {
       "rel_path": "vehicles/test/v067_c2_tilt.jpg",
@@ -2004,20 +2004,20 @@
       "dets": [
         {
           "bbox": [
-            236.22,
-            485.65,
-            441.52,
-            663.68
+            226.43,
+            477.63,
+            445.13,
+            670.54
           ],
-          "conf": 0.83143
+          "conf": 0.87979
         }
       ],
-      "elapsed_ms": 17.03,
+      "elapsed_ms": 4.07,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.59
+      "detector_elapsed_ms": 4.06
     },
     "v068": {
       "rel_path": "vehicles/dev/v068_c2_tilt.jpg",
@@ -2034,20 +2034,20 @@
       "dets": [
         {
           "bbox": [
-            268.15,
-            380.51,
-            522.38,
-            527.91
+            264.76,
+            374.21,
+            525.68,
+            531.55
           ],
-          "conf": 0.82791
+          "conf": 0.83344
         }
       ],
-      "elapsed_ms": 16.82,
+      "elapsed_ms": 4.09,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.35
+      "detector_elapsed_ms": 4.08
     },
     "v069": {
       "rel_path": "vehicles/test/v069_c2_tilt.jpg",
@@ -2064,20 +2064,20 @@
       "dets": [
         {
           "bbox": [
-            89.03,
-            403.06,
-            293.15,
-            603.09
+            80.23,
+            385.03,
+            299.12,
+            607.62
           ],
-          "conf": 0.80746
+          "conf": 0.84637
         }
       ],
-      "elapsed_ms": 13.59,
+      "elapsed_ms": 4.48,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.63
+      "detector_elapsed_ms": 4.47
     },
     "v070": {
       "rel_path": "vehicles/dev/v070_c2_tilt.jpg",
@@ -2094,20 +2094,20 @@
       "dets": [
         {
           "bbox": [
-            278.58,
-            447.98,
-            508.72,
-            621.57
+            274.41,
+            443.54,
+            511.57,
+            625.52
           ],
-          "conf": 0.7963
+          "conf": 0.82962
         }
       ],
-      "elapsed_ms": 15.24,
+      "elapsed_ms": 4.2,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.93
+      "detector_elapsed_ms": 4.19
     },
     "v071": {
       "rel_path": "vehicles/dev/v071_c2_tilt.jpg",
@@ -2124,20 +2124,20 @@
       "dets": [
         {
           "bbox": [
-            340.11,
-            463.39,
-            562.66,
-            659.78
+            323.28,
+            435.61,
+            564.47,
+            659.42
           ],
-          "conf": 0.72794
+          "conf": 0.79143
         }
       ],
-      "elapsed_ms": 16.53,
+      "elapsed_ms": 4.29,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.64
+      "detector_elapsed_ms": 4.28
     },
     "v072": {
       "rel_path": "vehicles/test/v072_c2_tilt.jpg",
@@ -2154,20 +2154,20 @@
       "dets": [
         {
           "bbox": [
-            285.51,
-            486.3,
-            564.42,
-            657.72
+            282.33,
+            479.48,
+            566.47,
+            663.05
           ],
-          "conf": 0.80998
+          "conf": 0.83462
         }
       ],
-      "elapsed_ms": 15.03,
+      "elapsed_ms": 4.66,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.64
+      "detector_elapsed_ms": 4.65
     },
     "v073": {
       "rel_path": "vehicles/dev/v073_c2_tilt.jpg",
@@ -2184,20 +2184,20 @@
       "dets": [
         {
           "bbox": [
-            303.53,
-            399.42,
-            580.24,
-            606.63
+            305.49,
+            373.28,
+            590.38,
+            610.43
           ],
-          "conf": 0.76387
+          "conf": 0.83028
         }
       ],
-      "elapsed_ms": 13.61,
+      "elapsed_ms": 4.6,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.27
+      "detector_elapsed_ms": 4.58
     },
     "v074": {
       "rel_path": "vehicles/dev/v074_c2_tilt.jpg",
@@ -2214,20 +2214,20 @@
       "dets": [
         {
           "bbox": [
-            274.03,
-            388.43,
-            575.2,
-            582.96
+            274.87,
+            383.32,
+            576.49,
+            585.06
           ],
-          "conf": 0.69017
+          "conf": 0.80305
         }
       ],
-      "elapsed_ms": 16.2,
+      "elapsed_ms": 3.68,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.5
+      "detector_elapsed_ms": 3.67
     },
     "v075": {
       "rel_path": "vehicles/dev/v075_c2_tilt.jpg",
@@ -2244,20 +2244,20 @@
       "dets": [
         {
           "bbox": [
-            157.37,
-            432.75,
-            594.38,
-            623.05
+            0.0,
+            385.84,
+            598.61,
+            682.13
           ],
-          "conf": 0.21375
+          "conf": 0.63378
         }
       ],
-      "elapsed_ms": 13.75,
+      "elapsed_ms": 3.56,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.14
+      "detector_elapsed_ms": 3.55
     },
     "v076": {
       "rel_path": "vehicles/test/v076_c2_tilt.jpg",
@@ -2274,20 +2274,20 @@
       "dets": [
         {
           "bbox": [
-            407.53,
-            484.02,
-            556.7,
-            614.73
+            409.31,
+            484.24,
+            555.15,
+            614.33
           ],
-          "conf": 0.86519
+          "conf": 0.90994
         }
       ],
-      "elapsed_ms": 16.13,
+      "elapsed_ms": 4.02,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.7
+      "detector_elapsed_ms": 4.01
     },
     "v077": {
       "rel_path": "vehicles/test/v077_c2_tilt.jpg",
@@ -2304,29 +2304,20 @@
       "dets": [
         {
           "bbox": [
-            377.76,
-            411.24,
-            511.81,
-            565.85
+            378.24,
+            413.03,
+            511.34,
+            566.77
           ],
-          "conf": 0.87865
-        },
-        {
-          "bbox": [
-            134.73,
-            0.07,
-            202.59,
-            22.35
-          ],
-          "conf": 0.13974
+          "conf": 0.89374
         }
       ],
-      "elapsed_ms": 14.8,
+      "elapsed_ms": 3.89,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.01
+      "detector_elapsed_ms": 3.88
     },
     "v078": {
       "rel_path": "vehicles/dev/v078_c2_tilt.jpg",
@@ -2343,20 +2334,20 @@
       "dets": [
         {
           "bbox": [
-            173.53,
-            365.17,
-            336.36,
-            513.14
+            174.5,
+            363.76,
+            335.1,
+            514.08
           ],
-          "conf": 0.87788
+          "conf": 0.89828
         }
       ],
-      "elapsed_ms": 16.3,
+      "elapsed_ms": 3.71,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.9
+      "detector_elapsed_ms": 3.7
     },
     "v079": {
       "rel_path": "vehicles/dev/v079_c2_tilt.jpg",
@@ -2373,20 +2364,20 @@
       "dets": [
         {
           "bbox": [
-            163.01,
-            366.37,
-            296.76,
-            539.75
+            162.3,
+            360.97,
+            297.86,
+            542.41
           ],
-          "conf": 0.82317
+          "conf": 0.82046
         }
       ],
-      "elapsed_ms": 15.11,
+      "elapsed_ms": 3.82,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.6
+      "detector_elapsed_ms": 3.81
     },
     "v080": {
       "rel_path": "vehicles/dev/v080_c2_tilt.jpg",
@@ -2404,19 +2395,19 @@
         {
           "bbox": [
             300.13,
-            455.68,
-            455.61,
-            611.58
+            454.74,
+            457.0,
+            610.27
           ],
-          "conf": 0.89448
+          "conf": 0.91129
         }
       ],
-      "elapsed_ms": 14.36,
+      "elapsed_ms": 4.42,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.99
+      "detector_elapsed_ms": 4.41
     },
     "v081": {
       "rel_path": "vehicles/dev/v081_c2_tilt.jpg",
@@ -2433,20 +2424,20 @@
       "dets": [
         {
           "bbox": [
-            275.48,
-            452.72,
-            476.54,
-            572.01
+            266.05,
+            445.26,
+            482.79,
+            576.59
           ],
-          "conf": 0.82485
+          "conf": 0.87609
         }
       ],
-      "elapsed_ms": 13.78,
+      "elapsed_ms": 3.81,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.43
+      "detector_elapsed_ms": 3.8
     },
     "v082": {
       "rel_path": "vehicles/dev/v082_c2_tilt.jpg",
@@ -2463,20 +2454,20 @@
       "dets": [
         {
           "bbox": [
-            234.5,
-            470.47,
-            405.83,
-            634.18
+            231.88,
+            463.21,
+            412.5,
+            643.01
           ],
-          "conf": 0.80918
+          "conf": 0.82956
         }
       ],
-      "elapsed_ms": 13.79,
+      "elapsed_ms": 3.72,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.44
+      "detector_elapsed_ms": 3.71
     },
     "v083": {
       "rel_path": "vehicles/dev/v083_c2_tilt.jpg",
@@ -2493,20 +2484,20 @@
       "dets": [
         {
           "bbox": [
-            248.39,
-            547.26,
-            446.42,
-            707.14
+            247.81,
+            539.86,
+            446.73,
+            710.2
           ],
-          "conf": 0.8175
+          "conf": 0.82854
         }
       ],
-      "elapsed_ms": 14.1,
+      "elapsed_ms": 4.02,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.78
+      "detector_elapsed_ms": 4.01
     },
     "v084": {
       "rel_path": "vehicles/dev/v084_c2_tilt.jpg",
@@ -2523,20 +2514,20 @@
       "dets": [
         {
           "bbox": [
-            352.54,
-            461.64,
-            560.27,
-            596.97
+            351.12,
+            461.06,
+            560.54,
+            599.65
           ],
-          "conf": 0.83202
+          "conf": 0.85413
         }
       ],
-      "elapsed_ms": 14.15,
+      "elapsed_ms": 4.16,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.81
+      "detector_elapsed_ms": 4.16
     },
     "v085": {
       "rel_path": "vehicles/dev/v085_c2_tilt.jpg",
@@ -2553,20 +2544,20 @@
       "dets": [
         {
           "bbox": [
-            251.41,
-            509.45,
-            470.99,
-            639.71
+            250.34,
+            504.22,
+            474.73,
+            643.0
           ],
-          "conf": 0.81734
+          "conf": 0.85588
         }
       ],
-      "elapsed_ms": 12.79,
+      "elapsed_ms": 3.96,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.49
+      "detector_elapsed_ms": 3.95
     },
     "v086": {
       "rel_path": "vehicles/test/v086_c2_tilt.jpg",
@@ -2583,20 +2574,20 @@
       "dets": [
         {
           "bbox": [
-            298.96,
-            365.15,
-            494.42,
-            536.02
+            297.17,
+            352.3,
+            498.95,
+            539.91
           ],
-          "conf": 0.84167
+          "conf": 0.88142
         }
       ],
-      "elapsed_ms": 14.01,
+      "elapsed_ms": 3.8,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.7
+      "detector_elapsed_ms": 3.79
     },
     "v087": {
       "rel_path": "vehicles/dev/v087_c2_tilt.jpg",
@@ -2613,20 +2604,20 @@
       "dets": [
         {
           "bbox": [
-            272.33,
-            379.89,
-            483.73,
-            521.85
+            271.06,
+            371.3,
+            486.89,
+            529.91
           ],
-          "conf": 0.80511
+          "conf": 0.79048
         }
       ],
-      "elapsed_ms": 15.92,
+      "elapsed_ms": 4.48,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.54
+      "detector_elapsed_ms": 4.47
     },
     "v088": {
       "rel_path": "vehicles/dev/v088_c2_tilt.jpg",
@@ -2643,20 +2634,20 @@
       "dets": [
         {
           "bbox": [
-            249.74,
-            460.09,
-            494.03,
-            596.14
+            246.03,
+            458.53,
+            496.53,
+            598.22
           ],
-          "conf": 0.82544
+          "conf": 0.8663
         }
       ],
-      "elapsed_ms": 16.24,
+      "elapsed_ms": 3.97,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.95
+      "detector_elapsed_ms": 3.96
     },
     "v089": {
       "rel_path": "vehicles/test/v089_c2_tilt.jpg",
@@ -2673,20 +2664,20 @@
       "dets": [
         {
           "bbox": [
-            417.65,
-            540.47,
-            642.9,
-            701.1
+            416.41,
+            531.52,
+            644.34,
+            710.62
           ],
-          "conf": 0.81768
+          "conf": 0.86381
         }
       ],
-      "elapsed_ms": 15.88,
+      "elapsed_ms": 3.55,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.56
+      "detector_elapsed_ms": 3.54
     },
     "v090": {
       "rel_path": "vehicles/test/v090_c2_tilt.jpg",
@@ -2703,20 +2694,20 @@
       "dets": [
         {
           "bbox": [
-            295.55,
-            483.91,
-            473.18,
-            657.63
+            295.26,
+            474.77,
+            475.23,
+            663.15
           ],
-          "conf": 0.76344
+          "conf": 0.80179
         }
       ],
-      "elapsed_ms": 13.4,
+      "elapsed_ms": 3.56,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.01
+      "detector_elapsed_ms": 3.55
     },
     "v091": {
       "rel_path": "vehicles/test/v091_c2_tilt.jpg",
@@ -2733,20 +2724,20 @@
       "dets": [
         {
           "bbox": [
-            206.54,
-            358.74,
-            446.99,
-            519.06
+            200.19,
+            354.2,
+            446.61,
+            521.48
           ],
-          "conf": 0.81029
+          "conf": 0.81935
         }
       ],
-      "elapsed_ms": 16.27,
+      "elapsed_ms": 3.48,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.71
+      "detector_elapsed_ms": 3.47
     },
     "v092": {
       "rel_path": "vehicles/test/v092_c2_tilt.jpg",
@@ -2763,20 +2754,20 @@
       "dets": [
         {
           "bbox": [
-            130.65,
-            427.74,
-            369.33,
-            608.23
+            129.44,
+            418.81,
+            375.53,
+            614.15
           ],
-          "conf": 0.7779
+          "conf": 0.82744
         }
       ],
-      "elapsed_ms": 13.5,
+      "elapsed_ms": 3.55,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.2
+      "detector_elapsed_ms": 3.54
     },
     "v093": {
       "rel_path": "vehicles/dev/v093_c2_tilt.jpg",
@@ -2793,20 +2784,20 @@
       "dets": [
         {
           "bbox": [
-            184.76,
-            458.2,
-            461.44,
-            621.99
+            177.21,
+            432.3,
+            481.4,
+            631.67
           ],
-          "conf": 0.69735
+          "conf": 0.74965
         }
       ],
-      "elapsed_ms": 17.11,
+      "elapsed_ms": 3.74,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.53
+      "detector_elapsed_ms": 3.73
     },
     "v094": {
       "rel_path": "vehicles/dev/v094_c2_tilt.jpg",
@@ -2823,20 +2814,20 @@
       "dets": [
         {
           "bbox": [
-            239.99,
-            368.68,
-            498.04,
-            590.6
+            242.17,
+            360.35,
+            501.61,
+            592.36
           ],
-          "conf": 0.60698
+          "conf": 0.73954
         }
       ],
-      "elapsed_ms": 14.37,
+      "elapsed_ms": 3.7,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.07
+      "detector_elapsed_ms": 3.69
     },
     "v095": {
       "rel_path": "vehicles/dev/v095_c2_tilt.jpg",
@@ -2853,20 +2844,20 @@
       "dets": [
         {
           "bbox": [
-            207.25,
-            447.66,
-            488.85,
-            636.97
+            204.8,
+            440.05,
+            490.58,
+            638.72
           ],
-          "conf": 0.7252
+          "conf": 0.76744
         }
       ],
-      "elapsed_ms": 13.72,
+      "elapsed_ms": 3.64,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.41
+      "detector_elapsed_ms": 3.63
     },
     "v096": {
       "rel_path": "vehicles/test/v096_c2_tilt.jpg",
@@ -2883,20 +2874,20 @@
       "dets": [
         {
           "bbox": [
-            199.55,
-            369.89,
-            482.83,
-            555.08
+            194.42,
+            356.84,
+            486.95,
+            559.65
           ],
-          "conf": 0.76738
+          "conf": 0.80681
         }
       ],
-      "elapsed_ms": 14.38,
+      "elapsed_ms": 3.59,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.92
+      "detector_elapsed_ms": 3.59
     },
     "v097": {
       "rel_path": "vehicles/test/v097_c2_tilt.jpg",
@@ -2913,20 +2904,20 @@
       "dets": [
         {
           "bbox": [
-            148.62,
-            463.87,
-            463.68,
-            632.55
+            139.41,
+            453.73,
+            473.51,
+            641.31
           ],
-          "conf": 0.79928
+          "conf": 0.80399
         }
       ],
-      "elapsed_ms": 15.99,
+      "elapsed_ms": 3.52,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.62
+      "detector_elapsed_ms": 3.52
     },
     "v098": {
       "rel_path": "vehicles/test/v098_c2_tilt.jpg",
@@ -2943,20 +2934,20 @@
       "dets": [
         {
           "bbox": [
-            86.87,
-            419.23,
-            393.47,
-            607.23
+            78.2,
+            413.89,
+            399.14,
+            623.09
           ],
-          "conf": 0.7737
+          "conf": 0.81246
         }
       ],
-      "elapsed_ms": 14.19,
+      "elapsed_ms": 3.43,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.64
+      "detector_elapsed_ms": 3.42
     },
     "v099": {
       "rel_path": "vehicles/dev/v099_c2_tilt.jpg",
@@ -2973,20 +2964,20 @@
       "dets": [
         {
           "bbox": [
-            76.34,
-            428.27,
-            415.48,
-            597.95
+            65.84,
+            413.64,
+            420.59,
+            604.48
           ],
-          "conf": 0.79052
+          "conf": 0.81692
         }
       ],
-      "elapsed_ms": 12.76,
+      "elapsed_ms": 3.53,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.43
+      "detector_elapsed_ms": 3.53
     },
     "v100": {
       "rel_path": "vehicles/test/v100_c2_tilt.jpg",
@@ -3003,20 +2994,20 @@
       "dets": [
         {
           "bbox": [
-            201.21,
-            383.71,
-            447.14,
-            611.31
+            197.54,
+            367.89,
+            460.67,
+            616.26
           ],
-          "conf": 0.6572
+          "conf": 0.75028
         }
       ],
-      "elapsed_ms": 13.24,
+      "elapsed_ms": 3.52,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.88
+      "detector_elapsed_ms": 3.51
     },
     "v101": {
       "rel_path": "vehicles/dev/v101_c3_night.jpg",
@@ -3033,20 +3024,20 @@
       "dets": [
         {
           "bbox": [
-            302.99,
-            527.23,
-            402.88,
-            571.8
+            302.18,
+            526.83,
+            402.47,
+            570.51
           ],
-          "conf": 0.90412
+          "conf": 0.88433
         }
       ],
-      "elapsed_ms": 13.1,
+      "elapsed_ms": 3.69,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.75
+      "detector_elapsed_ms": 3.68
     },
     "v102": {
       "rel_path": "vehicles/dev/v102_c3_night.jpg",
@@ -3063,20 +3054,20 @@
       "dets": [
         {
           "bbox": [
-            351.2,
-            322.11,
-            459.72,
-            374.28
+            350.16,
+            320.8,
+            457.89,
+            374.24
           ],
-          "conf": 0.89618
+          "conf": 0.76426
         }
       ],
-      "elapsed_ms": 12.49,
+      "elapsed_ms": 3.67,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.16
+      "detector_elapsed_ms": 3.66
     },
     "v103": {
       "rel_path": "vehicles/test/v103_c3_night.jpg",
@@ -3093,20 +3084,20 @@
       "dets": [
         {
           "bbox": [
-            184.39,
-            472.2,
-            371.14,
-            550.64
+            184.9,
+            470.3,
+            373.54,
+            551.38
           ],
-          "conf": 0.8477
+          "conf": 0.86571
         }
       ],
-      "elapsed_ms": 12.54,
+      "elapsed_ms": 3.82,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.11
+      "detector_elapsed_ms": 3.82
     },
     "v104": {
       "rel_path": "vehicles/dev/v104_c3_night.jpg",
@@ -3123,20 +3114,20 @@
       "dets": [
         {
           "bbox": [
-            389.87,
-            469.31,
-            588.62,
-            557.35
+            389.71,
+            467.6,
+            589.17,
+            558.81
           ],
-          "conf": 0.88015
+          "conf": 0.8975
         }
       ],
-      "elapsed_ms": 12.94,
+      "elapsed_ms": 4.01,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.62
+      "detector_elapsed_ms": 4.0
     },
     "v105": {
       "rel_path": "vehicles/dev/v105_c3_night.jpg",
@@ -3153,20 +3144,20 @@
       "dets": [
         {
           "bbox": [
-            305.05,
-            491.83,
-            505.46,
-            585.19
+            306.62,
+            489.95,
+            506.41,
+            587.03
           ],
-          "conf": 0.89819
+          "conf": 0.89353
         }
       ],
-      "elapsed_ms": 14.34,
+      "elapsed_ms": 4.13,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.04
+      "detector_elapsed_ms": 4.12
     },
     "v106": {
       "rel_path": "vehicles/test/v106_c3_night.jpg",
@@ -3183,20 +3174,20 @@
       "dets": [
         {
           "bbox": [
-            291.73,
-            441.25,
-            527.05,
-            527.78
+            291.27,
+            439.85,
+            529.8,
+            529.48
           ],
-          "conf": 0.89987
+          "conf": 0.92257
         }
       ],
-      "elapsed_ms": 14.57,
+      "elapsed_ms": 3.55,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.29
+      "detector_elapsed_ms": 3.55
     },
     "v107": {
       "rel_path": "vehicles/dev/v107_c3_night.jpg",
@@ -3213,20 +3204,20 @@
       "dets": [
         {
           "bbox": [
-            160.41,
-            538.58,
-            379.63,
-            630.1
+            160.43,
+            535.27,
+            379.84,
+            632.52
           ],
-          "conf": 0.82977
+          "conf": 0.87299
         }
       ],
-      "elapsed_ms": 13.5,
+      "elapsed_ms": 3.54,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.17
+      "detector_elapsed_ms": 3.54
     },
     "v108": {
       "rel_path": "vehicles/dev/v108_c3_night.jpg",
@@ -3243,20 +3234,20 @@
       "dets": [
         {
           "bbox": [
-            236.02,
-            385.85,
-            413.8,
-            510.28
+            234.02,
+            382.25,
+            412.7,
+            511.38
           ],
-          "conf": 0.91138
+          "conf": 0.90579
         }
       ],
-      "elapsed_ms": 15.31,
+      "elapsed_ms": 3.66,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.31
+      "detector_elapsed_ms": 3.65
     },
     "v109": {
       "rel_path": "vehicles/test/v109_c3_night.jpg",
@@ -3273,20 +3264,20 @@
       "dets": [
         {
           "bbox": [
-            255.76,
-            579.17,
-            535.53,
-            661.79
+            249.09,
+            577.22,
+            537.15,
+            664.07
           ],
-          "conf": 0.8144
+          "conf": 0.86004
         }
       ],
-      "elapsed_ms": 13.98,
+      "elapsed_ms": 3.89,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.5
+      "detector_elapsed_ms": 3.89
     },
     "v110": {
       "rel_path": "vehicles/dev/v110_c3_night.jpg",
@@ -3303,20 +3294,20 @@
       "dets": [
         {
           "bbox": [
-            245.53,
-            515.18,
-            497.96,
-            616.19
+            240.45,
+            513.42,
+            498.85,
+            616.8
           ],
-          "conf": 0.87382
+          "conf": 0.89487
         }
       ],
-      "elapsed_ms": 17.13,
+      "elapsed_ms": 3.96,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.65
+      "detector_elapsed_ms": 3.95
     },
     "v111": {
       "rel_path": "vehicles/dev/v111_c3_night.jpg",
@@ -3333,20 +3324,20 @@
       "dets": [
         {
           "bbox": [
-            206.39,
-            499.78,
-            472.25,
-            594.96
+            207.9,
+            497.57,
+            473.45,
+            597.21
           ],
-          "conf": 0.85742
+          "conf": 0.89842
         }
       ],
-      "elapsed_ms": 15.09,
+      "elapsed_ms": 3.87,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.72
+      "detector_elapsed_ms": 3.87
     },
     "v112": {
       "rel_path": "vehicles/dev/v112_c3_night.jpg",
@@ -3363,20 +3354,20 @@
       "dets": [
         {
           "bbox": [
-            66.61,
-            370.64,
-            290.77,
-            508.5
+            65.21,
+            368.01,
+            294.24,
+            510.64
           ],
-          "conf": 0.87453
+          "conf": 0.90683
         }
       ],
-      "elapsed_ms": 13.98,
+      "elapsed_ms": 3.87,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.64
+      "detector_elapsed_ms": 3.87
     },
     "v113": {
       "rel_path": "vehicles/dev/v113_c3_night.jpg",
@@ -3393,20 +3384,20 @@
       "dets": [
         {
           "bbox": [
-            198.52,
-            509.13,
-            496.8,
-            614.07
+            199.12,
+            501.72,
+            505.02,
+            618.79
           ],
-          "conf": 0.82378
+          "conf": 0.8738
         }
       ],
-      "elapsed_ms": 13.47,
+      "elapsed_ms": 3.9,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.15
+      "detector_elapsed_ms": 3.9
     },
     "v114": {
       "rel_path": "vehicles/test/v114_c3_night.jpg",
@@ -3423,20 +3414,20 @@
       "dets": [
         {
           "bbox": [
-            230.16,
-            541.02,
-            442.08,
-            641.34
+            231.52,
+            518.85,
+            443.3,
+            662.45
           ],
-          "conf": 0.81109
+          "conf": 0.83873
         }
       ],
-      "elapsed_ms": 13.12,
+      "elapsed_ms": 3.96,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.74
+      "detector_elapsed_ms": 3.95
     },
     "v115": {
       "rel_path": "vehicles/test/v115_c3_night.jpg",
@@ -3453,20 +3444,20 @@
       "dets": [
         {
           "bbox": [
-            222.68,
-            467.18,
-            492.58,
-            552.85
+            181.59,
+            458.56,
+            501.82,
+            561.17
           ],
-          "conf": 0.67439
+          "conf": 0.70617
         }
       ],
-      "elapsed_ms": 13.68,
+      "elapsed_ms": 3.96,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.31
+      "detector_elapsed_ms": 3.96
     },
     "v116": {
       "rel_path": "vehicles/dev/v116_c3_night.jpg",
@@ -3483,20 +3474,20 @@
       "dets": [
         {
           "bbox": [
-            231.22,
-            490.79,
-            506.51,
-            602.64
+            230.29,
+            465.2,
+            515.52,
+            618.71
           ],
-          "conf": 0.8065
+          "conf": 0.8659
         }
       ],
-      "elapsed_ms": 16.04,
+      "elapsed_ms": 4.0,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.5
+      "detector_elapsed_ms": 4.0
     },
     "v117": {
       "rel_path": "vehicles/dev/v117_c3_night.jpg",
@@ -3513,20 +3504,20 @@
       "dets": [
         {
           "bbox": [
-            148.36,
-            484.2,
-            515.57,
-            589.92
+            138.36,
+            469.66,
+            528.79,
+            601.9
           ],
-          "conf": 0.8108
+          "conf": 0.82587
         }
       ],
-      "elapsed_ms": 13.94,
+      "elapsed_ms": 3.95,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.61
+      "detector_elapsed_ms": 3.95
     },
     "v118": {
       "rel_path": "vehicles/test/v118_c3_night.jpg",
@@ -3543,20 +3534,20 @@
       "dets": [
         {
           "bbox": [
-            268.6,
-            495.37,
-            527.95,
-            600.38
+            262.15,
+            488.8,
+            529.95,
+            611.73
           ],
-          "conf": 0.79693
+          "conf": 0.82973
         }
       ],
-      "elapsed_ms": 15.48,
+      "elapsed_ms": 3.91,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.15
+      "detector_elapsed_ms": 3.9
     },
     "v119": {
       "rel_path": "vehicles/dev/v119_c3_night.jpg",
@@ -3570,13 +3561,23 @@
         601.0,
         668.0
       ],
-      "dets": [],
-      "elapsed_ms": 12.95,
+      "dets": [
+        {
+          "bbox": [
+            287.07,
+            401.55,
+            594.13,
+            636.11
+          ],
+          "conf": 0.75815
+        }
+      ],
+      "elapsed_ms": 3.88,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.94
+      "detector_elapsed_ms": 3.88
     },
     "v120": {
       "rel_path": "vehicles/dev/v120_c3_night.jpg",
@@ -3593,20 +3594,20 @@
       "dets": [
         {
           "bbox": [
-            158.74,
-            467.62,
-            584.72,
-            585.45
+            155.66,
+            466.5,
+            600.82,
+            602.45
           ],
-          "conf": 0.66876
+          "conf": 0.71346
         }
       ],
-      "elapsed_ms": 17.63,
+      "elapsed_ms": 3.97,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 17.24
+      "detector_elapsed_ms": 3.96
     },
     "v181": {
       "rel_path": "vehicles/test/v181_c5_blurfar.jpg",
@@ -3623,20 +3624,20 @@
       "dets": [
         {
           "bbox": [
-            370.23,
-            476.94,
-            454.44,
-            510.3
+            369.57,
+            475.91,
+            453.55,
+            510.72
           ],
-          "conf": 0.87354
+          "conf": 0.23116
         }
       ],
-      "elapsed_ms": 14.79,
+      "elapsed_ms": 3.77,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.47
+      "detector_elapsed_ms": 3.76
     },
     "v182": {
       "rel_path": "vehicles/dev/v182_c5_blurfar.jpg",
@@ -3653,20 +3654,20 @@
       "dets": [
         {
           "bbox": [
-            319.76,
-            485.77,
-            421.15,
-            522.5
+            319.38,
+            485.24,
+            421.07,
+            522.38
           ],
-          "conf": 0.8978
+          "conf": 0.87705
         }
       ],
-      "elapsed_ms": 13.19,
+      "elapsed_ms": 3.47,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.89
+      "detector_elapsed_ms": 3.46
     },
     "v183": {
       "rel_path": "vehicles/dev/v183_c5_blurfar.jpg",
@@ -3683,20 +3684,20 @@
       "dets": [
         {
           "bbox": [
-            367.2,
-            506.63,
-            493.35,
-            549.5
+            367.47,
+            506.1,
+            493.16,
+            549.7
           ],
-          "conf": 0.89626
+          "conf": 0.87217
         }
       ],
-      "elapsed_ms": 18.01,
+      "elapsed_ms": 3.61,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 17.56
+      "detector_elapsed_ms": 3.6
     },
     "v184": {
       "rel_path": "vehicles/dev/v184_c5_blurfar.jpg",
@@ -3713,20 +3714,20 @@
       "dets": [
         {
           "bbox": [
-            288.3,
-            484.55,
-            417.52,
-            569.52
+            284.46,
+            484.86,
+            430.35,
+            571.09
           ],
-          "conf": 0.7364
+          "conf": 0.67705
         }
       ],
-      "elapsed_ms": 15.68,
+      "elapsed_ms": 3.5,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.23
+      "detector_elapsed_ms": 3.49
     },
     "v185": {
       "rel_path": "vehicles/dev/v185_c5_blurfar.jpg",
@@ -3743,20 +3744,20 @@
       "dets": [
         {
           "bbox": [
-            228.76,
-            515.62,
-            382.74,
-            584.25
+            228.0,
+            515.0,
+            383.14,
+            583.02
           ],
-          "conf": 0.92814
+          "conf": 0.92713
         }
       ],
-      "elapsed_ms": 12.97,
+      "elapsed_ms": 3.46,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.63
+      "detector_elapsed_ms": 3.46
     },
     "v186": {
       "rel_path": "vehicles/dev/v186_c5_blurfar.jpg",
@@ -3773,20 +3774,20 @@
       "dets": [
         {
           "bbox": [
-            250.63,
-            481.1,
-            444.87,
-            547.32
+            248.07,
+            480.31,
+            446.64,
+            546.52
           ],
-          "conf": 0.87183
+          "conf": 0.87846
         }
       ],
-      "elapsed_ms": 16.72,
+      "elapsed_ms": 3.64,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.39
+      "detector_elapsed_ms": 3.64
     },
     "v187": {
       "rel_path": "vehicles/dev/v187_c5_blurfar.jpg",
@@ -3803,20 +3804,20 @@
       "dets": [
         {
           "bbox": [
-            286.34,
-            508.12,
-            455.99,
-            577.1
+            285.56,
+            507.46,
+            456.12,
+            576.56
           ],
-          "conf": 0.89517
+          "conf": 0.88654
         }
       ],
-      "elapsed_ms": 16.57,
+      "elapsed_ms": 3.56,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.94
+      "detector_elapsed_ms": 3.56
     },
     "v188": {
       "rel_path": "vehicles/dev/v188_c5_blurfar.jpg",
@@ -3833,20 +3834,20 @@
       "dets": [
         {
           "bbox": [
-            230.74,
-            311.79,
-            368.5,
-            394.46
+            228.36,
+            310.01,
+            368.44,
+            394.34
           ],
-          "conf": 0.90479
+          "conf": 0.86762
         }
       ],
-      "elapsed_ms": 16.27,
+      "elapsed_ms": 3.45,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.77
+      "detector_elapsed_ms": 3.45
     },
     "v189": {
       "rel_path": "vehicles/test/v189_c5_blurfar.jpg",
@@ -3863,20 +3864,20 @@
       "dets": [
         {
           "bbox": [
-            214.51,
-            533.51,
-            414.05,
-            599.86
+            214.53,
+            533.1,
+            416.06,
+            599.75
           ],
-          "conf": 0.90812
+          "conf": 0.90459
         }
       ],
-      "elapsed_ms": 13.27,
+      "elapsed_ms": 4.19,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.85
+      "detector_elapsed_ms": 4.17
     },
     "v190": {
       "rel_path": "vehicles/dev/v190_c5_blurfar.jpg",
@@ -3893,20 +3894,20 @@
       "dets": [
         {
           "bbox": [
-            269.44,
-            452.93,
-            478.88,
-            529.44
+            270.21,
+            452.81,
+            478.47,
+            528.76
           ],
-          "conf": 0.90025
+          "conf": 0.92894
         }
       ],
-      "elapsed_ms": 12.22,
+      "elapsed_ms": 3.92,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 11.91
+      "detector_elapsed_ms": 3.91
     },
     "v191": {
       "rel_path": "vehicles/dev/v191_c5_blurfar.jpg",
@@ -3923,20 +3924,20 @@
       "dets": [
         {
           "bbox": [
-            176.08,
-            474.27,
-            378.16,
-            569.78
+            175.9,
+            473.27,
+            379.08,
+            570.32
           ],
-          "conf": 0.88526
+          "conf": 0.90968
         }
       ],
-      "elapsed_ms": 15.43,
+      "elapsed_ms": 3.98,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.03
+      "detector_elapsed_ms": 3.98
     },
     "v192": {
       "rel_path": "vehicles/test/v192_c5_blurfar.jpg",
@@ -3953,20 +3954,20 @@
       "dets": [
         {
           "bbox": [
-            210.8,
-            493.88,
-            441.5,
-            587.71
+            205.63,
+            493.02,
+            447.95,
+            588.78
           ],
-          "conf": 0.83655
+          "conf": 0.83835
         }
       ],
-      "elapsed_ms": 13.52,
+      "elapsed_ms": 3.49,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.21
+      "detector_elapsed_ms": 3.48
     },
     "v193": {
       "rel_path": "vehicles/dev/v193_c5_blurfar.jpg",
@@ -3983,20 +3984,20 @@
       "dets": [
         {
           "bbox": [
-            208.47,
-            484.17,
-            454.59,
-            586.8
+            205.43,
+            481.16,
+            453.26,
+            588.45
           ],
-          "conf": 0.89177
+          "conf": 0.91655
         }
       ],
-      "elapsed_ms": 16.92,
+      "elapsed_ms": 4.08,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.45
+      "detector_elapsed_ms": 4.08
     },
     "v194": {
       "rel_path": "vehicles/test/v194_c5_blurfar.jpg",
@@ -4013,20 +4014,20 @@
       "dets": [
         {
           "bbox": [
-            160.13,
-            461.16,
-            422.78,
-            566.58
+            157.64,
+            459.26,
+            422.61,
+            569.04
           ],
-          "conf": 0.8814
+          "conf": 0.88375
         }
       ],
-      "elapsed_ms": 13.61,
+      "elapsed_ms": 3.95,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.21
+      "detector_elapsed_ms": 3.95
     },
     "v195": {
       "rel_path": "vehicles/dev/v195_c5_blurfar.jpg",
@@ -4043,20 +4044,20 @@
       "dets": [
         {
           "bbox": [
-            227.84,
-            472.51,
-            481.8,
-            581.3
+            226.98,
+            468.66,
+            484.02,
+            583.37
           ],
-          "conf": 0.85395
+          "conf": 0.8869
         }
       ],
-      "elapsed_ms": 14.78,
+      "elapsed_ms": 3.86,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.41
+      "detector_elapsed_ms": 3.86
     },
     "v196": {
       "rel_path": "vehicles/dev/v196_c5_blurfar.jpg",
@@ -4073,20 +4074,20 @@
       "dets": [
         {
           "bbox": [
-            221.13,
-            445.42,
-            511.87,
-            544.36
+            219.86,
+            440.29,
+            517.65,
+            548.13
           ],
-          "conf": 0.85934
+          "conf": 0.86567
         }
       ],
-      "elapsed_ms": 16.5,
+      "elapsed_ms": 3.83,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.04
+      "detector_elapsed_ms": 3.83
     },
     "v197": {
       "rel_path": "vehicles/dev/v197_c5_blurfar.jpg",
@@ -4103,20 +4104,20 @@
       "dets": [
         {
           "bbox": [
-            188.52,
-            431.9,
-            513.37,
-            542.91
+            177.87,
+            427.22,
+            522.82,
+            544.84
           ],
-          "conf": 0.86634
+          "conf": 0.89738
         }
       ],
-      "elapsed_ms": 16.28,
+      "elapsed_ms": 3.82,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.86
+      "detector_elapsed_ms": 3.82
     },
     "v198": {
       "rel_path": "vehicles/test/v198_c5_blurfar.jpg",
@@ -4133,20 +4134,20 @@
       "dets": [
         {
           "bbox": [
-            204.68,
-            528.55,
-            511.21,
-            623.03
+            197.22,
+            517.47,
+            519.9,
+            637.04
           ],
-          "conf": 0.81105
+          "conf": 0.83776
         }
       ],
-      "elapsed_ms": 16.09,
+      "elapsed_ms": 3.95,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.69
+      "detector_elapsed_ms": 3.95
     },
     "v199": {
       "rel_path": "vehicles/test/v199_c5_blurfar.jpg",
@@ -4163,20 +4164,20 @@
       "dets": [
         {
           "bbox": [
-            155.14,
-            441.11,
-            405.23,
-            633.52
+            150.2,
+            432.87,
+            412.27,
+            639.27
           ],
-          "conf": 0.8198
+          "conf": 0.86951
         }
       ],
-      "elapsed_ms": 19.34,
+      "elapsed_ms": 3.84,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 18.87
+      "detector_elapsed_ms": 3.83
     },
     "v200": {
       "rel_path": "vehicles/dev/v200_c5_blurfar.jpg",
@@ -4193,20 +4194,20 @@
       "dets": [
         {
           "bbox": [
-            215.12,
-            526.93,
-            491.7,
-            639.16
+            198.08,
+            498.83,
+            516.87,
+            670.99
           ],
-          "conf": 0.64851
+          "conf": 0.80358
         }
       ],
-      "elapsed_ms": 16.68,
+      "elapsed_ms": 4.63,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.21
+      "detector_elapsed_ms": 4.62
     },
     "v201": {
       "rel_path": "vehicles/test/v201_c5_blurfar.jpg",
@@ -4223,20 +4224,20 @@
       "dets": [
         {
           "bbox": [
-            280.96,
-            520.31,
-            358.23,
-            551.11
+            280.54,
+            520.04,
+            360.27,
+            550.64
           ],
-          "conf": 0.86632
+          "conf": 0.87137
         }
       ],
-      "elapsed_ms": 16.53,
+      "elapsed_ms": 3.89,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.19
+      "detector_elapsed_ms": 3.88
     },
     "v202": {
       "rel_path": "vehicles/test/v202_c5_blurfar.jpg",
@@ -4253,20 +4254,20 @@
       "dets": [
         {
           "bbox": [
-            324.0,
-            513.26,
-            407.55,
-            542.0
+            322.57,
+            512.1,
+            407.83,
+            541.64
           ],
-          "conf": 0.86233
+          "conf": 0.85601
         }
       ],
-      "elapsed_ms": 15.79,
+      "elapsed_ms": 3.94,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.43
+      "detector_elapsed_ms": 3.94
     },
     "v203": {
       "rel_path": "vehicles/dev/v203_c5_blurfar.jpg",
@@ -4283,20 +4284,20 @@
       "dets": [
         {
           "bbox": [
-            309.16,
-            486.19,
-            382.8,
-            521.56
+            309.61,
+            485.82,
+            383.0,
+            521.68
           ],
-          "conf": 0.87271
+          "conf": 0.85431
         }
       ],
-      "elapsed_ms": 13.59,
+      "elapsed_ms": 3.62,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.26
+      "detector_elapsed_ms": 3.62
     },
     "v204": {
       "rel_path": "vehicles/dev/v204_c5_blurfar.jpg",
@@ -4313,20 +4314,20 @@
       "dets": [
         {
           "bbox": [
-            250.13,
-            513.95,
-            329.75,
-            553.18
+            247.89,
+            513.74,
+            330.21,
+            554.36
           ],
-          "conf": 0.89497
+          "conf": 0.86268
         }
       ],
-      "elapsed_ms": 14.94,
+      "elapsed_ms": 3.78,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.93
+      "detector_elapsed_ms": 3.78
     },
     "v205": {
       "rel_path": "vehicles/test/v205_c5_blurfar.jpg",
@@ -4343,20 +4344,20 @@
       "dets": [
         {
           "bbox": [
-            323.51,
-            521.8,
-            419.53,
-            556.03
+            323.09,
+            521.2,
+            418.82,
+            554.84
           ],
-          "conf": 0.89914
+          "conf": 0.88091
         }
       ],
-      "elapsed_ms": 20.14,
+      "elapsed_ms": 3.68,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 19.67
+      "detector_elapsed_ms": 3.67
     },
     "v206": {
       "rel_path": "vehicles/dev/v206_c5_blurfar.jpg",
@@ -4373,20 +4374,20 @@
       "dets": [
         {
           "bbox": [
-            293.83,
-            483.57,
-            384.57,
-            518.77
+            292.16,
+            483.56,
+            384.36,
+            518.14
           ],
-          "conf": 0.86888
+          "conf": 0.87844
         }
       ],
-      "elapsed_ms": 19.75,
+      "elapsed_ms": 3.57,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 19.3
+      "detector_elapsed_ms": 3.57
     },
     "v207": {
       "rel_path": "vehicles/test/v207_c5_blurfar.jpg",
@@ -4403,20 +4404,20 @@
       "dets": [
         {
           "bbox": [
-            193.72,
-            529.08,
-            280.86,
-            565.23
+            192.65,
+            528.32,
+            281.16,
+            564.75
           ],
-          "conf": 0.86433
+          "conf": 0.87104
         }
       ],
-      "elapsed_ms": 16.54,
+      "elapsed_ms": 4.03,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.11
+      "detector_elapsed_ms": 4.02
     },
     "v208": {
       "rel_path": "vehicles/dev/v208_c5_blurfar.jpg",
@@ -4433,20 +4434,20 @@
       "dets": [
         {
           "bbox": [
-            314.05,
-            448.11,
-            411.11,
-            484.14
+            313.59,
+            446.58,
+            412.36,
+            483.27
           ],
-          "conf": 0.90488
+          "conf": 0.87827
         }
       ],
-      "elapsed_ms": 16.82,
+      "elapsed_ms": 3.79,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.43
+      "detector_elapsed_ms": 3.79
     },
     "v209": {
       "rel_path": "vehicles/test/v209_c5_blurfar.jpg",
@@ -4463,20 +4464,20 @@
       "dets": [
         {
           "bbox": [
-            265.41,
-            536.79,
-            361.37,
-            574.13
+            264.7,
+            536.69,
+            361.63,
+            573.76
           ],
-          "conf": 0.86744
+          "conf": 0.88397
         }
       ],
-      "elapsed_ms": 16.65,
+      "elapsed_ms": 3.73,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.51
+      "detector_elapsed_ms": 3.73
     },
     "v210": {
       "rel_path": "vehicles/dev/v210_c5_blurfar.jpg",
@@ -4493,20 +4494,20 @@
       "dets": [
         {
           "bbox": [
-            303.01,
-            514.62,
-            395.42,
-            553.55
+            302.06,
+            514.0,
+            397.46,
+            553.8
           ],
-          "conf": 0.89142
+          "conf": 0.87799
         }
       ],
-      "elapsed_ms": 15.74,
+      "elapsed_ms": 3.84,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.32
+      "detector_elapsed_ms": 3.83
     },
     "v211": {
       "rel_path": "vehicles/dev/v211_c5_blurfar.jpg",
@@ -4523,20 +4524,20 @@
       "dets": [
         {
           "bbox": [
-            309.6,
-            569.9,
-            398.01,
-            609.74
+            310.04,
+            569.08,
+            397.82,
+            609.41
           ],
-          "conf": 0.8872
+          "conf": 0.87489
         }
       ],
-      "elapsed_ms": 17.22,
+      "elapsed_ms": 3.66,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.86
+      "detector_elapsed_ms": 3.65
     },
     "v212": {
       "rel_path": "vehicles/dev/v212_c5_blurfar.jpg",
@@ -4553,20 +4554,20 @@
       "dets": [
         {
           "bbox": [
-            324.73,
-            482.2,
-            401.72,
-            533.0
+            324.23,
+            482.16,
+            400.95,
+            532.98
           ],
-          "conf": 0.9016
+          "conf": 0.8589
         }
       ],
-      "elapsed_ms": 17.92,
+      "elapsed_ms": 3.79,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 17.48
+      "detector_elapsed_ms": 3.79
     },
     "v213": {
       "rel_path": "vehicles/dev/v213_c5_blurfar.jpg",
@@ -4583,20 +4584,29 @@
       "dets": [
         {
           "bbox": [
-            264.09,
-            486.4,
-            359.22,
-            528.74
+            262.62,
+            485.72,
+            359.31,
+            528.8
           ],
-          "conf": 0.8825
+          "conf": 0.8934
+        },
+        {
+          "bbox": [
+            532.79,
+            479.6,
+            606.87,
+            514.99
+          ],
+          "conf": 0.52367
         }
       ],
-      "elapsed_ms": 17.76,
+      "elapsed_ms": 4.13,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 17.3
+      "detector_elapsed_ms": 4.12
     },
     "v214": {
       "rel_path": "vehicles/dev/v214_c5_blurfar.jpg",
@@ -4613,20 +4623,20 @@
       "dets": [
         {
           "bbox": [
-            280.94,
-            412.44,
-            372.04,
-            469.41
+            280.51,
+            411.54,
+            371.21,
+            469.88
           ],
-          "conf": 0.88196
+          "conf": 0.80454
         }
       ],
-      "elapsed_ms": 16.55,
+      "elapsed_ms": 3.86,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.14
+      "detector_elapsed_ms": 3.85
     },
     "v215": {
       "rel_path": "vehicles/dev/v215_c5_blurfar.jpg",
@@ -4643,20 +4653,20 @@
       "dets": [
         {
           "bbox": [
-            345.99,
-            439.25,
-            436.31,
-            493.4
+            346.34,
+            437.8,
+            437.16,
+            493.59
           ],
-          "conf": 0.90667
+          "conf": 0.86839
         }
       ],
-      "elapsed_ms": 16.45,
+      "elapsed_ms": 3.96,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.01
+      "detector_elapsed_ms": 3.96
     },
     "v216": {
       "rel_path": "vehicles/dev/v216_c5_blurfar.jpg",
@@ -4673,20 +4683,20 @@
       "dets": [
         {
           "bbox": [
-            308.53,
-            521.71,
-            397.79,
-            574.28
+            308.98,
+            521.46,
+            396.41,
+            573.35
           ],
-          "conf": 0.88299
+          "conf": 0.88554
         }
       ],
-      "elapsed_ms": 16.5,
+      "elapsed_ms": 3.92,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.91
+      "detector_elapsed_ms": 3.92
     },
     "v217": {
       "rel_path": "vehicles/dev/v217_c5_blurfar.jpg",
@@ -4703,20 +4713,20 @@
       "dets": [
         {
           "bbox": [
-            254.3,
-            506.55,
-            344.89,
-            557.73
+            253.78,
+            506.26,
+            344.16,
+            557.72
           ],
-          "conf": 0.89292
+          "conf": 0.88444
         }
       ],
-      "elapsed_ms": 18.1,
+      "elapsed_ms": 3.91,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.75
+      "detector_elapsed_ms": 3.9
     },
     "v218": {
       "rel_path": "vehicles/test/v218_c5_blurfar.jpg",
@@ -4733,20 +4743,20 @@
       "dets": [
         {
           "bbox": [
-            369.67,
-            557.29,
-            455.23,
-            604.93
+            368.49,
+            556.41,
+            456.52,
+            604.79
           ],
-          "conf": 0.89
+          "conf": 0.89206
         }
       ],
-      "elapsed_ms": 14.67,
+      "elapsed_ms": 3.97,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.25
+      "detector_elapsed_ms": 3.96
     },
     "v219": {
       "rel_path": "vehicles/dev/v219_c5_blurfar.jpg",
@@ -4763,29 +4773,20 @@
       "dets": [
         {
           "bbox": [
-            267.97,
-            508.46,
-            365.4,
-            563.11
+            268.24,
+            508.27,
+            364.24,
+            562.72
           ],
-          "conf": 0.89149
-        },
-        {
-          "bbox": [
-            100.54,
-            90.82,
-            276.42,
-            165.13
-          ],
-          "conf": 0.1293
+          "conf": 0.8489
         }
       ],
-      "elapsed_ms": 17.96,
+      "elapsed_ms": 3.63,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 17.43
+      "detector_elapsed_ms": 3.63
     },
     "v220": {
       "rel_path": "vehicles/dev/v220_c5_blurfar.jpg",
@@ -4802,20 +4803,20 @@
       "dets": [
         {
           "bbox": [
-            286.34,
-            453.74,
-            378.72,
-            513.28
+            285.03,
+            451.92,
+            379.45,
+            512.9
           ],
-          "conf": 0.9218
+          "conf": 0.88904
         }
       ],
-      "elapsed_ms": 19.1,
+      "elapsed_ms": 3.48,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 18.78
+      "detector_elapsed_ms": 3.48
     },
     "v221": {
       "rel_path": "vehicles/dev/v221_c6_challenge.jpg",
@@ -4832,20 +4833,20 @@
       "dets": [
         {
           "bbox": [
-            237.83,
-            500.47,
-            318.85,
-            529.9
+            237.68,
+            499.89,
+            318.18,
+            530.82
           ],
-          "conf": 0.82312
+          "conf": 0.61344
         }
       ],
-      "elapsed_ms": 17.1,
+      "elapsed_ms": 3.46,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.62
+      "detector_elapsed_ms": 3.45
     },
     "v222": {
       "rel_path": "vehicles/dev/v222_c6_challenge.jpg",
@@ -4862,20 +4863,20 @@
       "dets": [
         {
           "bbox": [
-            371.86,
-            590.03,
-            469.67,
-            636.06
+            370.78,
+            589.75,
+            470.15,
+            636.43
           ],
-          "conf": 0.88734
+          "conf": 0.89698
         }
       ],
-      "elapsed_ms": 18.84,
+      "elapsed_ms": 3.48,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 18.45
+      "detector_elapsed_ms": 3.48
     },
     "v223": {
       "rel_path": "vehicles/dev/v223_c6_challenge.jpg",
@@ -4892,20 +4893,20 @@
       "dets": [
         {
           "bbox": [
-            301.72,
-            515.72,
-            407.98,
-            572.05
+            301.32,
+            516.15,
+            406.27,
+            572.0
           ],
-          "conf": 0.8936
+          "conf": 0.89923
         }
       ],
-      "elapsed_ms": 18.54,
+      "elapsed_ms": 3.44,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 18.08
+      "detector_elapsed_ms": 3.44
     },
     "v224": {
       "rel_path": "vehicles/dev/v224_c6_challenge.jpg",
@@ -4922,20 +4923,20 @@
       "dets": [
         {
           "bbox": [
-            210.9,
-            497.38,
-            343.28,
-            550.13
+            211.1,
+            497.72,
+            342.33,
+            548.87
           ],
-          "conf": 0.89061
+          "conf": 0.88457
         }
       ],
-      "elapsed_ms": 19.1,
+      "elapsed_ms": 3.67,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 18.64
+      "detector_elapsed_ms": 3.66
     },
     "v225": {
       "rel_path": "vehicles/test/v225_c6_challenge.jpg",
@@ -4952,20 +4953,20 @@
       "dets": [
         {
           "bbox": [
-            472.1,
-            465.87,
-            580.22,
-            543.58
+            471.8,
+            465.98,
+            579.2,
+            543.55
           ],
-          "conf": 0.90496
+          "conf": 0.89786
         }
       ],
-      "elapsed_ms": 16.61,
+      "elapsed_ms": 3.49,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.15
+      "detector_elapsed_ms": 3.48
     },
     "v226": {
       "rel_path": "vehicles/dev/v226_c6_challenge.jpg",
@@ -4982,20 +4983,20 @@
       "dets": [
         {
           "bbox": [
-            314.5,
-            410.6,
-            457.32,
-            471.13
+            312.8,
+            409.86,
+            455.82,
+            471.63
           ],
-          "conf": 0.88245
+          "conf": 0.90155
         }
       ],
-      "elapsed_ms": 16.79,
+      "elapsed_ms": 3.55,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.37
+      "detector_elapsed_ms": 3.54
     },
     "v227": {
       "rel_path": "vehicles/test/v227_c6_challenge.jpg",
@@ -5012,20 +5013,20 @@
       "dets": [
         {
           "bbox": [
-            172.58,
-            493.5,
-            322.96,
-            562.02
+            171.24,
+            492.55,
+            324.36,
+            562.25
           ],
-          "conf": 0.87043
+          "conf": 0.89086
         }
       ],
-      "elapsed_ms": 13.1,
+      "elapsed_ms": 3.44,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.02
+      "detector_elapsed_ms": 3.44
     },
     "v228": {
       "rel_path": "vehicles/dev/v228_c6_challenge.jpg",
@@ -5042,20 +5043,20 @@
       "dets": [
         {
           "bbox": [
-            292.87,
-            512.25,
-            421.66,
-            593.18
+            292.64,
+            511.27,
+            420.9,
+            593.26
           ],
-          "conf": 0.91722
+          "conf": 0.9173
         }
       ],
-      "elapsed_ms": 15.99,
+      "elapsed_ms": 3.47,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.58
+      "detector_elapsed_ms": 3.46
     },
     "v229": {
       "rel_path": "vehicles/dev/v229_c6_challenge.jpg",
@@ -5072,20 +5073,20 @@
       "dets": [
         {
           "bbox": [
-            338.02,
-            505.31,
-            426.7,
-            538.39
+            337.44,
+            505.82,
+            425.92,
+            538.41
           ],
-          "conf": 0.87019
+          "conf": 0.82035
         }
       ],
-      "elapsed_ms": 16.9,
+      "elapsed_ms": 3.43,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.48
+      "detector_elapsed_ms": 3.42
     },
     "v230": {
       "rel_path": "vehicles/dev/v230_c6_challenge.jpg",
@@ -5102,20 +5103,20 @@
       "dets": [
         {
           "bbox": [
-            233.15,
-            497.15,
-            364.11,
-            607.69
+            230.24,
+            496.54,
+            364.48,
+            606.37
           ],
-          "conf": 0.83045
+          "conf": 0.85387
         }
       ],
-      "elapsed_ms": 16.71,
+      "elapsed_ms": 3.53,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.27
+      "detector_elapsed_ms": 3.53
     },
     "v231": {
       "rel_path": "vehicles/dev/v231_c6_challenge.jpg",
@@ -5132,20 +5133,20 @@
       "dets": [
         {
           "bbox": [
-            314.32,
-            444.11,
-            478.64,
-            532.09
+            313.37,
+            443.48,
+            478.91,
+            532.92
           ],
-          "conf": 0.91248
+          "conf": 0.91413
         }
       ],
-      "elapsed_ms": 16.07,
+      "elapsed_ms": 3.39,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.63
+      "detector_elapsed_ms": 3.39
     },
     "v232": {
       "rel_path": "vehicles/dev/v232_c6_challenge.jpg",
@@ -5162,20 +5163,20 @@
       "dets": [
         {
           "bbox": [
-            221.76,
-            507.3,
-            396.17,
-            601.03
+            220.77,
+            507.62,
+            394.29,
+            600.27
           ],
-          "conf": 0.88538
+          "conf": 0.86061
         }
       ],
-      "elapsed_ms": 17.24,
+      "elapsed_ms": 3.43,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.84
+      "detector_elapsed_ms": 3.43
     },
     "v233": {
       "rel_path": "vehicles/test/v233_c6_challenge.jpg",
@@ -5192,20 +5193,20 @@
       "dets": [
         {
           "bbox": [
-            218.25,
-            492.51,
-            436.8,
-            556.36
+            217.48,
+            492.09,
+            436.26,
+            556.24
           ],
-          "conf": 0.85235
+          "conf": 0.84607
         }
       ],
-      "elapsed_ms": 15.3,
+      "elapsed_ms": 3.74,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.88
+      "detector_elapsed_ms": 3.73
     },
     "v234": {
       "rel_path": "vehicles/test/v234_c6_challenge.jpg",
@@ -5222,20 +5223,20 @@
       "dets": [
         {
           "bbox": [
-            152.75,
-            439.15,
-            347.52,
-            525.86
+            154.25,
+            438.27,
+            344.74,
+            525.56
           ],
-          "conf": 0.8498
+          "conf": 0.8839
         }
       ],
-      "elapsed_ms": 15.18,
+      "elapsed_ms": 3.62,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.8
+      "detector_elapsed_ms": 3.62
     },
     "v235": {
       "rel_path": "vehicles/test/v235_c6_challenge.jpg",
@@ -5252,20 +5253,20 @@
       "dets": [
         {
           "bbox": [
-            316.81,
-            336.84,
-            472.83,
-            462.46
+            313.87,
+            333.53,
+            472.77,
+            463.4
           ],
-          "conf": 0.8291
+          "conf": 0.85853
         }
       ],
-      "elapsed_ms": 16.67,
+      "elapsed_ms": 3.59,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.24
+      "detector_elapsed_ms": 3.58
     },
     "v236": {
       "rel_path": "vehicles/dev/v236_c6_challenge.jpg",
@@ -5282,20 +5283,20 @@
       "dets": [
         {
           "bbox": [
-            275.88,
-            432.18,
-            415.82,
-            556.9
+            275.01,
+            431.55,
+            415.63,
+            557.12
           ],
-          "conf": 0.90583
+          "conf": 0.91344
         }
       ],
-      "elapsed_ms": 16.6,
+      "elapsed_ms": 3.74,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.24
+      "detector_elapsed_ms": 3.74
     },
     "v237": {
       "rel_path": "vehicles/test/v237_c6_challenge.jpg",
@@ -5312,20 +5313,20 @@
       "dets": [
         {
           "bbox": [
-            285.86,
-            327.34,
-            427.04,
-            443.81
+            284.33,
+            327.07,
+            426.95,
+            444.02
           ],
-          "conf": 0.90564
+          "conf": 0.9299
         }
       ],
-      "elapsed_ms": 15.21,
+      "elapsed_ms": 4.03,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 14.8
+      "detector_elapsed_ms": 4.02
     },
     "v238": {
       "rel_path": "vehicles/dev/v238_c6_challenge.jpg",
@@ -5342,20 +5343,20 @@
       "dets": [
         {
           "bbox": [
-            231.84,
-            477.22,
-            398.48,
-            594.87
+            230.88,
+            477.35,
+            396.82,
+            594.4
           ],
-          "conf": 0.90201
+          "conf": 0.91957
         }
       ],
-      "elapsed_ms": 17.46,
+      "elapsed_ms": 3.46,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.98
+      "detector_elapsed_ms": 3.46
     },
     "v239": {
       "rel_path": "vehicles/test/v239_c6_challenge.jpg",
@@ -5372,20 +5373,20 @@
       "dets": [
         {
           "bbox": [
-            162.91,
-            610.54,
-            372.18,
-            698.82
+            161.13,
+            610.17,
+            372.9,
+            698.48
           ],
-          "conf": 0.85106
+          "conf": 0.86635
         }
       ],
-      "elapsed_ms": 14.03,
+      "elapsed_ms": 3.49,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.63
+      "detector_elapsed_ms": 3.49
     },
     "v240": {
       "rel_path": "vehicles/dev/v240_c6_challenge.jpg",
@@ -5402,20 +5403,20 @@
       "dets": [
         {
           "bbox": [
-            267.82,
-            476.62,
-            490.98,
-            554.9
+            265.44,
+            474.02,
+            493.95,
+            557.49
           ],
-          "conf": 0.82922
+          "conf": 0.86408
         }
       ],
-      "elapsed_ms": 18.81,
+      "elapsed_ms": 3.55,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 18.21
+      "detector_elapsed_ms": 3.55
     },
     "v241": {
       "rel_path": "vehicles/test/v241_c6_challenge.jpg",
@@ -5432,20 +5433,20 @@
       "dets": [
         {
           "bbox": [
-            354.38,
-            381.1,
-            572.86,
-            478.6
+            354.89,
+            384.23,
+            571.74,
+            474.21
           ],
-          "conf": 0.87378
+          "conf": 0.87717
         }
       ],
-      "elapsed_ms": 13.95,
+      "elapsed_ms": 3.44,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.61
+      "detector_elapsed_ms": 3.44
     },
     "v242": {
       "rel_path": "vehicles/dev/v242_c6_challenge.jpg",
@@ -5462,20 +5463,20 @@
       "dets": [
         {
           "bbox": [
-            393.25,
-            427.09,
-            567.54,
-            558.13
+            395.03,
+            427.79,
+            569.6,
+            558.21
           ],
-          "conf": 0.89393
+          "conf": 0.91475
         }
       ],
-      "elapsed_ms": 15.81,
+      "elapsed_ms": 3.73,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.43
+      "detector_elapsed_ms": 3.72
     },
     "v243": {
       "rel_path": "vehicles/dev/v243_c6_challenge.jpg",
@@ -5492,20 +5493,20 @@
       "dets": [
         {
           "bbox": [
-            375.11,
-            456.98,
-            551.56,
-            585.37
+            375.14,
+            456.66,
+            550.3,
+            584.51
           ],
-          "conf": 0.8916
+          "conf": 0.9185
         }
       ],
-      "elapsed_ms": 15.68,
+      "elapsed_ms": 3.53,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.25
+      "detector_elapsed_ms": 3.52
     },
     "v244": {
       "rel_path": "vehicles/dev/v244_c6_challenge.jpg",
@@ -5522,20 +5523,20 @@
       "dets": [
         {
           "bbox": [
-            348.75,
-            539.01,
-            515.46,
-            668.17
+            347.98,
+            537.52,
+            516.06,
+            668.05
           ],
-          "conf": 0.90398
+          "conf": 0.92935
         }
       ],
-      "elapsed_ms": 14.04,
+      "elapsed_ms": 3.46,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 13.66
+      "detector_elapsed_ms": 3.46
     },
     "v245": {
       "rel_path": "vehicles/dev/v245_c6_challenge.jpg",
@@ -5552,20 +5553,20 @@
       "dets": [
         {
           "bbox": [
-            381.1,
-            489.52,
-            538.92,
-            620.87
+            381.31,
+            487.94,
+            539.79,
+            620.21
           ],
-          "conf": 0.89457
+          "conf": 0.90947
         }
       ],
-      "elapsed_ms": 13.17,
+      "elapsed_ms": 3.53,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 12.75
+      "detector_elapsed_ms": 3.53
     },
     "v246": {
       "rel_path": "vehicles/dev/v246_c6_challenge.jpg",
@@ -5582,20 +5583,20 @@
       "dets": [
         {
           "bbox": [
-            273.05,
-            483.23,
-            494.66,
-            597.78
+            262.57,
+            480.53,
+            498.35,
+            600.77
           ],
-          "conf": 0.88503
+          "conf": 0.90357
         }
       ],
-      "elapsed_ms": 17.21,
+      "elapsed_ms": 3.47,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.89
+      "detector_elapsed_ms": 3.47
     },
     "v247": {
       "rel_path": "vehicles/test/v247_c6_challenge.jpg",
@@ -5612,20 +5613,20 @@
       "dets": [
         {
           "bbox": [
-            210.14,
-            510.31,
-            451.59,
-            603.67
+            208.81,
+            508.26,
+            453.03,
+            603.38
           ],
-          "conf": 0.83478
+          "conf": 0.87002
         }
       ],
-      "elapsed_ms": 18.06,
+      "elapsed_ms": 3.44,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.57
+      "detector_elapsed_ms": 3.43
     },
     "v248": {
       "rel_path": "vehicles/dev/v248_c6_challenge.jpg",
@@ -5642,20 +5643,20 @@
       "dets": [
         {
           "bbox": [
-            156.35,
-            309.58,
-            345.3,
-            453.46
+            155.39,
+            307.4,
+            347.37,
+            455.16
           ],
-          "conf": 0.90137
+          "conf": 0.90249
         }
       ],
-      "elapsed_ms": 16.21,
+      "elapsed_ms": 3.45,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 15.85
+      "detector_elapsed_ms": 3.45
     },
     "v249": {
       "rel_path": "vehicles/dev/v249_c6_challenge.jpg",
@@ -5672,20 +5673,20 @@
       "dets": [
         {
           "bbox": [
-            366.59,
-            439.42,
-            559.74,
-            578.02
+            365.92,
+            438.97,
+            559.46,
+            577.77
           ],
-          "conf": 0.89744
+          "conf": 0.92015
         }
       ],
-      "elapsed_ms": 17.21,
+      "elapsed_ms": 3.46,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 16.73
+      "detector_elapsed_ms": 3.45
     },
     "v250": {
       "rel_path": "vehicles/dev/v250_c6_challenge.jpg",
@@ -5702,20 +5703,20 @@
       "dets": [
         {
           "bbox": [
-            170.91,
-            445.62,
-            388.53,
-            593.89
+            169.03,
+            439.71,
+            386.35,
+            595.84
           ],
-          "conf": 0.84585
+          "conf": 0.84248
         }
       ],
-      "elapsed_ms": 20.2,
+      "elapsed_ms": 3.45,
       "image_wh": [
         720,
         1160
       ],
-      "detector_elapsed_ms": 19.72
+      "detector_elapsed_ms": 3.45
     },
     "v251": {
       "rel_path": "vehicles/dev/v251_c7_hkmacao_foreign.jpg",
@@ -5732,20 +5733,20 @@
       "dets": [
         {
           "bbox": [
-            164.32,
-            222.99,
-            274.48,
-            246.45
+            165.53,
+            222.41,
+            274.2,
+            247.26
           ],
-          "conf": 0.82949
+          "conf": 0.86215
         }
       ],
-      "elapsed_ms": 42.99,
+      "elapsed_ms": 3.38,
       "image_wh": [
         442,
         333
       ],
-      "detector_elapsed_ms": 42.57
+      "detector_elapsed_ms": 3.37
     },
     "v252": {
       "rel_path": "vehicles/test/v252_c7_hkmacao_foreign.jpg",
@@ -5762,20 +5763,20 @@
       "dets": [
         {
           "bbox": [
-            323.51,
-            166.12,
-            478.15,
-            208.0
+            324.27,
+            164.43,
+            475.02,
+            209.11
           ],
-          "conf": 0.85871
+          "conf": 0.86467
         }
       ],
-      "elapsed_ms": 42.92,
+      "elapsed_ms": 3.32,
       "image_wh": [
         600,
         338
       ],
-      "detector_elapsed_ms": 42.51
+      "detector_elapsed_ms": 3.31
     },
     "v253": {
       "rel_path": "vehicles/dev/v253_c7_hkmacao_foreign.jpg",
@@ -5790,12 +5791,12 @@
         185.0
       ],
       "dets": [],
-      "elapsed_ms": 15.18,
+      "elapsed_ms": 2.67,
       "image_wh": [
         400,
         301
       ],
-      "detector_elapsed_ms": 15.17
+      "detector_elapsed_ms": 2.67
     },
     "v254": {
       "rel_path": "vehicles/dev/v254_c7_hkmacao_foreign.jpg",
@@ -5809,13 +5810,23 @@
         199.0,
         284.0
       ],
-      "dets": [],
-      "elapsed_ms": 35.92,
+      "dets": [
+        {
+          "bbox": [
+            98.3,
+            256.31,
+            196.24,
+            282.59
+          ],
+          "conf": 0.12247
+        }
+      ],
+      "elapsed_ms": 3.29,
       "image_wh": [
         467,
         300
       ],
-      "detector_elapsed_ms": 35.9
+      "detector_elapsed_ms": 3.29
     },
     "v255": {
       "rel_path": "vehicles/dev/v255_c7_hkmacao_foreign.jpg",
@@ -5832,20 +5843,20 @@
       "dets": [
         {
           "bbox": [
-            227.45,
-            170.63,
-            363.65,
-            203.79
+            221.54,
+            168.54,
+            365.95,
+            205.53
           ],
-          "conf": 0.10885
+          "conf": 0.78237
         }
       ],
-      "elapsed_ms": 13.91,
+      "elapsed_ms": 3.34,
       "image_wh": [
         590,
         350
       ],
-      "detector_elapsed_ms": 13.61
+      "detector_elapsed_ms": 3.34
     },
     "v256": {
       "rel_path": "vehicles/dev/v256_c7_hkmacao_foreign.jpg",
@@ -5862,20 +5873,20 @@
       "dets": [
         {
           "bbox": [
-            333.57,
-            248.95,
-            456.56,
-            336.86
+            297.35,
+            235.7,
+            467.01,
+            356.73
           ],
-          "conf": 0.75646
+          "conf": 0.18847
         }
       ],
-      "elapsed_ms": 38.84,
+      "elapsed_ms": 3.31,
       "image_wh": [
         600,
         450
       ],
-      "detector_elapsed_ms": 38.45
+      "detector_elapsed_ms": 3.3
     },
     "v257": {
       "rel_path": "vehicles/dev/v257_c7_hkmacao_foreign.jpg",
@@ -5892,20 +5903,20 @@
       "dets": [
         {
           "bbox": [
-            103.99,
-            135.56,
-            229.74,
-            171.69
+            105.04,
+            134.79,
+            233.39,
+            170.45
           ],
-          "conf": 0.72871
+          "conf": 0.8178
         }
       ],
-      "elapsed_ms": 15.18,
+      "elapsed_ms": 3.28,
       "image_wh": [
         590,
         350
       ],
-      "detector_elapsed_ms": 14.79
+      "detector_elapsed_ms": 3.27
     },
     "v258": {
       "rel_path": "vehicles/dev/v258_c7_hkmacao_foreign.jpg",
@@ -5922,20 +5933,20 @@
       "dets": [
         {
           "bbox": [
-            93.1,
-            187.94,
-            198.59,
-            216.44
+            93.85,
+            185.0,
+            194.54,
+            217.75
           ],
-          "conf": 0.22567
+          "conf": 0.6889
         }
       ],
-      "elapsed_ms": 14.33,
+      "elapsed_ms": 3.36,
       "image_wh": [
         400,
         246
       ],
-      "detector_elapsed_ms": 14.03
+      "detector_elapsed_ms": 3.36
     },
     "v259": {
       "rel_path": "vehicles/test/v259_c7_hkmacao_foreign.jpg",
@@ -5952,20 +5963,20 @@
       "dets": [
         {
           "bbox": [
-            153.66,
-            143.02,
-            246.68,
-            164.38
+            153.39,
+            141.94,
+            246.27,
+            165.17
           ],
-          "conf": 0.86512
+          "conf": 0.87825
         }
       ],
-      "elapsed_ms": 16.83,
+      "elapsed_ms": 3.29,
       "image_wh": [
         400,
         225
       ],
-      "detector_elapsed_ms": 16.35
+      "detector_elapsed_ms": 3.29
     },
     "v260": {
       "rel_path": "vehicles/dev/v260_c7_hkmacao_foreign.jpg",
@@ -5982,20 +5993,20 @@
       "dets": [
         {
           "bbox": [
-            282.72,
-            186.5,
-            398.53,
-            264.35
+            278.07,
+            184.37,
+            404.32,
+            262.18
           ],
-          "conf": 0.88536
+          "conf": 0.82015
         }
       ],
-      "elapsed_ms": 42.67,
+      "elapsed_ms": 3.26,
       "image_wh": [
         600,
         400
       ],
-      "detector_elapsed_ms": 42.35
+      "detector_elapsed_ms": 3.26
     },
     "v261": {
       "rel_path": "vehicles/test/v261_c7_hkmacao_foreign.jpg",
@@ -6009,23 +6020,13 @@
         400.0,
         212.0
       ],
-      "dets": [
-        {
-          "bbox": [
-            269.53,
-            173.26,
-            399.04,
-            212.06
-          ],
-          "conf": 0.56825
-        }
-      ],
-      "elapsed_ms": 15.41,
+      "dets": [],
+      "elapsed_ms": 2.6,
       "image_wh": [
         400,
         245
       ],
-      "detector_elapsed_ms": 14.99
+      "detector_elapsed_ms": 2.6
     },
     "v262": {
       "rel_path": "vehicles/dev/v262_c7_hkmacao_foreign.jpg",
@@ -6040,12 +6041,12 @@
         290.0
       ],
       "dets": [],
-      "elapsed_ms": 12.91,
+      "elapsed_ms": 2.55,
       "image_wh": [
         400,
         292
       ],
-      "detector_elapsed_ms": 12.89
+      "detector_elapsed_ms": 2.55
     },
     "v263": {
       "rel_path": "vehicles/dev/v263_c7_hkmacao_foreign.jpg",
@@ -6062,20 +6063,20 @@
       "dets": [
         {
           "bbox": [
-            151.76,
-            182.51,
-            259.32,
-            208.24
+            151.12,
+            180.92,
+            260.03,
+            208.7
           ],
-          "conf": 0.83085
+          "conf": 0.72365
         }
       ],
-      "elapsed_ms": 45.02,
+      "elapsed_ms": 3.37,
       "image_wh": [
         400,
         332
       ],
-      "detector_elapsed_ms": 44.61
+      "detector_elapsed_ms": 3.36
     },
     "v264": {
       "rel_path": "vehicles/dev/v264_c7_hkmacao_foreign.jpg",
@@ -6089,13 +6090,23 @@
         271.0,
         173.0
       ],
-      "dets": [],
-      "elapsed_ms": 12.85,
+      "dets": [
+        {
+          "bbox": [
+            176.53,
+            140.01,
+            245.47,
+            166.89
+          ],
+          "conf": 0.49984
+        }
+      ],
+      "elapsed_ms": 3.27,
       "image_wh": [
         400,
         307
       ],
-      "detector_elapsed_ms": 12.84
+      "detector_elapsed_ms": 3.26
     },
     "v265": {
       "rel_path": "vehicles/dev/v265_c7_hkmacao_foreign.jpg",
@@ -6109,23 +6120,13 @@
         215.0,
         246.0
       ],
-      "dets": [
-        {
-          "bbox": [
-            82.51,
-            218.48,
-            177.02,
-            241.89
-          ],
-          "conf": 0.30636
-        }
-      ],
-      "elapsed_ms": 16.97,
+      "dets": [],
+      "elapsed_ms": 2.62,
       "image_wh": [
         517,
         303
       ],
-      "detector_elapsed_ms": 16.57
+      "detector_elapsed_ms": 2.61
     },
     "v266": {
       "rel_path": "vehicles/dev/v266_c7_hkmacao_foreign.jpg",
@@ -6142,20 +6143,20 @@
       "dets": [
         {
           "bbox": [
-            159.8,
-            134.05,
-            252.46,
-            204.5
+            157.43,
+            130.63,
+            252.05,
+            210.14
           ],
-          "conf": 0.27361
+          "conf": 0.83882
         }
       ],
-      "elapsed_ms": 13.85,
+      "elapsed_ms": 3.16,
       "image_wh": [
         400,
         225
       ],
-      "detector_elapsed_ms": 13.53
+      "detector_elapsed_ms": 3.16
     },
     "v267": {
       "rel_path": "vehicles/dev/v267_c7_hkmacao_foreign.jpg",
@@ -6172,20 +6173,20 @@
       "dets": [
         {
           "bbox": [
-            240.95,
-            371.12,
-            348.16,
-            423.34
+            237.5,
+            367.25,
+            351.13,
+            424.17
           ],
-          "conf": 0.39842
+          "conf": 0.80573
         }
       ],
-      "elapsed_ms": 38.13,
+      "elapsed_ms": 3.62,
       "image_wh": [
         600,
         531
       ],
-      "detector_elapsed_ms": 37.77
+      "detector_elapsed_ms": 3.62
     },
     "v268": {
       "rel_path": "vehicles/test/v268_c7_hkmacao_foreign.jpg",
@@ -6202,20 +6203,20 @@
       "dets": [
         {
           "bbox": [
-            119.61,
-            200.09,
-            261.19,
-            228.19
+            123.38,
+            199.69,
+            256.79,
+            227.72
           ],
-          "conf": 0.78222
+          "conf": 0.23003
         }
       ],
-      "elapsed_ms": 14.84,
+      "elapsed_ms": 3.23,
       "image_wh": [
         400,
         300
       ],
-      "detector_elapsed_ms": 14.44
+      "detector_elapsed_ms": 3.22
     },
     "v269": {
       "rel_path": "vehicles/dev/v269_c7_hkmacao_foreign.jpg",
@@ -6232,20 +6233,20 @@
       "dets": [
         {
           "bbox": [
-            43.74,
-            222.27,
-            142.18,
-            250.14
+            43.42,
+            221.52,
+            143.03,
+            250.41
           ],
-          "conf": 0.7937
+          "conf": 0.39209
         }
       ],
-      "elapsed_ms": 14.03,
+      "elapsed_ms": 3.28,
       "image_wh": [
         400,
         267
       ],
-      "detector_elapsed_ms": 13.71
+      "detector_elapsed_ms": 3.28
     },
     "v270": {
       "rel_path": "vehicles/test/v270_c7_hkmacao_foreign.jpg",
@@ -6262,20 +6263,20 @@
       "dets": [
         {
           "bbox": [
-            247.2,
-            231.3,
-            360.56,
-            276.14
+            246.96,
+            230.63,
+            361.21,
+            275.46
           ],
-          "conf": 0.80922
+          "conf": 0.8643
         }
       ],
-      "elapsed_ms": 13.38,
+      "elapsed_ms": 3.45,
       "image_wh": [
         550,
         367
       ],
-      "detector_elapsed_ms": 13.02
+      "detector_elapsed_ms": 3.44
     },
     "v271": {
       "rel_path": "vehicles/dev/v271_c7_hkmacao_foreign.jpg",
@@ -6292,20 +6293,20 @@
       "dets": [
         {
           "bbox": [
-            153.03,
-            167.97,
-            252.45,
-            199.17
+            151.59,
+            168.46,
+            251.64,
+            199.6
           ],
-          "conf": 0.85591
+          "conf": 0.8498
         }
       ],
-      "elapsed_ms": 15.25,
+      "elapsed_ms": 3.32,
       "image_wh": [
         400,
         265
       ],
-      "detector_elapsed_ms": 14.82
+      "detector_elapsed_ms": 3.32
     },
     "v272": {
       "rel_path": "vehicles/dev/v272_c7_hkmacao_foreign.jpg",
@@ -6320,12 +6321,12 @@
         157.0
       ],
       "dets": [],
-      "elapsed_ms": 12.61,
+      "elapsed_ms": 2.62,
       "image_wh": [
         400,
         225
       ],
-      "detector_elapsed_ms": 12.6
+      "detector_elapsed_ms": 2.61
     },
     "v273": {
       "rel_path": "vehicles/dev/v273_c7_hkmacao_foreign.jpg",
@@ -6340,12 +6341,12 @@
         203.0
       ],
       "dets": [],
-      "elapsed_ms": 14.17,
+      "elapsed_ms": 2.6,
       "image_wh": [
         400,
         265
       ],
-      "detector_elapsed_ms": 14.15
+      "detector_elapsed_ms": 2.6
     },
     "v274": {
       "rel_path": "vehicles/dev/v274_c7_hkmacao_foreign.jpg",
@@ -6362,20 +6363,20 @@
       "dets": [
         {
           "bbox": [
-            72.27,
-            303.03,
-            218.52,
-            366.84
+            71.66,
+            302.21,
+            217.95,
+            367.13
           ],
-          "conf": 0.85953
+          "conf": 0.81543
         }
       ],
-      "elapsed_ms": 14.28,
+      "elapsed_ms": 3.26,
       "image_wh": [
         600,
         450
       ],
-      "detector_elapsed_ms": 13.96
+      "detector_elapsed_ms": 3.25
     },
     "v275": {
       "rel_path": "vehicles/dev/v275_c7_hkmacao_foreign.jpg",
@@ -6390,12 +6391,12 @@
         190.0
       ],
       "dets": [],
-      "elapsed_ms": 13.41,
+      "elapsed_ms": 2.74,
       "image_wh": [
         555,
         416
       ],
-      "detector_elapsed_ms": 13.39
+      "detector_elapsed_ms": 2.74
     },
     "v276": {
       "rel_path": "vehicles/test/v276_c7_hkmacao_foreign.jpg",
@@ -6410,12 +6411,12 @@
         182.0
       ],
       "dets": [],
-      "elapsed_ms": 12.96,
+      "elapsed_ms": 2.64,
       "image_wh": [
         600,
         338
       ],
-      "detector_elapsed_ms": 12.95
+      "detector_elapsed_ms": 2.63
     },
     "v277": {
       "rel_path": "vehicles/test/v277_c7_hkmacao_foreign.jpg",
@@ -6432,20 +6433,20 @@
       "dets": [
         {
           "bbox": [
-            237.43,
-            191.77,
-            372.5,
-            233.67
+            237.05,
+            190.48,
+            372.8,
+            234.62
           ],
-          "conf": 0.85411
+          "conf": 0.89236
         }
       ],
-      "elapsed_ms": 13.6,
+      "elapsed_ms": 3.56,
       "image_wh": [
         600,
         450
       ],
-      "detector_elapsed_ms": 13.23
+      "detector_elapsed_ms": 3.56
     },
     "v278": {
       "rel_path": "vehicles/test/v278_c7_hkmacao_foreign.jpg",
@@ -6459,23 +6460,13 @@
         260.0,
         213.0
       ],
-      "dets": [
-        {
-          "bbox": [
-            145.14,
-            187.76,
-            257.42,
-            213.25
-          ],
-          "conf": 0.78208
-        }
-      ],
-      "elapsed_ms": 13.49,
+      "dets": [],
+      "elapsed_ms": 2.65,
       "image_wh": [
         400,
         288
       ],
-      "detector_elapsed_ms": 13.2
+      "detector_elapsed_ms": 2.65
     },
     "v279": {
       "rel_path": "vehicles/test/v279_c7_hkmacao_foreign.jpg",
@@ -6492,20 +6483,20 @@
       "dets": [
         {
           "bbox": [
-            204.05,
-            207.25,
-            301.56,
-            253.29
+            202.82,
+            203.42,
+            304.47,
+            255.57
           ],
-          "conf": 0.65907
+          "conf": 0.821
         }
       ],
-      "elapsed_ms": 15.4,
+      "elapsed_ms": 3.45,
       "image_wh": [
         520,
         424
       ],
-      "detector_elapsed_ms": 15.08
+      "detector_elapsed_ms": 3.45
     },
     "v280": {
       "rel_path": "vehicles/dev/v280_c7_hkmacao_foreign.jpg",
@@ -6522,20 +6513,20 @@
       "dets": [
         {
           "bbox": [
-            212.24,
-            106.1,
-            297.76,
-            131.95
+            208.51,
+            104.89,
+            300.73,
+            132.31
           ],
-          "conf": 0.75934
+          "conf": 0.81936
         }
       ],
-      "elapsed_ms": 41.33,
+      "elapsed_ms": 3.42,
       "image_wh": [
         500,
         232
       ],
-      "detector_elapsed_ms": 40.35
+      "detector_elapsed_ms": 3.42
     },
     "v281": {
       "rel_path": "vehicles/test/v281_c7_hkmacao_foreign.jpg",
@@ -6550,12 +6541,12 @@
         204.0
       ],
       "dets": [],
-      "elapsed_ms": 14.14,
+      "elapsed_ms": 2.66,
       "image_wh": [
         586,
         331
       ],
-      "detector_elapsed_ms": 14.13
+      "detector_elapsed_ms": 2.66
     }
   }
 }

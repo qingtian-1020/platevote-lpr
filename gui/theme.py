@@ -365,6 +365,15 @@ QLabel#noteLabel {{
     color: {c['muted_soft']};
     font-size: 11px;
 }}
+/* 耗时口径汇总行：推理耗时（检测+透视+增强+识别） vs 端到端耗时（读图+原图质量+保存） */
+QLabel#timingSummary {{
+    color: #a9c7e8;
+    background-color: #0b1628;
+    border: 1px solid #1b3050;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+}}
 QLabel#alertLabel {{
     color: {c['text_dim']};
     font-size: 12px;

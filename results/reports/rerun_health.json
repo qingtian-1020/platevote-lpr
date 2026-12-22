@@ -1,0 +1,114 @@
+{
+ "generated_at": "2026-12-22 21:25:26",
+ "rerun_started_at": "2026-12-22 21:19:09",
+ "rerun_finished_at": "21:25:26",
+ "snapshot_dir": "snapshot_B",
+ "snapshot_path": "results/reports/snapshot_B",
+ "oom_hits": 0,
+ "oom_records": [],
+ "oom_log_hits": [],
+ "src_unchanged_after_freeze": true,
+ "src": {
+  "config.py": "fae7c4fa6cd60a58",
+  "detector.py": "6d011e904d2ba813",
+  "image_enhancement.py": "3f904f95546aa3e3",
+  "image_quality.py": "13ea1dc0e5c72f84",
+  "perspective.py": "b85250b7aa4ca18a",
+  "pipeline.py": "beb74a76696509e1",
+  "plate_region.py": "2c3919b2e13185ef",
+  "plate_validator.py": "7c2d11109b6a6f93",
+  "recognizer.py": "a7cc5bc977220fe2",
+  "visualize.py": "933eed3ea00e1c13"
+ },
+ "src_sha256": {
+  "config.py": "fae7c4fa6cd60a58579c7708209509ebe24706517d75101190db034a91b2906e",
+  "detector.py": "6d011e904d2ba813a48e6b21519f2e44df4ea1ab092ec2c8228d07a2cf37f2e4",
+  "image_enhancement.py": "3f904f95546aa3e383e1e34cb40688b8cc6b50d56ae7a5d3b9ed6d5b84bd8090",
+  "image_quality.py": "13ea1dc0e5c72f84d58dd50ae18dee74300b77f44a2161d55f1c1be91f5295e7",
+  "perspective.py": "b85250b7aa4ca18a02e6c33ecbbafb9a168307b8870be3da6bcb43b8cfcaa44a",
+  "pipeline.py": "beb74a76696509e112155daa8e572f62de1b2faeb718af9dd22f88fb670705c3",
+  "plate_region.py": "2c3919b2e13185ef6e76257a5bd8af29a59bab2e76254eadccbc1f50641b96a4",
+  "plate_validator.py": "7c2d11109b6a6f9313d0bd7649282dcab3d05c94419e26e97a56be71b2f00ca2",
+  "recognizer.py": "a7cc5bc977220fe27e4c149e180aebba4a3b92732a2cc1b53f0dcf393a86fe02",
+  "visualize.py": "933eed3ea00e1c13b6de113e1af970bc429a1872b59a75e022853dde419947f5"
+ },
+ "master": {
+  "n": 370,
+  "failed": 69,
+  "warning": 223,
+  "success": 78,
+  "mainland_misrecognized": 42,
+  "mainland_misrecognized_ids": [
+   "v051",
+   "v052",
+   "v060",
+   "v064",
+   "v065",
+   "v071",
+   "v072",
+   "v087",
+   "v089",
+   "v092",
+   "v094",
+   "v096",
+   "v099",
+   "v100",
+   "v111",
+   "v115",
+   "v119",
+   "v184",
+   "v193",
+   "v194",
+   "v195",
+   "v196",
+   "v198",
+   "v232",
+   "v240",
+   "v247",
+   "v250",
+   "p005",
+   "p022",
+   "p024",
+   "p032",
+   "p033",
+   "p034",
+   "p035",
+   "p036",
+   "p038",
+   "p043",
+   "p045",
+   "p095",
+   "p098",
+   "p099",
+   "p100"
+  ]
+ },
+ "exp12": {
+  "n": 400,
+  "failed": 69,
+  "warning": 242,
+  "success": 89,
+  "pass2_n": 400,
+  "pass1_wall_mean": 7.25,
+  "pass2_wall_mean": 7.57
+ },
+ "results": {
+  "experiment_results.json": {
+   "mtime": "2026-12-22 21:25:20",
+   "generated_at": "2026-12-22 21:25:18"
+  },
+  "channel_order_ablation.json": {
+   "mtime": "2026-12-22 21:25:18",
+   "generated_at": null
+  },
+  "before_after_optimization.json": {
+   "mtime": "2026-12-22 20:05:30",
+   "generated_at": "2026-12-22 20:05:30"
+  },
+  "detection_diag_c2_c3_c4.json": {
+   "mtime": "2026-12-22 21:24:41",
+   "generated_at": "2026-12-22 21:24:41"
+  }
+ },
+ "issues": []
+}

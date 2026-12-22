@@ -841,11 +841,11 @@ C3/C5 大量触发、C1 裁剪 0 触发，与人工直觉一致；`is_noisy`（>
 # 环境：.venv/Scripts/python.exe（Windows MSYS bash）
 cd "D:/项目/数据结构-车牌识别"
 
-# 1) 创新模块单测 + 核心回归（395 项）
+# 1) 创新模块单测 + 核心回归（406 项 = 379 + 27）
 TMP=TEMP=tools/tmp .venv/Scripts/python.exe -m pytest tests/test_innovation.py tests/test_core.py -q
 # 2) 仅创新模块
-TMP=TEMP=tools/tmp .venv/Scripts/python.exe -m pytest tests/test_innovation.py -q      # 368 passed
-# 3) 全量测试（含实验脚本测试 22 项，417 项）
+TMP=TEMP=tools/tmp .venv/Scripts/python.exe -m pytest tests/test_innovation.py -q      # 379 passed
+# 3) 全量测试（含实验脚本测试 22 项，428 项）
 TMP=TEMP=tools/tmp .venv/Scripts/python.exe -m pytest tests/ -q
 # 4) 实验产物（由 experiment-dev 生成；16:39 重跑）
 #    results/experiments/exp10/{per_sample.csv,metrics.json}  # 840 行 = 3 臂 × 280
@@ -895,3 +895,260 @@ plate_bbox, width, height …`）；图片路径相对 `dataset/`；含中文路
   `source_mode=None`（未传/None 与 `"detected"` 等价 → trust 0.73；0.9125 仅属显式 `"crop_passthrough"`）、
   直通权重、`plate_bgr` 颜色标签等按当前实现同步。
 - 对照实验产物由 experiment-dev 16:39 重跑；本 spec 的 A/B/ablation 数字以该次产物与本人独立复核为准。
+
+
+---
+
+## 9. v2 修订（19:44–20:20）：质量/增强提速、校验器修订与识别 TTA
+
+> 背景：用户 19:27 再次投诉「识别上的问题 + 识别时间没能到 10ms」。本轮在**不改冻结接口、
+> 不改 `src/config.py` 阈值/权重**的前提下完成四项：① `image_quality` 提速 3.3–3.5×；
+> ② `image_enhancement` 提速（像素 0 变化）；③ `plate_validator` a/b/c/d 修订；
+> ④ `recognizer` 可选 TTA（默认关闭，`raw_bgr` 启用）。**本节数字与口径以 v2 为准**；
+> 与 §3/§6/§7 冲突处（如 0.80 边界、原车图画质、8 位新能源、C7 假通过）按本节更新。
+> 测试：`pytest tests/test_innovation.py tests/test_core.py -q` = **406 passed, 5 warnings, 51.66s**
+> （`test_innovation.py` 374→**379** 项，`test_core.py` 27 项；20:11 实测）。
+
+### 9.1 质量分析提速：算法等价改造 + 数值对拍
+
+改动（`src/image_quality.py`，返回键/阈值/评分公式/告警文案/`elapsed_ms` 全不变）：
+
+| 指标 | 旧实现 | 新实现 | 等价性 |
+|---|---|---|---|
+| brightness / contrast | `gray.astype(np.float32).mean()/std()` | `cv2.meanStdDev(gray)`（double 累加） | 浮点累计精度差异，最大 1.5e-5 |
+| sharpness | `cv2.Laplacian(gray, CV_64F).var()` | 单次 `cv2.Laplacian(gray, CV_16S, ksize=1)` → `meanStdDev` → `std²` | 整数 Laplacian 模板逐像素相同（输出 ∈[-2040,2040] 不溢出），最大相对差 4.6e-13 |
+| noise | 同一 `Laplacian(CV_32F,ksize=1)` 的 `median(|lap|)` | **复用**上面的 CV_16S Laplacian：`abs → np.bincount(minlength=2041) → cumsum → searchsorted` 求中位数（计数排序 O(n)，避免 `np.median` 大常数） | 逐位相同（maxdiff 0） |
+
+对拍（旧算法内联同进程重算，dev 314 张裁剪 + 210 张整图 + 合成 4 图；脚本 `tools/tmp/innovation_bench_v2.py`、`tools/tmp/bench_quality2.py`）：
+
+- 最大绝对差：brightness **1.51e-5**、contrast **8.02e-6**、sharpness **4.55e-13**、noise **0**；
+  314/314 裁剪 + 210/210 整图 + 4/4 合成图的 **level / issues / 打分标签 0 差异**。
+- `TestSyntheticQuality` 与真实数据容差**未放宽**（合成断言仍用原 abs/rel；dev 的 `_assert_stats` 仍 rel=0.12、
+  abs=1.5；评分公式断言由返回指标重算，自动一致）。
+
+耗时（单张 ms；同机 `.venv` cv2 5.1.0；3 轮取中位数；轮内其他任务并存，偏保守）：
+
+| 场景 | 旧 | 新 | 提速 |
+|---|---|---|---|
+| C1 整图 720×1160（n=35） | 13.86 | 4.14 | 3.3× |
+| C3 整图 720×1160（n=14） | 13.57 | 4.10 | 3.3× |
+| C5 整图 720×1160（n=28） | 13.62 | 3.97 | 3.4× |
+| 440×140 裁剪（C1/C3/C5 共 77 张） | 0.86–1.04 | 0.20–0.21 | 4.1–5.1× |
+| 合成图 | 0.62 | 0.16 | 3.9× |
+
+- 高负载下 720×1160 约 **4.2–4.6ms**（旧 19–20ms），**满足 ≤5ms**；极暗/低对比对耗时无影响（同一路径）。
+- 批次（17:45 GUI 批次 210 行）`quality_time_ms`（= 原图 + 矫正图两次分析）旧 meta → 新实测均值：
+  C1 25.4→**4.2**、C2 27.1→4.1、C5 20.7→4.0、C6 21.4→4.5、C7 18.6→3.6、C4 47.9→8.9、
+  C3 100.8→**21.9**（C3 含 1920×1080 / 4032×3024 夜间大图；旧超大图最慢 565ms → 新 129ms）、
+  全 210 行均值 36.6→**7.1ms**。（旧 meta 为 17:45 并发负载下实测，偏保守；新实测为单进程 3 次中位数。）
+
+### 9.2 增强提速：像素 0 变化
+
+改动（`src/image_enhancement.py`；常量/参数/元信息字段/文案不变，`legacy_fixed_enhance` 未改）：
+
+1. `solve_gamma_for_brightness`：旧实现 18 轮二分 × 每轮 3 通道各做一次 `_estimate_brightness_after_lut`
+   （3 次 bincount + LUT 构造 + 加权和），实测 **7.0–7.8ms** → 新实现三通道直方图**只算一次**并按
+   `_GRAY_WEIGHTS_BGR=(0.114,0.587,0.299)` 合成 256 维加权直方图 H，每轮仅 `_gamma_lut` + `dot(H, lut)/n`，
+   二分 18 轮与终止条件不变，实测 **~0.5ms**；同一输入 gamma 输出逐位相同（157 张 + 合成 0 像素差）。
+2. `clahe_enhance`：`cv2.split` + `merge` → `cv2.extractChannel` + `insertChannel`（像素等价；整函数
+   0.73–0.76ms，BGR→LAB→BGR 色域转换仍是大头；仍严格"仅对 LAB 的 L 通道做 CLAHE"，口径不变）。
+3. `adaptive_enhance`：去掉进入链路前对整图的防御性 `copy()`（仅"正常图原样返回"分支返回
+   `image_bgr.copy()`）；链路内复用内部 `_apply_gamma`；`after_quality` 只算一次。元信息键/文案/`params` 不变。
+
+不变量与实测（脚本 `tools/tmp/bench_enhance.py`、`tools/tmp/innovation_bench_v2.py`）：
+
+- **157 张批次裁剪（rectified_plate.jpg）新旧 `adaptive_enhance` 输出逐像素比较：0/157 变化，maxdiff=0**；
+  合成 7 组输出 maxdiff=0；`legacy_fixed_enhance` 逐像素仍与原 demo 一致。
+- 单张 ms（fresh=未传 `quality`，含前后两次质量分析；withq=传入已算好的 `plate_quality`，仅后一次分析；3 轮中位数）：
+
+| 场景（批次 157 张有 rectified 的裁剪图） | fresh 新 | withq 新 | 旧参考 |
+|---|---|---|---|
+| C1 35 张（全部 normal → 原样返回） | 0.16 | 0.18 | ~0.5–1.2（旧质量分析） |
+| C5 28 张（模糊/低对比为主） | 1.37 | 1.37 | ~3.9（v182 旧 fresh） |
+| C3 14 张（极暗，gamma+clahe+unsharp） | 2.21 | 2.11 | ~11.3（v101 旧 fresh，5.2×） |
+| 合成 dark / noisy / normal | 1.86 / 1.48 / 0.24 | 2.04 / 1.49 / 0.23 | — |
+
+- 结论：**多数场景 ≤1.5ms**（C1 0.16、C5 1.37、C2/C6/C7 多在 0.3–1.2ms；`bench_enhance` 157 张均值
+  withq 0.77ms）；**C3 极暗最坏 ~2.1–2.2ms**（构成：gamma 求解 0.5 + gamma 0.09 + CLAHE 0.75 +
+  unsharp 0.15 + 质量分析 0.4 + 开销；再压需改算法/像素，未做）。旧实现 C3 暗图 11.3ms → 新 2.1ms。
+- 批次 `enhancement_time_ms` 旧 meta → 新实测均值：C1 0.0→0.01、C2 2.6→0.50、C3 3.6→1.78、
+  C4 0.7→1.38、C5 2.6→1.43、C6 1.1→0.63、C7 1.3→1.01、全 210 行 1.7→**0.81ms**。
+- 阶段拆解（批次 210 行均值，脚本 `tools/tmp/pipeline_delta_v2.py`；新 total 估算 =
+  旧 total − 旧 q − 旧 enh − 旧 rec + 新 q + 新 enh + 2.3ms 识别估算）：C1 125.5→104.2、C2 121.8→96.9、
+  C3 314.0→233.4、C4 106.0→68.0、C5 139.1→121.3、C6 139.5→122.1、C7 77.5→62.5、全 142.6→**112.5ms**。
+  **剩余总耗时大头是检测**（大图 resize 与 cuDNN 首形状 autotune，dataset-analyst 已定位：
+  设 `torch.backends.cudnn.benchmark=False` 或方形 pad 后稳态 13–30ms/张；超大图预缩到长边 ≤1280/1600），
+  不在质量/增强模块；本轮未改 `detector.py`/`pipeline.py`。
+
+### 9.3 校验器修订（a/b/c/d）与 210 行重放
+
+> 未改 `src/config.py`；`TRUST_WEIGHTS`、直通权重、`TRUST_*`/`RECOG_WARN_MIN`/`DET_*`/`QUALITY_*`、
+> `FORMAT_SCORE_*`、`DEFAULT_QUALITY_SCORE` 全部不变。仅改 `src/plate_validator.py` 逻辑与文案。
+
+**a) 原车图 quality 仅作非触发提示**：`quality` 的 issues 仍写入 `warnings`（`原车图画质：…`）并仍按
+`DEFAULT_QUALITY_SCORE`/`quality_score` 计入 trust 的 quality 分量（权重 0.10 不变），但**不再单独触发
+`triggered=True`**；`plate_quality`（矫正车牌画质）保持触发。效果：C1 35 张"原车图暗/低对比、矫正车牌正常"
+由 34/35 → **35/35 success**；批次重放 6 张 C1（v001、v021、v035、v042、v044、v049）warning→success，
+`原车图画质` 提示保留、`suggestion` 为"可直接使用（启发式可信度评分…）"；无其他类别状态变化。
+新测试 `test_original_quality_issues_do_not_trigger` 固化"仅原车图 issue → success + warning 保留"。
+
+**b) 0.80 边界**：`_THRESHOLD_EPS` **1e-9 → 1e-6**（`_confidence_warnings`、识别、trust 两档、`suggestion`
+统一 `x < 阈值 - EPS`；`trust_score` 本身不再 round，展示仍 `:.2f`）。`trust = 0.6×0.85 + 0.2×0.5 + 0.1×1.0
++ 0.1×0.9 = 0.7999999999999999` → 不再报"低于成功阈值"、判 **success**；`0.7999997`（差 3e-7）仍 warning
+（"严格小于才拦"）。检测 0.30/0.35、识别 0.65 边界同步对齐。新测试 `test_trust_boundary_080_is_success`；
+`test_warning_detection_confidence_*` 保持通过（0.80 + 检测置信度低仍 warning）。批次重放中
+"可信度评分 0.80 低于成功阈值 0.80"类文案 **6 → 0 条**（消除边界噪声；真实 <0.80 的 b 档提示保留）。
+
+**c) 8 位新能源仅接受绿色新能源牌**：`validate_plate` 在地区/格式判定后增加证据检查：
+`region == "mainland"` 且规范化后 8 位、`validate_region_format` 通过、而 `classify_plate_color(plate_bgr)["color"]
+!= "green"`（含未传 `plate_bgr` → `unknown`）→ `format_valid=False`、`format_score=0.0`，附 warning
+`车牌格式校验未通过：8 位新能源号牌仅接受绿色新能源车牌（当前颜色判定：<蓝牌/黄牌/白牌/黑牌/未知；未提供
+车牌图时无法确认底色>），非绿色 8 位字符不视为有效新能源号牌`；`plate_type` 仍由 `classify_region` 给出
+（蓝/黄/白/黑/未知 → "8 位新能源车牌"）。绿牌不受影响（P2 14/14 均绿；7 位误识别绿牌 → "绿牌"）。
+实测（master 70 行车牌 + 校验器单测）：**P1 假通过 p005（皖LJ9979F，蓝牌 8 位，GT 豫LJ9979）success→warning**；
+p003（皖A78S92F，蓝牌 8 位，原仅"原车图画质"warning）→ 格式 warning；P1 其余 8 位预测 p022/p024 原已
+`format_valid=False`；P2 状态无变化。**注意**：无 `plate_bgr` 的纯文本调用 8 位一律 warning（需绿牌证据），
+既有单测已改为传绿牌图或按新期望断言。新测试：`test_non_green_8_char_rejected`（蓝/黄/白/黑/未知/未传图）、
+`test_green_8_char_still_valid`、`test_passthrough_8_char_needs_green`；`test_success_new_energy`、
+`test_plate_bgr_sets_plate_type_only`、`TestTrustScoreFormula` 参数同步。
+
+**d) 香港/澳门/外国必须 warning/failed**：`hint ∈ {hongkong, macau, hk_macau, foreign}`（GUI 选地区或按类别
+提示）→ `region ∈ {hongkong, macau, foreign}` → `region_supported=False` + `issues["地区不支持：…"]` +
+warning 必触发（即使 8 位绿牌先按地区拦：`test_unsupported_region_hint_blocks_even_green_8_char`）。
+**master 全 370 行 C7（35 行）success=0**（`hint` 来自类别提示：foreign 21 / hk_macau 14 → 全部 warning/failed）。
+**GUI 默认"自动判断"（region_hint=None）时无类别 hint**，批次 C7 仍有 1 个 success：**v260**（见下）。
+
+**9.3.1 C7 v260 假通过与"非绿牌"证据（口径需统一）**：批次 `183_v260_c7_hkmacao_foreign`
+（`results/predictions/batch_20261222_174530_02/183_v260_c7_hkmacao_foreign/original.jpg`）原图是一张
+**中国品牌白色电动车挂绿色新能源牌「闽A·D00008」**的新闻照片（已目检）；GT `BAD0000` / `foreign_reference`
+属**数据标注噪声**。`classify_plate_color(rectified_plate.jpg)` = **green**（green 0.481 / black 0.300 /
+white 0.151；P2 真绿牌 green 0.389–0.791，v260 在 P2 分布内）；预测 `皖AD00008`（8 位、绿牌、trust 0.934）
+→ success。**因此"非绿牌 8 位"规则（c）拦不住 v260：它在颜色与格式上都满足新能源绿牌**；只有传
+`hint="foreign"`/`"hk_macau"`（GUI 选地区或按类别 hint）才被地区规则拦下。结论：C7 假通过 1/35 是
+**GT 标注问题**（"外国车辆照片"里混入中国绿牌车），不是校验器漏洞；对外口径建议："提供地区/类别提示时
+港澳外国 0 假通过；GUI 自动模式 C7 仅 1 例且为 GT 噪声（识别结果与图像内容一致）"。
+**数据侧已由 dataset-analyst 核验并落盘**（本人未改 `dataset/`）：`scripts/prepare_dataset.py` 的 `CAVEATS` 增加
+`v260 = foreign_class_mislabeled_cn_green;true_text=闽AD00008;manual_recheck`（GT 重生成 400 行、40/40 PASS；
+v260 仍 `weak`/`foreign_reference`、**不计准确率分母**；严格子集 277 不变、`gt_caveat` 5→6）；`docs/dataset_analysis.md`
+（§4.2 E、§5.1 #4/#10、§5.2 #11、§7.3/7.4）与 `dataset/annotations/README.md` 已写明"C7 无可靠真值；自动模式 v260
+success 是 GT 噪声、不算识别正确；不要为 v260 改校验器"。**对外口径统一为"GT 噪声归因"，校验器不加"非绿牌"拦截。**
+
+**210 行批次重放**（GUI 默认参数、region_hint=None；脚本 `tools/tmp/replay_validator.py`；由 meta + original +
+rectified/cropped 重建 `validate_plate` 输入）：
+
+| 指标 | 旧 | 新（a+b+c） |
+|---|---|---|
+| 状态分布 | success 38 / warning 119 / failed 53 | **success 44 / warning 113 / failed 53** |
+| 状态变化 | — | 仅 6 行：C1 的 v001、v021、v035、v042、v044、v049 warning→success |
+| C1 | 29 / 6 / 0 | **35 / 0 / 0** |
+| C2 / C3 / C4 / C5 / C6 / C7 | 6/26/3、0/18/10、0/7/21、0/28/0、2/19/0、1/15/19 | 逐项不变 |
+| "低于成功阈值"文案 | 6 条 | **0 条** |
+| mainland_truth 133 行 | success 37（全对，假通过 0） | success **43（全对，假通过 0）** |
+| 整牌正确（mainland 133） | 99/133 = 74.4% | 99/133（校验器只改状态，不改预测；TTA 后见 §9.4） |
+
+> 分母口径修正：`eval_batch.py` 的 whole 分母 147 把 C3 的 14 张无 mainland GT 行也计入（147 = 133 + 14），
+> 而 char 分母 931 只含 mainland 行 → 旧报告"99/147=67.3%"偏低。**统一用 133 为分母**：
+> 整牌 99/133=74.4%、字符 810/931=87.0%（TTA 前）；`eval_batch.py` 分母 bug 请 lead/dataset-analyst 修。
+> 分母全口径（`dataset/annotations/ground_truth.csv` 实测）：dev 车辆 `mainland_truth`=**133**、`reliable`（含港澳）=**139**
+> （=133 + C3 澳门 v138 + C7 澳门 5）；test 车辆 mainland 57 / reliable 63；blind 车牌 mainland 18 / reliable 24。
+> `147 = C1+C2+C3+C5+C6`（含 C3 的 13 张 `none` + v138）不可作准确率分母；报告口径建议同时给 133 与 139。
+
+### 9.4 识别 TTA（可选，默认关闭；数据/成本/风险）
+
+**实现**（`src/recognizer.py`）：`LPRRecognizer.recognize(plate_bgr, raw_bgr=None)`；当 `raw_bgr`
+（增强前的透视矫正图）与 `plate_bgr`（增强后送入识别器的图）**内容不同**时启用 TTA：候选 =
+`[plate_bgr, gamma_correct(raw_bgr, TTA_GAMMA=1.5)]`，一次 batch 前向；纯函数
+`select_tta_candidate(base, alt, margin=TTA_MARGIN=0.02)`：仅当 `alt.confidence > base.confidence + 0.02`
+才采用备用候选。**直通/未增强（raw 与 plate 逐像素相同）→ 跳过 TTA，零额外开销**。返回键不变
+（plate_text / confidence / char_confidences / frame_indices / recognition_time_ms / logits）；
+`recognition_time_ms` 含全部候选；`raw_bgr=None` 时行为与旧实现完全一致（`test_core.py` 27 项照常通过）。
+常量：`TTA_GAMMA=1.5`、`TTA_MARGIN=0.02`。
+
+**离线评估口径**：批次 210 个目录中 157 个有 rectified/cropped（mainland 133 行中 4 行检测失败无裁剪 →
+**129 行**）；GT 取 `dataset/annotations/ground_truth.csv`；对保存的 JPEG 重跑 recognizer（saved-jpeg
+重编码噪声使约 19 行与在线结果不同，如 v184/v230；离线 base 99/129 与在线 99/133 整牌数吻合）。
+候选定义：Rule A = crop + `gamma15(rect)`（margin 0.02）；Rule B = crop + `denoise(rect)`（取高置信）；
+Rule C = crop + `denoise(rect)` + `gamma15(rect)`（denoise 高于 crop 即采用；gamma 需 > crop+0.02 且 > 当前最佳）。
+脚本 `tools/tmp/tta_eval.py`、`tta_rect_eval.py`、`tta_rules.py`、`tta_final_eval.py`（输出存 `tools/tmp/tta_*.txt`）。
+
+**结果（mainland 129 有裁剪行；base 99/129，char 810/903）**：
+
+| 规则 | 整牌 | Δ | 字符 | 收益样本 | 耗时 mean/p95（含变体生成+前向+解码） |
+|---|---|---|---|---|---|
+| base（现行） | 99/129 | — | 810/903 | — | 2.47 / 3.04 ms |
+| **A（推荐默认）** | **103/129** | **+4 / -0** | **815/903** | v105、v113（C3）；v196、v211（C5） | **2.71 / 3.28 ms** |
+| B | 103/129 | +4 / -0 | 818/903 | v188、v196（C5）；v105、v113（C3） | 4.09 / 4.96 ms |
+| C | 104/129 | +5 / -0 | 819/903 | +v188（C5） | 3.81 / 4.73 ms |
+
+- 按类别：C5 21/28 → **23/28（A）** / 24/28（C）；C3 10/14 → **12/14（A/C）**；C2、C6 无变化；**无一行由对变错**。
+- 全 157 行 Rule C 侧写：30 行文本变化，**全部 warning→warning**；无 success 丢失、无 C4/C7 新增 success；
+  v260 保持 success 且文本不变；trust 有升有降（如 v200 .796→.696、v230 .714→.614），行状态不变。
+- 直通风险：对 P1/P2/P5 的 42 张若在 raw==crop 时也做 gamma 候选，p046（P2 绿牌 GT 皖AF12388）会由对变错
+  （误 皖AF2388）→ 故以"raw 与 plate 内容不同"为启用条件；直通/未增强场景跳过（已由 `_tta_usable` 保证）。
+- **建议**：默认 **Rule A**（+0.2ms，+4 整牌 / +5 字符，零回归）；Rule C +1.4ms 仅多 +1 行（v188），
+  样本小、可能过拟合，不默认启用（如需可在 `recognize` 增加 denoise 候选开关）。
+- **接入（lead/pipeline 一行）**：`src/pipeline.py:602` `rec = self.recognizer.recognize(cropped)` →
+  `rec = self.recognizer.recognize(cropped, raw_bgr=rectified)`。未改前 TTA 不生效、现有结果不变。
+- **风险/局限**：① 离线基于保存 JPEG，与在线有 ~19 行差异，收益量级 ±1 行，需 lead 重跑全量确认；
+  ② 样本小（133 行），单样本收益（v188）可能过拟合；③ 置信度为启发式（非校准概率），margin 0.02 为经验值；
+  ④ TTA 只改文本、不改状态（warning 行仍 warning）；⑤ 4 行失败（v051/v075/v079 C2、v119 C3）无裁剪，TTA 不覆盖
+  （依赖检测/角点修复，见 dataset-analyst task-8）。
+- 对外口径（若接入）：dev 210 的 mainland 133 行整牌 **99→103（74.4%→77.4%）**，字符 810→815/931（87.0%→87.5%）；
+  C5 21→23/28、C3 10→12/14；识别均值 2.4→2.7ms（157 项，含变体生成）。离线 129 有裁剪口径见上表。
+
+### 9.5 测试覆盖与复现（v2）
+
+- `tests/test_innovation.py`：**379** 项（+5 `TestTTA`；修订 8 项 validator 测试）。新增/修改：
+  `test_original_quality_issues_do_not_trigger`（仅原车图 issue → success、warning 保留、suggestion 可直接使用）、
+  `test_trust_boundary_080_is_success`（0.7999999999999999 → success；0.7999997 → warning）、
+  `test_non_green_8_char_rejected`（蓝/黄/白/黑/未知/未传图）、`test_green_8_char_still_valid`、
+  `test_passthrough_8_char_needs_green`、`test_unsupported_region_hint_blocks_even_green_8_char`；
+  `test_success_new_energy`、`test_plate_bgr_sets_plate_type_only`、`TestTrustScoreFormula` 同步绿牌证据；
+  `TestTTA`（常量、margin 边界/1e-9 浮点、None/缺 confidence、`_tta_usable` 同图跳过、`recognize` 签名兼容）。
+- 回归：`pytest tests/test_innovation.py tests/test_core.py -q` → **406 passed, 5 warnings, 51.66s**；
+  `test_core.py` 27 项含 pipeline 契约、TTA 默认路径（`raw_bgr=None`）不受影响。
+- 临时复核脚本（`tools/tmp/`，不随仓库交付；依赖 17:45 批次目录 `results/predictions/batch_20261222_174530_02`
+  与 `dataset/annotations/ground_truth.csv`，批次被清理需重跑 pipeline 生成）：
+  `innovation_bench_v2.py`（旧/新质量对拍+耗时、adaptive fresh/withq）、`pipeline_delta_v2.py`（批次阶段拆解）、
+  `replay_validator.py`（210 行重放）、`tta_eval.py` / `tta_rect_eval.py` / `tta_rules.py` / `tta_final_eval.py`
+  （TTA A/B/C、侧写、耗时）、`bench_quality2.py` / `bench_enhance.py`（第一轮对拍）。
+- 本轮修改文件：`src/image_quality.py`、`src/image_enhancement.py`、`src/plate_validator.py`、
+  `src/recognizer.py`、`tests/test_innovation.py`、`docs/innovation_spec.md`。
+  **未改**：`src/config.py`、`src/pipeline.py`、`src/detector.py`、`src/perspective.py`、`src/plate_region.py`、
+  `gui/`、`dataset/`、`docs/` 下其他文件。
+
+### 9.6 对外口径最终参数表（截至 v2；数值未变项沿用 §1–§3）
+
+| 类别 | 参数/规则 | 值 |
+|---|---|---|
+| 质量阈值（`config.py`） | 暗 / 低对比 / 模糊 / 噪声 | 亮度<70；对比度(std)<40；Laplacian 方差<100；噪声 sigma>12 |
+| 质量评分 | 权重 / 混合判定 / 理想亮度 | 0.25 / 0.25 / 0.30 / 0.20；top < 1.5×second → mixed；128 |
+| 增强 | target / CLAHE / tile / gamma 搜索 / unsharp / denoise | 110；clip 3.0；8×8；[1,4] 二分 18 轮；0.6 / sigma 1.2；mild（bilateral d=7, σc=45, σs=45） |
+| 增强（legacy） | 复现 demo | `fastNlMeans(6,6,7,21)` → LAB CLAHE(2.0,4×4) → `addWeighted(1.6, GaussianBlur σ=1.5, -0.6, 0)` |
+| 校验权重 | trust / 直通 | 0.60 识别 + 0.20 检测 + 0.10 格式 + 0.10 画质；直通 0.75 识别 + 0.125 画质 + 0.125 格式 |
+| 校验阈值 | 成功 / 复核 / 识别预警 / 检测预警 / 检测低 / 边界容差 | 0.80 / 0.55 / 0.65 / 0.30 / 0.35 / **EPS=1e-6** |
+| 格式分 | valid / unsupported / invalid / 默认画质 | 1.0 / 0.4 / 0.0 / 0.7；低置信字符 0.50、最多列 3 个 |
+| 地区字符 | 省份集合 | 31（config.CHARS：含"西"不含"藏"）+「藏」= **32**（`MAINLAND_PROVINCES`）；CHARS 未动 |
+| 格式 | 7 位 / 8 位新能源 / 特殊 | `^[省][A-HJ-NP-Z][A-HJ-NP-Z0-9]{5}$`；`^[省][A-HJ-NP-Z](?:[DF][A-HJ-NP-Z0-9]{5}|[A-HJ-NP-Z0-9]{5}[DF])$` **且须绿色证据（v2）**；使/领/警/学/挂/港/澳/试/超/WJ→特殊（warning） |
+| 地区 | 香港 / 澳门 / 外国 | 香港：1–2 字母 + 1–4 位数字；澳门：M+字母+4 位数字；其余 foreign；hint 提示按提示归类，均 unsupported → warning/failed |
+| 颜色 | HSV 阈值（边界裁剪 4%） | 蓝 H∈[95,130],S≥70,V≥50；绿 H∈[35,95],S≥55,V≥50；黄 H∈[15,35],S≥70,V≥70；白 S≤45,V≥150；黑 V≤60 |
+| TTA（v2，可选） | gamma / margin / 规则 / 启用条件 | 1.5 / 0.02 / crop + gamma15(raw) / raw 与 plate 内容不同 |
+
+### 9.7 已知局限更新（v2）
+
+1. **"格式合法 ≠ 识别正确"** 仍成立：8 位绿牌规则只保证"8 位必须绿牌"，不保证字符对；C5/C6 的错字仍是识别问题
+   （TTA 可回收 4–5 行，其余靠检测/增强/模型，不在本轮范围）。
+2. **原车图画质不再触发 warning**：C1 原车图暗/低对比但矫正车牌正常 → success；若原车图质量确实影响可读性，
+   由矫正车牌画质（`plate_quality`）兜底；两者都差时仍 warning。
+3. **8 位新能源缺 `plate_bgr` 证据一律 warning**：纯文本上游若想直接放行 8 位绿牌，必须提供 `plate_bgr`；
+   GUI/pipeline 已传 rectified 图，不受影响。
+4. **C7 假通过 1/35 = v260 标注噪声**（中国绿牌车被标为外国），见 §9.3.1；dataset-analyst 已确认并落盘
+   `CAVEATS`（`foreign_class_mislabeled_cn_green;true_text=闽AD00008`，不计准确率分母）；自动模式下无法靠
+   颜色/格式拦截，需地区/类别 hint；**不要为 v260 改校验器**。
+5. **TTA 收益小且依赖 `raw_bgr` 传入**：pipeline 未改一行则不生效；离线评估基于保存 JPEG，存在 ±1 行噪声；
+   仅文本变化、不改变 warning 状态。
+6. **C3 极暗增强 ~2.1–2.2ms**：满足"多数场景 ≤1.5ms"，但 C3 暗图未到 1.5ms 以内（旧 11.3ms → 新 2.1ms，5.2×）；
+   进一步压缩需改 gamma/CLAHE 算法或像素结果，本轮未做。
+7. **总耗时仍受检测主导**：质量+增强+识别三段合计已从批次均值约 40→12.6ms（旧 q 36.6 + enh 1.7 + rec 1.9
+   → 新 q 7.1 + enh 0.81 + rec 2.3–2.7），全流程 total 仍 >10ms 的主因是检测（cuDNN autotune/大图），
+   由 lead/dataset-analyst 处理（见 task-8 汇报）。

@@ -489,6 +489,9 @@ def build_record(row: dict, result: dict | None, *, wall_ms: float | None = None
         # 检测
         "det_count": len(dets),
         "detection_confidence": _f(r.get("detection_confidence")),
+        "detection_fallback": bool(r.get("detection_fallback", False)),
+        "detection_fallback_conf": _f(r.get("detection_fallback_conf")),
+        "pipeline_wall_ms": _f(r.get("wall_time_ms")),
         "bbox": r.get("bbox"),
         "rect_method": rect.get("method"),
         "rect_methods_tried": rect.get("methods_tried"),

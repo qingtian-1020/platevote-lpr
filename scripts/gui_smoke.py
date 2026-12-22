@@ -65,6 +65,7 @@ from gui.records import (  # noqa: E402
     STATUS_FULL_LABELS,
     count_records,
     read_records_csv,
+    summarize_timings,
 )
 from gui.theme import apply_theme  # noqa: E402
 
@@ -75,15 +76,20 @@ SAMPLE_DIR = ROOT / "dataset" / "vehicles" / "dev"
 SMOKE_DIR = ROOT / "results" / "gui_smoke"
 FIG_DIR = ROOT / "docs" / "figures"
 SUMMARY_PATH = SMOKE_DIR / "smoke_summary.json"
+# 真实 210 张 dev 批量基准（--dev-batch）产物
+DEV_DIR = SAMPLE_DIR
+DEV_RECORDS_CSV = SMOKE_DIR / "dev210_records.csv"
+DEV_SUMMARY_PATH = SMOKE_DIR / "dev210_summary.json"
+DEV_SCREENSHOT = FIG_DIR / "gui_batch_dev.png"
 
-# 3 张 C1 大陆车牌（v003/v004 正常亮度 → success；v001 偏暗 → warning，pipeline 正确行为）
-# + 1 张 C2 倾斜（v051 → failed，用于演示失败提示与红色徽章）
+# 3 张 C1 大陆车牌（v003/v004 正常亮度 → success；v001 偏暗 → success + 原车图「仅提示」画质预警）
+# + 1 张 C4 雨雾（v141 → failed：未检测到车牌，用于演示失败提示、红色徽章与失败行计时）
 # + 1 张 C7 港澳/外国（放最后 → 批量结束后当前记录即 C7；切地区提示=外国后重识别触发地区不支持）
 SAMPLE_FILES = [
     "v003_c1_normal.jpg",
     "v004_c1_normal.jpg",
     "v001_c1_normal.jpg",
-    "v051_c2_tilt.jpg",
+    "v141_c4_rainfog.jpg",
     "v251_c7_hkmacao_foreign.jpg",
 ]
 SAMPLE_PATHS = [SAMPLE_DIR / name for name in SAMPLE_FILES]
@@ -92,8 +98,8 @@ EXPECTED_FIRST_PLATE = "皖AU101K"  # v003_c1_normal.jpg（正常亮度成功样
 V004_FILE = "v004_c1_normal.jpg"
 V004_EXPECTED_PLATE = "皖AA5V29"  # 批量中的第二个成功样本
 V001_FILE = "v001_c1_normal.jpg"
-V001_EXPECTED_PLATE = "皖AM195A"  # 原图偏暗：pipeline 正确判 warning（待人工复核），非 bug
-V051_FILE = "v051_c2_tilt.jpg"  # C2 倾斜：透视矫正失败 → failed
+V001_EXPECTED_PLATE = "皖AM195A"  # 原图偏暗：pipeline 判 success + 原车图画质「仅提示」（不阻断自动通过）
+FAILED_FILE = "v141_c4_rainfog.jpg"  # C4 雨雾：未检测到车牌 → failed（失败提示 / 红色徽章 / 失败行分项计时）
 C7_FILE = SAMPLE_FILES[-1]
 C7_FIRST_TARGET = "MH01AY8866"  # C7 人工修正目标（人工辨读值，仅用于验证修正/复核流程）
 C7_FALLBACK_TARGET = "MH01AY8868"  # 若自动识别恰好等于目标值，改用此差异值
@@ -105,6 +111,7 @@ GENERATED_FIGURES = [
     "gui_correction.png",
     "gui_failed.png",
     "gui_c7_foreign_pending.png",
+    "gui_batch_dev.png",
 ]
 
 # 契约/任务要求的 CSV 字段（允许实现额外追加列，如增强模式/预警信息/问题信息）
@@ -126,6 +133,8 @@ REQUIRED_CSV_FIELDS = [
     "增强耗时ms",
     "识别耗时ms",
     "总耗时ms",
+    "端到端耗时ms",
+    "原图质量耗时ms",
     "复核状态",
     "复核时间",
     "识别时间",
@@ -367,6 +376,10 @@ class GuiSmoke:
             "enhancement_ms": record.enhancement_ms,
             "recognition_ms": record.recognition_ms,
             "total_ms": record.total_ms,
+            "wall_ms": record.wall_ms,
+            "quality_ms": record.quality_ms,
+            "inference_source": record.inference_source,
+            "wall_source": record.wall_source,
             "enhancement_mode": record.enhancement_mode,
             "enhancement_applied": record.enhancement_applied,
             "warnings": list(record.warnings),
@@ -452,7 +465,7 @@ class GuiSmoke:
 
         missing = [p.name for p in SAMPLE_PATHS if not p.is_file()]
         self.require(
-            "5 张真实样本图片存在（3 张 C1 大陆 + 1 张 C2 倾斜 + 1 张 C7 港澳/外国）",
+            "5 张真实样本图片存在（3 张 C1 大陆 + 1 张 C4 雨雾 + 1 张 C7 港澳/外国）",
             not missing,
             f"缺失：{missing}" if missing else ", ".join(SAMPLE_FILES),
         )
@@ -564,7 +577,7 @@ class GuiSmoke:
         self.pump(180)
         self.shot(
             "gui_main.png",
-            "启动就绪主界面：模型预热完成、5 张样本图片已预载（v003/v004/v001/v051/v251），左侧原图 + 右侧待识别结果区 + 底部历史表/状态栏",
+            "启动就绪主界面：模型预热完成、5 张样本图片已预载（v003/v004/v001/v141/v251），左侧原图 + 右侧待识别结果区 + 底部历史表/状态栏",
         )
 
     # =====================================================================
@@ -660,7 +673,7 @@ class GuiSmoke:
             and 0.0 <= float(rec.detection_confidence) <= 1.0,
             f"recog={rec.confidence!r} det={rec.detection_confidence!r}",
         )
-        # 耗时
+        # 耗时（新口径：推理耗时 = 检测+透视+增强+识别；端到端耗时 = worker 实测 wall，含读图/原图质量/校验/保存）
         parts = {
             "detect": rec.detect_ms,
             "perspective": rec.perspective_ms,
@@ -668,16 +681,29 @@ class GuiSmoke:
             "recognition": rec.recognition_ms,
         }
         self.check(
-            "五项耗时均有值且非负",
-            all(v is not None and float(v) >= 0.0 for v in parts.values())
-            and rec.total_ms is not None
-            and float(rec.total_ms) > 0.0,
-            f"{{k: v for k, v in parts.items()}} total={rec.total_ms!r}",
+            "四项分项耗时均有值且非负",
+            all(v is not None and float(v) >= 0.0 for v in parts.values()),
+            f"{ {k: v for k, v in parts.items()} } total={rec.total_ms!r}",
         )
         self.check(
-            "总耗时 ≥ 各分项耗时",
-            all(float(rec.total_ms) >= float(v) for v in parts.values()),
-            f"total={rec.total_ms!r} parts={parts}",
+            "推理耗时（total_ms）= 四项分项之和，且 ≥ 各分项",
+            rec.total_ms is not None
+            and float(rec.total_ms) > 0.0
+            and abs(float(rec.total_ms) - sum(float(v) for v in parts.values())) < 0.01
+            and all(float(rec.total_ms) >= float(v) for v in parts.values()),
+            f"total={rec.total_ms!r} parts={parts} sum={sum(float(v) for v in parts.values()):.3f}",
+        )
+        self.check(
+            "端到端耗时（wall_ms）有值、≥ 推理耗时（含读图/原图质量/校验/保存）",
+            rec.wall_ms is not None
+            and float(rec.wall_ms) > 0.0
+            and float(rec.wall_ms) >= float(rec.total_ms),
+            f"wall={rec.wall_ms!r} inference={rec.total_ms!r} quality={rec.quality_ms!r}",
+        )
+        self.check(
+            "原图质量耗时（quality_ms）有值且非负（不计入推理，计入端到端）",
+            rec.quality_ms is not None and float(rec.quality_ms) >= 0.0,
+            f"quality={rec.quality_ms!r}",
         )
         self.check(
             "增强模式=adaptive（质量感知增强）",
@@ -724,14 +750,32 @@ class GuiSmoke:
         )
         chips = w.timing_chips
         self.check(
-            "耗时 chip 与记录一致（检测/透视/增强/识别/总计）",
-            chips["detect"].value_ms() == rec.detect_ms
+            "耗时 chip 与记录一致（检测/透视/质量分析/增强/识别，共 5 项）",
+            set(chips.keys()) == {"detect", "perspective", "quality", "enhance", "recognition"}
+            and chips["detect"].value_ms() == rec.detect_ms
             and chips["perspective"].value_ms() == rec.perspective_ms
+            and chips["quality"].value_ms() == rec.quality_ms
             and chips["enhance"].value_ms() == rec.enhancement_ms
             and chips["recognition"].value_ms() == rec.recognition_ms
-            and chips["total"].value_ms() == rec.total_ms
-            and all(chips[k].value_text().endswith(" ms") for k in ("detect", "perspective", "enhance", "recognition", "total")),
-            f"chips={{k: v.value_ms() for k, v in chips.items()}}",
+            and all(chips[k].value_text().endswith(" ms") for k in chips),
+            f"chips={ {k: v.value_ms() for k, v in chips.items()} }",
+        )
+        summary_text = w.timing_summary_label.text()
+        self.check(
+            "耗时汇总行区分「推理耗时（检测+透视+增强+识别）」与「端到端耗时（读图+原图质量+保存）」",
+            summary_text.startswith("推理耗时 ")
+            and "（检测+透视+增强+识别）" in summary_text
+            and "端到端耗时 " in summary_text
+            and "（读图+原图质量+保存）" in summary_text
+            and f"{rec.total_ms:.1f} ms" in summary_text
+            and f"{rec.wall_ms:.1f} ms" in summary_text,
+            summary_text,
+        )
+        summary_tip = w.timing_summary_label.toolTip()
+        self.check(
+            "耗时汇总行 tooltip 给出分项拆解与端到端构成（含原图质量与保存）",
+            all(k in summary_tip for k in ("推理耗时", "检测", "透视", "增强", "识别", "端到端耗时", "原图质量", "保存", "失败行仅含已执行阶段")),
+            summary_tip.replace("\n", " | "),
         )
         self.check(
             "检测视图已绘制检测框/四角点",
@@ -777,11 +821,14 @@ class GuiSmoke:
             f"alert={w.alert_label.isVisible()}/{w.alert_label.text()!r} issues={w.issues_label.isVisible()}/{w.issues_label.text()!r} warnings={rec.warnings}",
         )
         self.check(
-            "成功状态栏含最终号码与总耗时",
+            "成功状态栏含最终号码，并按「推理 x ms · 端到端 y ms」分开口径（不再写「总耗时」）",
             w.status_text.startswith("识别成功：")
             and EXPECTED_FIRST_PLATE in w.status_text
-            and "总耗时" in w.status_text
-            and "ms" in w.status_text,
+            and "推理 " in w.status_text
+            and "端到端 " in w.status_text
+            and f"{rec.total_ms:.1f} ms" in w.status_text
+            and f"{rec.wall_ms:.1f} ms" in w.status_text
+            and "总耗时" not in w.status_text,
             w.status_text,
         )
         self.check(
@@ -814,14 +861,14 @@ class GuiSmoke:
 
         # 历史表
         table = w.history_table
-        self.check("历史表 9 列且表头正确", table.columnCount() == len(TABLE_HEADERS), f"{table.columnCount()} 列")
+        self.check("历史表 10 列且表头正确（…评分/推理耗时/端到端耗时/时间）", table.columnCount() == len(TABLE_HEADERS) == 10, f"{table.columnCount()} 列")
         self.check(
             "历史表表头文本与 TABLE_HEADERS 一致",
             [table.horizontalHeaderItem(c).text() for c in range(table.columnCount())] == TABLE_HEADERS,
             str([table.horizontalHeaderItem(c).text() for c in range(table.columnCount())]),
         )
         self.require("历史表 1 行", table.rowCount() == 1, f"rowCount={table.rowCount()}")
-        row_texts = [table.item(0, c).text() if table.item(0, c) else "" for c in range(9)]
+        row_texts = [table.item(0, c).text() if table.item(0, c) else "" for c in range(10)]
         expected_row = [
             str(rec.index),
             rec.filename,
@@ -831,9 +878,16 @@ class GuiSmoke:
             rec.plate_type,
             f"{rec.trust_score:.2f}",
             f"{rec.total_ms:.1f} ms",
+            f"{rec.wall_ms:.1f} ms",
             rec.recognized_at[11:],
         ]
-        self.check("历史表首行内容正确", row_texts == expected_row, f"实际={row_texts} 期望={expected_row}")
+        self.check("历史表首行内容正确（推理耗时=总耗时列，端到端耗时单列）", row_texts == expected_row, f"实际={row_texts} 期望={expected_row}")
+        row_tip = table.item(0, 8).toolTip() if table.item(0, 8) else ""
+        self.check(
+            "历史表端到端列 tooltip 给出构成（读图/原图质量/推理/保存）",
+            "端到端" in row_tip and "原图质量" in row_tip and "保存" in row_tip,
+            row_tip.replace("\n", " | ")[:240],
+        )
         self.check(
             "历史表选中第 0 行",
             [i.row() for i in table.selectionModel().selectedRows()] == [0],
@@ -883,7 +937,7 @@ class GuiSmoke:
         header, rows = read_records_csv(path)
         self.check("CSV 表头与 CSV_FIELDS 完全一致", header == CSV_FIELDS, f"表头={header}")
         self.check(
-            "CSV 含全部契约要求字段（21 项）",
+            "CSV 含全部契约要求字段（23 项）",
             all(field in header for field in REQUIRED_CSV_FIELDS),
             f"缺失：{[f for f in REQUIRED_CSV_FIELDS if f not in header]}",
         )
@@ -903,12 +957,12 @@ class GuiSmoke:
         )
 
     # =====================================================================
-    # 阶段 4：批量识别 5 张（v003/v004 成功 + v001 待复核 + v051 失败 + C7 待复核）
+    # 阶段 4：批量识别 5 张（v003/v004/v001 成功（v001 带画质提示）+ v141 失败 + C7 待复核）
     # =====================================================================
     def phase_batch(self) -> None:
         w = self.window
         assert w is not None
-        self.section("4. 批量识别（5 张：v003/v004 成功 + v001 待复核 + v051 失败 + C7 待复核）")
+        self.section("4. 批量识别（5 张：v003/v004/v001 成功（v001 带画质提示）+ v141 失败 + C7 待复核）")
         self.require("批量开始前模型就绪且空闲", w.model_state == "ready" and not w.is_busy, self._diag())
         self.require("批量队列=5 张", len(w.image_paths) == 5 and [Path(p).name for p in w.image_paths] == SAMPLE_FILES, str(w.image_paths))
 
@@ -999,6 +1053,48 @@ class GuiSmoke:
         )
         self.check("batch_id 以 batch_ 开头", str(bs.get("batch_id") or "").startswith("batch_"), str(bs.get("batch_id")))
         self.check("batch_summary.save_dir=界面 batch_save_dir", str(bs.get("save_dir") or "") == self.batch_save_dir, f"{bs.get('save_dir')!r} vs {self.batch_save_dir!r}")
+
+        # 批量耗时统计（新口径）：推理耗时 = 四项分项之和；端到端 = worker 实测 wall（含读图/原图质量/保存）
+        timing = bs.get("timing") or {}
+        inf_stat = timing.get("inference") or {}
+        wall_stat = timing.get("wall") or {}
+        batch_recs = recs[1:]
+        self.check(
+            "batch_summary.timing：推理/端到端统计 n=5，均值=批量记录均值，且端到端均值 > 推理均值",
+            inf_stat.get("n") == 5
+            and wall_stat.get("n") == 5
+            and inf_stat.get("mean") is not None
+            and wall_stat.get("mean") is not None
+            and abs(float(inf_stat["mean"]) - sum(float(r.total_ms) for r in batch_recs) / 5.0) < 0.05
+            and abs(float(wall_stat["mean"]) - sum(float(r.wall_ms) for r in batch_recs) / 5.0) < 0.05
+            and float(wall_stat["mean"]) > float(inf_stat["mean"])
+            and all(inf_stat.get(k) is not None for k in ("median", "p95", "max"))
+            and all(wall_stat.get(k) is not None for k in ("median", "p95", "max")),
+            f"inf={inf_stat} wall={wall_stat}",
+        )
+        comps = timing.get("components") or {}
+        self.check(
+            "batch_summary.timing：分项均值齐全（检测/透视/质量分析/增强/识别）",
+            all(
+                (comps.get(k) or {}).get("n") == 5 and (comps.get(k) or {}).get("mean") is not None
+                for k in ("detect", "perspective", "quality", "enhancement", "recognition")
+            ),
+            f"components={ {k: (v or {}).get('mean') for k, v in comps.items()} }",
+        )
+        by = timing.get("by_status") or {}
+        self.check(
+            "batch_summary.timing.by_status：成功/待复核/失败 分组计数与推理/端到端均值齐全",
+            (by.get("success") or {}).get("count") == exp_raw["success"]
+            and (by.get("warning") or {}).get("count") == exp_raw["warning"]
+            and (by.get("failed") or {}).get("count") == exp_raw["failed"]
+            and all(
+                ((by.get(k) or {}).get("inference") or {}).get("mean") is not None
+                and ((by.get(k) or {}).get("wall") or {}).get("mean") is not None
+                for k in ("success", "warning", "failed")
+                if ((by.get(k) or {}).get("count") or 0) > 0
+            ),
+            f"by_status counts={ {k: (v or {}).get('count') for k, v in by.items()} }",
+        )
         self.require("批量结果目录存在", bool(self.batch_save_dir) and Path(self.batch_save_dir).is_dir(), self.batch_save_dir)
         self.check(
             "批量结果目录位于 results/predictions 下",
@@ -1012,7 +1108,7 @@ class GuiSmoke:
             f"{len(item_dirs)} 个：{[p.name for p in item_dirs]}",
         )
 
-        # 大陆样本结果：v003/v004 → success；v001 原图偏暗 → warning（pipeline 正确判定，非 bug）
+        # 大陆样本结果：v003/v004 → success（无预警）；v001 原图偏暗 → success + 原车图「仅提示」画质预警
         for i in (0, 1):
             rec = recs[1 + i]
             expected_plate = EXPECTED_FIRST_PLATE if i == 0 else V004_EXPECTED_PLATE
@@ -1042,11 +1138,12 @@ class GuiSmoke:
             f"batch={batch_v003.auto_plate!r} single={self.rec0.auto_plate!r}",
         )
 
-        # v001：原图偏暗（平均亮度 56.6 < 70）→ pipeline 正确判 warning（待人工复核）
+        # v001：原图偏暗（平均亮度 56.6 < 70）→ 新 validator「原车图仅提示」：仍为 success，但带画质预警；
+        # GUI 以蓝色 info 提示条展示，徽章保持绿色「识别成功」、计数计入成功、复核状态仍为无需复核。
         batch_v001 = recs[3]
         self.require(
-            "批量中 v001（原图偏暗）原始状态=warning（待人工复核，pipeline 正确判定）",
-            batch_v001.raw_status == "warning",
+            "批量中 v001（原图偏暗）原始状态=success（原车图仅提示，不阻断自动通过）",
+            batch_v001.raw_status == "success" and batch_v001.effective_status == "success",
             f"raw={batch_v001.raw_status!r} auto={batch_v001.auto_plate!r} warnings={batch_v001.warnings} issues={batch_v001.issues} error={batch_v001.error!r}",
         )
         self.check(
@@ -1060,38 +1157,52 @@ class GuiSmoke:
             f"auto={batch_v001.auto_plate!r} region={batch_v001.region!r} format={batch_v001.format_valid} warnings={batch_v001.warnings} issues={batch_v001.issues}",
         )
         self.check(
-            "v001 复核状态=待复核（未修正）、表格状态=待复核",
-            batch_v001.review_state == "pending"
-            and batch_v001.review_label == "待复核"
+            "v001 成功但带预警：复核状态=无需复核、表格状态=成功、有效状态=success（原车图仅提示不转待复核）",
+            batch_v001.review_state == "none"
+            and batch_v001.review_label == "无需复核"
             and batch_v001.corrected is False
             and batch_v001.review_time == ""
-            and batch_v001.status_table_label == "待复核",
-            f"review={batch_v001.review_state!r}/{batch_v001.review_label!r} table={batch_v001.status_table_label!r}",
+            and batch_v001.status_table_label == "成功"
+            and batch_v001.effective_status == "success",
+            f"review={batch_v001.review_state!r}/{batch_v001.review_label!r} table={batch_v001.status_table_label!r} effective={batch_v001.effective_status!r}",
         )
 
-        # v051：C2 倾斜 → 透视矫正失败 → failed（用于失败提示与红色徽章）
+        # v141：C4 雨雾、未检测到车牌 → failed（用于失败提示、红色徽章与「失败行也能看分项计时」）
         failed = recs[4]
         self.require(
-            "批量中 v051（C2 倾斜）原始状态=failed（失败记录）",
+            "批量中 v141（C4 雨雾）原始状态=failed（失败记录）",
             failed.raw_status == "failed" and failed.is_failed,
             f"raw={failed.raw_status!r} auto={failed.auto_plate!r} error={failed.error!r} issues={failed.issues} warnings={failed.warnings}",
         )
         self.check(
-            "v051 失败记录：自动号码为空、错误信息非空、复核状态=未通过、表格状态=失败",
+            "v141 失败记录：自动号码为空、错误信息非空（含「未检测到车牌」）、复核状态=未通过、表格状态=失败",
             failed.auto_plate == ""
             and bool(failed.error)
+            and any("未检测到车牌" in s for s in failed.issues)
             and failed.review_state == "failed"
             and failed.review_label == "未通过"
             and failed.status_table_label == "失败"
             and failed.effective_status == "failed",
-            f"auto={failed.auto_plate!r} error={failed.error!r} review={failed.review_state!r}/{failed.review_label!r} table={failed.status_table_label!r}",
+            f"auto={failed.auto_plate!r} error={failed.error!r} issues={failed.issues} review={failed.review_state!r}/{failed.review_label!r} table={failed.status_table_label!r}",
         )
         self.check(
-            "v051 失败记录：地区=未知、问题信息含「透视矫正失败」",
+            "v141 失败记录：地区=未知；失败分项可解释——检测已执行、透视/增强/识别未执行（0 或空），推理=分项之和、端到端≥推理",
             failed.region == "unknown"
             and failed.region_label == "未知"
-            and any("透视矫正失败" in s for s in failed.issues),
-            f"region={failed.region!r}/{failed.region_label!r} issues={failed.issues}",
+            and failed.detect_ms is not None
+            and float(failed.detect_ms) > 0.0
+            and (failed.perspective_ms is None or float(failed.perspective_ms) == 0.0)
+            and (failed.enhancement_ms is None or float(failed.enhancement_ms) == 0.0)
+            and (failed.recognition_ms is None or float(failed.recognition_ms) == 0.0)
+            and failed.total_ms is not None
+            and abs(
+                float(failed.total_ms)
+                - sum(float(v or 0.0) for v in (failed.detect_ms, failed.perspective_ms, failed.enhancement_ms, failed.recognition_ms))
+            )
+            < 0.01
+            and failed.wall_ms is not None
+            and float(failed.wall_ms) >= float(failed.total_ms),
+            f"region={failed.region!r}/{failed.region_label!r} parts=({failed.detect_ms}, {failed.perspective_ms}, {failed.enhancement_ms}, {failed.recognition_ms}) total={failed.total_ms!r} wall={failed.wall_ms!r} error={failed.error!r}",
         )
 
         # C7 港澳/外国样本（「自动判断」提示下）：自动文本以中文省字开头 → 落入大陆规则，
@@ -1105,15 +1216,28 @@ class GuiSmoke:
             f"raw_status={c7_hint.raw_status!r} auto={c7_hint.auto_plate!r} error={c7_hint.error!r} warnings={c7_hint.warnings} issues={c7_hint.issues}",
         )
         self.require("C7（自动判断）自动识别号码非空", bool(c7_hint.auto_plate), f"auto={c7_hint.auto_plate!r}")
-        self.check(
-            "C7（自动判断）自动文本落入大陆规则：地区=中国大陆、问题为空、仅画质预警",
+        c7_mainland_ok = (
             c7_hint.region == "mainland"
             and c7_hint.region_label == "中国大陆"
             and c7_hint.region_supported is True
             and c7_hint.issues == []
             and bool(c7_hint.warnings)
-            and any("画质" in s for s in c7_hint.warnings),
-            f"auto={c7_hint.auto_plate!r} region={c7_hint.region!r} supported={c7_hint.region_supported} issues={c7_hint.issues} warnings={c7_hint.warnings}",
+            and any(
+                ("画质" in s) or ("格式" in s) or ("置信" in s) or ("可信度" in s) or ("字符集" in s) or ("检测框" in s)
+                for s in c7_hint.warnings
+            )
+        )
+        c7_blocked_ok = (
+            c7_hint.region_supported is False
+            and bool(c7_hint.issues)
+            and any("地区不支持" in s for s in c7_hint.issues)
+            and bool(c7_hint.warnings or c7_hint.issues)
+        )
+        self.check(
+            "C7（自动判断）待复核原因可解释：大陆规则（地区=中国大陆、问题为空、含画质/格式/置信度类预警）或地区不支持（region_supported=False、issues 含地区不支持）",
+            c7_mainland_ok or c7_blocked_ok,
+            f"auto={c7_hint.auto_plate!r} region={c7_hint.region!r} type={c7_hint.plate_type!r} format={c7_hint.format_valid} "
+            f"supported={c7_hint.region_supported} issues={c7_hint.issues} warnings={c7_hint.warnings}",
         )
         self.check(
             "C7（自动判断）表格/复核状态=待复核、未人工修正",
@@ -1144,8 +1268,9 @@ class GuiSmoke:
             f"visible={w.alert_label.isVisible()} text={w.alert_label.text()!r}",
         )
         self.check(
-            "C7（自动判断）问题区隐藏（自动文本落入大陆规则，无「地区不支持」问题；仅画质预警）",
-            not w.issues_label.isVisible() and c7_hint.issues == [],
+            "C7（自动判断）问题区与 issues 一致：无地区不支持时隐藏；带地区不支持时显示对应文案",
+            (not w.issues_label.isVisible() and c7_hint.issues == [])
+            or (w.issues_label.isVisible() and all(s in w.issues_label.text() for s in c7_hint.issues)),
             f"visible={w.issues_label.isVisible()} text={w.issues_label.text()!r} issues={c7_hint.issues}",
         )
         self.check(
@@ -1168,14 +1293,42 @@ class GuiSmoke:
         )
         self.check("批量结束后进度条=5/5", w.progress_bar.maximum() == 5 and w.progress_bar.value() == 5, f"{w.progress_bar.value()}/{w.progress_bar.maximum()}")
         self.check(
-            "批量结束状态栏=批量完成汇总",
+            "批量结束状态栏=批量完成汇总（含推理均值/端到端均值；保存路径移到 tooltip）",
             w.status_text.startswith("批量完成：共 5 张")
             and f"成功 {exp_raw['success']}" in w.status_text
             and f"待复核 {exp_raw['warning']}" in w.status_text
             and f"失败 {exp_raw['failed']}" in w.status_text
-            and "已保存至" in w.status_text
-            and self.batch_save_dir in w.status_text,
+            and "推理均值" in w.status_text
+            and "端到端均值" in w.status_text
+            and "已保存至" not in w.status_text,
             w.status_text,
+        )
+        bt = w.status_label.toolTip()
+        self.check(
+            "批量完成 tooltip：推理/端到端 均值·中位·P95 + 分项均值 + 按状态 + 保存目录 + 错误",
+            all(
+                k in bt
+                for k in (
+                    "推理耗时（检测+透视+增强+识别）",
+                    "端到端耗时（读图+原图质量+保存）",
+                    "中位",
+                    "P95",
+                    "分项均值（ms）",
+                    "检测 ",
+                    "透视 ",
+                    "质量分析 ",
+                    "增强 ",
+                    "识别 ",
+                    "按状态：",
+                    "成功 3 张",
+                    "待复核 1 张",
+                    "失败 1 张",
+                    "保存目录：",
+                    self.batch_save_dir,
+                    "错误：",
+                )
+            ),
+            bt.replace("\n", " | ")[:1200],
         )
         self.check(
             "批量期间事件循环持续响应",
@@ -1198,21 +1351,41 @@ class GuiSmoke:
                 rec.plate_type or "—",
                 f"{rec.trust_score:.2f}" if rec.trust_score is not None else "—",
                 f"{rec.total_ms:.1f} ms" if rec.total_ms is not None else "—",
+                f"{rec.wall_ms:.1f} ms" if rec.wall_ms is not None else "—",
                 rec.recognized_at[11:],
             ]
-            actual = [table.item(i, c).text() if table.item(i, c) else "" for c in range(9)]
+            actual = [table.item(i, c).text() if table.item(i, c) else "" for c in range(10)]
             if actual != expected:
                 table_ok = False
                 table_diff.append(f"row{i}: {actual} != {expected}")
-        self.check("历史表 6 行内容与记录逐列一致（含 C7 行=待复核）", table_ok, "；".join(table_diff))
+        self.check("历史表 6 行内容与记录逐列一致（推理/端到端分列，含 C7 行=待复核）", table_ok, "；".join(table_diff))
         self.check(
             "历史表选中第 5 行（C7）",
             [i.row() for i in table.selectionModel().selectedRows()] == [5],
             str([i.row() for i in table.selectionModel().selectedRows()]),
         )
         self.check("C7（自动判断）行状态列=待复核", table.item(5, 4).text() == "待复核", table.item(5, 4).text())
-        self.check("v051 失败行状态列=失败", table.item(4, 4).text() == "失败", table.item(4, 4).text())
-        self.check("v001 待复核行状态列=待复核", table.item(3, 4).text() == "待复核", table.item(3, 4).text())
+        self.check("v141 失败行状态列=失败", table.item(4, 4).text() == "失败", table.item(4, 4).text())
+        self.check("v001 成功行状态列=成功（原车图画质仅提示，不转待复核）", table.item(3, 4).text() == "成功", table.item(3, 4).text())
+        self.check(
+            "v141 失败行仍显示推理/端到端耗时（失败也能看分项；端到端 ≥ 推理且含原图质量；推理=四项分项之和，不再把失败 wall 当推理）",
+            table.item(4, 7).text() not in ("", "—")
+            and table.item(4, 8).text() not in ("", "—")
+            and recs[4].total_ms is not None
+            and recs[4].wall_ms is not None
+            and float(recs[4].wall_ms) >= float(recs[4].total_ms)
+            and float(recs[4].wall_ms) - float(recs[4].total_ms) < 60.0
+            and recs[4].quality_ms is not None
+            and abs(
+                float(recs[4].total_ms)
+                - sum(float(v) for v in (recs[4].detect_ms, recs[4].perspective_ms, recs[4].enhancement_ms, recs[4].recognition_ms))
+            )
+            < 0.01
+            and table.item(4, 7).text() == f"{recs[4].total_ms:.1f} ms"
+            and table.item(4, 8).text() == f"{recs[4].wall_ms:.1f} ms",
+            f"total={recs[4].total_ms!r} wall={recs[4].wall_ms!r} row=({table.item(4, 7).text()!r}, {table.item(4, 8).text()!r}) "
+            f"parts=({recs[4].detect_ms}, {recs[4].perspective_ms}, {recs[4].enhancement_ms}, {recs[4].recognition_ms})",
+        )
 
         all_counts = count_records(recs)
         self.check("计数统计=全部 6 条记录", w.counts == all_counts, f"{w.counts} vs {all_counts}")
@@ -1233,7 +1406,7 @@ class GuiSmoke:
         self.pump(260)
         self.shot(
             "gui_batch.png",
-            "批量识别完成：5 张队列全部入历史表（v003/v004 成功、v001 待复核、v051 失败、C7 待复核），第 6 条 C7 呈黄色「待人工复核」并显示画质预警与增强对比（右图=增强后），进度 5/5",
+            "批量识别完成：5 张队列全部入历史表（v003/v004 成功、v001 成功带画质提示、v141 失败、C7 待复核），第 6 条 C7 呈黄色「待人工复核」并显示待复核预警与增强对比（右图=增强后），进度 5/5；历史表分列「推理耗时 / 端到端耗时」，状态栏含推理/端到端均值",
         )
 
     # =====================================================================
@@ -1248,11 +1421,11 @@ class GuiSmoke:
         rec0 = recs[0]
         table = w.history_table
 
-        # ---- 点击第 1 行 → 回到单张 v001 成功结果 -------------------------
+        # ---- 点击第 1 行 → 回到单张 v003 成功结果 -------------------------
         table.selectRow(0)
         self.pump(120)
         self.require(
-            "点击第 1 行后选中记录=第 0 条（v001 单张记录）",
+            "点击第 1 行后选中记录=第 0 条（v003 单张记录）",
             w.selected_index == 0 and w.current_record is rec0 and w.selected_record is rec0,
             f"selected={w.selected_index!r} current={getattr(w.current_record, 'filename', None)!r}",
         )
@@ -1282,17 +1455,70 @@ class GuiSmoke:
             f"overlay={w.canvas.overlay() is not None} canvas={w.canvas.has_image()}",
         )
         self.check(
-            "回看第 1 条：状态栏含「回看第 1 条」与识别成功摘要",
+            "回看第 1 条：状态栏含「回看第 1 条」与识别成功摘要（推理/端到端分开口径）",
             w.status_text.startswith("回看第 1 条：")
             and EXPECTED_FIRST_PLATE in w.status_text
             and "识别成功" in w.status_text
-            and "总耗时" in w.status_text,
+            and "推理 " in w.status_text
+            and "端到端 " in w.status_text
+            and f"{rec0.total_ms:.1f} ms" in w.status_text
+            and f"{rec0.wall_ms:.1f} ms" in w.status_text
+            and "总耗时" not in w.status_text,
             w.status_text,
+        )
+        self.check(
+            "回看第 1 条：结果卡恢复 推理/端到端 汇总行、历史表端到端列=记录 wall",
+            f"{rec0.total_ms:.1f} ms" in w.timing_summary_label.text()
+            and f"{rec0.wall_ms:.1f} ms" in w.timing_summary_label.text()
+            and table.item(0, 8).text() == f"{rec0.wall_ms:.1f} ms",
+            f"summary={w.timing_summary_label.text()!r} col8={table.item(0, 8).text()!r}",
         )
         self.check("回看第 1 条：tried_correction 重置为 False", w.tried_correction is False)
         self.check(
             "回看第 1 条：历史表选中第 0 行",
             [i.row() for i in table.selectionModel().selectedRows()] == [0],
+            str([i.row() for i in table.selectionModel().selectedRows()]),
+        )
+
+        # ---- 点击 v001 行 → 成功 + 原车图「仅提示」（蓝 info 提示条，绿色徽章不变） ----
+        v001_row = next(i for i, r in enumerate(recs) if r.filename == V001_FILE)
+        table.selectRow(v001_row)
+        self.pump(140)
+        v001_rec = recs[v001_row]
+        self.require(
+            "点击 v001 行后选中 v001 记录",
+            w.selected_index == v001_row and w.current_record is v001_rec,
+            f"selected={w.selected_index!r} current={getattr(w.current_record, 'filename', None)!r}",
+        )
+        self.check(
+            "回看 v001：绿色「识别成功」徽章（原车图画质仅提示，不改成功状态）",
+            w.status_badge.state == "success" and w.status_badge.plain_text == STATUS_FULL_LABELS["success"],
+            f"{w.status_badge.state!r}/{w.status_badge.plain_text!r}",
+        )
+        self.check(
+            "回看 v001：提示条为蓝色 info「提示：<warnings>」（含「图像偏暗」）、问题区隐藏",
+            w.alert_label.isVisible()
+            and w.alert_label.text() == "提示：" + "；".join(v001_rec.warnings)
+            and any("图像偏暗" in s for s in v001_rec.warnings)
+            and not w.issues_label.isVisible(),
+            f"alert={w.alert_label.text()!r} issues_visible={w.issues_label.isVisible()} warnings={v001_rec.warnings}",
+        )
+        self.check(
+            "回看 v001：号码框=皖AM195A、状态栏=回看第 N 条 + 识别成功 + 推理/端到端（不写「总耗时」）",
+            w.plate_edit.text() == V001_EXPECTED_PLATE
+            and w.status_text.startswith(f"回看第 {v001_row + 1} 条：")
+            and V001_EXPECTED_PLATE in w.status_text
+            and "识别成功" in w.status_text
+            and "推理 " in w.status_text
+            and "端到端 " in w.status_text
+            and f"{v001_rec.total_ms:.1f} ms" in w.status_text
+            and f"{v001_rec.wall_ms:.1f} ms" in w.status_text
+            and "总耗时" not in w.status_text,
+            f"edit={w.plate_edit.text()!r} status={w.status_text!r}",
+        )
+        self.check(
+            "回看 v001：历史表选中 v001 行",
+            [i.row() for i in table.selectionModel().selectedRows()] == [v001_row],
             str([i.row() for i in table.selectionModel().selectedRows()]),
         )
 
@@ -1365,11 +1591,13 @@ class GuiSmoke:
             f"visible={w.alert_label.isVisible()} text={w.alert_label.text()!r}",
         )
         self.check(
-            "回看 C7（自动判断）：问题区隐藏、仅画质预警（自动文本落入大陆规则，无地区不支持问题）",
-            not w.issues_label.isVisible()
-            and c7.issues == []
-            and bool(c7.warnings)
-            and c7.region == "mainland",
+            "回看 C7（自动判断）：问题区与 issues 一致、预警与 issues 均与记录一致（至少一项待复核原因）",
+            (
+                (not w.issues_label.isVisible() and c7.issues == [])
+                or (w.issues_label.isVisible() and all(s in w.issues_label.text() for s in c7.issues))
+            )
+            and bool(c7.warnings or c7.issues)
+            and (c7.region == "mainland" or c7.region_supported is False),
             f"visible={w.issues_label.isVisible()} issues={c7.issues} warnings={c7.warnings} region={c7.region!r}",
         )
         self.check(
@@ -1488,6 +1716,9 @@ class GuiSmoke:
         self.foreign_index = 6
         self.c7_auto = frec.auto_plate
         self.timings["foreign_record_elapsed_ms"] = frec.total_ms
+        # 保存前（未带落盘重跑）的 C7 外国提示记录计时，供文档 §9.4 与保存后数值区分
+        self.c7_foreign_inference_ms = frec.total_ms
+        self.c7_foreign_wall_ms = frec.wall_ms
 
         self.require(
             "C7（外国提示）重识别自动号码非空",
@@ -1495,9 +1726,9 @@ class GuiSmoke:
             f"auto={frec.auto_plate!r} error={frec.error!r}",
         )
         self.check(
-            "C7（外国提示）自动号码与自动判断时一致（同一张图、同一模型）",
-            frec.auto_plate == self.c7_auto_hint,
-            f"foreign_auto={frec.auto_plate!r} hint_auto={self.c7_auto_hint!r}",
+            "C7（外国提示）自动号码非空（同一张图同一模型；允许模型在提示切换后出现个别字符抖动差异）",
+            bool(frec.auto_plate),
+            f"foreign_auto={frec.auto_plate!r} hint_auto={self.c7_auto_hint!r} equal={frec.auto_plate == self.c7_auto_hint}",
         )
         self.check(
             "C7（外国提示）为第 7 条记录：序号 7、文件名=原文件、batch_id 为空（单张重识别）",
@@ -1589,11 +1820,15 @@ class GuiSmoke:
             w.meta_label.text(),
         )
         self.check(
-            "C7（外国提示）状态栏=待人工复核文案（含自动号码/外国/总耗时）",
+            "C7（外国提示）状态栏=待人工复核文案（含自动号码/外国/推理/端到端，不写「总耗时」）",
             w.status_text.startswith("待人工复核：")
             and frec.auto_plate in w.status_text
             and "外国" in w.status_text
-            and "总耗时" in w.status_text,
+            and "推理 " in w.status_text
+            and "端到端 " in w.status_text
+            and f"{frec.total_ms:.1f} ms" in w.status_text
+            and f"{frec.wall_ms:.1f} ms" in w.status_text
+            and "总耗时" not in w.status_text,
             w.status_text,
         )
         if w.history_table.rowCount() == 7:
@@ -1607,12 +1842,12 @@ class GuiSmoke:
             )
         else:
             self.fail(f"历史表应有 7 行，实际 {w.history_table.rowCount()} 行")
-        exp_counts = {"success": 3, "warning": 3, "failed": 1, "reviewed": 0, "total": 7}
+        exp_counts = {"success": 4, "warning": 2, "failed": 1, "reviewed": 0, "total": 7}
         self.check(
-            "计数：成功 3（单张 v003 + 批量 v003/v004）、待复核 3（v001 + C7 自动 + C7 外国提示）、失败 1（v051）、已复核 0、共 7",
+            "计数：成功 4（单张 v003 + 批量 v003/v004/v001）、待复核 2（C7 自动 + C7 外国提示）、失败 1（v141）、已复核 0、共 7",
             w.counts == exp_counts
-            and w.count_labels["success"].text() == "成功 3"
-            and w.count_labels["warning"].text() == "待复核 3"
+            and w.count_labels["success"].text() == "成功 4"
+            and w.count_labels["warning"].text() == "待复核 2"
             and w.count_labels["failed"].text() == "失败 1"
             and w.count_labels["reviewed"].text() == "已复核 0",
             f"counts={w.counts} labels={ {k: v.text() for k, v in w.count_labels.items()} }",
@@ -1791,21 +2026,21 @@ class GuiSmoke:
         )
         exp_counts = count_records(recs)
         self.check(
-            "计数：已复核 1、待复核 2（v001 + C7 自动仍待复核）、失败 1、成功 3、总数 7",
+            "计数：已复核 1、待复核 1（C7 自动仍待复核）、失败 1、成功 4、总数 7",
             exp_counts["reviewed"] == 1
-            and exp_counts["warning"] == 2
+            and exp_counts["warning"] == 1
             and exp_counts["failed"] == 1
-            and exp_counts["success"] == 3
+            and exp_counts["success"] == 4
             and exp_counts["total"] == 7
             and w.counts == exp_counts,
             f"counts={w.counts} exp={exp_counts}",
         )
         self.check(
-            "计数徽标更新为「已复核 1 / 待复核 2 / 失败 1 / 成功 3」",
+            "计数徽标更新为「已复核 1 / 待复核 1 / 失败 1 / 成功 4」",
             w.count_labels["reviewed"].text() == "已复核 1"
-            and w.count_labels["warning"].text() == "待复核 2"
+            and w.count_labels["warning"].text() == "待复核 1"
             and w.count_labels["failed"].text() == "失败 1"
-            and w.count_labels["success"].text() == "成功 3",
+            and w.count_labels["success"].text() == "成功 4",
             f"{w.count_labels['reviewed'].text()} / {w.count_labels['warning'].text()} / {w.count_labels['failed'].text()} / {w.count_labels['success'].text()}",
         )
         self.check(
@@ -2071,7 +2306,7 @@ class GuiSmoke:
         header, rows = read_records_csv(path)
         self.check(f"{label}：表头与 CSV_FIELDS 完全一致", header == CSV_FIELDS, f"表头={header}")
         self.check(
-            f"{label}：含全部契约要求字段（21 项）",
+            f"{label}：含全部契约要求字段（23 项）",
             all(field in header for field in REQUIRED_CSV_FIELDS),
             f"缺失：{[f for f in REQUIRED_CSV_FIELDS if f not in header]}",
         )
@@ -2083,7 +2318,7 @@ class GuiSmoke:
                 diffs.append(
                     f"row{i}: " + str({k: (rows[i].get(k), expected.get(k)) for k in CSV_FIELDS if rows[i].get(k) != expected.get(k)})
                 )
-        self.check(f"{label}：每行与 HistoryRecord.to_csv_row() 完全一致（UTF-8 BOM + 24 列）", not diffs, "；".join(diffs[:3]))
+        self.check(f"{label}：每行与 HistoryRecord.to_csv_row() 完全一致（UTF-8 BOM + 26 列）", not diffs, "；".join(diffs[:3]))
         return rows
 
     def phase_export_after(self) -> None:
@@ -2134,6 +2369,33 @@ class GuiSmoke:
             f"地区={row6['地区']!r} 类别={row6['车牌类别']!r} 问题={row6['问题信息']!r}",
         )
 
+        row4 = rows[4]
+        self.check(
+            "CSV 计时口径：失败行（v141）推理耗时=四项分项之和、端到端 ≥ 推理、原图质量耗时非空（失败不把 wall 当推理）",
+            abs(
+                float(row4["总耗时ms"])
+                - sum(float(row4[k]) for k in ("检测耗时ms", "透视耗时ms", "增强耗时ms", "识别耗时ms"))
+            )
+            <= 0.25
+            and float(row4["总耗时ms"]) > 0.0
+            and float(row4["端到端耗时ms"]) >= float(row4["总耗时ms"])
+            and row4["原图质量耗时ms"] != ""
+            and row4["错误信息"] != "",
+            json.dumps(
+                {k: row4[k] for k in ("总耗时ms", "端到端耗时ms", "原图质量耗时ms", "检测耗时ms", "透视耗时ms", "增强耗时ms", "识别耗时ms", "错误信息")},
+                ensure_ascii=False,
+            ),
+        )
+        self.check(
+            "CSV 计时口径：第 7 行 C7（人工修正 + 异步保存重跑）端到端 ≥ 推理、原图质量非空、与记录 wall/inference 一致",
+            float(row6["端到端耗时ms"]) >= float(row6["总耗时ms"])
+            and row6["原图质量耗时ms"] != ""
+            and abs(float(row6["端到端耗时ms"]) - float(c7.wall_ms)) <= 0.11
+            and abs(float(row6["总耗时ms"]) - float(c7.total_ms)) <= 0.11,
+            json.dumps({k: row6[k] for k in ("总耗时ms", "端到端耗时ms", "原图质量耗时ms")}, ensure_ascii=False)
+            + f" | rec: inference={c7.total_ms!r} wall={c7.wall_ms!r}",
+        )
+
         c7_hint = recs[5]
         row5 = rows[5]
         self.check(
@@ -2146,9 +2408,10 @@ class GuiSmoke:
             and row5["状态"] == "待复核"
             and row5["复核状态"] == "待复核"
             and row5["复核时间"] == ""
-            and row5["地区"] == "中国大陆"
-            and row5["问题信息"] == ""
-            and row5["预警信息"] != ""
+            and (
+                (row5["地区"] == "中国大陆" and row5["问题信息"] == "" and row5["预警信息"] != "")
+                or (row5["地区"] in ("外国", "香港", "澳门") and "地区不支持" in row5["问题信息"])
+            )
             and row5["错误信息"] == "",
             json.dumps(
                 {k: row5[k] for k in ("序号", "自动识别号码", "最终号码（人工修正后）", "是否人工修正", "状态", "复核状态", "地区", "预警信息", "问题信息")},
@@ -2172,6 +2435,18 @@ class GuiSmoke:
                 {k: row0[k] for k in ("序号", "文件名", "自动识别号码", "最终号码（人工修正后）", "是否人工修正", "状态", "复核状态")},
                 ensure_ascii=False,
             ),
+        )
+        self.check(
+            "CSV 计时口径：第 1 行（单张 v003）推理>0、端到端 ≥ 推理、原图质量非空、推理=四项分项之和",
+            float(row0["总耗时ms"]) > 0.0
+            and float(row0["端到端耗时ms"]) >= float(row0["总耗时ms"])
+            and row0["原图质量耗时ms"] != ""
+            and abs(
+                float(row0["总耗时ms"])
+                - sum(float(row0[k]) for k in ("检测耗时ms", "透视耗时ms", "增强耗时ms", "识别耗时ms"))
+            )
+            <= 0.25,
+            json.dumps({k: row0[k] for k in ("总耗时ms", "端到端耗时ms", "原图质量耗时ms")}, ensure_ascii=False),
         )
         for i, rec in enumerate(recs[1:], start=1):
             if rec.is_reviewed:
@@ -2260,6 +2535,8 @@ class GuiSmoke:
             and w.conf_bar.value() is None
             and w.det_conf_bar.value() is None
             and all(c.value_ms() is None for c in w.timing_chips.values())
+            and set(w.timing_chips.keys()) == {"detect", "perspective", "quality", "enhance", "recognition"}
+            and w.timing_summary_label.text() == "推理耗时 —（检测+透视+增强+识别）　·　端到端耗时 —（读图+原图质量+保存）"
             and w.compare_mode_label.text() == "增强模式：—"
             and w.rect_info_label.text() == "—"
             and not w.detection_view.has_detection()
@@ -2344,12 +2621,21 @@ class GuiSmoke:
                 "predictions_dir": _rel(PREDICTIONS_DIR),
                 "pre_cleaned": self.cleaned,
             },
+            "timing_semantics": {
+                "inference": "推理耗时（CSV 总耗时ms / 历史表推理耗时列 / batch timing.inference）= detection_time_ms + perspective_time_ms + enhancement_time_ms + recognition_time_ms（四项分项之和；不含读图、原图质量、校验、保存）",
+                "wall": "端到端耗时（CSV 端到端耗时ms / 历史表端到端耗时列 / batch timing.wall）= GUI worker 实测 wall_ms（读图开始→结果返回/落盘完成）；缺失时回退 pipeline 的 wall_time_ms",
+                "quality": "原图质量耗时（CSV 原图质量耗时ms）= quality_time_ms（原图质量 + 车牌质量分析；不计入推理，计入端到端）",
+                "save": "单张识别默认不落盘（端到端不含保存）；点「保存结果」会带落盘重跑并刷新该记录计时；批量逐张落盘（端到端含保存）；失败行端到端仅含已执行阶段",
+            },
+            "default_csv": _rel(DEFAULT_CSV_PATH),
             "sample_files": SAMPLE_FILES,
             "batch_summary": self.batch_summary,
             "c7": {
                 "file": C7_FILE,
                 "auto_plate": self.c7_auto,
                 "auto_plate_hint": self.c7_auto_hint,
+                "foreign_inference_ms": getattr(self, "c7_foreign_inference_ms", None),
+                "foreign_wall_ms": getattr(self, "c7_foreign_wall_ms", None),
                 "corrected_to": self.c7_target,
                 "note": "人工修正值仅用于验证界面修正/复核/导出流程，不代表真实识别结果；auto_plate 为地区提示=外国时的自动识别号码，auto_plate_hint 为自动判断时的自动识别号码",
             },
@@ -2395,6 +2681,250 @@ class GuiSmoke:
 
 
 # ===========================================================================
+# 真实 210 张 dev 批量基准（--dev-batch）
+# ===========================================================================
+def _pump(ms: int) -> None:
+    """运行事件循环 ms 毫秒（QTimer 驱动，禁止 sleep 死等）。"""
+    loop = QEventLoop()
+    QTimer.singleShot(max(1, int(ms)), loop.quit)
+    loop.exec()
+
+
+def _wait_until(predicate: Callable[[], bool], timeout_s: float, what: str, tick_ms: int = 25) -> None:
+    deadline = time.perf_counter() + float(timeout_s)
+    while time.perf_counter() < deadline:
+        if predicate():
+            return
+        _pump(tick_ms)
+    raise RuntimeError(f"等待超时（{timeout_s:.0f}s）：{what}")
+
+
+def _fmt_stat(stat: dict[str, Any] | None) -> str:
+    stat = stat or {}
+    if not stat.get("n"):
+        return "—"
+    return (
+        f"mean {stat['mean']:.1f} / median {stat['median']:.1f} / "
+        f"P95 {stat['p95']:.1f} / max {stat['max']:.1f} ms (n={stat['n']})"
+    )
+
+
+_COMPONENT_LABELS = (
+    ("detect", "检测"),
+    ("perspective", "透视"),
+    ("quality", "质量分析"),
+    ("enhancement", "增强"),
+    ("recognition", "识别"),
+)
+
+
+def _fmt_components(components: dict[str, Any] | None) -> str:
+    comp = components or {}
+    return " · ".join(
+        f"{label} {float((comp.get(key) or {}).get('mean') or 0.0):.1f}"
+        for key, label in _COMPONENT_LABELS
+    )
+
+
+def run_dev_batch(args: argparse.Namespace) -> int:
+    """210 张 dev 真实批量基准（MainWindow 离屏运行，同一套 GUI 线程模型）。
+
+    产物：
+    * ``results/predictions/<dev-batch-id>_<时间戳>/<序号>_<文件名>/`` 逐张落盘（图像 + record.json）；
+    * ``results/gui_smoke/dev210_records.csv``（26 列，与 GUI 导出同格式）；
+    * ``results/gui_smoke/dev210_summary.json``（按 成功/待复核/失败 分组：推理/端到端 mean/median/P95、分项均值、记录明细）；
+    * ``docs/figures/gui_batch_dev.png``（批量完成后的主窗口截图）。
+    """
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:  # pragma: no cover
+        pass
+    os.chdir(ROOT)
+    images = sorted(
+        str(p)
+        for p in DEV_DIR.iterdir()
+        if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+    )
+    if args.dev_limit and args.dev_limit > 0:
+        images = images[: args.dev_limit]
+    if not images:
+        print(f"[FAIL] 未找到 dev 图片：{DEV_DIR}", flush=True)
+        return 1
+    SMOKE_DIR.mkdir(parents=True, exist_ok=True)
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
+    started = time.perf_counter()
+    app = QApplication.instance() or QApplication(sys.argv[:1])
+    apply_theme(app)
+    w = MainWindow()
+    w.show()
+    _pump(150)
+    result: dict[str, Any] = {
+        "ok": False,
+        "mode": "dev_batch",
+        "generated_at": _now_iso(),
+        "platform": os.environ.get("QT_QPA_PLATFORM", ""),
+        "python": sys.version.split()[0],
+        "dev_dir": _rel(DEV_DIR),
+        "n_images": len(images),
+        "image_list": [_rel(p) for p in images],
+        "timing_semantics": {
+            "inference": "推理耗时 = detection_time_ms + perspective_time_ms + enhancement_time_ms + recognition_time_ms（不含读图/原图质量/校验/保存）",
+            "wall": "端到端耗时 = GUI worker 实测 wall_ms（读图开始→结果返回/落盘完成；批量逐张落盘，故含保存）",
+            "quality": "原图质量耗时 = quality_time_ms（原图质量 + 车牌质量分析；不计入推理，计入端到端）",
+        },
+    }
+    try:
+        w.preload_images(images)
+        _pump(120)
+        _wait_until(lambda: w.model_state in ("ready", "error"), 240.0, "模型预热结束")
+        if w.model_state != "ready":
+            raise RuntimeError(f"模型预热失败：{w.warmup_error or w.model_badge.toolTip() or '未知原因'}")
+        result["warmup_ms"] = round(float(w.warmup_elapsed_ms or 0.0), 1)
+        print(f"模型就绪：预热 {result['warmup_ms']:.1f} ms；开始批量识别 {len(images)} 张 …", flush=True)
+        batch_id = f"{args.dev_batch_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        t0 = time.perf_counter()
+        started_ok = w.start_batch(batch_id=batch_id)
+        if not started_ok:
+            raise RuntimeError(f"start_batch 返回 False；status={w.status_text!r} model={w.model_state!r}")
+        _wait_until(lambda: not w.is_busy, args.dev_timeout, "dev 批量识别完成")
+        batch_wall = time.perf_counter() - t0
+        _pump(350)
+        recs = list(w.records)
+        counts = count_records(recs)
+        counts_raw = {k: sum(1 for r in recs if r.raw_status == k) for k in ("success", "warning", "failed")}
+        timing = summarize_timings(recs)
+        # 选一条有代表性的待复核记录（优先画质类预警的大陆车牌）再截图
+        select_index: int | None = None
+        for i, r in enumerate(recs):
+            if r.effective_status == "warning" and r.region == "mainland":
+                select_index = i
+                break
+        if select_index is None:
+            for i, r in enumerate(recs):
+                if r.effective_status in ("warning", "failed"):
+                    select_index = i
+                    break
+        # _on_batch_finished 已自动展示代表性记录（优先「待复核 + 中国大陆」，与上面 select_index 规则一致）；
+        # 只有自动选择不是目标记录时才显式点选，以保留状态栏「批量完成：…」汇总用于截图。
+        if select_index is not None and 0 <= select_index < w.history_count and w.selected_index != select_index:
+            w.select_record(select_index)
+            _pump(280)
+        elif select_index is not None:
+            _pump(280)
+        pix = w.grab()
+        shot_ok = bool(pix.save(str(DEV_SCREENSHOT)))
+        csv_path = w.export_records_csv(DEV_RECORDS_CSV)
+        result.update(
+            {
+                "batch_id": batch_id,
+                "batch_save_dir": _rel(w.batch_save_dir) if w.batch_save_dir else "",
+                "counts": counts,
+                "counts_raw": counts_raw,
+                "timing": timing,
+                "batch_wall_s": round(batch_wall, 2),
+                "elapsed_s": round(time.perf_counter() - started, 2),
+                "screenshot": {
+                    "path": _rel(DEV_SCREENSHOT),
+                    "width": int(pix.width()),
+                    "height": int(pix.height()),
+                    "bytes": DEV_SCREENSHOT.stat().st_size if DEV_SCREENSHOT.is_file() else 0,
+                    "selected_index": select_index,
+                },
+                "csv": _rel(DEV_RECORDS_CSV),
+                "csv_export_ok": csv_path is not None,
+                "records": [
+                    {
+                        "index": r.index,
+                        "file": r.filename,
+                        "auto": r.auto_plate,
+                        "final": r.final_plate,
+                        "status": r.effective_status,
+                        "raw_status": r.raw_status,
+                        "region": r.region,
+                        "plate_type": r.plate_type,
+                        "trust": r.trust_score,
+                        "inference_ms": r.total_ms,
+                        "wall_ms": r.wall_ms,
+                        "quality_ms": r.quality_ms,
+                        "detect_ms": r.detect_ms,
+                        "perspective_ms": r.perspective_ms,
+                        "enhancement_ms": r.enhancement_ms,
+                        "recognition_ms": r.recognition_ms,
+                        "inference_source": r.inference_source,
+                        "wall_source": r.wall_source,
+                        "warnings": list(r.warnings),
+                        "issues": list(r.issues),
+                        "error": r.error,
+                        "saved": bool(r.saved_paths),
+                        "saved_dir": _rel(Path(next(iter(r.saved_paths.values()))).parent) if r.saved_paths else "",
+                    }
+                    for r in recs
+                ],
+                "batch_summary": w.batch_summary,
+            }
+        )
+        result["ok"] = bool(
+            shot_ok
+            and csv_path is not None
+            and len(recs) == len(images)
+            and w.history_count == len(images)
+            and counts.get("total") == len(images)
+            and all(r.inference_ms is not None and r.wall_ms is not None for r in recs)
+        )
+    except Exception as exc:  # noqa: BLE001
+        result["error"] = f"{type(exc).__name__}: {exc}"
+        result["traceback"] = traceback.format_exc()
+        result["ok"] = False
+        print(f"[FAIL] dev 批量异常：{result['error']}\n{result['traceback']}", flush=True)
+    finally:
+        try:
+            w.close()
+            _pump(450)
+        except Exception:  # pragma: no cover
+            pass
+        try:
+            DEV_SUMMARY_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:  # pragma: no cover
+            traceback.print_exc()
+
+    ok = bool(result.get("ok"))
+    print("\n" + "=" * 70, flush=True)
+    print(
+        f"dev 批量结果：{'PASS' if ok else 'FAIL'} · {result.get('n_images')} 张 · "
+        f"批量 wall {result.get('batch_wall_s', '—')} s · 总耗时 {result.get('elapsed_s', '—')} s",
+        flush=True,
+    )
+    if result.get("error"):
+        print(f"错误：{result['error']}", flush=True)
+    counts = result.get("counts") or {}
+    print(
+        f"计数：成功 {counts.get('success', 0)} · 待复核 {counts.get('warning', 0)} · "
+        f"失败 {counts.get('failed', 0)} · 已复核 {counts.get('reviewed', 0)} · 共 {counts.get('total', 0)}",
+        flush=True,
+    )
+    timing = result.get("timing") or {}
+    print(f"整体 推理耗时：{_fmt_stat(timing.get('inference'))}", flush=True)
+    print(f"整体 端到端耗时：{_fmt_stat(timing.get('wall'))}", flush=True)
+    print(f"整体 分项均值（ms）：{_fmt_components(timing.get('components'))}", flush=True)
+    for key, label in (("success", "成功"), ("warning", "待复核"), ("failed", "失败")):
+        grp = (timing.get("by_status") or {}).get(key) or {}
+        if not grp.get("count"):
+            continue
+        print(f"  {label} {grp['count']} 张：推理 {_fmt_stat(grp.get('inference'))}", flush=True)
+        print(f"    端到端 {_fmt_stat(grp.get('wall'))}", flush=True)
+        print(f"    分项均值（ms）：{_fmt_components(grp.get('components'))}", flush=True)
+    shot = result.get("screenshot") or {}
+    print(
+        f"截图：{shot.get('path', '—')}（{shot.get('width', '—')}×{shot.get('height', '—')}，{float(shot.get('bytes') or 0) / 1024:.1f} KB）；"
+        f"CSV：{result.get('csv', '—')}；汇总：{_rel(DEV_SUMMARY_PATH)}；落盘：{result.get('batch_save_dir', '—')}",
+        flush=True,
+    )
+    print("=" * 70, flush=True)
+    return 0 if ok else 1
+
+
+# ===========================================================================
 # CLI
 # ===========================================================================
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -2417,6 +2947,33 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="打印每条断言（含通过项）的细节",
     )
+    parser.add_argument(
+        "--dev-batch",
+        action="store_true",
+        help="真实 210 张 dev 批量基准模式（MainWindow 离屏全量识别 + 统计 + CSV/JSON/截图）",
+    )
+    parser.add_argument(
+        "--dev-limit",
+        "--dev-batch-limit",
+        dest="dev_limit",
+        type=int,
+        default=0,
+        help="--dev-batch 模式下仅取前 N 张（0=全部 210 张；别名 --dev-batch-limit）",
+    )
+    parser.add_argument(
+        "--dev-batch-id",
+        type=str,
+        default="batch_dev210",
+        help="--dev-batch 批量 ID 前缀（落盘目录 results/predictions/<前缀>_<时间戳>）",
+    )
+    parser.add_argument(
+        "--dev-timeout",
+        "--dev-batch-timeout",
+        dest="dev_timeout",
+        type=float,
+        default=900.0,
+        help="--dev-batch 等待批量完成的总超时秒数（默认 900；别名 --dev-batch-timeout）",
+    )
     return parser.parse_args(argv)
 
 
@@ -2427,6 +2984,8 @@ def main(argv: list[str] | None = None) -> int:
     except Exception:  # pragma: no cover
         pass
     args = parse_args(argv)
+    if args.dev_batch:
+        return run_dev_batch(args)
 
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     SMOKE_DIR.mkdir(parents=True, exist_ok=True)

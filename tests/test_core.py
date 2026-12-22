@@ -19,7 +19,15 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.config import BLANK_IDX, CHARS, NUM_CLASSES, RECTIFY_H, RECTIFY_W, YOLO_WEIGHTS, LPR_WEIGHTS  # noqa: E402
-from src.perspective import bbox_to_corners, rectify_plate, rectify_with_fallback, sort_corners, validate_corners  # noqa: E402
+from src.perspective import (  # noqa: E402
+    bbox_to_corners,
+    rectify_plate,
+    rectify_with_fallback,
+    rectprior_quad,
+    sort_corners,
+    tilt_rect_trigger,
+    validate_corners,
+)
 from src.recognizer import greedy_decode  # noqa: E402
 
 
@@ -181,6 +189,45 @@ class TestPerspective:
     def test_bbox_to_corners(self):
         np.testing.assert_allclose(bbox_to_corners([10, 20, 110, 60]),
                                    [[10, 20], [110, 20], [110, 60], [10, 60]], atol=1e-6)
+
+    def test_sort_corners_rotation_30deg(self):
+        """旋转 30°（> atan(h/w)≈18°）时仍应排成 [TL,TR,BR,BL]（旧 y 分组会错序）。"""
+        base = np.float32([[0, 0], [300, 0], [300, 100], [0, 100]])
+        c = np.float32([150, 50])
+        th = np.radians(30.0)
+        rot = np.float32([[np.cos(th), -np.sin(th)], [np.sin(th), np.cos(th)]])
+        expected = (base - c) @ rot.T + c
+        shuffled = expected[[2, 0, 3, 1]]
+        got = sort_corners(shuffled)
+        np.testing.assert_allclose(got, expected, atol=1e-3)
+
+    def test_rectprior_quad_rebuilds_collapsed_height(self):
+        """短边塌缩的倾斜关键点：重建后长宽比回到 ~2.5、面积明显增大、顺序为 TL,TR,BR,BL。"""
+        kp = [[100, 200], [300, 200], [298, 238], [102, 238]]  # |v|/|u| ≈ 0.19
+        assert tilt_rect_trigger(kp) is not None
+        q = rectprior_quad(kp, ratio=2.5, sx=1.04)
+        assert q is not None and q.shape == (4, 2)
+        w = float(np.linalg.norm(q[1] - q[0]))
+        h = float(np.linalg.norm(q[3] - q[0]))
+        assert 2.3 <= w / h <= 2.8
+        assert w * h > 200.0 * 38.0 * 1.5
+        assert q[0, 1] < q[3, 1] and q[0, 0] < q[1, 0]
+
+    def test_rectprior_quad_invalid_returns_none(self):
+        assert rectprior_quad(None) is None
+        assert rectprior_quad([[0, 0], [1, 1]]) is None
+
+    def test_tilt_rect_trigger_normal_vs_tilted(self):
+        normal = [[0, 0], [200, 0], [200, 70], [0, 70]]
+        assert tilt_rect_trigger(normal) is None
+        collapsed = [[100, 200], [300, 200], [298, 238], [102, 238]]
+        reason = tilt_rect_trigger(collapsed)
+        assert reason is not None and "v/u" in reason
+        # 旋转 30°：高度方向角偏离 90°，应触发
+        th = np.radians(30.0)
+        rot = np.float32([[np.cos(th), -np.sin(th)], [np.sin(th), np.cos(th)]])
+        tilted = np.float32([[0, 0], [300, 0], [300, 100], [0, 100]]) @ rot.T
+        assert tilt_rect_trigger(tilted) is not None
 
 
 # ══════════════════════════════════════════════════

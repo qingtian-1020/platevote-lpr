@@ -1,0 +1,15 @@
+[run] 启动 GUI 冒烟测试：D:\项目\数据结构-车牌识别\.venv\Scripts\python.exe D:\项目\数据结构-车牌识别\scripts\gui_smoke.py --dev-batch --dev-batch-limit 3 --dev-batch-id batch_devtest --dev-batch-timeout 900
+模型就绪：预热 32132.7 ms；开始批量识别 3 张 …
+
+======================================================================
+dev 批量结果：PASS · 3 张 · 批量 wall 0.61 s · 总耗时 33.26 s
+计数：成功 3 · 待复核 0 · 失败 0 · 已复核 0 · 共 3
+整体 推理耗时：mean 131.3 / median 38.2 / P95 320.6 / max 320.6 ms (n=3)
+整体 端到端耗时：mean 193.2 / median 97.8 / P95 394.2 / max 394.2 ms (n=3)
+整体 分项均值（ms）：检测 22.4 · 透视 6.2 · 质量分析 9.7 · 增强 0.0 · 识别 102.7
+  成功 3 张：推理 mean 131.3 / median 38.2 / P95 320.6 / max 320.6 ms (n=3)
+    端到端 mean 193.2 / median 97.8 / P95 394.2 / max 394.2 ms (n=3)
+    分项均值（ms）：检测 22.4 · 透视 6.2 · 质量分析 9.7 · 增强 0.0 · 识别 102.7
+截图：docs/figures/gui_batch_dev.png（1480×920，397.0 KB）；CSV：results/gui_smoke/dev210_records.csv；汇总：results/gui_smoke/dev210_summary.json；落盘：results/predictions/batch_devtest_20261222_200622
+======================================================================
+EXIT=0

@@ -30,6 +30,16 @@ Thumbs.db
 #   git rm -r --cached models dataset
 # results/ 保留实验产物与预测结果（约 3.5MB），含全部 CSV/JSON/图。
 
+# 大体积可再生产物（可由 GUI/评测/导出脚本重新生成；保留早期小批量预测样本）
+models/export/
+results/predictions/batch_dev210_*/
+results/predictions/batch_20261222_17*/
+results/predictions/batch_20261222_19*/
+results/predictions/batch_20261222_20*/
+results/predictions/batch_20261222_21*/
+results/predictions/single_20261222_20*/
+results/predictions/single_20261222_21*/
+
 # 运行/调试临时输出
 nohup.out
 tools/exp_digest.txt

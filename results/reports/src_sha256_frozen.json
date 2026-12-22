@@ -1,0 +1,18 @@
+{
+  "tag": "B",
+  "note": "冻结 B（性能/准确率优化收尾：480×288 快速路径 + 自定义解码 + topk 候选 + LPRNet CUDA Graph + 质量分析 calcHist + 质量后台线程 + 原图降采样 + total 口径统一 + TTA/双几何/低置信兜底；冻结后 src 不再修改）",
+  "src\\config.py": "fae7c4fa6cd6",
+  "src\\detector.py": "6d011e904d2b",
+  "src\\image_enhancement.py": "3f904f95546a",
+  "src\\image_quality.py": "13ea1dc0e5c7",
+  "src\\perspective.py": "b85250b7aa4c",
+  "src\\pipeline.py": "beb74a766965",
+  "src\\plate_region.py": "2c3919b2e131",
+  "src\\plate_validator.py": "7c2d11109b6a",
+  "src\\recognizer.py": "a7cc5bc97722",
+  "src\\visualize.py": "933eed3ea00e",
+  "run.py": "a0cf45c90108",
+  "models\\LPRnet.pt": "6fa7461ecf29",
+  "models\\yolov11-pose.pt": "a56057239f0c",
+  "frozen_at": "2026-12-22 21:16:00"
+}

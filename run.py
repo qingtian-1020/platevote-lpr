@@ -6,6 +6,8 @@
     python run.py                              # 启动桌面端
     python run.py --image a.jpg --image b.jpg  # 启动并预载图片队列
     python run.py --offscreen-smoke            # 运行 GUI 冒烟测试（offscreen，无需显示器）
+    python run.py --offscreen-smoke --dev-batch # 冒烟 + 210 张 dev 批量耗时基准
+                                               # （产物：results/gui_smoke/dev210_*、docs/figures/gui_batch_dev.png）
 
 说明
 ----
@@ -59,6 +61,14 @@ def _run_smoke(args: argparse.Namespace) -> int:
         cmd.append("--keep-artifacts")
     if args.smoke_timeout is not None:
         cmd += ["--timeout", str(int(args.smoke_timeout))]
+    if args.dev_batch:
+        cmd.append("--dev-batch")
+        if args.dev_batch_limit:
+            cmd += ["--dev-batch-limit", str(int(args.dev_batch_limit))]
+        if args.dev_batch_id and args.dev_batch_id != "batch_dev210":
+            cmd += ["--dev-batch-id", str(args.dev_batch_id)]
+        if args.dev_batch_timeout is not None:
+            cmd += ["--dev-batch-timeout", str(int(args.dev_batch_timeout))]
     env = dict(os.environ)
     env.setdefault("QT_QPA_PLATFORM", "offscreen")
     env.setdefault("PYTHONIOENCODING", "utf-8")
@@ -67,6 +77,11 @@ def _run_smoke(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")  # 重定向到日志时避免中文乱码
+        except Exception:  # pragma: no cover
+            pass
     parser = argparse.ArgumentParser(
         prog="run.py",
         description="智能车牌识别系统：PySide6 桌面端 + YOLOv11-Pose 检测 + 透视矫正 + 质量感知增强 + LPRNet 识别",
@@ -94,6 +109,31 @@ def main(argv: list[str] | None = None) -> int:
         "--smoke-keep-artifacts",
         action="store_true",
         help="冒烟测试跳过运行前清理：保留 results/gui_smoke/ 与既有截图（同名截图/CSV 仍会被覆盖；predictions 始终保留）",
+    )
+    parser.add_argument(
+        "--dev-batch",
+        action="store_true",
+        help="210 张 dev 批量耗时基准（与 --offscreen-smoke 同用；该模式只跑批量基准、不跑主冒烟；产物 results/gui_smoke/dev210_*、docs/figures/gui_batch_dev.png）",
+    )
+    parser.add_argument(
+        "--dev-batch-limit",
+        type=int,
+        default=0,
+        metavar="N",
+        help="--dev-batch 仅取前 N 张（0=全部 210 张）",
+    )
+    parser.add_argument(
+        "--dev-batch-id",
+        default="batch_dev210",
+        metavar="PREFIX",
+        help="--dev-batch 落盘批次 ID 前缀（默认 batch_dev210；落盘目录 results/predictions/<前缀>_<时间戳>）",
+    )
+    parser.add_argument(
+        "--dev-batch-timeout",
+        type=int,
+        default=900,
+        metavar="SECONDS",
+        help="--dev-batch 等待批量完成的总超时秒数（默认 900）",
     )
     args, unknown = parser.parse_known_args(argv)
 

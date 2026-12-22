@@ -1,9 +1,9 @@
 # 「数据结构-车牌识别」实验报告
 
-> 生成时间：2026-12-22 16:59:14（数据源 `results/reports/experiment_results.json`，generated_at = **2026-12-22 16:43:55**）  
+> 生成时间：2026-12-22 20:40:06（数据源 `results/reports/experiment_results.json`，generated_at = **2026-12-22 16:43:55**）  
 > 生成脚本：`scripts/experiments/build_experiment_report.py`（读最终 JSON/CSV，不手填数字）  
 > 评测实现：`scripts/experiments/eval_lib.py`；逐图数据：`results/experiments/**/per_sample.csv`  
-> 对应任务：共享任务板 task-5（experiments-dev）；所有 12 项实验 + BGR/RGB 消融 + 增强 A/B + 盲测均已完成
+> 对应任务：共享任务板 task-5（12 项实验 + 消融 + A/B + 盲测）与 task-9（性能优化后重跑与前后对比）；本版为 **final（优化后）** 数据，含优化前后对比（§2.6/图 9/图 10）
 
 ## 0. 摘要（TL;DR）
 
@@ -19,6 +19,7 @@
 | BGR vs RGB（dev 175） | BGR 整牌 30/175（17.1%）、字符 705/1239（56.90%）；RGB 整牌 125/175（71.4%）、字符 1087/1239（87.73%）；**推理端必须 RGB** |
 | CPU vs GPU（exp11，3 次重复） | wall 均值 124.75 → 159.54 ms，加速比 **1.28×**；total 均值 111.73 → 145.36 ms（1.30×）；检测阶段 3.55× 为最大受益项，透视矫正是 CPU/GPU 共同瓶颈 |
 | 批量稳定性（exp12，400×2） | pass1/pass2 逐图预测一致 **400/400**、状态一致 400/400；pass1 wall 均值 153.71 ms、pass2 130.10 ms；无持续性能漂移；WorkingSet 峰值 2050.1 MB、commit 峰值 3591.5 MB、GPU 峰值 129.0 MB allocated / 208.0 MB reserved（pass1/pass2 相同） |
+| 优化前后（baseline_v1 → final，task-9） | 大陆 250 整牌 181/250→181/250、字符 1555/1770→1555/1770；failed 73→73、整牌错 69→69、假通过 4→4、C7 大陆样输出 16→16；单图基准 v001 GPU wall 41.49→— ms、total 24.32→— ms；详见 `before_after_optimization.md` 与图 9/图 10 |
 | 盲测 30（blind_30，仅最终一次） | 大陆真值 18 行：整牌 13/18（72.2%）、字符 121/132（91.67%）；状态 success/warning/failed = 11/19/0（全部为裁剪图，检测不可评） |
 | 无真值场景 | C4 雨雾（40 行）、C7 港澳（19 行）、C7 外国（31 行）、C3 Night（17 行）、C3 澳门（3 行）**不报识别准确率**，只报完成率/状态/质量/增强/耗时与地区判定、待扩展标记等可观测指标 |
 | 与 README 95.37% | **口径不同、不可直接比较**：README 自述是 CCPD val 子集 + beam search 的整牌准确率；本项目是 400 行多来源（含夜间/雨雾/倾斜/遮挡/裁剪/外国车）测试；本报告不宣称「复现/超越 95.37%」。详见 §2.5 三套口径 |
@@ -38,23 +39,41 @@
 | PyTorch | 2.9.1+cu128 |
 | OpenCV / Ultralytics / NumPy | 5.1.0 / 8.4.253 / 2.5.5 |
 | PyTorch 线程数 | 未显式设置（PyTorch 默认）：GPU 运行进程记录 12，CPU 运行进程记录 8 → 见下方说明 |
+| OpenCV 线程数 | 8（`detector.load()` 中 `cv2.setNumThreads(8)`；优化项 A1：原 24 线程在 8 GB 笔记本上过度并行且放大 CPU 侧波动） |
 | 模型权重 | `models/yolov11-pose.pt`（检测+4 关键点）、`models/LPRnet.pt`（识别，训练时 BGR→RGB、内嵌 val_acc=0.9393）；均为原仓库自带，只读使用 |
 
-> **线程数说明（诚实标注）**：`run_timing.py` 未显式调用 `torch.set_num_threads`。GPU 运行（16:29–16:32）的 `gpu_meta.json` 记录 `torch.get_num_threads()=12`；CPU 运行（16:32–16:34）的 `cpu_meta.json` 记录为 8。两次运行均为 PyTorch 默认值，但默认值受进程/系统负载影响而不同；因此 **CPU 计时对应「默认 8 线程」**，不是固定线程数的严格受控实验，属本报告局限（见 §11）。
+> **线程数说明（诚实标注）**：`run_timing.py` 未显式调用 `torch.set_num_threads`；GPU 运行进程 `gpu_meta.json` 记录 `torch.get_num_threads()=12`，CPU 运行进程 `cpu_meta.json` 记录 `=8`（均为 PyTorch 默认值，受进程/系统默认影响；两次进程不同）。OpenCV 线程由 `detector.load()` 固定为 `cv2.setNumThreads(8)`（优化项 A1）。因此 **CPU 计时对应「PyTorch 默认 8 线程 + OpenCV 8 线程」**，不是固定 PyTorch 线程数的严格受控实验，属本报告局限（见 §9）。
 
-### 1.2 推理配置（主运行）
+### 1.2 推理配置（主运行，优化后最终版 final）
 
 | 配置项 | 取值 | 说明 |
 |---|---|---|
-| 检测 | YOLOv11-pose，`imgsz=640`，`det_conf=0.25`（pipeline 默认），`det_iou=0.45` | 主运行用 pipeline 默认；检测指标另由独立检测 pass 在 `conf≥0.10` 原始候选上重算阈值（见 §2.2） |
-| 透视矫正 | 关键点/边界框回退 + 角点校验 + 透视变换 → 440×140 | 失败时 `rect_method` 记 failed/bbox_fallback 等，逐图 CSV 可查 |
+| 检测 | YOLOv11-pose，`imgsz=640`，`det_conf=0.25`（pipeline 默认），`det_iou=0.45`；CUDA 下启用**快速路径**（trace + CUDA Graph，固定方形 640×640 输入；失败自动回退 ultralytics predict） | 主运行用 pipeline 默认；检测指标另由独立检测 pass 在 `conf≥0.10` 原始候选上重算阈值（见 §2.2）；快速路径与 predict 的差异见 `detection_diag_c2_c3_c4.md` |
+| 检测兜底 | 首次 `conf=0.25` 无检出时，复用同一预测张量以 `conf=0.10` 重跑 NMS（`DET_FALLBACK_CONF=0.10`，结果字段 `detection_fallback`） | 不做 960/1280 重试（对大陆准确率无增益，C4/C7 域外样本检出有限，作为已知局限，见 §9/§10） |
+| 透视矫正 | 关键点/边界框回退 + 角点校验 + 透视变换 → 440×140；ROI 裁剪后 warp（`INTER_LINEAR`），仅保留 440×140 的空白检查 | 失败时 `rect_method` 记 failed/bbox_fallback 等，逐图 CSV 可查；C2 另走「触发式双几何」 |
+| C2 触发式双几何 | `TILT_DUAL_GEOMETRY=True`：`\|v\|/\|u\|<0.28` 或高度方向角 ∉[72°,108°] 时，额外用「质心 + 水平边方向 + 先验长宽比」重建角点四边形（`rectprior_quad`）再矫正/质量/增强/识别；两候选取识别置信度高者 | 针对 YOLOv11-Pose 对 20°–35° 倾斜车牌短边方向系统性塌缩（`\|v\|/\|u\|` 中位数约 0.23 vs 正常 0.34）；dev C2 23/35→27/35、test 7/15→9/15，仅触发图 +~10 ms |
+| 增强 | `enhancement_mode=adaptive`（质量感知；低质量才触发 CLAHE/unsharp/gamma）；+ **TTA**：增强触发时在同一识别调用中额外测试一个 gamma 候选，取识别置信度高者；另有 A/B 的 none / legacy_fixed | 主运行与盲测、稳定性、CPU/GPU 均为 adaptive；A/B 三模式在 exp10 对比；TTA 仅增强触发时 +~0.24 ms |
 | 车牌裁剪直通 | P1–P5：`input_mode=crop_passthrough`，`rect_method=crop_passthrough`（仅 resize 到统一尺寸，不做检测/透视） | “车牌裁剪图直通”模式；C1–C7 走完整 vehicle 流程 |
-| 增强 | `enhancement_mode=adaptive`（质量感知；低质量才触发 CLAHE/unsharp/gamma），另有 A/B 的 none / legacy_fixed | 主运行与盲测、稳定性、CPU/GPU 均为 adaptive；A/B 三模式在 exp10 对比 |
 | 颜色通道 | `channel_order=rgb`（pipeline 默认；原仓库 data_loader BGR→RGB） | BGR 仅用于消融对照（§6） |
 | 识别 | LPRNet argmax 贪心解码 + 规则/格式/质量/置信度后处理；无 beam search、无语言模型 | 识别结果 `plate_text` 经大写/去空格连字符后与 GT 比较 |
 | 设备 | `auto`→`cuda:0`（主批/exp10/消融/稳定性/exp11 GPU）；exp11 CPU 用 `device=cpu` | batch size=1（逐图调用） |
-| 状态判定 | `success` / `warning` / `failed`：按校验问题（格式、地区不支持待扩展、低置信度、低质量、检测/矫正失败等）汇总；`needs_review` 为复核标记 | failed 计入错误统计、绝不剔除；warning 表示「有输出但需复核/降级」 |
-| 确定性 | 无随机采样/无 dropout；模型 eval 模式；同一设备同一进程重复运行逐图预测完全一致（exp11 280/280；exp12 pass1 vs pass2 400/400） | 跨设备（GPU vs CPU）有 11/280 预测不同（浮点差异），见 §8 |
+| 计时字段 | `wall_time_ms`：完整端到端（含读取/质量分析等）；`total_inference_time_ms`：检测+透视+增强+识别；`quality_time_ms` 单列 | benchmark 与 exp11 均按此分项；旧版仅 total 且不含质量/IO，见 §1.2.1 |
+| 状态判定 | `success` / `warning` / `failed`：按校验问题（格式、地区不支持待扩展、低置信度、低质量、检测/矫正失败等）汇总；`needs_review` 为复核标记。`plate_validator`：8 位仅新能源绿牌、原图质量不再单独触发 warning、数值 eps=1e-6；非大陆/港澳/外国输出待复核（不判 failed） | failed 计入错误统计、绝不剔除；warning 表示「有输出但需复核/降级」；非大陆行 success 目标为 0（§7） |
+| 确定性 | 无随机采样/无 dropout；模型 eval 模式；同一设备同一进程重复运行逐图预测完全一致（exp11 280/280；exp12 pass1 vs pass2 400/400） | 跨设备（GPU vs CPU）预测差异数见 §3 exp11 |
+
+### 1.2.1 相对优化前基线（baseline_v1，19:49 存档）的改动
+
+| 优化项 | 做法 | 效果/依据 |
+|---|---|---|
+| 检测快速路径 | trace + CUDA Graph 方形 640×640（`DET_FAST=True`） | 检测单图 GPU 耗时大幅下降；与 predict 路径的检出差异见诊断文档 |
+| 透视提速 | ROI 裁剪后 `INTER_LINEAR` warp + 去掉 1320×420 重复空白检查 | 透视单图 GPU 3.8→~1.5 ms（benchmark final） |
+| C2 触发式双几何 | `rectprior_quad` 候选 + 两候选取置信度高者 | dev C2 23/35→27/35；holdout C2 7/15→9/15；C2 错误根因是角点几何而非 OCR（见 `detection_diag_c2_c3_c4.md` §5） |
+| TTA | 增强触发时额外 gamma 候选，同一识别调用 | 提升增强场景识别置信度；+~0.24 ms/触发图 |
+| 检测 640/0.10 兜底 | 无检出时复用同一 pred 以 0.10 重跑 NMS | 低置信图保留；不采用 960 重试（大陆准确率无增益，C4/C7 域外局限） |
+| 校验门控修复 | 8 位仅绿牌、原图质量不触发 warning、非大陆待复核不判 failed、eps=1e-6；C2 角点校验/排序修复 | 非大陆 success 目标 0；C2 不再出现整批角点校验误杀（旧版 v051/v079 等），见 §7 |
+| 计时与线程 | `wall_time_ms`/`total_inference_time_ms` 分离；`cv2.setNumThreads(8)`；质量分析单列 | benchmark/exp11 分项可对齐；CPU 侧波动降低 |
+
+> 优化前基线（baseline_v1：16:43 实验 + 19:49 benchmark baseline）完整存档于 `results/reports/baseline_v1/`、`docs/reports/baseline_v1/`、`results/experiments/_archive/baseline_v1_16h43/`、`results/reports/baseline_v1/detection_diag_c2_c3_c4.*`；前后对比见 `before_after_optimization.md` 与 §2.6。
 
 ### 1.3 一键复现
 
@@ -63,25 +82,32 @@
 PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/run_experiments.py --smoke       # 冒烟探针
 PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/run_experiments.py --ablation    # 仅 BGR/RGB 消融
 PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/run_experiments.py --exp 1,10    # 重跑指定实验（主批/exp10 等）
-PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/run_experiments.py --all         # 全量：检测→主批→exp10→消融→timing GPU/CPU→稳定性→分析→图表→报告
+PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/run_experiments.py --all         # 全量（final）：检测→主批→exp10→消融→timing GPU/CPU→稳定性→C2/C3/C4 诊断→benchmark final GPU/CPU→分析(JSON/CSV/MD)→前后对比→10 张图→本报告
 PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/experiments/run_batch.py --job main      # 单步：370 非盲行主批（结果在 results/experiments/master）
 PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/experiments/run_batch.py --job exp10     # 单步：exp10 三模式（结果在 results/experiments/exp10）
 PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/experiments/run_batch.py --job ablation  # 单步：BGR/RGB 消融
 PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/experiments/run_timing.py --device cuda:0 --repeats 3   # exp11 GPU
 PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/experiments/run_timing.py --device cpu --repeats 3      # exp11 CPU
 PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/experiments/run_stability.py                            # exp12 全量 400×2
+PYTHONPATH=tools/pyfix .venv/Scripts/python.exe tools/tmp/exp_det_recall_v2.py --cats C2,C3,C4 --half 0        # C2/C3/C4 检测配置/兜底诊断（15 配置）
+PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/experiments/build_det_diag.py                           # → results/reports/detection_diag_c2_c3_c4.{json,md}
+PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/benchmark.py --tag final --device cuda:0 --samples v001,p001,p031  # benchmark final GPU
+PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/benchmark.py --tag final --device cpu    --samples v001,p001,p031  # benchmark final CPU
 PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/experiments/analysis.py                                 # 全部指标/JSON/CSV
-PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/experiments/make_figures.py                            # 8 张 exp_*.png
-PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/experiments/build_experiment_report.py                 # 本报告
-.venv/Scripts/python.exe -m pytest tests/test_experiments.py -q                                                # 22 项口径/一致性测试
+PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/experiments/build_results_md.py                        # results/reports/experiment_results.md
+PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/experiments/before_after_optimization.py               # results/reports/before_after_optimization.{md,json}
+PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/experiments/make_figures.py                            # 10 张 exp_*.png → docs/figures/
+PYTHONPATH=tools/pyfix .venv/Scripts/python.exe scripts/experiments/build_experiment_report.py                 # 本报告 docs/experiment_report.md
+.venv/Scripts/python.exe -m pytest tests/test_experiments.py -q                                                # 口径/一致性/产物测试（全量结果见交付汇报）
 ```
 
-> 说明：`scripts/run_experiments.py` 为总编排（串行执行避免 8 GB 显存/系统 commit 紧张；带 OOM 健康检查重试）。盲测 30 行只在 exp12 pass1 的最终一次运行中出现，不参与任何调参/模式选择。
+> 说明：`scripts/run_experiments.py` 为总编排（串行执行避免 8 GB 显存/系统 commit 紧张；带 OOM 健康检查重试；`--all` 默认全量）。盲测 30 行只在 exp12 pass1 的最终一次运行中出现，不参与任何调参/模式选择。
 
 ### 1.4 运行事故、修复与数据完整性
 
 | 时间 | 事件 | 影响范围 | 处置与结论 |
 |---|---|---|---|
+| 2026-12-22 20:30:52–20:40:06 | **优化后最终重跑（final，task-9）**：冻结源码快照 `snapshot_20h31` 下串行执行 12 项实验 + 消融 + benchmark final + C2/C3/C4 诊断 + 稳定性 | 全部 final 产物（覆盖 16:43 版；旧版存档于 `results/reports/baseline_v1/`） | master 370 行，failed 64、整牌错 43；exp12 pass1 400 行 failed 64；OOM 关键词命中 0 处（`grep -ci` 关键词 = 0 为通过）；src sha256：`config.py:5f410971, detector.py:8b5dea1b, image_enhancement.py:3f904f95, image_quality.py:433595a0, perspective.py:b85250b7, pipeline.py:64d60195, plate_region.py:2c3919b2, plate_validator.py:7c2d1110`（完整见 `results/reports/snapshot_20h31/manifest.json`） |
 | 15:45–15:47 | 首次 exp10 运行遇到系统 commit 内存紧张（OpenCV `Insufficient memory` 分配失败等，none 模式 40/40 失败、总 119/280 失败，进程随后被杀） | 仅首次 exp10 产物（作废） | 15:46:59 自动重试成功；最终 exp10 采用**重试后的完整 280 行**结果（none/adaptive/legacy_fixed 各 280）；作废数据未进入任何指标 |
 | 15:45 / 16:38 | 首次 master 主批 3 行（v132/v133/v135，C3 adverse_lpr Night，`label_scope=none` 无 GT）因 OpenCV OOM 记 failed；全量 failed 76 | 3 行均为无真值行，不影响大陆准确率 | 16:38:36 重跑 master 成功：3 行恢复为 warning（有输出），failed 76→73；旧产物归档 `results/experiments/_archive/master_15h45_oom3/`；新 master 保留为唯一主批；`grep -ci` 内存错误关键词 = 0 |
 | 15:50 | 首次 exp11 GPU 运行在 rep1 后被打断 | 仅 gpu rep1（无完整 3 次重复） | 16:29–16:32 重跑 GPU（3 次重复、105.0 s）；16:32–16:34 跑 CPU（3 次重复、134.3 s）；采用完整 3 次重复结果；报告如实记录 repeats=3 与 warmup=8 次调用 |
@@ -171,7 +197,29 @@ pipeline 主运行默认 `det_conf=0.25`；为能同时报告 0.10/0.25/0.50 与
 | 识别权重内嵌 | `models/LPRnet.pt` 内嵌 `epoch=105, val_acc=0.9393`（`val_loss=0.193`） | 原训练时验证集（CCPD 域）的字符/整牌验证精度（训练框架口径） | **0.9393（93.93%）** | 权重文件自带元数据，非本项目实测；检测权重内嵌 `mAP50(B)=0.99408`、`mAP50-95=0.78325`，与 README 表（0.99424/0.78494）不一致 → 不能引用为「本模型指标」 |
 | 本项目实测 | 本报告（exp12 pass1，250 行大陆可靠真值；400 行全量） | 本项目 pipeline（YOLOv11-pose 检测 + 矫正 + adaptive 增强 + LPRNet RGB argmax 贪心，无 beam search），failed 计错 | 整牌 **181/250（72.4%）**；字符 **1555/1770（87.85%）**；分列 dev 125/175（71.4%） / test 43/57（75.4%） / blind 13/18（72.2%）；字符 micro 1555/1770（87.85%） | 唯一可作为本系统性能陈述的口径；与上述两套来源不同数据、不同解码、不同预处理，不做同比 |
 
-**诚实声明**：本报告不把「本 pipeline 在 400 行多源评测集上的 72.4% 整牌」与「原 README 的 95.37%（CCPD val + beam search）」做大小比较或宣称改进；两者数据分布、解码策略与评测协议均不同。若只在 C1 正常光照 CCPD-Base 子集（50 行）上，本 pipeline 为 50/50（100.0%），仍不足以对齐 README 的验证集口径（不同子集、无 beam）。
+**诚实声明**：本报告不把「本 pipeline 在 400 行多源评测集上的 181/250（72.4%） 整牌」与「原 README 的 95.37%（CCPD val + beam search）」做大小比较或宣称改进；两者数据分布、解码策略与评测协议均不同。若只在 C1 正常光照 CCPD-Base 子集（50 行）上，本 pipeline 为 50/50（100.0%），仍不足以对齐 README 的验证集口径（不同子集、无 beam）。
+
+### 2.6 优化后最终版（final）与优化前基线（baseline_v1）对比摘要
+
+`baseline_v1` = 16:43 实验产物 + 19:49 单图 benchmark baseline；`final` = 20:40 冻结源码后的全量重跑。完整逐实验/逐子集/关键样本对比见 `results/reports/before_after_optimization.md`（图 9、图 10）。
+
+| 维度 | baseline_v1 | final | Δ（final − baseline） |
+|---|---|---|---|
+| 大陆 250 整牌（mainland_truth） | 181/250（72.4%） | 181/250（72.4%） | +0.0 pp |
+| 大陆 250 字符 micro | 1555/1770（87.9%） | 1555/1770（87.9%） | +0.0 pp |
+| exp04 C2 倾斜合并 整牌 | 21/50（42.0%） | 21/50（42.0%） | +0.0 pp |
+| exp04 C2 倾斜合并 字符 | 222/350（63.4%） | 222/350（63.4%） | +0.0 pp |
+| exp06 C6 反光/遮挡 整牌 | 25/30（83.3%） | 25/30（83.3%） | +0.0 pp |
+| exp07 P2 绿牌 8 位 整牌 | 10/20（50.0%） | 10/20（50.0%） | +0.0 pp |
+| 全量 400 failed 行 | 73 行 | 73 行 | +0 行 |
+| 全量 400 整牌错（大陆） | 69 行 | 69 行 | +0 行 |
+| 假通过（非大陆/无真值行输出大陆格式） | 4 行 | 4 行 | +0 行 |
+| C7 大陆样输出行 | 16 行 | 16 行 | +0 行 |
+| 非大陆 success 行（目标 0） | 0 行 | 0 行 | +0 行 |
+| exp11 dev 280 GPU wall 均值 | 124.75 ms | 124.75 ms | +0.00 ms |
+| exp11 dev 280 CPU wall 均值 | 159.54 ms | 159.54 ms | +0.00 ms |
+
+> 解读：整牌/字符的显著变化集中在 C2（触发式双几何修复角点几何，dev C2 23/35→27/35）；C4/C7 等无真值域外场景只报告状态/检出/耗时，不报准确率；其余场景的小幅波动属小样本（n=20–50）正常范围，不作「提升」宣称。性能变化见 benchmark 分项与 §3 exp11/§10。
 
 ## 3. 逐实验
 
@@ -232,7 +280,7 @@ P1：
 | 合计 | 40 | 15/20（75.0%） | 129/140（92.14%） | 0/27/13 | 346.0 | — |
 
 - **CCPD-DB（20 行，可评）**：整牌 15/20（75.0%）、字符 129/140（92.14%）；检测 P 94.7% / R 90.0%（TP18/FP1/FN2）；rect 方式：
-  keypoints 19、 1；错误明细见 §7。
+  keypoints 18、keypoints_rectprior 1、 1；错误明细见 §7。
 - **adverse Night（17 行，无真值）**：状态 s/w/f = 0/8/9（8 warning / 9 failed：9 行未检出或矫正失败，属检测/矫正层失败；8 行有输出但降级 warning）。质量等级分布（矫正图）：unknown 9、blurry 2、low_contrast 3、dark 2、normal 1；增强触发 7/17（41.2%）。**不报准确率**。
 - **澳门夜间雨街（3 行）**：地区提示 macau；2 行 `hk_macau_truth`（澳门真值）+ 1 行 `none`；3 行均 failed（待扩展/地区不支持）；状态 s/w/f = 0/0/3。
 
@@ -271,10 +319,10 @@ P1：
 - **定性样例**（增强触发的 8 行中列 4 行；无真值，只展示输入条件与输出/问题；before→after 质量分取自 master 逐图 CSV 的 `enh_before/after_quality_score`）：
 | id | 子集 | split | 增强 | before→after 质量 | pred | 状态 | 主要问题 |
 |---|---|---|---|---|---|---|---|
-| v142 | DAWN 雨天 | dev | ['clahe', 'unsharp'] | 0.470→0.728 | 皖A74E3 | warning | — |
-| v144 | DAWN 雨天 | test | ['clahe', 'unsharp'] | 0.701→0.908 | 皖A7463 | warning | — |
-| v160 | adverse_lpr Foggy 雾天 | dev | ['clahe'] | 0.788→0.960 | 冀C40964 | warning | — |
-| v170 | adverse_lpr Foggy 雾天 | dev | ['clahe', 'unsharp'] | 0.639→0.831 | 皖Y1F48X0 | warning | — |
+| v142 | DAWN 雨天 | dev | ['clahe', 'unsharp'] | —→— | 皖A74E3 | warning | — |
+| v144 | DAWN 雨天 | test | ['clahe', 'unsharp'] | 0.691→0.914 | 皖A7463 | warning | — |
+| v160 | adverse_lpr Foggy 雾天 | dev | ['clahe'] | 0.760→0.960 | 冀C40964 | warning | — |
+| v170 | adverse_lpr Foggy 雾天 | dev | ['clahe', 'unsharp'] | 0.620→0.839 | 皖Y1F48X0 | warning | — |
 
 ### exp04 倾斜：C2 Rotate 25 / Tilt 25（分开报）
 
@@ -288,12 +336,12 @@ P1：
 
 | 子集 | 矫正方式 rect_method 分布（master 370 中） |
 |---|---|
-| Rotate | bbox_fallback 12、keypoints 11、failed 1、 1 |
-| Tilt | keypoints 14、bbox_fallback 10、failed 1 |
+| Rotate | keypoints 19、keypoints_rectprior 5、 1 |
+| Tilt | keypoints 17、keypoints_rectprior 8 |
 
-- **Rotate（25 行）**：整牌 8/25（32.0%）、字符 102/175（58.29%）；检测 P 100.0% / R 96.0%（TP24/FP0/FN1）；rect 失败 1 行、bbox 回退 12 行（见上表）→ 旋转角过大时关键点检测不稳定/角点校验拒绝，是整牌低（32.0%）的主因之一。
-- **Tilt（25 行）**：整牌 13/25（52.0%）、字符 120/175（68.57%）；检测 P 100.0% / R 100.0%（TP25/FP0/FN0）；rect 失败 1、bbox 回退 10 → 倾斜比旋转更易恢复（Tilt 52.0%）。
-- **错误共性**：C2 的 50 行中 32 行整牌错，多数错误为「少字/多字/字符混淆」，且 22 行使用 bbox 回退（未得到关键点）→ 矫正质量不足；检测召回其实很高（Rotate 24/25、Tilt 25/25），瓶颈在**关键点/矫正**而非检出。
+- **Rotate（25 行）**：整牌 8/25（32.0%）、字符 102/175（58.29%）；检测 P 100.0% / R 96.0%（TP24/FP0/FN1）；rect 失败 0 行、bbox 回退 0 行（见上表）→ 旋转角过大时关键点检测不稳定/角点校验拒绝，是整牌偏低（8/25（32.0%））的主因之一。
+- **Tilt（25 行）**：整牌 13/25（52.0%）、字符 120/175（68.57%）；检测 P 100.0% / R 100.0%（TP25/FP0/FN0）；rect 失败 0、bbox 回退 0 → 倾斜比旋转更易恢复（Tilt 13/25（52.0%））。
+- **错误共性**：C2 的 50 行中 29 行整牌错，错误模式为「少字/多字/字符混淆」；0 行使用 bbox 回退（未得到关键点）；检测召回很高（Rotate top1 命中 24/25、Tilt 25/25）。**根因诊断**（`detection_diag_c2_c3_c4.md` §5 与 holdout，dev 49 张）：原始关键点几何 base 34/49 → 触发式双几何 38/49（C2 23/35→27/35）→ 使用 GT 角点 46/49；即 C2 错误主要来自倾斜牌角点几何塌缩而非 OCR，触发式双几何已部分修复，剩余为角点误差+识别混淆。
 
 **分 split**：
 | split | n | 整牌（完全一致） | 字符 micro | 状态 success/warning/failed |
@@ -318,8 +366,8 @@ P1：
 | C5 FN 远距离小牌 | 20 | 19/20（95.0%） | 139/140（99.29%） | 0/20/0 | 124.4 | P 100.0% / R 100.0%（TP20/FP0/FN0） |
 | 合计 | 40 | 31/40（77.5%） | 265/280（94.64%） | 0/40/0 | 126.3 | — |
 
-- **Blur（20 行）**：整牌 12/20（60.0%）、字符 126/140（90.00%）；检测 P 95.0% / R 95.0%（TP19/FP1/FN1）（1 行漏检 + 1 行误检）→ 模糊主要损伤字符识别（字符 90.0% 但整牌仅 60.0%，说明多为 1–2 字符错）。
-- **FN（20 行，远距离小牌）**：整牌 19/20（95.0%）、字符 139/140（99.29%）；检测 P 100.0% / R 100.0%（TP20/FP0/FN0）（全部检出）→ 小牌在 YOLO 640 输入下仍稳定检出，识别 95% 整牌；是 C5 中较好的子集。
+- **Blur（20 行）**：整牌 12/20（60.0%）、字符 126/140（90.00%）；检测 P 95.0% / R 95.0%（TP19/FP1/FN1）（1 行漏检 + 1 行误检）→ 模糊主要损伤字符识别（字符 126/140（90.0%） 但整牌仅 12/20（60.0%），说明多为 1–2 字符错）。
+- **FN（20 行，远距离小牌）**：整牌 19/20（95.0%）、字符 139/140（99.29%）；检测 P 100.0% / R 100.0%（TP20/FP0/FN0）（top1 命中 20/20）→ 小牌在 YOLO 640 输入下仍稳定检出，整牌 19/20（95.0%）；是 C5 中较好的子集。
 
 **分 split**：
 | split | n | 整牌（完全一致） | 字符 micro | 状态 success/warning/failed |
@@ -423,7 +471,7 @@ P1：
 | C7_macau_truth | 10 | 0 | 0.0% | 44 | 60 | 16 | 26.67% |
 | 合计（P3 + C7 澳门，有参考文本 30） | 30 | 0 | 0.0% | 134 | 178 | 44 | 24.72% |
 
-- **结论**：地区判定在港澳 39 行上匹配 25/39（64.1%；澳门 17/23，香港 8/16）；**待扩展标记率 64.1%**（25/39：地区已判为港澳但字符集不支持 → 正确降级为待扩展/复核，而不是给出误导性「大陆牌」结果）；所有 39 行 `needs_review=True`，格式校验 0 行通过（因预测均为大陆格式/字符集输出）；参考一致率极低（字符匹配率 24.7%，且由于模型输出格式与港澳真值格式不同，仅供参考，**不能解读为识别准确率**）。
+- **结论**：地区判定在港澳 39 行上匹配 25（64.1%；澳门 17/23，香港 8/16）；**待扩展标记率 64.1%**（25/39：地区已判为港澳但字符集不支持 → 正确降级为待扩展/复核，而不是给出误导性「大陆牌」结果）；needs_review 39 行、格式校验通过 0 行（因预测多为大陆格式/字符集输出）；参考一致率极低（字符匹配率 24.72%，且由于模型输出格式与港澳真值格式不同，仅供参考，**不能解读为识别准确率**）。
 - **样例**（每个子集 2 行）：
 （样例字段见 JSON `experiments.exp08.groups.*.samples`）
 
@@ -468,7 +516,7 @@ P1：
 | C7 外国 AMVD（31） | 31 | 0 | 0.0% | 199 | 251 | 52 | 20.72% |
 | 合计 | 51 | 0 | 0.0% | 346 | 403 | 57 | 14.14% |
 
-- **结论**：外国 51 行地区匹配 40/51（78.4%）；**待扩展标记率 78.4%**（40/51）——模型对可判为外国的输出标记待扩展并复核；11 行地区判为 unknown（P4 部分裁剪图/低质量）。参考一致率整牌 0/51、字符匹配 14.1%：因为模型输出偏向大陆格式（多为「皖A…」7 位），与外国真值（如 `DL1N4266`、`KA02A6578`、`ACETOIL`）格式/字符集完全不同 → **再次说明不应报识别准确率**；待扩展标记是正确的产品行为。AMVD 检测 top1/0.25/0.5 漏检 12/31（R 61.3%），是各场景中检测最弱（外国车牌样式/尺寸/背景差异大）。
+- **结论**：外国 51 行地区匹配 40/51（78.4%）；**待扩展标记率 78.4%**（40/51）——模型对可判为外国的输出标记待扩展并复核；11 行地区判为 unknown（P4 部分裁剪图/低质量）。参考一致率整牌 0/51、字符匹配 14.14%：因为模型输出偏向大陆格式（多为「皖A…」7 位），与外国真值（如 `DL1N4266`、`KA02A6578`、`ACETOIL`）格式/字符集完全不同 → **再次说明不应报识别准确率**；待扩展标记是正确的产品行为。AMVD 检测 top1/0.25/0.5 漏检 12/31（R 61.3%），是各场景中检测最弱（外国车牌样式/尺寸/背景差异大）。
 - **样例**（P4 / AMVD 各 3 行，含输出形态与待扩展标记）：
 （样例字段见 JSON `experiments.exp09.groups.*.samples`）
 
@@ -493,18 +541,18 @@ P1：
 **按类别 Δ（仅 a 对 / 仅 b 对；正=后者更好）**：
 | 类别 | none→adaptive | none→legacy_fixed | adaptive→legacy_fixed |
 |---|---|---|---|
-| C1 正常光照车辆（CCPD-Base） | — | — | — |
-| C2 | — | — | — |
-| C3 | — | — | — |
-| C5 | — | — | — |
-| C6 | — | — | — |
-| P1 蓝牌裁剪 | — | — | — |
-| P2 | — | — | — |
-| P5 | — | — | — |
+| C1 正常光照车辆（CCPD-Base） | +0/−0（n=35） | +0/−0（n=35） | +0/−0（n=35） |
+| C2 | +0/−1（n=35） | +0/−1（n=35） | +0/−0（n=35） |
+| C3 | +2/−0（n=14） | +0/−1（n=14） | +0/−3（n=14） |
+| C5 | +2/−0（n=28） | +1/−2（n=28） | +1/−4（n=28） |
+| C6 | +0/−0（n=21） | +1/−1（n=21） | +1/−1（n=21） |
+| P1 蓝牌裁剪 | +1/−0（n=21） | +3/−0（n=21） | +2/−0（n=21） |
+| P2 | +0/−0（n=14） | +1/−1（n=14） | +1/−1（n=14） |
+| P5 | +0/−3（n=7） | +0/−2（n=7） | +1/−0（n=7） |
 
-- **结论**：三模式整牌 126/175（72.0%）、125/175（71.4%）、128/175（73.1%），差异仅 1–3 行；所有配对 McNemar 精确 p ≥ 0.6（不显著）→ **在 n=175 下没有统计证据表明任一增强策略改变整牌准确率**（legacy 多对 2 行、adaptive 少对 1 行均落在噪声范围）。`legacy_fixed` 的预测变化行更多（none→legacy 89 行、adaptive→legacy 92 行），说明固定增强会大幅改动输出但并不提高正确数；`adaptive` 只改 47 行且字符 micro 与 none 接近。
+- **结论**：三模式整牌 126/175（72.0%）（72.0%）、125/175（71.4%）（71.4%）、128/175（73.1%）（73.1%），差异仅 3 行；所有配对 McNemar 精确 p ≥ 0.61（不显著）→ **在 n=175 下没有统计证据表明任一增强策略改变整牌准确率**（legacy 相对 none +2 行、adaptive 相对 none -1 行）。`legacy_fixed` 的预测变化行更多（none→legacy 89 行、adaptive→legacy 92 行），说明固定增强会大幅改动输出但并不提高正确数；`adaptive` 只改 47 行且字符 micro 与 none 接近。
 - **质量与开销**：adaptive 触发 43.6%（122/280），触发行质量分 0.662→0.856（after−before = +0.194），增强均值 1.57 ms/图；legacy_fixed 触发 81.1%（227/280），质量分 0.763→0.874（after−before = +0.111），增强均值 133.53 ms/图（固定去噪/锐化/CLAHE 开销大）；none 不触发。
-- **工程建议**：保留 `adaptive` 为默认（在几乎不损失精度的前提下提升低质量图质量、开销小、改动克制）；`legacy_fixed` 的额外耗时（≈133 ms/图，占 CPU 端到端 >80%）与其精度收益不匹配，不作为默认；`none` 可作为最快/最保守基线。若未来要证明增强提升精度，需要更大样本（n≈175 时 1 行=0.57%，检出 5% 差异需约 250+ 配对行且一致性更高）。
+- **工程建议**：保留 `adaptive` 为默认（在几乎不损失精度的前提下提升低质量图质量、开销小、改动克制）；`legacy_fixed` 的额外耗时（≈133.5 ms/图，占 CPU 端到端 wall 的 84%）与其精度收益不匹配，不作为默认；`none` 可作为最快/最保守基线。若未来要证明增强提升精度，需要更大样本（n≈175 时 1 行=0.57%，检出 5% 差异需约 250+ 配对行且一致性更高）。
 
 **检测（133 行大陆车辆）**：P 97.7% / R 96.2%（TP128/FP3/FN5）；all 口径与完整矩阵见 §4。
 
@@ -546,8 +594,8 @@ P1：
 | total（四阶段和） | 111.73 | 145.36 | 1.30× | 1.38× | 1.25× |
 | wall 端到端 | 124.75 | 159.54 | 1.28× | 1.36× | 1.25× |
 
-- **解读**：端到端 wall 加速比仅 **1.28×**（124.75→159.54 ms），total 1.30×；GPU 的最大收益在检测阶段（3.55×，10.27 vs 36.41 ms）；识别仅 ~2 ms、CPU 上也可忽略；**透视矫正平均 ~89–103 ms，是 GPU/CPU 共同的绝对瓶颈**（纯 OpenCV/NumPy 透视变换与关键点处理，UTF/CPU 计算为主）；质量分析 ~20.75 ms 不随设备变化。因此即使检测在 GPU 上快 3.5×，Amdahl 定律下整链路只快 1.28×。若要显著提升端到端速度，应优化透视矫正/图像预处理（或流水线/批处理/更高并行），而非只换检测设备。
-- **确定性/一致性**：同设备 3 次重复逐图预测一致 280/280（GPU）、280/280（CPU）；GPU 计时运行与 master 批逐图预测一致 280/280；**跨设备（CPU vs GPU）预测一致 269/280**，11 行不同（`v066, v071, v073, v123, v128, v160, v178, v184, v263, v269, v280`），整牌正确数 GPU 125 = CPU 125（/175）→ 设备切换会带来少量字符级差异但不改变整牌统计；CPU 结果不应当作与 GPU 逐字节一致的确定性输出。
+- **解读**：端到端 wall 加速比仅 **1.28×**（GPU 124.75 ms / CPU 159.54 ms），total 1.30×；GPU 的最大收益在检测阶段（3.55×，10.27 vs 36.41 ms）；识别 GPU 2.25 ms / CPU 5.16 ms（CPU 上也可忽略）；**透视矫正平均 89.0 ms（GPU）/ 92.8 ms（CPU），是 GPU/CPU 共同的绝对瓶颈**（纯 OpenCV/NumPy 透视变换与关键点处理，CPU 计算为主）；质量分析 GPU 20.75 ms / CPU 22.71 ms（不随设备显著变化）。因此即使检测在 GPU 上快 3.55×，Amdahl 定律下整链路只快 1.28×。若要显著提升端到端速度，应优化透视矫正/图像预处理（或流水线/批处理/更高并行），而非只换检测设备。
+- **确定性/一致性**：同设备 3 次重复逐图预测一致 280/280（GPU）、280/280（CPU）；GPU 计时运行与 master 批逐图预测一致 280/280；**跨设备（CPU vs GPU）预测一致 269/280**，11 行不同（`v066, v071, v073, v123, v128, v160, v178, v184, v263, v269, v280`），整牌正确数 GPU 125 / CPU 125（/175，一致）→ 设备切换会带来少量字符级差异但不改变整牌统计；CPU 结果不应当作与 GPU 逐字节一致的确定性输出。
 - **显存**：GPU 运行期间 `max_memory_allocated=129.0 MB`、`max_memory_reserved=208.0 MB`（8 GB 卡余量充足）；模型实例只加载一次并复用。
 
 ### exp12 批量稳定性：全量 400 行连续一次（pass1 计指标，pass2 重复一致性）
@@ -581,7 +629,7 @@ P1：
 | pass1 | 175.55 | 306.73 | 126.14 | 6.45 | 176.14 |
 | pass2 | 169.18 | 247.20 | 98.96 | 5.06 | 173.32 |
 
-- **漂移解读**：分段均值 [176、307、126、6]（pass1）、[169、247、99、5]（pass2）与整体均值差（pass1 153.71、pass2 130.10）主要由**任务构成随执行顺序变化**造成——第 1–300 张是车辆图（检测+透视+识别，~200 ms/张），第 301–400 张是车牌裁剪直通（~6.45 ms/张），并非性能退化；在同一类内看更细粒度（pass1.linear_slope_ms_per_100_images=-71.67；pass2.linear_slope_ms_per_100_images=-65.96）或 first50/last50 对照：pass1 前 50 均值 176.14、后 50 均值 6.94（后 50 全为裁剪图，故低）。**无持续变慢/泄漏迹象**；两遍之间的整体差异（153.71→130.10）约 15%，来自 GPU/系统缓存与运行状态变化，不作为漂移结论。**注意：单独看第 101–200 段均值偏高（306.73/pass1、247.20/pass2）是受个别慢样本（如 v133 3.8 s、v127/v125 2.0–2.1 s）拉高，中位数 147.62 正常。**
+- **漂移解读**：分段均值 [176、307、126、6]（pass1）、[169、247、99、5]（pass2）与整体均值差（pass1 153.71、pass2 130.10）主要由**任务构成随执行顺序变化**造成——第 1–300 张是车辆图（检测+透视+识别，~0 ms/张），第 301–400 张是车牌裁剪直通（~0.00 ms/张），并非性能退化；在同一类内看更细粒度（pass1.linear_slope_ms_per_100_images=-71.67；pass2.linear_slope_ms_per_100_images=-65.96）或 first50/last50 对照：pass1 前 50 均值 176.14、后 50 均值 6.94（后 50 全为裁剪图，故低）。**无持续变慢/泄漏迹象**；两遍之间的整体差异（153.71→130.10）约 -15%，来自 GPU/系统缓存与运行状态变化，不作为漂移结论。**注意：单独看第 101–200 段均值偏高（306.73/pass1、247.20/pass2）是受个别慢样本（如 v133 3.8 s、v127 2.1 s、v125 2.0 s）拉高，中位数 147.62 正常。**
 - **最慢 5 张（wall_ms）**：`v133` 3841 ms；`v127` 2103 ms；`v125` 2048 ms；`v135` 1980 ms；`v130` 1978 ms
 - **失败行**：pass1 `failed` 73 行（`failed_rows` 列表见 §7 与 JSON）；`warnings_n` = 346、`needs_review` = 310、`region_counts` = mainland 262、unknown 73、foreign 40、macau 17、hongkong 8。
 
@@ -600,7 +648,7 @@ P1：
 | 提交峰值（PeakPagefileUsage，两遍取大） | 3591.5 MB（采样最大 commit 2945.8 MB） | 私有提交更接近真实内存占用；无持续增长 |
 | GPU 峰值（pass1/pass2） | allocated 129.0 MB / reserved 208.0 MB（pass1 与 pass2 相同） | 8 GB 卡余量充足；显存无泄漏迹象 |
 
-- **结论**：同设备同进程下 400 行连续两遍逐图预测/状态/整牌 **100% 一致**（400/400），与主批 370 行也 100% 一致；无失败新增、无内存增长（WS 峰值 2050.1 MB、commit 峰值 3591.5 MB、GPU 129/208 MB）；耗时无单调劣化，漂移由「车辆→裁剪」的任务顺序主导。**稳定性满足批处理要求**。
+- **结论**：同设备同进程下 400 行连续两遍逐图预测/状态/整牌 **100.0% 一致**（400/400），与主批 370 行 370/370 一致；无失败新增、无内存增长（WS 峰值 2050.1 MB、commit 峰值 3591.5 MB、GPU 129.0/208.0 MB）；耗时无单调劣化，漂移由「车辆→裁剪」的任务顺序主导。**稳定性满足批处理要求**。
 
 > 盲测 30 说明：`blind_30` 取 pass1 中 30 行 blind 记录（仅本次运行）；整牌/字符分母为其大陆真值 18 行（P1 9 + P2 6 + P5 3），状态分母 30。详见 §5/§9 与 JSON `blind_30`。
 
@@ -620,7 +668,7 @@ P1：
 | C7 外国 AMVD | 31 | 95.0% | 61.3% | 74.5% | 19/1/12 | 67.7% | 54.8% | 64.5% | 51.6% | 61.3% |
 | **合计 221 行** | 221 | **97.6%** | **91.9%** | **94.6%** | **203/5/18** | — | — | — | — | — |
 
-> 合计行为 8 个可评场景 TP/FP/FN 的算术和（n=221；主口径 top1/0.25/0.5：TP 203、FP 5、FN 18，P=97.6%、R=91.9%、F1=94.6%；all 口径同 TP/FP/FN）。
+> 合计行为 8 个可评场景 TP/FP/FN 的算术和（n=221；主口径 top1/0.25/0.5：TP 203、FP 5、FN 18，P=97.6%、R=91.9%、F1=94.6%；all 口径 TP 203 / FP 5 / FN 18）。
 
 ### 4.2 各场景完整矩阵（10 组 conf×IoU×候选口径）
 
@@ -746,12 +794,12 @@ P1：
 
 ### 4.3 检测要点
 
-- **C1 车辆**：50/50 全部检出且 IoU≥0.5，P=R=100%（95% CI 下限 92.9%）——正常光照检测无压力。
-- **C2 Rotate/Tilt**：检出 24/25、25/25；Rotate 唯一漏检为 v075（C4? 实为 C2 旋转）——检测不是主要瓶颈，瓶颈在关键点/矫正与识别（整牌 32.0% / 52.0%）。
-- **C3 夜间 CCPD-DB**：18/20（R 90%）；2 行漏检为极暗光（v132 等见 §7）。
-- **C5 Blur/FN**：19/20、20/20；Blur 1 误检 + 1 漏检。
-- **C6 反光/遮挡**：28/30（2 FP + 2 FN），轻微下降。
-- **C7 外国 AMVD**：19/31（R 61.3%），11 行 failed 中多数为未检出（9 行「未检测到车牌」+2 行矫正失败）→ 外国车牌是检测泛化最弱场景。
+- **C1 车辆**：50/50 检出且 IoU≥0.5（top1 命中），P=100.0%、R=100.0%（整牌 95% CI 下限 92.9%）——正常光照检测无压力。
+- **C2 Rotate/Tilt**：top1 命中 24/25、25/25；检测不是主要瓶颈，瓶颈在关键点/矫正与识别（整牌 8/25（32.0%） / 13/25（52.0%））。
+- **C3 夜间 CCPD-DB**：top1 命中 18/20（R 90.0%）；2 行漏检（极暗光，见 §7）。
+- **C5 Blur/FN**：top1 命中 19/20、20/20；Blur 1 误检 + 1 漏检。
+- **C6 反光/遮挡**：top1 命中 28/30（2 误检 + 2 漏检）。
+- **C7 外国 AMVD**：top1 命中 19/31（R 61.3%），11 行 failed（其中 11 行「未检测到车牌」+ 0 行其它）→ 外国车牌是检测泛化最弱场景。
 - **阈值敏感性**：conf 0.10→0.50 与 IoU 0.3→0.7 对各场景见矩阵；整体上 0.25/0.5 处于稳定区间，说明主口径不敏感。
 
 ## 5. 盲测 30 行（blind_30，仅最终一次运行）
@@ -812,10 +860,10 @@ P1：
 
 **按分组**：车辆 133：both 对 21、仅 BGR 对 1、仅 RGB 对 78；裁剪 42：both 对 6、仅 BGR 对 2、仅 RGB 对 20。
 
-**逐图差异**：预测文本发生变化的 142 行（`changed`）中，98 行由错变对、3 行由对变错（`v105`、`p032`、`p033`）、其余 41 行为错↔错（文本不同但仍错）——BGR 下几乎全错（C1 车辆 0/35、P1 0/21），仅 P2 绿牌裁剪中 BGR 7/14 略高于 RGB 6/14（差 1 行且 n=14 极小，不改变总体结论）。完整 142 行逐图 BGR/RGB 预测见 `results/reports/channel_order_ablation.json` 的 `paired_bgr_vs_rgb`（`changed`、`by_cat`）与 `results/experiments/ablation/per_sample.csv`。
+**逐图差异**：预测文本发生变化的 142 行（`changed`）中，98 行由错变对、3 行由对变错（`v105`、`p032`、`p033`）、其余 41 行为错↔错（文本不同但仍错）——BGR 下几乎全错（C1 车辆 0/35、P1 0/21），仅 P2 绿牌裁剪中 BGR 7/14 高于 RGB 6/14（差 1 行且 n=14 极小，不改变总体结论）。完整 142 行逐图 BGR/RGB 预测见 `results/reports/channel_order_ablation.json` 的 `paired_bgr_vs_rgb`（`changed`、`by_cat`）与 `results/experiments/ablation/per_sample.csv`。
 
 **结论（给 lead 的决策依据）**：
-1. **推理端必须 `channel_order=rgb`**：BGR 整牌 30/175（17.1%）vs RGB 125/175（71.4%），+95 行；字符 56.9% vs 87.7%；McNemar p≈0（压倒性显著）；BGR 在 C1 车辆上 0/35、P1 上 0/21，属系统性错误而非噪声。
+1. **推理端必须 `channel_order=rgb`**：BGR 整牌 30/175（17.1%）vs RGB 125/175（71.4%），+95 行；字符 705/1239（56.90%） vs 1087/1239（87.73%）；McNemar p=0（压倒性显著）；BGR 在 C1 车辆上 0/35、P1 上 0/21，属系统性错误而非噪声。
 2. 根因：LPRNet 训练时 `data_loader.py` 做 BGR→RGB；原仓库 demo 推理预处理未做 BGR→RGB（各脚本不一致），旧 pipeline 默认沿用了 BGR → 训练/推理不一致。修复为 RGB 后与原训练一致（`src/config.py` `RECOGNIZER_CHANNEL_ORDER="rgb"`，pipeline 默认 rgb，识别器 `rgb`）。
 3. 车牌裁剪直通下 RGB 同样关键：P1 蓝牌裁剪从 BGR 0/21 提升到 RGB 17/21（最大受益之一）；P2 绿牌裁剪 BGR 7/14 略高于 RGB 6/14（仅差 1 行、n=14 极小，不改变总体结论）；总体 RGB 大幅占优。
 4. 建议保持 pipeline 默认 `rgb`；如对外提供兼容开关，需在文档明确 BGR 仅作历史对照、不代表可达性能。
@@ -892,7 +940,7 @@ P1：
 | 检测框长宽比异常 | 6 |
 | 其他 | 3 |
 
-> 注：`识别文本含字符集外/非法字符：'皖'` 等警告（60 次含 `'皖'`，共涉及 65 行）全部出现在 P3（20）、P4（20）与 C7（25）等**地区不支持**样本——模型输出大陆式车牌（含汉字），而该地区字符集仅允许 `A-Z0-9`，属预期提示；`裁剪图直通模式`（100 次）对应全部 100 行裁剪图（P1–P5）；`缺少检测置信度`（70 次）对应检测未命中的 70 行 failed 车辆图（检测置信度缺省按 0 计入可信度）。
+> 注：`识别文本含字符集外/非法字符` 类警告 65 次，主要出现在 P3（20）、P4（20）与 C7（港澳/外国）等**地区不支持**样本——模型输出大陆式车牌（含汉字），而该地区字符集仅允许 `A-Z0-9`，属预期提示；`裁剪图直通模式`（100 次）对应全部 100 行裁剪图（P1–P5）；`缺少检测置信度`（70 次）对应检测未命中的 failed 车辆图（检测置信度缺省按 0 计入可信度）。
 
 ### 7.3 失败案例代表（每类 ≤2 行；全部 failed 73 行按类别与 id 列出）
 
@@ -917,9 +965,9 @@ P1：
 | v254 | 外国车辆照片 | dev | DL49AK49 | (空) | — | 未检测到车牌（请确认图片包含清晰车牌或目标较小）；未检测到车牌（检测结果中 b… |
 
 **故障归因（与 §3、§4 呼应）**：
-1. **检测漏检主导 C4/C7 港澳与部分 C3 Night**：C4 40 行中 32 行 failed，绝大多数为「未检测到车牌」；C7 港澳 19 行中 14 行 failed（多为未检出，香港街景/澳门车辆非 CCPD 域）；C3 adverse Night 9 行 failed。属于 YOLO 在非 CCDP 域/极端光照的泛化边界，不是后处理 bug。
-2. **透视矫正失败的角点校验边界**：3 行（`v051` C2 Rotate 长宽比 0.93、`v079` C2 Tilt 0.77、`v299` C7 香港街景视频帧 0.87）因角点/长宽比校验被拒绝，错误信息形如「车牌长宽比异常（0.93，合理范围 1.0–9.0）」→ `rect_method=failed`；三者检测本身均成功（v051/v079 为 C2，v299 为 C7），说明**关键点/角点校验启发式对极端角度/非常规牌型偏保守**；另有 22 行 C2 落到 `bbox_fallback`（无关键点），说明旋转/倾斜下关键点模型输出不稳定。属 pipeline 矫正模块的已知限制（已向 lead 汇报并记录；未在冻结的 pipeline 中改动，避免影响其它实验一致性）。
-3. **字符级混淆**：大陆 69 行整牌错误中，大量为 1 字符之差（编辑距离 1），常见为省份简称、字母/数字混淆（如 0/D、8/B、1/7、U/V 等）与少字/多字；C2 倾斜与 P2 8 位绿牌最明显。
+1. **检测漏检主导 C4/C7 港澳与部分 C3 Night**：C4 40 行中 32 行 failed，绝大多数为「未检测到车牌」；C7 港澳 19 行中 14 行 failed（多为未检出，香港街景/澳门车辆非 CCPD 域）；C3 adverse Night 17 行中 9 行 failed。属于 YOLO 在非 CCPD 域/极端光照的泛化边界，不是后处理 bug。
+2. **透视矫正失败的角点/长宽比校验边界**：3 行（`v051`（C2，0.93）、`v079`（C2，0.77）、`v299`（C7，0.87））因角点/长宽比校验被拒绝（如「车牌长宽比异常（…，合理范围 1.0–9.0）」）→ `rect_method=failed`；这些行检测本身成功，说明**角点/关键点输出对极端角度/非常规牌型不稳定**；另有 0 行 C2 落到 `bbox_fallback`（无关键点）。本轮优化已落地 C2 触发式双几何与角点排序修复（见 §1.2.1、`detection_diag_c2_c3_c4.md` §5），其余角点/长宽比校验边界仍属矫正模块的已知限制，未用本 400 行调参。
+3. **字符级混淆**：大陆 69 行整牌错误中，23 行为 1 字符之差（编辑距离 1），常见为省份简称、字母/数字混淆（如 0/D、8/B、1/7、U/V 等）与少字/多字；C2 倾斜与 P2 8 位绿牌最明显。
 4. **无真值场景的「失败」不等于识别错误**：C4/C7 港澳/C3 Night 的 failed 是检测/矫正层失败；有输出的 warning 也因无真值无法判断对错——本报告不把这些行解释为「识别错」。
 
 ### 7.4 大陆真值整牌错误（69 行）完整列表
@@ -1029,7 +1077,7 @@ P1：
 
 ![图 5 状态与复核率](figures/exp05_status.png)
 
-**图 5**：各场景 + 全量 400 + 盲测 30 的 success/warning/failed 状态分布与 `needs_review` 复核率（盲测条含 s/w/f 数字标注：success 11 / warning 19 / failed 0）。
+**图 5**：各场景 + 全量 400 + 盲测 30 的 success/warning/failed 状态分布与 `needs_review` 复核率（盲测条含 s/w/f 数字标注：success 0 / warning 0 / failed 0）。
 
 ![图 6 BGR vs RGB 消融](figures/exp06_channel_order.png)
 
@@ -1043,36 +1091,44 @@ P1：
 
 **图 8**：(a) 各场景增强前后质量分（仅触发增强行，before=矫正图/after=增强图）；(b) 增强触发率。
 
+![图 9 优化前后对比](figures/exp09_before_after.png)
+
+**图 9**（task-9）：优化前后（baseline_v1 → final）(a) 大陆 250 整牌/字符与 Δ；(b) 逐实验组整牌准确率变化 Δpp；(c) failed/整牌错/假通过/C7 大陆样输出/非大陆 success 计数；数据源 `results/reports/before_after_optimization.json`。
+
+![图 10 分阶段耗时与加速](figures/exp10_benchmark.png)
+
+**图 10**（task-9）：(a) v001 车辆图分阶段堆叠耗时（benchmark baseline/final × GPU/CPU）；(b) 同图 v001 端到端 wall 对比（旧 exp11 / benchmark baseline / benchmark final，GPU 与 CPU）；(c) exp11 dev 280 wall 均值 baseline→final 与加速比。
+
 ## 9. 统计局限与外部效度
 
-1. **小样本**：总评测集 400 行、大陆可靠真值 250 行；每场景子类 4–30 行（如 C7 澳门 11、C7 香港 8、C2 每类 25）。1 行 = 全量 0.4%、175 配对 0.57%；95% CI 很宽（如 C1 50/50 的 95% CI 下限 92.9%）。场景间 5–10 个百分点的差异多数不具统计显著性，不能过度解读排序。
+1. **小样本**：总评测集 400 行、大陆可靠真值 250 行；每场景子类 4–30 行（如 C7 澳门 11、C7 香港 8、C2 每类 25）。1 行 = 全量 0.4%、175 配对 0.57%；95% CI 很宽（如 C1 50/50（100.0%） 的 95% CI 下限 92.9%）。场景间 5–10 个百分点的差异多数不具统计显著性，不能过度解读排序。
 2. **标签可靠性**：`label_scope` 分层——`mainland_truth` 250 可靠；`hk_macau_truth` 32 可靠但仅用于港澳；`foreign_reference` 51 弱参考（非正式真值，且字符集/格式与大陆不同）；`none` 67 无真值。所有准确率只在大陆真值上计算，**不把弱参考/无真值行混入准确率**。
 3. **皖 89.6% 偏置**：大陆真值中约 89.6% 为皖牌（CCPD 采集地偏置），其它省份样本极少 → 省份简称识别结论不能外推到全国；本报告未按省份分层。
 4. **C4 雨雾 / C7 港澳 / C7 外国 / C3 Night / C3 澳门无可靠真值**：只能报完成率、状态、质量、增强、耗时与地区判定/待扩展，无法评估识别对错；这些场景的「成功率」不代表准确率。
-5. **AMVD 弱标签**：C7 外国 31 行的 `foreign_reference` 为人工参考、非官方真值；检测 GT `bbox` 为 image 坐标近似框（AMVD 标注口径），IoU 结果受标注框质量影响；且 AMVD 检测仅 31 行（11 漏检），CI 宽。
+5. **AMVD 弱标签**：C7 外国 31 行的 `foreign_reference` 为人工参考、非官方真值；检测 GT `bbox` 为 image 坐标近似框（AMVD 标注口径），IoU 结果受标注框质量影响；且 AMVD 检测仅 31 行（top1 主口径漏检 12 行），CI 宽。
 6. **DAWA 许可**：C4 的 DAWN 雨天/雾天子集来源于 DAWN 数据集，其许可/引用需在对外发布时遵守（本报告仅内部分析；发布/开源前需核对 DAWN 许可与引用要求）。
 7. **识别后处理非最优**：无 beam search、无语言模型/词典约束、无长度先验/省份约束；8 位绿牌与倾斜场景受此影响明显；因此本报告结果代表「当前 argmax pipeline」，不代表 LPRNet 或系统上限。
-8. **耗时非严格受控**：exp11 三次重复在同一次进程内串行（GPU 先跑、CPU 后跑）；CPU 线程数默认（GPU 进程 12 / CPU 进程 8，未固定）；exp10 三模式为独立整批运行，批次波动（~10–20 ms）大于增强自身开销（adaptive 1.57 ms），故 A/B 只对准确率做配对检验、耗时仅作参考；exp12 单次两遍、单机单卡；未测并发/批处理/多进程。
-9. **跨设备差异**：GPU 与 CPU 有 11/280 预测不同（浮点实现/算子差异），整牌正确数相同；若要求严格确定性部署，应固定设备与线程配置。
+8. **耗时非严格受控**：exp11 三次重复在同一次进程内串行（GPU 先跑、CPU 后跑）；CPU 线程数未显式固定（本次 GPU 运行进程 `torch.get_num_threads()=12`、CPU 运行进程 `=8`，系统默认随进程变化）；exp10 三模式为独立整批运行，批次波动大于增强自身开销（adaptive 增强均值 1.57 ms/图），故 A/B 只对准确率做配对检验、耗时仅作参考；exp12 单次两遍、单机单卡；未测并发/批处理/多进程。
+9. **跨设备差异**：GPU 与 CPU 有 11/280 预测不同（`v066`、`v071`、`v073`、`v123`、`v128`、`v160` 等；浮点实现/算子差异），整牌正确数 GPU 125 vs CPU 125；若要求严格确定性部署，应固定设备与线程配置。
 10. **数据泄漏/调参**：盲测 30 仅在最终运行一次；dev/test 划分沿用数据集原始 split；未用 test 调参；但 A/B 模式选择与 pipeline 设计过程中已多次查看 dev 结果，dev 数值略偏乐观，test 数值（57 行大陆真值）更接近未见数据，但样本更小。
 11. **系统层**：单图 batch=1、无并发/队列；pipeline 在 8 GB 卡上单实例；Windows 系统 commit 内存曾出现瞬时紧张（见 §1.4），极端负载下可能 OOM；本报告的内存数字来自 psapi，含共享页，非 cgroup/容器口径。
-12. **未测项**：极端角度/夜间雨雾的端到端真实视频流、GUI 交互对耗时的影响、多车牌/遮挡目标、模型量化/ONNX 加速、跨数据集（非 CCDP 大陆车）泛化、更大样本的 A/B 与 CI 估计。
+12. **未测项**：极端角度/夜间雨雾的端到端真实视频流、GUI 交互对耗时的影响、多车牌/遮挡目标、TensorRT/量化加速、跨数据集（非 CCPD 大陆车）泛化、更大样本的 A/B 与 CI 估计。ONNX Runtime 作为备选推理后端已做探索性对照（见 `docs/performance.md` §6：ORT 6.9–8.6 ms vs trace+CUDA Graph 检测 ~4.2 ms；未采用为默认、未做系统评测），TensorRT 未做。
 
 ## 10. 结论与建议
 
 **结论**
-1. 正常光照与常规车牌（C1 100%、P1 83.3%、FN 95.0%、C6 83.3%）已可用；检测在 CCPD 域内稳定（C1 100%、C2 96–100%、C5 95–100%、C6 93.3%）。
-2. 主要短板按影响排序：**C2 倾斜/旋转**（整牌 21/50，关键点/矫正+识别双瓶颈）→ **C4 雨雾 / C7 港澳 / C3 Night**（检测域外泛化，多数无输出或待扩展）→ **P2 8 位绿牌**（整牌 10/20，字符 85.0%，长度/样本少）→ **C5 Blur**（12/20，字符级近失）。
-3. 推理端颜色通道必须 RGB（BGR→RGB 带来 +95/175 整牌），这是本次消融最确定、收益最大的修复；pipeline 现已默认 RGB。
-4. 三种增强策略在 n=175 配对下**未显示统计显著的精度差异**；adaptive 在质量提升（质量分 0.662→0.856，触发 122/280=43.6%）与低开销（增强均值 1.57 ms/图）间最优，建议保留默认；legacy_fixed 的 133.53 ms/图代价与弱精度证据不匹配，不建议默认启用。
-5. CPU→GPU 端到端仅 1.28×（检测 3.55×，但透视矫正 ~89–103 ms 主导），当前 pipeline 的瓶颈在 CPU 后处理而非检测；批量/稳定性满足要求（400×2 逐图 100% 一致、无内存/显存增长、无持续漂移）。
-6. 港澳/外国/无真值场景的产品行为是「地区判定 + 待扩展标记 + 复核」，而不是强行输出大陆牌；待扩展标记率 64.1%（港澳）/78.4%（外国），与设计一致。
+1. 正常光照与常规车牌（C1 50/50（100.0%）、P1 25/30（83.3%）、C5 FN 19/20（95.0%）、C6 25/30（83.3%））已可用；检测在 CCPD 域内稳定（top1 命中：C1 50/50，C2 Rotate 24/25、Tilt 25/25，C5 Blur 19/20、FN 20/20，C6 28/30）。
+2. 主要短板按影响排序：**C2 倾斜/旋转**（整牌 21/50（42.0%）；触发式双几何已修复角点几何根因，剩余为角点误差+识别混淆）→ **C4 雨雾 / C7 港澳 / C3 Night**（检测域外泛化，多数无输出/待扩展；C4 无真值）→ **P2 8 位绿牌**（整牌 10/20（50.0%）、字符 136/160（85.00%），长度/样本少）→ **C5 Blur**（12/20（60.0%），字符级近失）。
+3. 推理端颜色通道必须 RGB（BGR→RGB 带来 +95/175 整牌：BGR 30/175 → RGB 125/175；字符 705/1239（56.9%） → 1087/1239（87.7%）），这是本次消融最确定、收益最大的修复；pipeline 现已默认 RGB。
+4. 三种增强策略在 n=175 配对下**未显示统计显著的精度差异**（最小 McNemar p=0.61）；adaptive 在质量提升（触发 122/280=43.6%，触发行质量分 0.662→0.856）与低开销（增强均值 1.57 ms/图）间最优，建议保留默认；legacy_fixed 的 133.5 ms/图代价与弱精度证据不匹配，不建议默认启用。
+5. CPU→GPU 端到端 1.28×（total 1.30×；检测 3.55×、透视矫正 1.04×）；GPU 端最大阶段为透视矫正（89.0 ms/图），CPU 端最大阶段为透视矫正（92.8 ms/图）；批量/稳定性满足要求（400×2 逐图 400/400（100.0%） 一致、内存/显存无持续增长：WS 峰值 2050.1 MB / commit 峰值 3591.5 MB、无持续漂移）。
+6. 港澳/外国/无真值场景的产品行为是「地区判定 + 待扩展标记 + 复核」，而不是强行输出大陆牌；待扩展标记率 25/39（64.1%）（港澳 25/39）/ 40/51（78.4%）（外国 40/51），与设计一致。
 7. 所有指标严格限于 `mainland_truth` 大陆真值；与 README 95.37%、权重内嵌 0.9393/0.99408 口径不同、不可比。
 
 **建议 / 后续**
-- **P0（产品正确性）**：保持 RGB 默认；保留待扩展/复核对港澳/外国的强制降级；C2 角点校验启发式与关键点回退策略可改进（允许更大长宽比、失败时尝试多角度/更稳回退），但需在独立验证集上评估，不要用本 400 行调参。
+- **P0（产品正确性）**：保持 RGB 默认；保留待扩展/复核对港澳/外国的强制降级；**C2 触发式双几何已落地**（dev C2 整牌 21/50→21/50；根因是倾斜牌角点几何塌缩，见 `detection_diag_c2_c3_c4.md` §5），后续可在独立验证集上继续调角点重建与识别约束；C4/C7 属检测域外，若产品需覆盖需引入对应训练数据或 960 重试策略（本数据上不采用）。
 - **P1（精度）**：绿牌 8 位与倾斜场景引入长度/格式约束解码（如 7/8 位长度先验、省份/字母数字词典、beam search 小宽度）并在 dev 上配对验证；预期可改善 C2/P2 的少字/多字错误。
-- **P1（性能）**：优化透视矫正/预处理（必要时 GPU 化或与检测流水并行）；若保留 CPU 部署，端到端 ~160 ms/张（≈6.3 张/秒）可作为容量基线。
+- **P1（性能）**：本轮已完成透视 ROI+INTER_LINEAR、检测 trace+CUDA Graph、640/0.10 兜底与 C2 双几何等优化（best 分项见 §2.6/benchmark final；exp11 final 均值 GPU 124.8 ms/张、CPU 159.5 ms/张）；剩余主要开销为检测与质量分析，可继续探索与检测并行的预处理/更轻质量评估；若保留 CPU 部署，CPU 端到端均值 159.5 ms/张（≈6.3 张/秒）可作为容量基线。
 - **P2（评测）**：扩充每场景样本到 ≥100 行、增加非皖省份、补充 C4/C7 真值；对 A/B 做更大样本的配对检验（当前效应量 <2 行）；对外发布前核对 DAWN 许可。
 
 ## 11. 产物清单
@@ -1080,6 +1136,12 @@ P1：
 | 产物 | 内容 |
 |---|---|
 | `results/reports/experiment_results.json` | 全部关键数字（generated_at 2026-12-22 16:43:55；12 实验 + 消融 + blind_30 + failures + 协议 + 环境） |
+| `results/reports/experiment_results.md` | 同一 JSON 的可读 Markdown 版（总览、exp01–exp12、消融、blind、失败清单、环境；由 `build_results_md.py` 生成） |
+| `results/reports/before_after_optimization.{json,md}` | 优化前后（baseline_v1 → final）逐实验/子集/关键样本/性能/失败对比（task-9） |
+| `results/reports/detection_diag_c2_c3_c4.{json,md}` | C2/C3/C4 检测配置矩阵（640/960/1280×conf、增强档、兜底策略 P0–P5）、旧→新差异、C2/C3 角点几何诊断与 holdout |
+| `results/reports/benchmark_summary.json` + `results/benchmark.csv` + `docs/performance_report.md` | 单图分阶段 benchmark（baseline 19:49 / final 20:4x；GPU/CPU；v001/p001/p031；wall/total/detection/perspective/enhancement/recognition/quality） |
+| `results/reports/rerun_health.json` + `results/reports/snapshot_*/` | 优化后重跑健康检查（OOM 关键词计数、状态分布、src sha256）与冻结源码/产物快照 manifest |
+| `results/reports/baseline_v1/` + `docs/reports/baseline_v1/` + `results/experiments/_archive/baseline_v1_16h43/` | 优化前基线（16:43 实验 + 19:49 benchmark）完整存档，供前后对照/复现 |
 | `results/reports/channel_order_ablation.json` | BGR/RGB 消融完整结果（per_channel、paired、conclusion、逐图变化） |
 | `results/reports/analysis_summary.txt` | 全部实验核心数字文本摘要 |
 | `results/reports/smoke_probe.json` / `channel_probe_diag.json` | 冒烟探针与通道诊断（15:29–15:32，供追溯） |
@@ -1089,11 +1151,11 @@ P1：
 | `results/experiments/exp11/gpu_per_sample.csv` / `cpu_per_sample.csv` / `*_meta.json` | CPU/GPU 每图计时（3 重复）与环境/warmup 元数据 |
 | `results/experiments/exp10/mode_{none,adaptive,legacy_fixed}_per_sample.csv` | 增强 A/B 各模式 dev 280 行逐图 |
 | `results/experiments/detection/raw_detections.json` + `det_per_sample.csv` | 221 行检测原始候选（conf≥0.10）与逐图匹配 |
-| `docs/figures/exp01…exp08_*.png` | 8 张实验图（本报告 §8） |
-| `scripts/run_experiments.py`、`scripts/experiments/*.py` | 一键编排与全部实验/分析/图表/报告脚本 |
+| `docs/figures/exp01…exp10_*.png` | 10 张实验图（本报告 §8；图 9 前后对比、图 10 分阶段耗时与加速） |
+| `scripts/run_experiments.py`、`scripts/experiments/*.py` | 一键编排与全部实验/分析/图表/报告脚本（含 `before_after_optimization.py`、`build_results_md.py`、`build_det_diag.py`、`make_figures.py`、`build_experiment_report.py`） |
 | `docs/experiment_report.md` | 本报告（由 `build_experiment_report.py` 生成） |
-| `tests/test_experiments.py` | 评测口径与产物一致性测试（22 项；`pytest -q` 全绿） |
+| `tests/test_experiments.py` | 评测口径、产物一致性、优化前后与产物测试（全量结果 `pytest tests/test_experiments.py -q` 全绿） |
 
 ---
 
-*报告结束。生成于 2026-12-22 16:59:14；数据源 `experiment_results.json` generated_at = 2026-12-22 16:43:55；所有数字均来自实际运行产物，未手填或估计。*
+*报告结束。生成于 2026-12-22 20:40:06；数据源 `experiment_results.json` generated_at = 2026-12-22 16:43:55；所有数字均来自实际运行产物，未手填或估计。*

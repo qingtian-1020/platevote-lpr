@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22 16:36:40",
+  "generated_at": "2026-12-22 21:23:58",
   "job": "stability",
   "n_rows": 400,
   "n_cars": 300,
@@ -16,30 +16,30 @@
   "memory_metric": "Windows psapi GetProcessMemoryInfo：WorkingSetSize / PeakWorkingSetSize / PagefileUsage(commit) / PeakPagefileUsage，单位 MB；每张图推理前采样；基线在 warmup 后、pass1 前",
   "memory": {
     "baseline": {
-      "ws_mb": 1329.6,
-      "peak_ws_mb": 1365.3,
-      "commit_mb": 2813.5,
-      "peak_commit_mb": 2849.3
+      "ws_mb": 1605.1,
+      "peak_ws_mb": 1612.1,
+      "commit_mb": 2779.1,
+      "peak_commit_mb": 2785.6
     },
-    "pass1_min_ws_mb": 1329.6,
-    "pass1_max_ws_mb": 1415.1,
-    "pass1_end_ws_mb": 1362.0,
-    "pass1_peak_ws_mb": 2050.1,
-    "pass2_min_ws_mb": 1083.3,
-    "pass2_max_ws_mb": 1390.4,
-    "pass2_end_ws_mb": 1090.6,
-    "pass2_peak_ws_mb": 2050.1,
-    "commit_max_mb": 2945.8,
-    "commit_peak_mb": 3591.5
+    "pass1_min_ws_mb": 1605.1,
+    "pass1_max_ws_mb": 1678.6,
+    "pass1_end_ws_mb": 1611.5,
+    "pass1_peak_ws_mb": 1826.9,
+    "pass2_min_ws_mb": 1611.5,
+    "pass2_max_ws_mb": 1681.6,
+    "pass2_end_ws_mb": 1612.7,
+    "pass2_peak_ws_mb": 1829.9,
+    "commit_max_mb": 2851.6,
+    "commit_peak_mb": 3000.2
   },
   "gpu_peak_memory": {
     "pass1": {
-      "max_memory_allocated_mb": 129.0,
-      "max_memory_reserved_mb": 208.0
+      "max_memory_allocated_mb": 178.8,
+      "max_memory_reserved_mb": 268.0
     },
     "pass2": {
-      "max_memory_allocated_mb": 129.0,
-      "max_memory_reserved_mb": 208.0
+      "max_memory_allocated_mb": 178.8,
+      "max_memory_reserved_mb": 268.0
     }
   },
   "warmup_rows": [
@@ -48,7 +48,7 @@
     "p001"
   ],
   "env": {
-    "timestamp": "2026-12-22 16:36:40",
+    "timestamp": "2026-12-22 21:23:58",
     "platform": "Windows-11-10.0.26300-SP0",
     "python": "3.13.14",
     "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
@@ -57,7 +57,7 @@
     "cuda_available": true,
     "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
     "gpu_count": 1,
-    "torch_threads": 12,
+    "torch_threads": 8,
     "cv2": "5.1.0",
     "ultralytics": "8.4.253",
     "numpy": "2.5.5"

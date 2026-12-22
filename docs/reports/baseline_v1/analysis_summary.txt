@@ -1,0 +1,15 @@
+analysis @ 2026-12-22 16:43:57  (3.5s)
+sources: {"master_vs_pass1_nonblind": {"n": 370, "pred_identical": 370, "pred_diff": 0, "diff_ids": []}, "blind_source": {"n_blind": 30, "missing_in_pass1": []}}
+exp01: C1: 50/50 char 350/350 | P1: 25/30 char 204/210 | combined: 75/80 char 554/560
+exp02: n_gt=40
+exp03: n_gt=40
+exp04: Rotate: 8/25 char 102/175 | Tilt: 13/25 char 120/175 | combined: 21/50 char 222/350
+exp05: Blur: 12/20 char 126/140 | FN: 19/20 char 139/140 | combined: 31/40 char 265/280
+exp06: Challenge: 25/30 char 191/210
+exp07: P2_green: 10/20 char 136/160
+exp08: n_gt=39
+exp09: n_gt=51
+exp10: none: whole 126/175 | adaptive: whole 125/175 | legacy_fixed: whole 128/175
+exp11: wall gpu 124.75 cpu 159.54 speedup 1.28x | total gpu 111.73 cpu 145.36 speedup 1.3x
+exp12: whole 181/250 char 1555/1770 status {'success': 90, 'warning': 237, 'failed': 73, 'error': 0}
+ablation: bgr 30/175 (char 0.569) vs rgb 125/175 (char 0.8773)

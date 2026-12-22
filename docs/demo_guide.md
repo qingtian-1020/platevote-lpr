@@ -132,7 +132,7 @@
 
 ### 第 7 步（6:40–7:00）收尾
 
-- 交付物一览：`docs/technical_report.docx`（十章）、`README.md`、`docs/innovation.md`、`docs/experiment_protocol.md`、`docs/experiments.md`、`docs/performance.md`、`THIRD_PARTY_LICENSES.md`、代码 `src/`、`gui/`、`tests/`、`scripts/`。
+- 交付物一览：`docs/technical_report.docx`（十一章）、`README.md`、`docs/innovation.md`、`docs/experiment_protocol.md`、`docs/experiments.md`、`docs/performance.md`、`THIRD_PARTY_LICENSES.md`、代码 `src/`、`gui/`、`tests/`、`scripts/`。
 - 一句总结：系统完成「检测 → 矫正 → 增强 → 识别 → 校验 → 复核 → 导出」闭环；创新点均有对照实验与失败边界说明；所有数字可追溯到 `results/` 实际产物。
 
 ---
@@ -184,7 +184,7 @@
 | --- | --- |
 | GUI 截图（演示步骤对应） | `docs/figures/gui_main.png`、`gui_result.png`、`gui_batch.png`、`gui_correction.png` |
 | GUI 设计说明（结构/交互/线程/CSV/截图说明） | `docs/gui_design.md` |
-| 技术报告（十章，含架构/流程图与实验表） | `docs/technical_report.md` / `docs/technical_report.docx` |
+| 技术报告（十一章，含架构/流程图、实验表与性能优化章） | `docs/technical_report.md` / `docs/technical_report.docx` |
 | 创新说明（创新一二三 + A/B + 局限） | `docs/innovation.md` |
 | 实验协议 / 实验结果 / 性能专章 | `docs/experiment_protocol.md`、`docs/experiments.md`、`docs/performance.md` |
 | 机器可读结果 | `results/reports/experiment_results.json` |

@@ -13,7 +13,7 @@
 1. **副本完整**：源 407 文件 = 400 张图片 + 7 个说明/清单/预览文件（README.md、manifest.csv、manifest.json、splits.json、数据集清单.xlsx、preview_vehicles.jpg、preview_plates.jpg），**407/407 逐文件 SHA-256 一致**、大小一致、无缺失、无重复内容文件、无未预期额外文件；400/400 张图片用 Pillow 9.2.0 **完整解码成功**，全部 JPEG，实测宽高与 manifest 400/400 一致。副本只多出脚本生成的 `dataset/annotations/`。
 2. **配额全部命中**：车辆 300 = C1 50 / C2 50 / C3 40 / C4 40 / C5 40 / C6 30 / C7 50（dev 210 / test 90）；车牌 100 = P1 30 / P2 20 / P3 20 / P4 20 / P5 10（dev 70 / blind 30）。每一类都严格 7:3 划分。
 3. **清单一致**：manifest.csv 与 manifest.json 400 行逐字段 0 差异；splits.json 四组集合与 manifest 完全一致；`数据集清单.xlsx` 可读，6 张表，300+100 行逐字段、配额 17 行、总览 4 行、来源 6 行**全部与 manifest 实测一致**（0 差异）。源 README 声称"约 101MB"→ 实测 101.8 MiB。
-4. **可靠真值（`label_level=reliable`）= 282 / 400**：车辆 **202/300**、车牌 **80/100**。其中**大陆 CCPD 可靠真值 250**（车辆 190 + 车牌 60）；**港澳人工辨读可靠文本 32**（车辆 12 + 车牌 20，其中 5 行带 caveat，严格子集 27）。
+4. **可靠真值（`label_level=reliable`）= 282 / 400**：车辆 **202/300**、车牌 **80/100**。其中**大陆 CCPD 可靠真值 250**（车辆 190 + 车牌 60）；**港澳人工辨读可靠文本 32**（车辆 12 + 车牌 20，其中 5 行带 caveat，严格子集 27）。另：AMVD `v260` 经 2026-12-22 人工复核实为中国绿牌车「闽A·D00008」（参考文本 `BA-D0000` 为误读），属 `weak` 标注噪声，已记 `gt_caveat`，**不影响任何可靠真值计数、准确率分母与严格子集 277**（见 §4.2 E、§5.1 #4）。
 5. **不可作准确率真值的**：AMVD 弱参考文本 51 行（车辆 31 + 车牌 20，`label_level=weak`，manifest 的 `plate_text` 为空，文本只在备注"人工辨读车牌约…"）；无文本 67 行（车辆：adverse 39 + DAWN 18 + 香港车辆 8 + 澳门无文本 2）。
 6. **大陆整牌/字符准确率可用样本**：整牌 **250 行**（车辆 190 / 车牌 60；dev 175 / test 57 / blind 18）；字符 **1770 个**（车辆 1330 = dev 931 + test 399；车牌 440 = dev 308 + blind 132）。按类别：C1 50(350 字符)、C2 50(350)、C3 20(140)、C5 40(280)、C6 30(210)、P1 30(210)、P2 20(160)、P5 10(70)。
 7. **bbox 可用（检测 GT）**：车辆 **221** = CCPD 190（C1 50、C2 50、C3 20、C5 40、C6 30）+ AMVD 31（C7），全部在图像范围内、无越界/退化；**C4 40 张、C3 的 adverse Night 17 张、港澳车辆 22 张（HK 8 + Macau 14）均无 bbox**。车牌 100 行都有框，但 **P1/P2/P5 是原图(720×1160)坐标、P4 是原图坐标、P3 是裁剪框**，都不是"车辆图上的检测框"，不能作检测召回/精确率 GT。
@@ -253,7 +253,7 @@ dataset/                                  # 工作副本（= 源，只读复制�
 - **CCPD 长度**：7 位 230（蓝牌 210 + ？实际 7 位全部为蓝牌/普通牌）；8 位 20（全部 `CCPD-Green`，即 P2）。**注意：CCPD 车辆图 190 张全部是 7 位蓝牌，8 位绿牌只出现在 P2 裁剪图 20 张**。
 - **绿牌**：20 张，全部 P2 车牌裁剪（皖 19、沪 1）；**车辆图 0 张绿牌**。
 - **港澳文本**：香港 8 张车牌（`GJ 8335`、`TG 498`、`SP 316`、`SB 4650`、`EW 1119`、`GIBEON`、`RE 8239`、`UA 8650`；规范化为 5–6 字符；`GIBEON` 6 字母自订牌）；澳门 12 车牌 + 12 车辆（规范化后均 6 字符：`AA5548`、`MH5738`、`ME2298`、`MY3631`、`MT2210`、`MR1697`、`MQ7917`、`MR7711`、`MP5784`、`MX3055`、`MP2622`、`MP8657`）。**澳门 `AA5548` 非 `M` 前缀**（`AA-55-48`）；`p062` 双牌：主牌 `MP-86-57`（`MP8657`）+ 副牌 `ZM 6134`（`ZM6134`，存 `plate_text_alt`，不纳入主牌比对）。香港车辆 8 帧（v293–v300）无文本；澳门 `v139`（C3 夜间）、`v285`（C7）无文本。
-- **AMVD 参考文本**：51 条（车辆 31 + 车牌 20），均从备注"人工辨读车牌约 X"提取；长度 4–10 字符（如 `S32H`、`GJ03JL0126`、`MH01AY8866`、`BA-D0000`、`ACETOIL`、`CHIOOSE`、`ORINNIE`、`BSMART2`、`WIW123`），格式多样、非标注级，**不可作准确率真值**。51/51 成功解析。
+- **AMVD 参考文本**：51 条（车辆 31 + 车牌 20），均从备注"人工辨读车牌约 X"提取；长度 4–10 字符（如 `S32H`、`GJ03JL0126`、`MH01AY8866`、`BA-D0000`、`ACETOIL`、`CHIOOSE`、`ORINNIE`、`BSMART2`、`WIW123`），格式多样、非标注级，**不可作准确率真值**。51/51 成功解析。其中 `v260` 的 `BA-D0000` 为误读（图中实为绿牌「闽A·D00008」，2026-12-22 人工复核，见 §5.1 #4）。
 - 规范化后全体文本长度分布：4 字 1、5 字 3、6 字 35、7 字 251、8 字 24、9 字 5、10 字 14（7 字 = 大陆 7 位 230 + 香港 6 字中部分… 实际 7 字 251 = 230 CCPD 7 位 + 21 条其他；8 字 24 = 20 绿牌 + 4 条 AMVD 等；具体以 GT 为准）。**大陆评测只应比较 `mainland_truth`，长度 7/8 明确；港澳 6 字；AMVD 长度不定**。
 
 ---
@@ -302,7 +302,7 @@ dataset/                                  # 工作副本（= 源，只读复制�
 
 **D. 无文本（`none`，67 行）**：车辆 67（dev 50 / test 17）：adverse Night 17 + DAWN 18 + adverse Foggy 22 + HK 8 + Macau `v139`、`v285`。无整牌/字符真值、无 bbox。
 
-**E. 严格真值（`reliable` 且 `gt_caveat == ''`）= 277**（车辆 200 + 车牌 77；大陆 250 + 港澳 27）。caveat 5 行：`v138`、`v140`、`p061`、`p062`、`p068`（详见 `dataset/annotations/README.md` §3）。
+**E. 严格真值（`reliable` 且 `gt_caveat == ''`）= 277**（车辆 200 + 车牌 77；大陆 250 + 港澳 27）。可靠 caveat 5 行：`v138`、`v140`、`p061`、`p062`、`p068`。**另有 1 行非可靠 caveat：`v260`**（`weak`/`foreign_reference`，AMVD 外国类混入中国绿牌车「闽A·D00008」，参考文本 `BA-D0000` 为误读；2026-12-22 人工复核）→ `gt_caveat` 非空共 **6 行**，但 `v260` 不在 reliable / 严格子集 / 任何准确率分母内，**严格子集仍为 277**。全部 6 行详见 `dataset/annotations/README.md` §3。
 
 **整牌 vs 字符可用性说明**：
 
@@ -366,7 +366,7 @@ dataset/                                  # 工作副本（= 源，只读复制�
 1. **CCPD 以皖牌为主**：250 张中皖 224（89.6%），非皖仅 26 张（浙 6、鲁 3、闽 3、苏 3、沪 2、其余 8 省各 1）。**不能把本数据集的大陆准确率说成"全国车牌准确率"**；省份字符/简称的覆盖极不均衡（31 个省级简称中仅出现 15 个）。"皖"字的识别率会被 89.6% 的占比放大，其他省份简称（尤其未出现者）无法评估。
 2. **CCPD 子集选择偏差**：使用 `ccpd_base / rotate / tilt / db / blur / fn / challenge / green`，**未使用 CCPD-Weather**（原 README 指出其以雪为主）；真实雨天/雾天用 DAWN（18 张，无标注）与 adverse Foggy（22 张，无标注）补位。→ **C4（雨雾）没有任何可靠真值与 bbox**，C3 的夜间 20/40 有真值（CCPD-DB），另 17 张 adverse Night 无真值。**"夜间/雨雾准确率"只能由 CCPD-DB/Blur/FN/Challenge 代理**，不能直接代表真实夜间/雨雾场景。
 3. **港澳/外国样本少、来源单一、缺框**：香港 8 车 + 8 牌全部来自**同一段 56.9s 视频**（8 个街景帧 + 裁剪，全部 dev，无盲测香港样本）；澳门 14 车 + 12 牌来自一个 Roboflow 项目（含 2 张夜间模糊）；AMVD 31 车 + 20 牌为 400–600 px 压缩图。港澳车辆 **22 张全部无 bbox**（HK 8 + Macau 14），C7 的 19 张港澳车辆也无法检测；P3 仅 20 张（12 澳门 + 8 香港），其中 5 行带 caveat、`AA5548` 非 M 前缀、`GIBEON` 自订牌、`v139`/`v285` 无文本、HK 车辆无文本。→ 港澳只能做**框架演示、格式校验与定性样例**，任何"港澳识别准确率"都不可靠；香港组全在 dev，**港澳没有独立测试集**（只有 P3 盲测 6 张 + 澳门 C7 test 5 张 + P4 盲测 6 张）。
-4. **外国/弱标签不可作真值**：AMVD 51 条文本是"人工辨读约…"，长度/格式不定（4–10 字符，含 `BA-D0000`、`ACETOIL`、`CHIOOSE`、`ORINNIE`、`BSMART2`、`WIW123`、`S32H` 等非标准格式），**不能作准确率真值**；P4 20 张裁剪图无车辆上下文；AMVD 车辆图仅 400–600 px 压缩。仅车辆 31 张的 bbox 可作检测 GT（且与 CCPD 框风格不同，建议单列）。
+4. **外国/弱标签不可作真值，且类目本身有噪声**：AMVD 51 条文本是"人工辨读约…"，长度/格式不定（4–10 字符，含 `BA-D0000`、`ACETOIL`、`CHIOOSE`、`ORINNIE`、`BSMART2`、`WIW123`、`S32H` 等非标准格式），**不能作准确率真值**；P4 20 张裁剪图无车辆上下文；AMVD 车辆图仅 400–600 px 压缩。仅车辆 31 张的 bbox 可作检测 GT（且与 CCPD 框风格不同，建议单列）。**已知标注噪声：`v260`（AMVD 外国车辆）实为中国绿牌车「闽A·D00008」（白色奇瑞电动车，图带视觉中国水印；`classify_plate_color` green=0.481 落在 P2 真绿牌 0.389–0.791 区间），参考文本 `BA-D0000` 为误读**；2026-12-22 复核后保留 `weak`/`foreign_reference`（不计准确率分母），`gt_caveat=foreign_class_mislabeled_cn_green;true_text=闽AD00008;manual_recheck`。→ **C7 无任何可靠真值**；自动模式若在 C7 报出 success（如 `皖AD00008`），应按 GT 噪声归因，不能算识别正确，C7 仍只报输出/耗时/待扩展标记/人工修正。
 5. **绿牌覆盖不足**：绿牌 20 张全部是 P2 裁剪图（8 位，皖 19 / 沪 1）；**车辆图 0 张绿牌** → 本数据集只能评测"绿牌裁剪识别（8 位）"，**不能评测"绿牌检测"**；8 位字符支持仅 20 张/160 字符，且省份几乎全皖，样本量小。
 6. **场景类别不均衡且与标签可用性耦合**：
    - C4 40 张：**0 可靠、0 bbox** → 完全无准确率真值；
@@ -377,7 +377,7 @@ dataset/                                  # 工作副本（= 源，只读复制�
 7. **挑战类别耦合、非纯条件**：C5 同时含模糊与远距小牌；C6 是"遮挡/反光/复杂场景"混合；C3 的 20 张 CCPD-DB 是"极暗光"而 adverse Night 是真实夜间；C4 的雨天/雾天混合 DAWN + adverse（两来源风格不同）；C2 的 Rotate/Tilt 差异大（test 分布 4 vs 11）。→ 解读"某因素影响"时要说明混合来源与分布不均，不能做严格因果归因。
 8. **分辨率跨度大**：车辆 400–5712（adverse 大图 19 张 3000×5712），CCPD 统一 720×1160，AMVD 400–600，港澳 1920×1080，澳门 640×640；车牌裁剪 75–635 宽。→ 预处理 resize 策略、检测输入尺寸（640）与缩放会显著影响结果；耗时会受大图主导；需固定并记录预处理参数，报告时区分来源。
 9. **test/盲测样本小**：每类 test 4–15 张、blind 每类 3–9 张；单张=6.7–25 个百分点（C2 test 15、C3 test 12、C5 test 12、C6 test 9；P1 blind 9、P2 blind 6、P5 blind 3）。→ 只报"n 与百分比"（如 9/15、4/6），不要写"99.2%"式精度；1–2 张差异不构成显著结论（建议给 Wilson 95% 区间或直接报分子/分母）；多个实验共享同一 test 集时不要反复调参后仍称"独立测试"。
-10. **标注细节坑**：`p062` 双牌只记主牌；`p057` 文件名沿用早期标记但实际为 `MQ 79-17`（文本以 manifest 为准）；`p068` 仅 75×23（`GIBEON`）；`p071/p077/p079` P4 外扩贴边截断；80 行 CCPD Base/蓝牌 bbox 与四角点略有差异（max 41px）；AMVD 框与文本非同一标注体系；`v138/v140` 夜间文本低置信（caveat）；`AA5548` 非 M 前缀、`GIBEON` 自订牌——这些都会让"严格正则/格式校验"或"bbox 复现"出意外，需在报告中说明或单列。
+10. **标注细节坑**：`p062` 双牌只记主牌；`p057` 文件名沿用早期标记但实际为 `MQ 79-17`（文本以 manifest 为准）；`p068` 仅 75×23（`GIBEON`）；`p071/p077/p079` P4 外扩贴边截断；80 行 CCPD Base/蓝牌 bbox 与四角点略有差异（max 41px）；AMVD 框与文本非同一标注体系；`v138/v140` 夜间文本低置信（caveat）；`AA5548` 非 M 前缀、`GIBEON` 自订牌；`v260` 为 AMVD 类目混入+参考文本误读（caveat，weak）——这些都会让"严格正则/格式校验"或"bbox 复现"出意外，需在报告中说明或单列。
 11. **许可**：DAWN 为 **CC BY-NC-SA 4.0（非商用）**；其余 CCPD/adverse MIT、HK CC0、AMVD CC0、Macau CC BY 4.0。报告/演示引用需注明来源与许可；若项目商用需替换或移除 DAWN 样本（18 张车辆，C4）。
 12. **规模与结论边界**：400 张（300 车辆 + 100 裁剪）是**小规模、多来源拼接**的数据集，不是全场景基准。**任何结果只能表述为"在本数据集/本划分、给定预处理与阈值下的表现"**；不能把 C1–C7 的 300 张结果说成"全场景通用准确率"，不能把 20 张 CCPD-DB 说成"夜间准确率"，不能把 8 张香港车牌说成"香港准确率"；对 C4、C7、港澳、外国以及盲测（30 张）应明确"仅定性/框架演示/无可靠真值"。
 
@@ -393,6 +393,8 @@ dataset/                                  # 工作副本（= 源，只读复制�
 8. **test 太小**：C2 test 4 张 Tilt、C3 test 6、P5 blind 3 张 → 必须报分子/分母。
 9. **徽标/叠字/水印**：`v138/v140/p061/p062` 夜间模糊带叠字/水印且文本为人工辨读低置信（caveat），主指标建议排除（严格子集 277 行）或单列。
 10. **香港无盲测**：香港组 16 行全在 dev；"港澳盲测"实际上只有 P3 6 张 + P4 6 张；不能把 dev 结果当盲测。
+11. **`v260` 是 GT 噪声**：AMVD 外国类混入中国绿牌车「闽A·D00008」，参考文本 `BA-D0000` 为误读（`gt_caveat=foreign_class_mislabeled_cn_green`）；**C7 的 success/假通过解释、任何 C7 准确率口径都必须先排除此项**；不要因 v260 的 `皖AD00008` 输出而改校验器去拦“非绿牌 8 位”或改识别器。
+12. **准确率分母三口径别混**：dev 车辆 `mainland_truth`=**133**、`reliable`（含港澳）=**139**、`C1+C2+C3+C5+C6`=**147**（多出 C3 的 14 张非大陆行：13 张 `none` + v138）；**147 不能作准确率分母**（创新侧 eval_batch 疑似口径）。同理 test 车辆 `mainland_truth`=57（`reliable`=63）、blind 车牌 `mainland_truth`=18（`reliable`=24）。
 
 ---
 
@@ -505,7 +507,7 @@ python scripts/prepare_dataset.py --src "D:/workbuddyhuancun/车牌识别/datase
 | 文件 | 内容 |
 |---|---|
 | `dataset/`（副本） | 源 407 文件完整复制（保留目录结构；`vehicles/{dev,test}`、`plates/{dev,blind}`、README/manifest/splits/xlsx/预览图） |
-| `dataset/annotations/ground_truth.csv` | **400 行 × 33 列**（UTF-8 无 BOM；列定义与规则见 `dataset/annotations/README.md`）；SHA-256 = `e9279f94823d81bf3a60266caab71d85e7ed7eb507779d83d12541afd6078e40` |
+| `dataset/annotations/ground_truth.csv` | **400 行 × 33 列**（UTF-8 无 BOM；列定义与规则见 `dataset/annotations/README.md`）；SHA-256 = `4f5c81900ee4bd9ba33145eb4334f7244e56fe445c782fdbd742e91cb5762d59`（2026-12-22 二次更新：仅 `v260` 的 `gt_caveat` 变化；计数与 40 项检查不变） |
 | `dataset/annotations/dataset_stats.json` | 全量统计与校验底稿：`copy`、`images`、`manifest`、`splits`、`groups`、`ccpd`、`bbox`、`labels`、`text`、`dims`、`previews`、`xlsx`、`checks`(40)、`subsets`、`summary`、`outputs` |
 | `dataset/annotations/README.md` | 字段字典、标签规则、bbox 语义、筛选片段（随本任务交付） |
 | `docs/dataset_analysis.md` | 本报告 |
@@ -518,24 +520,26 @@ python scripts/prepare_dataset.py --src "D:/workbuddyhuancun/车牌识别/datase
 - CCPD：`n=250`、`decode_match=250`、`mismatch=0`、`bbox_src_mismatch=0`、`char_seg_len_mismatch=0`、`bbox_eq_corner_minmax=170`、`all_corners_inside_bbox=172`、`any_corner_outside_bbox=78`、`corner_oob_vehicle=0`、`corner_oob_plate_srcframe=0`。
 - bbox：车辆 `with_bbox=221`、`invalid=0`；车牌 `with_bbox=100`、`invalid=0`、`edge_clipped=['p071','p077','p079']`；`space={image:221, source_frame_crop_1.20x:60, crop_rect:20, source_frame_crop_1.24x:20}`。
 - GT：400 行 / 33 列、0 异常、内部一致；xlsx `readable=True`、6 表、`ok=True`；**40 项检查 PASS=40 / WARN=0 / FAIL=0**。
+- 二次更新（20:17，`--copy skip`）：为 `v260` 增加 `gt_caveat=foreign_class_mislabeled_cn_green;true_text=闽AD00008;manual_recheck`（人工复核：AMVD 外国车辆实为中国绿牌「闽A·D00008」，参考文本 `BA-D0000` 误读）；其余行与所有计数不变，GT sha256 更新为 `4f5c8190…2d59`；40/40 PASS。（`tools/tmp/prepare_run_v260.txt`）
 - 备注：`scripts/__pycache__` 为调试 import 产生的临时缓存，已清理；`tools/tmp/` 为分析临时目录，不属交付物。
 
 ### 7.4 需要下游知晓的两个"命名/边界"修正（相对任务初稿/常见假设）
 
 1. **`side` 与盲测**：`splits.json` 的 `plates.blind` 在 manifest 中 `side=test`、目录 `plates/blind`；GT 增加 `eval_split`（`dev/test/blind`）。已写入 `dataset/annotations/README.md` §5。
 2. **CCPD 四角点坐标**：车辆图与车牌裁剪图的 `bbox_corners` 均为**原始 720×1160 帧坐标**；车牌裁剪图（1.20×）的四角点落在裁剪图外属正常，不要据此判"越界"；`bbox_space`/`bbox_check` 已区分。检测 GT 用 `bbox`（`plate_bbox`），**不要**用四角点反推。
+3. **`v260` 标注噪声（2026-12-22 复核，二次更新）**：AMVD 外国车辆 `v260` 实为中国绿牌车「闽A·D00008」，参考文本 `BA-D0000` 为误读；仅加 `gt_caveat`（`weak` 不变、不计准确率），严格子集仍 277；C7 的“假通过”应按此解释。
 
 ---
 
 ## 附录 A：`ground_truth.csv` 字段与判定规则速查
 
-完整定义见 `dataset/annotations/README.md`（33 列逐列说明、5 条 caveat、筛选片段）。核心 5 列：
+完整定义见 `dataset/annotations/README.md`（33 列逐列说明、6 条 caveat（5 reliable + v260 weak）、筛选片段）。核心 5 列：
 
 - `label_level` ∈ {`reliable`(282), `weak`(51), `none`(67)}；
 - `label_scope` ∈ {`mainland_truth`(250), `hk_macau_truth`(32), `foreign_reference`(51), `none`(67)}；
 - `plate_text_raw`（原始，含连字符/空格/副牌）vs `plate_text_norm`（去空格/连字符、大写；p062 取主牌；评测用）；
 - `has_bbox` + `bbox_x1..y2` + `bbox_space`：仅 `has_bbox=1 & bbox_space='image'`（221）为检测 GT；
-- `eval_split` ∈ {`dev`(280), `test`(90), `blind`(30)}：**按此列划分子集**（不要用 `side` 判盲测）；`gt_caveat` 非空 5 行（v138、v140、p061、p062、p068），`gt_caveat=''` 为严格子集 277。
+- `eval_split` ∈ {`dev`(280), `test`(90), `blind`(30)}：**按此列划分子集**（不要用 `side` 判盲测）；`gt_caveat` 非空 6 行（5 条 reliable：v138、v140、p061、p062、p068；1 条 weak 标注噪声：v260），`gt_caveat=''` 为严格子集 277（v260 为 weak，本就不在严格子集内）。
 
 兼容别名：`plate_text`（= manifest `plate_text`，AMVD 为空）、`bbox`（= manifest `plate_bbox`，字符串）。
 
