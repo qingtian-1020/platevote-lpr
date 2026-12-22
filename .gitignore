@@ -1,0 +1,43 @@
+# ── Python / 虚拟环境 ─────────────────────────────
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── 工具缓存 / 离线 wheel / 临时目录（体积大、可再生成）──
+tools/wheels/
+tools/tmp/
+tools/Ultralytics/
+tools/*.log
+logs/
+*.log
+
+# ── 原仓库参考克隆（自带 .git，按参考保留，不纳入本仓库）──
+yolov11-lprnet-ccpd/
+
+# ── 编辑器 / 系统文件 ─────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ── 说明 ─────────────────────────────────────────
+# models/（原仓库权重，23MB，附来源与许可说明）与 dataset/（400 图，103MB）
+# 默认纳入版本库，便于离线复现；若课程要求只提交源码/文档，可取消跟踪：
+#   git rm -r --cached models dataset
+# results/ 保留实验产物与预测结果（约 3.5MB），含全部 CSV/JSON/图。
+
+# 运行/调试临时输出
+nohup.out
+tools/exp_digest.txt
+tools/zz_*/
+docs/~$*
+~$*
+*.tmp
+
+# 保留 results 下的关键运行日志（供报告/文档引用）
+!results/*.log
+!results/**/*.log

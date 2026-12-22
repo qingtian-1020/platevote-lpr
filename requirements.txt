@@ -1,0 +1,70 @@
+# 基于 YOLOv11-Pose 与 LPRNet 的多场景智能车牌识别系统 —— 依赖清单
+# 生成方式：.venv/Scripts/python.exe -m pip freeze（Python 3.13.14，Windows 11 x64，2026-12-22）
+# 实装版本：Python 3.13.14 / torch 2.9.1+cu128 / torchvision 0.24.1+cu128 / ultralytics 8.4.253 /
+#           PySide6 6.12.1 / opencv-python 5.1.0.95 / numpy 2.5.5 / pandas 3.1.2 / matplotlib 3.11.2 /
+#           python-docx 1.2.0 / pytest 9.2.0 / onnxruntime 1.32.0
+# 说明：
+#   1) torch / torchvision 在文件中使用兼容范围（>=2.9.1,<2.10 / >=0.24.1,<0.25），不硬钉 +cu128：
+#      - CPU 机器：默认从 PyPI 安装 CPU 版即可（见下方命令 1），本系统自动回退 CPU 推理；
+#      - GPU（CUDA 12.8）机器：先执行命令 2 安装 CUDA 版，再装本文件（torch 已满足范围，不会被替换）；
+#      - 实装环境为 2.9.1+cu128 / 0.24.1+cu128（Windows 11 + RTX 5060 Laptop）。
+#   2) opencv-python / ultralytics / PySide6 等在本环境由离线 wheel 安装（版本号按实际安装版本补全）；
+#      联网环境可直接按下方命令安装；离线时可用 tools/wheels/ 下的 wheel（不入库）配合 --no-index --find-links 安装。
+#   3) 模型权重不来自 pip：models/yolov11-pose.pt、models/LPRnet.pt 来自原仓库（来源/许可/校验和见
+#      docs/repository_analysis.md §3 与 THIRD_PARTY_LICENSES.md §1）。
+#   4) 其余为传递依赖（ultralytics / onnx / matplotlib / PySide6 等引入）；python-docx 与 lxml 仅报告构建
+#      （scripts/build_report.py）使用，其余运行/实验/测试不依赖。
+#
+# 安装命令（复制即用）：
+#   1) CPU 机器（PyPI 默认源即 CPU 版 torch）：
+#        pip install torch>=2.9.1,<2.10 torchvision>=0.24.1,<0.25
+#        pip install -r requirements.txt
+#   2) GPU（CUDA 12.8）机器：先装 CUDA 版 torch，再装本文件（或给 pip 加 --extra-index-url）：
+#        pip install "torch>=2.9.1,<2.10" "torchvision>=0.24.1,<0.25" --index-url https://download.pytorch.org/whl/cu128
+#        pip install -r requirements.txt
+#      等价写法：pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu128
+
+colorama==0.4.6
+contourpy==1.4.0
+cycler==0.12.1
+et_xmlfile==2.0.0
+filelock==4.6.1
+flatbuffers==26.12.11
+fonttools==4.69.1
+fsspec==2026.9.0
+iniconfig==2.3.1
+Jinja2==3.1.6
+kiwisolver==1.5.1
+MarkupSafe==3.0.3
+matplotlib==3.11.2
+ml_dtypes==0.7.0
+mpmath==1.3.0
+networkx==3.7
+numpy==2.5.5
+onnx==1.24.0
+onnxruntime==1.32.0
+opencv-python==5.1.0.95
+openpyxl==3.1.5
+packaging==26.4
+pandas==3.1.2
+pillow==13.0.0
+pluggy==1.7.0
+protobuf==7.37.1
+psutil==7.2.2
+Pygments==2.21.0
+pyparsing==3.3.4
+PySide6==6.12.1
+PySide6_Addons==6.12.1
+PySide6_Essentials==6.12.1
+pytest==9.2.0
+python-docx==1.2.0
+lxml==6.2.1
+python-dateutil==4.0.0
+setuptools==78.1.0
+shiboken6==6.12.1
+sympy==1.14.0
+torch>=2.9.1,<2.10
+torchvision>=0.24.1,<0.25
+typing_extensions==4.16.0
+tzdata==2026.6
+ultralytics==8.4.253
