@@ -1,0 +1,53 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "docx": "D:\\项目\\数据结构-车牌识别\\docs\\technical_report.docx",
+  "docx_size_kb": 6012.1,
+  "paragraphs": 693,
+  "headings": {
+    "h1": 13,
+    "h2": 66,
+    "h3": 15
+  },
+  "chapters": [
+    "第1章 项目背景与研究意义",
+    "第2章 系统需求分析",
+    "第3章 系统总体架构设计",
+    "第4章 YOLOv11-Pose 车牌检测算法",
+    "第5章 LPRNet 字符识别算法",
+    "第6章 车牌透视变换与图像预处理",
+    "第7章 GUI 系统设计与实现",
+    "第8章 基于图像质量感知的自适应增强方法",
+    "第9章 多场景实验与性能分析",
+    "第10章 系统总结与未来改进"
+  ],
+  "chapter_count": 10,
+  "other_h1": [
+    "摘  要",
+    "附录",
+    "参考文献"
+  ],
+  "tables": 32,
+  "images": 21,
+  "media_files_in_zip": 21,
+  "toc_entries": 79,
+  "body_chars_nonspace": 76474,
+  "paragraph_chars": 57570,
+  "table_chars": 18904,
+  "cjk_chars": 33366,
+  "ascii_word_tokens": 6249,
+  "sections": 1,
+  "build_seconds": 2.6,
+  "timestamp": "2026-12-22T17:16:46",
+  "source_md": "D:\\项目\\数据结构-车牌识别\\docs\\technical_report.md",
+  "md_size_kb": 168.0,
+  "toc_built": true,
+  "word_updated": false,
+  "missing_images": [],
+  "image_count_md": 21,
+  "table_count_md": 31,
+  "cover_tables": 1,
+  "code_blocks": 1,
+  "toc_field_entries": 79
+}
