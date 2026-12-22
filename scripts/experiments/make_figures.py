@@ -258,16 +258,21 @@ def fig_detection():
     w = 0.26
     fig, axes = plt.subplots(1, 2, figsize=(13.8, 5.6), gridspec_kw={"width_ratios": [1.15, 1.0]})
     ax = axes[0]
-    for i, (name, key, col) in enumerate((("精确率 Precision", "precision", "#3B7EA1"),
-                                          ("召回率 Recall", "recall", "#E9A23B"),
-                                          ("F1", "f1", "#2A9D8F"))):
-        vals = []
-        for _, d in items:
-            v = g(d, "primary", "top1", key)
-            vals.append(pct(v))
+    metrics = (("精确率 Precision", "precision", "#3B7EA1"),
+               ("召回率 Recall", "recall", "#E9A23B"),
+               ("F1", "f1", "#2A9D8F"))
+    all_vals = [[pct(g(d, "primary", "top1", key)) for _, d in items] for _, key, _ in metrics]
+    for i, (name, key, col) in enumerate(metrics):
+        vals = all_vals[i]
         bars = ax.bar([xi + (i - 1) * w for xi in x], vals, width=w, color=col, label=name, alpha=0.92)
-        for b, v in zip(bars, vals):
-            ax.text(b.get_x() + b.get_width() / 2, v + 1.2, f"{v:.0f}", ha="center", va="bottom", fontsize=7.6)
+        for j, (b, v) in enumerate(zip(bars, vals)):
+            triple = [all_vals[k][j] for k in range(len(metrics))]
+            if all(abs(t - 100.0) < 0.05 for t in triple):
+                # 三项同为 100 时合并为一个居中标签，避免三个 "100" 挤在一起
+                if i == 0:
+                    ax.text(x[j], 100 + 1.4, "100 / 100 / 100", ha="center", va="bottom", fontsize=7.0, color="#333333")
+            else:
+                ax.text(b.get_x() + b.get_width() / 2, v + 1.4, f"{v:.0f}", ha="center", va="bottom", fontsize=7.0)
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=7.6, rotation=22, ha="right")
     ax.set_ylim(0, 112)
@@ -619,11 +624,14 @@ def fig_stability():
     ax.bar([x - w / 2 for x in xs], [seg["mean"] for seg in s1], width=w, color=C_GPU, label="pass1", alpha=0.9)
     if s2:
         ax.bar([x + w / 2 for x in xs], [seg["mean"] for seg in s2], width=w, color=C_CPU, label="pass2", alpha=0.9)
+    _ymax = max([seg["mean"] for seg in s1] + ([seg["mean"] for seg in s2] if s2 else [0.0]) + [1e-6])
+    _off = _ymax * 0.045
     for x, seg in zip(xs, s1):
-        ax.text(x - w / 2, seg["mean"] + 2, f"{seg['mean']:.0f}", ha="center", fontsize=7.4)
+        ax.text(x - w / 2, seg["mean"] + _off, f"{seg['mean']:.0f}", ha="center", va="bottom", fontsize=7.4)
     if s2:
         for x, seg in zip(xs, s2):
-            ax.text(x + w / 2, seg["mean"] + 2, f"{seg['mean']:.0f}", ha="center", fontsize=7.4)
+            ax.text(x + w / 2, seg["mean"] + _off, f"{seg['mean']:.0f}", ha="center", va="bottom", fontsize=7.4)
+    ax.set_ylim(0, _ymax * 1.16)
     ax.set_xticks(xs)
     ax.set_xticklabels([seg["range"] for seg in s1], fontsize=8.6)
     ax.set_xlabel("执行顺序分段（第 i 张）")

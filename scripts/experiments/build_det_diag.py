@@ -245,10 +245,10 @@ def build():
     P1 = policies.get("P1 640/0.25 → 960/0.10", {})
     P3 = policies.get("P3 P2 → 仍 miss → enh960/0.10", {})
     kf = [
-        "**单配置矩阵**：%s。C2 未命中：%s；C3 有 GT 的 %s 张中未命中：%s（v120 为检出但 IoU<0.5，v119 为漏检）；C4 在 640/0.25 下检出 %s/28（fast 480×288 下偏低，且 C4 无 GT bbox，仅'是否出框'）。" % (
+        "**单配置矩阵**：%s。C2 未命中：%s；C3 有 GT 的 %s 张中未命中：%s；C4 在 640/0.25 下检出 %s/28（fast 480×288 下偏低，且 C4 无 GT bbox，仅'是否出框'；基线 640 方形 predict 为 %s/28，见 §4）。" % (
             _cfgline("640/0.25"), "、".join(c2_miss_640) or "无", c3_640.get("gt_bbox_n", 14),
-            "、".join(f"{m['id']}（{'漏检' if m['n_det'] == 0 else 'IoU<0.5'}）" for m in c3_miss) or "无", c4_640.get("det_n")),
-        "**降 conf**：640/0.25→0.15→0.10 下 C2 hit %s→%s→%s、C3 hit %s→%s→%s、C4 检出 %s→%s→%s/28。低 conf 只把边界框纳入，不改变 C2/C3 命中；C4 有少量增益，若用低阈值需配合复核。" % (
+            "、".join(f"{m['id']}（{'漏检' if m['n_det'] == 0 else 'IoU<0.5'}）" for m in c3_miss) or "无", c4_640.get("det_n"), _old("640/0.25", "C4", "det_n")),
+        "**降 conf**：640/0.25→0.15→0.10 下 C2 hit %s→%s→%s、C3 hit %s→%s→%s、C4 检出 %s→%s→%s/28。三档结果相同，因为检测器默认 `fallback_conf=0.10`（常规阈值无检出时复用同一预测张量按 0.10 二次解码），0.25/0.15 实际已含 0.10 兜底；故 640 档下再显式降 conf 无额外收益，若低分框参与识别需配合复核。C4 检出 5/28 已是 0.10 兜底后的结果。" % (
             _g("640/0.25", "C2", "top1_hit"), _g("640/0.15", "C2", "top1_hit"), _g("640/0.10", "C2", "top1_hit"),
             _g("640/0.25", "C3", "top1_hit"), _g("640/0.15", "C3", "top1_hit"), _g("640/0.10", "C3", "top1_hit"),
             _g("640/0.25", "C4", "det_n"), _g("640/0.15", "C4", "det_n"), _g("640/0.10", "C4", "det_n")),
@@ -262,7 +262,9 @@ def build():
             _g("enh640/0.25", "C2", "top1_hit"), _g("enh640/0.25", "C3", "top1_hit"), _g("640/0.25", "C2", "top1_hit"), _g("640/0.25", "C3", "top1_hit"),
             _g("enh640/0.25", "C4", "det_n"), _g("640/0.25", "C4", "det_n"),
             _g("enh960/0.10", "C2", "top1_hit"), _g("enh960/0.10", "C3", "top1_hit"), _g("enh960/0.10", "C4", "det_n")),
-        "**ROI 二次检测路线否决**：roi640/0.15_m0.5 与 roi960/0.10_m0.5 在 91 张上全 0 检出（首次 640/0.25 框扩边后二次裁剪的输入不适合当前检测器/预处理）→ 不采用；与 C2 精修（改角点/长宽比/ROI 投影）结论呼应。",
+        "**ROI 二次检测路线否决**：roi640/0.15_m0.5 的 C2 hit %s/35、C3 hit %s/14（虽检出 C3 %s/28）、C4 检出 %s/28；roi960/0.10_m0.5 的 C2 hit %s/35、C3 hit %s/14、C4 检出 %s/28。二次裁剪的输入不适合当前检测器/预处理，命中为 0/近 0 → 不采用；与 C2 精修（改角点/长宽比/ROI 投影）结论呼应。" % (
+            _g("roi640/0.15_m0.5", "C2", "top1_hit"), _g("roi640/0.15_m0.5", "C3", "top1_hit"), _g("roi640/0.15_m0.5", "C3", "det_n"), _g("roi640/0.15_m0.5", "C4", "det_n"),
+            _g("roi960/0.10_m0.5", "C2", "top1_hit"), _g("roi960/0.10_m0.5", "C3", "top1_hit"), _g("roi960/0.10_m0.5", "C4", "det_n")),
         "**兜底策略**：P0（仅 640/0.25）C2 %s/35、C3 hit %s/28、C4 检出 %s/28；P1（加 960/0.10 兜底）C2 %s/35、C3 hit %s/28、C4 检出 %s/28（触发 C2 %s/35、C3 %s/28、C4 %s/28；均摊耗时 C2 %.1f ms、C3 %.1f ms（p95 %.1f ms）、C4 %.1f ms（p95 %.1f ms））；P3/P4/P5 的增强兜底在命中/检出上与 P1 持平或更少、C4 均摊耗时升到 %.1f ms。→ **推荐 P1**（P2 等价但有「二次无检出时丢首检低分框」的风险，本数据未触发）。" % (
             P0.get("C2", {}).get("hit"), P0.get("C3", {}).get("hit"), P0.get("C4", {}).get("hit"),
             P1.get("C2", {}).get("hit"), P1.get("C3", {}).get("hit"), P1.get("C4", {}).get("hit"),
@@ -273,11 +275,13 @@ def build():
     ]
     if geom and "methods" in geom:
         gmm = geom["methods"]
-        kf.append("**C2/C3 角点几何诊断（开发期，非最终评测）**：GT 角点直接矫正（`gt`）下 C2 %s/35、C3 %s/14 —— 即即使角点完美，C2 仍有 %d 张、C3 仍有 %d 张识别不对（OCR/字符混淆），C2 的 35 张中最多约 %d/35 可归因于检测角点几何；当前检测角点 `base` C2 %s/35，长宽比先验 1.04 `exp1.04` C2 %s/35。→ C2 错误是「角点几何 + OCR」双来源，角点精修可回收部分，但不是全部。" % (
-            gmm.get("gt", {}).get("C2", {}).get("exact"), gmm.get("gt", {}).get("C3", {}).get("exact"),
-            35 - (gmm.get("gt", {}).get("C2", {}).get("exact") or 0), 14 - (gmm.get("gt", {}).get("C3", {}).get("exact") or 0),
-            gmm.get("gt", {}).get("C2", {}).get("exact") or 0,
-            gmm.get("base", {}).get("C2", {}).get("exact"), gmm.get("exp1.04", {}).get("C2", {}).get("exact")))
+        _g2 = gmm.get("gt", {}).get("C2", {}).get("exact") or 0
+        _g3 = gmm.get("gt", {}).get("C3", {}).get("exact") or 0
+        _b2 = gmm.get("base", {}).get("C2", {}).get("exact") or 0
+        _b3 = gmm.get("base", {}).get("C3", {}).get("exact") or 0
+        kf.append("**C2/C3 角点几何诊断（开发期，非最终评测；中间版本，口径与最终 exp04 不同）**：GT 角点直接矫正（`gt`）下 C2 %s/35、C3 %s/14 —— 即使角点完美，C2 仍有 %d 张、C3 仍有 %d 张识别不对（OCR/字符混淆上限）。当前检测角点 `base` 下 C2 %s/35（错 %d 张）、C3 %s/14（错 %d 张）；若以 gt 为上限，C2 至多约 %d 张可由角点几何改善；长宽比先验 1.04 `exp1.04` 下 C2 %s/35。→ C2 错误是「角点几何 + OCR」双来源，角点精修可回收部分而非全部。" % (
+            _g2, _g3, 35 - _g2, 14 - _g3, _b2, 35 - _b2, _b3, 14 - _b3, max(0, _g2 - _b2),
+            gmm.get("exp1.04", {}).get("C2", {}).get("exact")))
 
     obj = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -300,7 +304,7 @@ def build():
             "gt_bbox_n_by_cat": gt_n_by_cat,
             "hit_definition": "有 GT bbox（C2 35、C3 14）：top1 检测框与 GT bbox IoU≥0.5；无 GT bbox（C3 14 张 non-DB、C4 28 张）：检出即命中（只反映是否出框，**C4 检出≠正确**）",
             "detector": "单独调用检测器（device=cuda，half=False，cudnn.benchmark=False，fast graph/predict 见 engine）；不含透视/识别/质量/增强（enh* 配置除外）",
-            "configs": "conf ∈ {0.25,0.15,0.10} × imgsz ∈ {640,960,1280}；enh*=先 CLAHE+暗图 gamma 再检测；roi*=首检 640/0.25 框扩边 0.5→二次裁剪重检（已否决：全 0 检出）",
+            "configs": "conf ∈ {0.25,0.15,0.10} × imgsz ∈ {640,960,1280}；640 档走 fast graph 480×288 + fallback_conf=0.10，960/1280 走 predict 路径；enh*=先 CLAHE+暗图 gamma 再检测；roi*=首检 640/0.25 框扩边 0.5→二次裁剪重检（已否决：C2/C3 命中 0）",
             "timing_definition": "elapsed_ms=单次 detect/predict 调用（不含增强）；兜底策略耗时=实际尝试的各次 elapsed 之和；mean/p95 为全类别均摊，triggered_mean_ms 为触发行的均值",
             "not_final_metrics": "本诊断不进入 results/reports/experiment_results.json 的 exp01–exp12；最终按 pipeline 完整流程（含增强/识别/校验）的指标以重跑后的 experiment_results.json 为准。",
         },
@@ -332,6 +336,8 @@ def build():
         L.append(f"| {cfg} | {x.get('engine', '?')} | {x['C2']['top1_hit']}/35 | {x['C2']['cerr_mean']} | {x['C3']['top1_hit']}/{x['C3']['gt_bbox_n']} | {x['C3']['det_n']}/28 | {x['C4']['det_n']}/28 | {x['C4']['det_elapsed_mean_ms']} |")
     L.append("")
     L.append("> 说明：C2/C3 的 hit 为 top1 检测框 IoU≥0.5；C3 的 GT 只有 14 张（CCPD-DB dev），其余 14 张（adverse Night 12 + 澳门夜间 2）无 GT bbox；C4 全部无 GT bbox，仅「是否检出」。")
+    L.append(">")
+    L.append("> **640 档三行相同的原因**：检测器默认 `fallback_conf=0.10`（常规阈值无检出时复用同一预测张量按 0.10 二次解码 + NMS），因此 640/0.25、640/0.15 实际已含 0.10 兜底，与 640/0.10 等价；960/1280 档为 predict 路径（脚本显式传 conf，无该等价关系）。640 fast 路径输入为 480×288（`DET_FAST_HW`），与 predict 路径（960/1280）的差异同时含输入尺寸与执行路径两个因素。")
     L.append("")
     L.append("## 2. 兜底策略（离线逐图模拟，链以源 JSON `meta.policies` 为准）\n")
     L.append("| 策略 | C2 hit/35 | C2 触发/35 | C2 均摊 ms | C3 hit/28 | C3 触发/28 | C3 均摊 ms (p95) | C4 检出/28 | C4 触发/28 | C4 均摊 ms (p95) |")
@@ -378,12 +384,21 @@ def build():
         for m, r in gm.items():
             L.append(f"| {m} | {r['C2']['exact']}/35 | {r['C3']['exact']}/14 | {desc.get(m, '')} |")
         L.append("")
-        L.append("> 结论：C2 在 GT 角点下也只有 33/35 识别正确 → C2 错误 = 角点几何（最多约 10 张可回收）+ OCR/字符混淆（约 2 张）；当前检测角点 base 23/35，长宽比先验 1.04 提升到 25/35（开发期探索，是否并入最终 pipeline 由 lead 决定）。以上为开发期诊断，**不进入 exp01–exp12**。")
+        _gt2 = gm.get("gt", {}).get("C2", {}).get("exact", "?")
+        _gt3 = gm.get("gt", {}).get("C3", {}).get("exact", "?")
+        _b2 = gm.get("base", {}).get("C2", {}).get("exact", "?")
+        _b3 = gm.get("base", {}).get("C3", {}).get("exact", "?")
+        _e104 = gm.get("exp1.04", {}).get("C2", {}).get("exact", "?")
+        _g = geom.get("source", "")
+        L.append("> 结论：C2 在 GT 角点下 %s/35、C3 %s/14 识别正确 → 即使角点完美仍有错，C2 错误 = 角点几何 + OCR/字符混淆双来源；当前检测角点 `base` C2 %s/35（C3 %s/14），长宽比先验 1.04 提升到 %s/35（开发期探索）。**最终 pipeline 已并入 C2 双几何 rectprior（TILT_DUAL_GEOMETRY）；C2 最终结果见 before_after_optimization §2/§3 与 experiment_results.json exp04（26/35），与此处不同中间版本、口径不同；以上为开发期诊断，不进入 exp01–exp12。**" % (
+            _gt2, _gt3, _b2, _b3, _e104))
         L.append("")
     L.append("## 6. 产物与复现\n")
-    L.append("- 源：`tools/tmp/exp_det_recall.json`（dataset-analyst 20:06 重跑，只读）；`tools/tmp/exp_c2_ocr_geom.json`（20:07 开发期）；`tools/tmp/exp_fast_vs_predict.json`（640 fast vs predict 置信度对比）。")
+    _mt = lambda p: time.strftime("%m-%d %H:%M", time.localtime(p.stat().st_mtime)) if p.exists() else "?"
+    L.append("- 源：`tools/tmp/exp_det_recall.json`（dataset-analyst 重跑、只读；mtime=%s）；`tools/tmp/exp_c2_ocr_geom.json`（开发期；mtime=%s）；`tools/tmp/exp_fast_vs_predict.json`（640 fast vs predict 置信度对比；mtime=%s）。" % (
+        _mt(SRC), _mt(SRC_GEOM), _mt(ROOT / "tools" / "tmp" / "exp_fast_vs_predict.json")))
     L.append("- 复现：`.venv/Scripts/python.exe scripts/experiments/build_det_diag.py`")
-    L.append("- 其他产物：`results/reports/detection_diag_c2_c3_c4.json`（机器可读）、`results/reports/baseline_v1/detection_diag_c2_c3_c4.{json,md}`（19:54 旧引擎版归档）。")
+    L.append("- 其他产物：`results/reports/detection_diag_c2_c3_c4.json`（机器可读）、`results/reports/baseline_v1/detection_diag_c2_c3_c4.{json,md}`（优化前 19:54 旧引擎版归档，供前后对照；旧值来源 `differences_vs_old` 可复核）。")
     L.append("")
     OUT_MD.write_text("\n".join(L), encoding="utf-8")
     print(f"json -> {OUT_JSON} ({OUT_JSON.stat().st_size} bytes)")

@@ -1,6 +1,6 @@
 # 实验结果关键数字（人类可读摘要）
 
-- 生成时间：2026-12-22 21:25:20
+- 生成时间：2026-12-22 21:32:47
 - 数据源：`results/reports/experiment_results.json`（generated_at = **2026-12-22 21:25:18**）
 - 优化前基线：`results/reports/baseline_v1/experiment_results.json`（generated_at = 2026-12-22 16:43:55）；优化前后逐项对比见 `results/reports/before_after_optimization.md`（如已生成）。
 - 完整报告：`docs/experiment_report.md`；逐实验指标与逐图记录：`results/experiments/expNN/{metrics.json,per_sample.csv}`。
@@ -938,4 +938,4 @@ blind 30 行：P1 9 / P2 6 / P3 6 / P4 6 / P5 3；位于全量第 306–395 张�
 
 ---
 
-*生成于 2026-12-22 21:25:20；数据源 `experiment_results.json` generated_at = 2026-12-22 21:25:18；对照基线 `baseline_v1/experiment_results.json` generated_at = 2026-12-22 16:43:55。所有数字均来自实际运行产物，未手填或估计。*
+*生成于 2026-12-22 21:32:47；数据源 `experiment_results.json` generated_at = 2026-12-22 21:25:18；对照基线 `baseline_v1/experiment_results.json` generated_at = 2026-12-22 16:43:55。所有数字均来自实际运行产物，未手填或估计。*

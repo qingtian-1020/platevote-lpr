@@ -1,6 +1,6 @@
 # C2/C3/C4 检测与角点诊断（只读诊断，非最终评测）
 
-- 生成时间：2026-12-22 21:31:24；源：`tools/tmp/exp_det_recall.json`（meta.time=2026-12-22 21:24:40，rerun=2026-12-22 fast path (graph) for 640; predict for 960/1280; benchmark=False；code_version=src/detector.py fast graph + src/perspective.py ROI warp + robust sort_corners）。
+- 生成时间：2026-12-22 21:32:44；源：`tools/tmp/exp_det_recall.json`（meta.time=2026-12-22 21:24:40，rerun=2026-12-22 fast path (graph) for 640; predict for 960/1280; benchmark=False；code_version=src/detector.py fast graph + src/perspective.py ROI warp + robust sort_corners）。
 - **定位**：本文件是 dataset-analyst 的诊断矩阵转正，用于解释「C2/C3/C4 为什么错/漏」并给优化取舍提供证据；**不是** exp01–exp12 的最终指标，不替代 `results/reports/experiment_results.json`。
 - **样本/分母**：dev 91 张 = C2 35 / C3 28（有 GT bbox 14）/ C4 28（无 GT bbox）；C4 与 C3 非 DB 14 张只报「是否检出」，**C4 检出≠正确**。
 - **引擎（B 冻结版；源 JSON meta.time=2026-12-22 21:24:40）**：5 个配置走 fast graph（方形 480×288 输入 + CUDA graph）：640/0.25、640/0.15、640/0.10、enh640/0.25、roi640/0.15_m0.5；10 个走 predict：960/0.25、960/0.15、960/0.10、1280/0.25、1280/0.15、1280/0.10、enh960/0.15、enh960/0.10、enh1280/0.10、roi960/0.10_m0.5；`cudnn.benchmark=False`、half=False。640 与 960/1280 的对比同时含输入尺寸与检测路径差异。
@@ -27,6 +27,8 @@
 | roi960/0.10_m0.5 | predict | 0/35 | None | 0/14 | 1/28 | 0/28 | 5.43 |
 
 > 说明：C2/C3 的 hit 为 top1 检测框 IoU≥0.5；C3 的 GT 只有 14 张（CCPD-DB dev），其余 14 张（adverse Night 12 + 澳门夜间 2）无 GT bbox；C4 全部无 GT bbox，仅「是否检出」。
+>
+> **640 档三行相同的原因**：检测器默认 `fallback_conf=0.10`（常规阈值无检出时复用同一预测张量按 0.10 二次解码 + NMS），因此 640/0.25、640/0.15 实际已含 0.10 兜底，与 640/0.10 等价；960/1280 档为 predict 路径（脚本显式传 conf，无该等价关系）。640 fast 路径输入为 480×288（`DET_FAST_HW`），与 predict 路径（960/1280）的差异同时含输入尺寸与执行路径两个因素。
 
 ## 2. 兜底策略（离线逐图模拟，链以源 JSON `meta.policies` 为准）
 
@@ -43,13 +45,13 @@
 
 ## 3. 关键发现
 
-1. **单配置矩阵**：640/0.25（fast）：C2 hit 35/35、C3 hit 14/14（检出 19/28）、C4 检出 5/28。C2 未命中：无；C3 有 GT 的 14 张中未命中：无（v120 为检出但 IoU<0.5，v119 为漏检）；C4 在 640/0.25 下检出 5/28（fast 480×288 下偏低，且 C4 无 GT bbox，仅'是否出框'）。
-2. **降 conf**：640/0.25→0.15→0.10 下 C2 hit 35→35→35、C3 hit 14→14→14、C4 检出 5→5→5/28。低 conf 只把边界框纳入，不改变 C2/C3 命中；C4 有少量增益，若用低阈值需配合复核。
+1. **单配置矩阵**：640/0.25（fast）：C2 hit 35/35、C3 hit 14/14（检出 19/28）、C4 检出 5/28。C2 未命中：无；C3 有 GT 的 14 张中未命中：无；C4 在 640/0.25 下检出 5/28（fast 480×288 下偏低，且 C4 无 GT bbox，仅'是否出框'；基线 640 方形 predict 为 7/28，见 §4）。
+2. **降 conf**：640/0.25→0.15→0.10 下 C2 hit 35→35→35、C3 hit 14→14→14、C4 检出 5→5→5/28。三档结果相同，因为检测器默认 `fallback_conf=0.10`（常规阈值无检出时复用同一预测张量按 0.10 二次解码），0.25/0.15 实际已含 0.10 兜底；故 640 档下再显式降 conf 无额外收益，若低分框参与识别需配合复核。C4 检出 5/28 已是 0.10 兜底后的结果。
 3. **提高 imgsz（960/1280，predict 路径）**：960/0.10（predict）：C2 hit 30/35、C3 hit 12/14（检出 22/28）、C4 检出 10/28；1280/0.10（predict）：C2 hit 24/35、C3 hit 9/14（检出 16/28）、C4 检出 11/28。C4 检出提升（960/0.10 10/28、1280/0.10 11/28），但 **C2 命中与角点误差显著变差**（C2 hit 35/35→30/35→24/35，未命中：v071、v073、v074、v075、v094 / v062、v066、v070、v071、v073、v074、v075、v093、v094、v095、v099；角点误差均值 17.11→37.92→44.34 px），且 960/1280 走 predict 路径、与 640 fast 路径不同源。→ 不能全局提高 imgsz，重方案只适合作失败兜底。
 4. **增强后再检测（enh*）**：enh640/0.25 的 C2/C3 命中 35/14（vs 640/0.25 的 35/14）、C4 检出 5/28（vs 5/28）；enh960/0.10 的 C2 31/35、C3 11/14、C4 7/28 —— 增强对检测没有净收益且增加耗时（enh 触发时另计 enh_ms），不作为常规路径。
-5. **ROI 二次检测路线否决**：roi640/0.15_m0.5 与 roi960/0.10_m0.5 在 91 张上全 0 检出（首次 640/0.25 框扩边后二次裁剪的输入不适合当前检测器/预处理）→ 不采用；与 C2 精修（改角点/长宽比/ROI 投影）结论呼应。
+5. **ROI 二次检测路线否决**：roi640/0.15_m0.5 的 C2 hit 0/35、C3 hit 0/14（虽检出 C3 17/28）、C4 检出 5/28；roi960/0.10_m0.5 的 C2 hit 0/35、C3 hit 0/14、C4 检出 0/28。二次裁剪的输入不适合当前检测器/预处理，命中为 0/近 0 → 不采用；与 C2 精修（改角点/长宽比/ROI 投影）结论呼应。
 6. **兜底策略**：P0（仅 640/0.25）C2 35/35、C3 hit 19/28、C4 检出 5/28；P1（加 960/0.10 兜底）C2 35/35、C3 hit 24/28、C4 检出 11/28（触发 C2 0/35、C3 9/28、C4 23/28；均摊耗时 C2 7.2 ms、C3 6.9 ms（p95 15.1 ms）、C4 12.8 ms（p95 17.6 ms））；P3/P4/P5 的增强兜底在命中/检出上与 P1 持平或更少、C4 均摊耗时升到 23.9 ms。→ **推荐 P1**（P2 等价但有「二次无检出时丢首检低分框」的风险，本数据未触发）。
-7. **C2/C3 角点几何诊断（开发期，非最终评测）**：GT 角点直接矫正（`gt`）下 C2 33/35、C3 13/14 —— 即即使角点完美，C2 仍有 2 张、C3 仍有 1 张识别不对（OCR/字符混淆），C2 的 35 张中最多约 33/35 可归因于检测角点几何；当前检测角点 `base` C2 23/35，长宽比先验 1.04 `exp1.04` C2 25/35。→ C2 错误是「角点几何 + OCR」双来源，角点精修可回收部分，但不是全部。
+7. **C2/C3 角点几何诊断（开发期，非最终评测；中间版本，口径与最终 exp04 不同）**：GT 角点直接矫正（`gt`）下 C2 33/35、C3 13/14 —— 即使角点完美，C2 仍有 2 张、C3 仍有 1 张识别不对（OCR/字符混淆上限）。当前检测角点 `base` 下 C2 23/35（错 12 张）、C3 11/14（错 3 张）；若以 gt 为上限，C2 至多约 10 张可由角点几何改善；长宽比先验 1.04 `exp1.04` 下 C2 25/35。→ C2 错误是「角点几何 + OCR」双来源，角点精修可回收部分而非全部。
 
 ## 4. 与基线（优化前 19:54 诊断）的差异（如实记录）
 
@@ -72,10 +74,10 @@
 | gt | 33/35 | 13/14 | **GT 角点直接矫正（几何上限）** |
 | gt1.06 | 31/35 | 13/14 | GT 角点 + 长宽比先验 1.06 |
 
-> 结论：C2 在 GT 角点下也只有 33/35 识别正确 → C2 错误 = 角点几何（最多约 10 张可回收）+ OCR/字符混淆（约 2 张）；当前检测角点 base 23/35，长宽比先验 1.04 提升到 25/35（开发期探索，是否并入最终 pipeline 由 lead 决定）。以上为开发期诊断，**不进入 exp01–exp12**。
+> 结论：C2 在 GT 角点下 33/35、C3 13/14 识别正确 → 即使角点完美仍有错，C2 错误 = 角点几何 + OCR/字符混淆双来源；当前检测角点 `base` C2 23/35（C3 11/14），长宽比先验 1.04 提升到 25/35（开发期探索）。**最终 pipeline 已并入 C2 双几何 rectprior（TILT_DUAL_GEOMETRY）；C2 最终结果见 before_after_optimization §2/§3 与 experiment_results.json exp04（26/35），与此处不同中间版本、口径不同；以上为开发期诊断，不进入 exp01–exp12。**
 
 ## 6. 产物与复现
 
-- 源：`tools/tmp/exp_det_recall.json`（dataset-analyst 20:06 重跑，只读）；`tools/tmp/exp_c2_ocr_geom.json`（20:07 开发期）；`tools/tmp/exp_fast_vs_predict.json`（640 fast vs predict 置信度对比）。
+- 源：`tools/tmp/exp_det_recall.json`（dataset-analyst 重跑、只读；mtime=12-22 21:24）；`tools/tmp/exp_c2_ocr_geom.json`（开发期；mtime=12-22 20:07）；`tools/tmp/exp_fast_vs_predict.json`（640 fast vs predict 置信度对比；mtime=12-22 20:08）。
 - 复现：`.venv/Scripts/python.exe scripts/experiments/build_det_diag.py`
-- 其他产物：`results/reports/detection_diag_c2_c3_c4.json`（机器可读）、`results/reports/baseline_v1/detection_diag_c2_c3_c4.{json,md}`（19:54 旧引擎版归档）。
+- 其他产物：`results/reports/detection_diag_c2_c3_c4.json`（机器可读）、`results/reports/baseline_v1/detection_diag_c2_c3_c4.{json,md}`（优化前 19:54 旧引擎版归档，供前后对照；旧值来源 `differences_vs_old` 可复核）。
