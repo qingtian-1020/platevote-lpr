@@ -1,4 +1,21 @@
-commit e19d22945c8caecbdaedcd5890246c672fc6641a (HEAD -> main)
+commit 684f5dd56dadafffa2d6fe4971f001540623d18c (HEAD -> main)
+Author: Plate Recognition Team <team@plate-recognition.local>
+Date:   2026-12-22 17:21:03 +0800
+
+    chore: 回填 Git 提交记录与交付校验
+    
+    回填 README §7/§8/§10 与报告附录 E 的 Git 记录行；修正 results/predictions 与 gui_records 的入库口径说明；重新组装 docs/technical_report.md 并重建 docs/technical_report.docx 与 report_build_log.json；生成 docs/reports/git_log.txt（含 git log --stat --decorate 全量输出）。
+
+ README.md                          |  36 +-
+ docs/experiments.md                |   2 +-
+ docs/reports/git_log.txt           | 824 +++++++++++++++++++++++++++++++++++++
+ docs/reports/parts/p6_ch10_ch11.md |   2 +-
+ docs/reports/report_build_log.json |  16 +-
+ docs/technical_report.docx         | Bin 6156436 -> 6156495 bytes
+ docs/technical_report.md           |   2 +-
+ 7 files changed, 853 insertions(+), 29 deletions(-)
+
+commit e19d22945c8caecbdaedcd5890246c672fc6641a
 Author: Plate Recognition Team <team@plate-recognition.local>
 Date:   2026-12-22 17:20:16 +0800
 
