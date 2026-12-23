@@ -37,6 +37,7 @@ import numpy as np
 from src.config import (
     CROP_PASSTHROUGH_MAX_HEIGHT,
     CROP_PASSTHROUGH_MIN_ASPECT,
+    CROP_PASSTHROUGH_PROBE_MAX_BBOX_RATIO,
     DET_CONF,
     DET_IMGSZ,
     DET_IOU,
@@ -619,6 +620,29 @@ class PlateRecognitionPipeline:
         # 3) 输入模式判定：车辆图 → YOLOv11-Pose 检测；车牌裁剪图 → 直通（跳过检测）
         auto_crop = bool(is_plate_crop_image(img))
         passthrough = auto_crop if plate_crop is None else bool(plate_crop)
+        probe_det_res = None
+        if passthrough and plate_crop is None:
+            # 尺寸规则只是快速预筛：低分辨率整车图（如 500×232 的 C7）也会命中，
+            # 用快速检测复核一次——若车牌只占整图很小一块，则按车辆图走正常检测/矫正。
+            try:
+                probe_res = self.detector.detect(img, allow_retry=False)
+                probe_dets = probe_res.get("detections") or []
+                img_area = float(img.shape[0] * img.shape[1])
+                small_plate_found = False
+                if img_area > 0:
+                    for det in probe_dets:
+                        b = det.get("bbox")
+                        if b is None or len(b) < 4:
+                            continue
+                        ratio = ((float(b[2]) - float(b[0])) * (float(b[3]) - float(b[1]))) / img_area
+                        if ratio < CROP_PASSTHROUGH_PROBE_MAX_BBOX_RATIO:
+                            small_plate_found = True
+                            break
+                if small_plate_found:
+                    passthrough = False
+                    probe_det_res = probe_res
+            except Exception:
+                probe_det_res = None
         result["plate_crop"] = passthrough
         result["input_mode"] = "crop_passthrough" if passthrough else "vehicle"
         result["source_mode"] = "crop_passthrough" if passthrough else "detected"
@@ -666,7 +690,7 @@ class PlateRecognitionPipeline:
         else:
             # 3) YOLOv11-Pose 检测
             try:
-                det_res = self.detector.detect(img)
+                det_res = probe_det_res if probe_det_res is not None else self.detector.detect(img)
             except Exception as exc:
                 _join_quality()
                 result["total_inference_time_ms"] = _core_stage_sum(result)

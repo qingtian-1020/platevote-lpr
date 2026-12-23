@@ -501,7 +501,7 @@ class PlateDetector:
         best, used_conf, mode = candidates[0]
         return [best], used_conf, mode
 
-    def _detect_fast(self, image: np.ndarray) -> dict:
+    def _detect_fast(self, image: np.ndarray, *, allow_retry: bool = True) -> dict:
         """快速路径：letterbox + trace/graph 前向 + ultralytics NMS/坐标还原。
 
         常规阈值无检出时，复用同一预测张量以 ``fallback_conf`` 再解码一次（仅多一次 NMS，
@@ -521,7 +521,8 @@ class PlateDetector:
         fallback_conf = None
         fallback_mode = None
         if (
-            not detections
+            allow_retry
+            and not detections
             and self.fallback_conf is not None
             and self.fallback_conf > 0
             and self.fallback_conf < self.conf - 1e-9
@@ -531,7 +532,7 @@ class PlateDetector:
                 fallback = True
                 fallback_conf = float(self.fallback_conf)
                 fallback_mode = "low_conf"
-        if not detections:
+        if allow_retry and not detections:
             retry_dets, retry_conf, retry_mode = self._retry_for_missing_detection(image)
             if retry_dets:
                 detections = retry_dets
@@ -550,7 +551,7 @@ class PlateDetector:
         }
 
     # ── 检测 ─────────────────────────────────────────
-    def detect(self, image: np.ndarray) -> dict:
+    def detect(self, image: np.ndarray, *, allow_retry: bool = True) -> dict:
         """对 BGR 车辆图执行检测。
 
         返回:
@@ -573,7 +574,7 @@ class PlateDetector:
             self.load()
 
         if self._fast_mode in ("graph", "traced"):
-            return self._detect_fast(image)
+            return self._detect_fast(image, allow_retry=allow_retry)
 
         img = np.ascontiguousarray(image)
         t0 = time.perf_counter()
@@ -621,7 +622,8 @@ class PlateDetector:
         fallback_conf = None
         fallback_mode = None
         if (
-            not detections
+            allow_retry
+            and not detections
             and self.fallback_conf is not None
             and self.fallback_conf > 0
             and self.fallback_conf < self.conf - 1e-9
@@ -658,7 +660,7 @@ class PlateDetector:
                         fallback = True
                         fallback_conf = float(self.fallback_conf)
                         fallback_mode = "low_conf"
-        if not detections:
+        if allow_retry and not detections:
             retry_dets, retry_conf, retry_mode = self._retry_for_missing_detection(image)
             if retry_dets:
                 detections = retry_dets

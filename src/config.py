@@ -64,6 +64,10 @@ UPSCALE = 3                        # 矫正时先放大倍数
 # 车牌裁剪图 h=85–184、宽高比 2.3–3.5；车辆图 h>=300 或竖图/宽高比<1.8，无重叠）。
 CROP_PASSTHROUGH_MAX_HEIGHT = 240
 CROP_PASSTHROUGH_MIN_ASPECT = 1.8
+# 尺寸命中后仍需一次快速 YOLO 复核：若检出框面积占整图比例低于该阈值，说明车牌只是
+# 画面中一小块（典型如 C7 低分辨率整车图 v280：500×232，车牌框仅占约 2%），不能当作
+# 裁剪图直通；真实车牌裁剪图上检出的框面积占比实测均 >= 33%。
+CROP_PASSTHROUGH_PROBE_MAX_BBOX_RATIO = 0.15
 # 直通模式没有检测置信度，可信度权重按比例重归一（原 0.60/0.20/0.10/0.10 去掉 0.20 后
 # 等比放大）：recognition 0.75 + format 0.125 + quality 0.125。
 CROP_PASSTHROUGH_TRUST_WEIGHTS = {"recognition": 0.75, "format": 0.125, "quality": 0.125}

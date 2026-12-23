@@ -445,6 +445,20 @@ class TestPipeline:
             keypoints = res["detections"][0]["keypoints"]
             assert keypoints and len(keypoints) == 4
 
+    def test_small_vehicle_image_not_misclassified_as_crop(self, pipeline):
+        """低分辨率整车图 v280（500×232）不能因尺寸命中裁剪图规则而跳过检测。"""
+        path = next((ROOT / "dataset" / "vehicles" / "dev").glob("v280_*.jpg"), None)
+        if path is None:
+            path = next((ROOT / "dataset" / "vehicles").rglob("v280_*.jpg"), None)
+        if path is None:
+            pytest.skip("缺少 v280 样本")
+        res = pipeline.recognize_vehicle(str(path), return_images=False)
+        assert res["input_mode"] == "vehicle"
+        assert res["plate_crop"] is False
+        assert res["detections"], "v280 整车图应由 YOLO 正常检出车牌"
+        bbox = res["detections"][0]["bbox"]
+        assert bbox is not None and len(bbox) == 4
+
     def test_map_rotated_detection_back_to_original(self):
         """旋转检测的框和角点应能正确逆变换回原图坐标。"""
         import cv2
