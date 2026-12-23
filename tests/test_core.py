@@ -421,6 +421,66 @@ class TestPipeline:
         assert res["original_image"] is None and res["cropped_plate"] is None
         assert res["plate_text"] is not None
 
+    def test_detection_fallback_recovers_tilted_fog_and_night(self, pipeline):
+        """无检出重试：高分辨率找回夜间/雾天小目标，旋转找回大倾角车牌。"""
+        from src.visualize import imread_bgr
+
+        cases = (
+            ("v163_c4_rainfog.jpg", "rotate_+30"),
+            ("v179_c4_rainfog.jpg", "rotate_-15"),
+            ("v123_c3_night.jpg", "high_res_960"),
+        )
+        for filename, expected_mode in cases:
+            path = ROOT / "dataset" / "vehicles" / "dev" / filename
+            if not path.is_file():
+                pytest.skip(f"缺少样本 {path}")
+            im = imread_bgr(str(path))
+            res = pipeline.detector.detect(im)
+            assert res["detections"], f"{filename} 应通过失败重试找回车牌"
+            assert res["fallback"] is True
+            assert res["fallback_mode"] == expected_mode
+            bbox = res["detections"][0]["bbox"]
+            assert 0 <= bbox[0] < bbox[2] <= im.shape[1]
+            assert 0 <= bbox[1] < bbox[3] <= im.shape[0]
+            keypoints = res["detections"][0]["keypoints"]
+            assert keypoints and len(keypoints) == 4
+
+    def test_map_rotated_detection_back_to_original(self):
+        """旋转检测的框和角点应能正确逆变换回原图坐标。"""
+        import cv2
+        from src.detector import PlateDetector
+
+        w, h = 800, 1200
+        angle = 30.0
+        matrix = cv2.getRotationMatrix2D((w / 2.0, h / 2.0), angle, 1.0)
+        inv = cv2.invertAffineTransform(matrix)
+        # 原图上的水平车牌框，先正变换到旋转图，再映射回原图应基本一致
+        orig_pts = np.array(
+            [[250.0, 500.0], [450.0, 500.0], [450.0, 570.0], [250.0, 570.0]],
+            dtype=np.float64,
+        )
+        rot = orig_pts @ matrix[:, :2].T + matrix[:, 2]
+        det = {
+            "bbox": [float(rot[:, 0].min()), float(rot[:, 1].min()),
+                     float(rot[:, 0].max()), float(rot[:, 1].max())],
+            "raw_keypoints": rot.tolist(),
+            "keypoint_confidences": [1.0, 1.0, 1.0, 1.0],
+            "confidence": 0.8,
+        }
+        mapped = PlateDetector._map_detection_from_rotated(det, inv, w, h)
+        assert mapped is not None
+        # 旋转图上的轴对齐框逆映射后是包围原车牌的多边形外接框：应包含原车牌且中心一致
+        assert mapped["bbox"][0] <= 250.0 + 1.5
+        assert mapped["bbox"][1] <= 500.0 + 1.5
+        assert mapped["bbox"][2] >= 450.0 - 1.5
+        assert mapped["bbox"][3] >= 570.0 - 1.5
+        assert abs((mapped["bbox"][0] + mapped["bbox"][2]) / 2.0 - 350.0) <= 1.5
+        assert abs((mapped["bbox"][1] + mapped["bbox"][3]) / 2.0 - 535.0) <= 1.5
+        # 四角点映射回来应与原始角点一致
+        got = sorted((round(x, 1), round(y, 1)) for x, y in mapped["raw_keypoints"])
+        expect = sorted((float(x), float(y)) for x, y in orig_pts)
+        assert got == expect
+
     def test_v240_v279_region_decision_consistency(self, pipeline):
         """第二轮复核修正集成回归：v240/v279 修复后文本、地区与 region_decision 一致。"""
         import csv

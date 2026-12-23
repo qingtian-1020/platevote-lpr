@@ -44,6 +44,11 @@ from src.config import (
     DET_IMGSZ,
     DET_IOU,
     DET_MAX_DET,
+    DET_RETRY_CONF,
+    DET_RETRY_IMGSZ,
+    DET_RETRY_ROTATE_ANGLES,
+    DET_RETRY_ROTATE_CONF,
+    DET_RETRY_ROTATE_IMGSZ,
     YOLO_WEIGHTS,
 )
 from src.perspective import sort_corners
@@ -368,11 +373,139 @@ class PlateDetector:
             detections.sort(key=lambda x: x["confidence"], reverse=True)
         return detections, (time.perf_counter() - t0) * 1000.0
 
+    def _predict_detections(self, image: np.ndarray, imgsz: int, conf: float) -> list[dict]:
+        """用 ultralytics predict 在指定尺寸/阈值下检测，返回输入图坐标系内的结果。"""
+        img = np.ascontiguousarray(image)
+        predict_kwargs = dict(
+            source=img,
+            imgsz=int(imgsz),
+            conf=float(conf),
+            iou=self.iou,
+            max_det=self.max_det,
+            device=self.device,
+            verbose=False,
+        )
+        if self.half and str(self.device).startswith("cuda"):
+            predict_kwargs["half"] = True
+        results = self.model.predict(**predict_kwargs)
+        _sync(self.device)
+        detections: list[dict] = []
+        if results and len(results) > 0:
+            r = results[0]
+            boxes = getattr(r, "boxes", None)
+            kpts_obj = getattr(r, "keypoints", None)
+            if boxes is not None and len(boxes) > 0:
+                xyxy = boxes.xyxy.detach().cpu().numpy()
+                confs = boxes.conf.detach().cpu().numpy()
+                kpts_xy = None
+                kpt_confs = None
+                if kpts_obj is not None:
+                    try:
+                        kpts_xy = kpts_obj.xy.detach().cpu().numpy()
+                    except Exception:  # pragma: no cover
+                        kpts_xy = None
+                    try:
+                        kc = kpts_obj.conf
+                        kpt_confs = kc.detach().cpu().numpy() if kc is not None else None
+                    except Exception:  # pragma: no cover
+                        kpt_confs = None
+                detections = build_detections(xyxy, confs, kpts_xy, kpt_confs)
+        detections.sort(key=lambda d: d["confidence"], reverse=True)
+        return detections
+
+    @staticmethod
+    def _map_detection_from_rotated(det: dict, inv_matrix: np.ndarray,
+                                    width: int, height: int) -> dict | None:
+        """把旋转图上的框/角点逆仿射映射回原图。"""
+        bbox = det.get("bbox")
+        if not bbox or len(bbox) < 4:
+            return None
+        corners = np.array(
+            [
+                [bbox[0], bbox[1], 1.0],
+                [bbox[2], bbox[1], 1.0],
+                [bbox[2], bbox[3], 1.0],
+                [bbox[0], bbox[3], 1.0],
+            ],
+            dtype=np.float64,
+        )
+        mapped_corners = corners @ inv_matrix.T
+        xs = mapped_corners[:, 0]
+        ys = mapped_corners[:, 1]
+        mapped_bbox = [
+            float(np.clip(xs.min(), 0.0, width)),
+            float(np.clip(ys.min(), 0.0, height)),
+            float(np.clip(xs.max(), 0.0, width)),
+            float(np.clip(ys.max(), 0.0, height)),
+        ]
+        if mapped_bbox[2] - mapped_bbox[0] < 2.0 or mapped_bbox[3] - mapped_bbox[1] < 2.0:
+            return None
+        raw_kpts = det.get("raw_keypoints")
+        mapped_kpts = None
+        keypoints = None
+        if raw_kpts:
+            pts = np.array(
+                [[p[0], p[1], 1.0] for p in raw_kpts],
+                dtype=np.float64,
+            )
+            mapped = pts @ inv_matrix.T
+            mapped_kpts = [
+                [
+                    float(np.clip(p[0], 0.0, width)),
+                    float(np.clip(p[1], 0.0, height)),
+                ]
+                for p in mapped
+            ]
+            try:
+                keypoints = [[float(x), float(y)] for x, y in sort_corners(mapped_kpts)]
+            except ValueError:
+                keypoints = None
+        return {
+            "bbox": mapped_bbox,
+            "keypoints": keypoints,
+            "raw_keypoints": mapped_kpts,
+            "keypoint_confidences": det.get("keypoint_confidences"),
+            "confidence": float(det.get("confidence", 0.0)),
+        }
+
+    def _retry_for_missing_detection(self, image: np.ndarray) -> tuple[list[dict], float | None, str | None]:
+        """常规与低阈值均无检出时的失败重试：高分辨率 + 旋转检测。
+
+        返回 ``(detections, 命中模式使用的 conf, 模式名)``。只在无检出时调用，
+        通过提高有效目标尺寸/把倾斜车牌转正来恢复漏检；所有框与角点都映射回原图坐标。
+        """
+        import cv2
+
+        candidates: list[tuple[dict, float, str]] = []
+        # 1) 高分辨率原图：找回在快速路径 480×288 下过小的车牌/低对比目标
+        high_conf = float(DET_RETRY_CONF)
+        for det in self._predict_detections(image, DET_RETRY_IMGSZ, high_conf):
+            candidates.append((det, high_conf, f"high_res_{int(DET_RETRY_IMGSZ)}"))
+        # 2) 小幅旋转：把大倾角车牌转回模型更熟悉的近水平方向
+        h, w = image.shape[:2]
+        rot_conf = float(DET_RETRY_ROTATE_CONF)
+        for angle in DET_RETRY_ROTATE_ANGLES:
+            matrix = cv2.getRotationMatrix2D((w / 2.0, h / 2.0), float(angle), 1.0)
+            rotated = cv2.warpAffine(
+                image, matrix, (w, h),
+                flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE,
+            )
+            inv_matrix = cv2.invertAffineTransform(matrix)
+            for det in self._predict_detections(rotated, DET_RETRY_ROTATE_IMGSZ, rot_conf):
+                mapped = self._map_detection_from_rotated(det, inv_matrix, w, h)
+                if mapped is not None:
+                    candidates.append((mapped, rot_conf, f"rotate_{angle:+.0f}"))
+        if not candidates:
+            return [], None, None
+        candidates.sort(key=lambda item: item[0]["confidence"], reverse=True)
+        best, used_conf, mode = candidates[0]
+        return [best], used_conf, mode
+
     def _detect_fast(self, image: np.ndarray) -> dict:
         """快速路径：letterbox + trace/graph 前向 + ultralytics NMS/坐标还原。
 
         常规阈值无检出时，复用同一预测张量以 ``fallback_conf`` 再解码一次（仅多一次 NMS，
-        几乎不增加耗时），用于找回 C3/C4/C7 的弱检测；``fallback`` 标记是否走了兜底。
+        几乎不增加耗时），用于找回 C3/C4/C7 的弱检测；仍无检出再走高分辨率/旋转失败重试。
         """
         t0 = time.perf_counter()
         _sync(self.device)
@@ -386,6 +519,7 @@ class PlateDetector:
         detections, elapsed_ms = self._fast_decode(pred, image, self.conf, t0)
         fallback = False
         fallback_conf = None
+        fallback_mode = None
         if (
             not detections
             and self.fallback_conf is not None
@@ -396,6 +530,14 @@ class PlateDetector:
             if detections:
                 fallback = True
                 fallback_conf = float(self.fallback_conf)
+                fallback_mode = "low_conf"
+        if not detections:
+            retry_dets, retry_conf, retry_mode = self._retry_for_missing_detection(image)
+            if retry_dets:
+                detections = retry_dets
+                fallback = True
+                fallback_conf = retry_conf
+                fallback_mode = retry_mode
         _sync(self.device)
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         return {
@@ -404,6 +546,7 @@ class PlateDetector:
             "image_shape": [int(image.shape[0]), int(image.shape[1])],
             "fallback": fallback,
             "fallback_conf": fallback_conf,
+            "fallback_mode": fallback_mode,
         }
 
     # ── 检测 ─────────────────────────────────────────
@@ -476,6 +619,7 @@ class PlateDetector:
         detections.sort(key=lambda d: d["confidence"], reverse=True)
         fallback = False
         fallback_conf = None
+        fallback_mode = None
         if (
             not detections
             and self.fallback_conf is not None
@@ -513,12 +657,23 @@ class PlateDetector:
                     if detections:
                         fallback = True
                         fallback_conf = float(self.fallback_conf)
+                        fallback_mode = "low_conf"
+        if not detections:
+            retry_dets, retry_conf, retry_mode = self._retry_for_missing_detection(image)
+            if retry_dets:
+                detections = retry_dets
+                fallback = True
+                fallback_conf = retry_conf
+                fallback_mode = retry_mode
+                _sync(self.device)
+                elapsed_ms = (time.perf_counter() - t0) * 1000.0
         return {
             "detections": detections,
             "elapsed_ms": elapsed_ms,
             "image_shape": [int(image.shape[0]), int(image.shape[1])],
             "fallback": fallback,
             "fallback_conf": fallback_conf,
+            "fallback_mode": fallback_mode,
         }
 
     def warmup(self, image: np.ndarray | None = None, runs: int = 3) -> None:

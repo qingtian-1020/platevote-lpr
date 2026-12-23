@@ -152,6 +152,7 @@ def _fail_result(plate_text: str = "") -> dict:
         "detection_time_ms": 0.0,
         "detection_fallback": False,
         "detection_fallback_conf": None,
+        "detection_fallback_mode": None,
         "perspective_time_ms": 0.0,
         "enhancement_time_ms": 0.0,
         "recognition_time_ms": 0.0,
@@ -677,6 +678,7 @@ class PlateRecognitionPipeline:
             result["detection_time_ms"] = float(det_res.get("elapsed_ms", 0.0))
             result["detection_fallback"] = bool(det_res.get("fallback", False))
             result["detection_fallback_conf"] = det_res.get("fallback_conf")
+            result["detection_fallback_mode"] = det_res.get("fallback_mode")
 
             if not detections:
                 _join_quality()
