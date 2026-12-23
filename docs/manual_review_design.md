@@ -2,181 +2,193 @@
 
 对应实现文件：
 
-- `gui/records.py`：复核状态模型、人工修正应用、修正前后比较、CSV/record.json 字段
-- `gui/main.py`：可编辑号码框、确认修正按钮、提示条、历史表与状态筛选
-- `src/plate_validator.py`：自动分流（success / warning / failed）与 `compare_correction`
+- `src/review_policy.py`：风险评分、P0–P3 分流、原因分类码、输入校验、字符差异与审计事件构造
+- `gui/records.py`：`HistoryRecord` 三层状态、复核决定/撤销/恢复 AI/重新复核、审计日志、统计与 JSON 导出
+- `gui/review_center.py`：独立「人工复核中心」工作台（四视图、确认区、风险队列、统计、快捷键）
+- `gui/main.py`：主界面状态兼容、顶栏入口「人工复核中心」、快捷确认与 record.json/审计落盘
+- `docs/manual_review_design.md`：本说明
 
 ---
 
-## 1. 总体流程
+## 1. 截图案例暴露的问题（v298_c7_hkmacao_foreign.jpg）
+
+原实现只有「识别成功 / 待复核 / 失败 / 已复核」四分法，复核只是主界面里的一个号码输入框，因此出现：
+
+1. **检测框明显错位/疑似误检时仍按普通“待复核”处理**
+   - v298 的 YOLO-Pose 检测未成功，结果来自 `detection_fallback_mode = recognition_scan` 的滑窗粗扫，检测框 `[0, 391, 775, 617]` 覆盖车头而非真实车牌，检测置信度只有 0.600。
+   - 旧逻辑没有“疑似误检/检测框错误”的硬触发，也没有 P0 紧急队列，排错序时会被普通待复核淹没。
+2. **状态语义混淆**
+   - 旧 `review_state` 只有 `none / pending / failed / reviewed`，无法区分“自动失败”“人工无法确认”“人工补录成功”“转交高级复核”；最终状态直接把 `reviewed` 覆盖到 `success/warning/failed` 上。
+3. **缺少风险分、复核原因与审计历史**
+   - 界面只显示检测/识别/可信度三项评分，无法看出“为什么需要复核”，也不能按原因统计；人工修改只有最终值，没有 before/after、操作人、字符级变化和撤销记录。
+4. **缺少多视图对照与专门工作台**
+   - 检测错误时，右侧检测框、车牌裁剪图和透视矫正图显示的是车辆局部；旧界面无法同时对照原图、检测框、裁剪图、矫正图与增强前后对比，也不能旋转/调亮度对比度辅助观察。
+5. **人工确认动作不完整**
+   - 旧实现只有「确认修正」，没有「确认无误 / 人工补录 / 无法确认 / 转交高级复核 / 撤销 / 恢复 AI / 重新复核」，且 `failed + approved` 无法表达为人工补录。
+6. **缺少质量统计与可追溯导出**
+   - 没有修正率、自动准确率、最终准确率、平均复核耗时、未解决比例、原因分布；CSV/JSON 也没有风险分、优先级、复核人与追加历史。
+
+---
+
+## 2. 三层状态模型
+
+`HistoryRecord`（`gui/records.py`）保留三个独立层次，互不覆盖：
+
+| 字段 | 取值 | 含义 |
+|---|---|---|
+| `raw_status` | `success` / `warning` / `failed` | 自动识别原始状态，创建后只读 |
+| `review_state` | `not_required` / `pending` / `in_progress` / `approved` / `rejected` / `escalated` | 人工复核流程状态 |
+| `effective_status` | `confirmed` / `pending` / `unresolved` / `manual_entry` | 最终业务处理状态 |
+
+映射规则（`effective_status` 属性）：
 
 ```text
-识别完成
-  │
-  ├─ status = success ──→ 自动通过：review_state = none
-  ├─ status = warning ──→ 待复核：review_state = pending
-  └─ status = failed  ──→ 失败：review_state = failed
-
-人工在结果卡编辑号码 / 或失败时补录号码
-  │
-  └─ 点击「确认修正」或按 Enter
-        │
-        ├─ 号码变化 → review_state = reviewed，记录 changed_chars / review_time
-        ├─ 号码未变且 raw_status = warning → 视为人工确认无误，review_state = reviewed
-        └─ 号码未变且非 warning → 不改变复核状态
-        │
-        └─ 若原记录是待复核：自动跳到下一条待复核（末尾回绕）
+success + not_required            -> confirmed
+warning + pending / in_progress   -> pending
+warning + approved                -> confirmed
+failed  + pending / in_progress   -> pending
+failed  + approved                -> manual_entry   （人工补录，raw_status 仍为 failed）
+任意    + rejected / escalated    -> unresolved
 ```
 
-## 2. 复核状态模型
+- `approved` 表示人工已给出最终结论；`rejected` 表示无法确认（模糊/遮挡/信息不足）；`escalated` 表示转交高级复核。
+- `auto_plate` 永不被人工修改；人工结果只写 `final_plate`。
+- 旧版 `review_state` 值在 `normalize_review_state()` 中自动迁移：`none→not_required`、`reviewed→approved`、`failed→pending`。
+- 主界面历史筛选通过 `display_state`（success/warning/failed/reviewed）保持旧视觉四分区；复核中心使用新的 `effective_label`（已确认/待处理/未解决/人工补录）。
 
-`HistoryRecord`（`gui/records.py`）中与复核相关的字段：
+---
 
-| 字段 | 含义 |
-|---|---|
-| `raw_status` | 自动识别原始状态：`success` / `warning` / `failed` |
-| `review_state` | 人工复核状态：`none` / `pending` / `failed` / `reviewed` |
-| `auto_plate` | 自动识别号码（保留原始结果） |
-| `final_plate` | 最终号码（人工修正后） |
-| `corrected` | 是否发生人工修改 |
-| `changed_chars` | 字符级修改明细，如 `皖→粤` |
-| `correction_note` | 修正说明 |
-| `review_time` | 复核时间（ISO 8601，含时区） |
+## 3. 智能风险评分与复核分流
 
-状态派生逻辑：
-
-```python
-@property
-def is_reviewed(self) -> bool:
-    return self.review_state == "reviewed"
-
-@property
-def effective_status(self) -> str:
-    if self.is_reviewed:
-        return "reviewed"
-    if self.raw_status in ("success", "warning", "failed"):
-        return self.raw_status
-    return "failed"
-
-@property
-def review_state_base(self) -> str:
-    if self.raw_status == "success":
-        return "none"
-    if self.raw_status == "warning":
-        return "pending"
-    return "failed"
-```
-
-## 3. 应用人工修正
-
-核心逻辑在 `HistoryRecord.apply_correction()`：
-
-```python
-def apply_correction(self, corrected_text: str, *, record_time: bool = True) -> dict:
-    new_text = (corrected_text or "").strip()
-    info = compare_texts(self.auto_plate, new_text)
-    self.final_plate = new_text
-    self.corrected = bool(info.get("corrected", False))
-    self.changed_chars = list(info.get("changed_chars") or [])
-    self.correction_note = str(info.get("note") or "")
-
-    if self.corrected:
-        # 人工修改号码 → 已复核
-        self.review_state = "reviewed"
-        self.review_time = now_iso()
-    elif self.raw_status == "warning":
-        # 号码未改但人工确认无误 → 同样视为已复核
-        self.review_state = "reviewed"
-        self.review_time = now_iso()
-        self.correction_note = "人工复核确认无误（未修改号码）"
-    else:
-        # success 未修改 → 不改变状态；failed 未补录 → 仍失败
-        self.review_state = self.review_state_base
-        self.review_time = ""
-    return info
-```
-
-修正比较 `compare_texts()` 优先调用 `src.plate_validator.compare_correction`，模块缺失时使用本地 `_fallback_compare`，统一返回：
+实现在 `src/review_policy.py::compute_review_assessment(data)`，输出：
 
 ```json
-{"corrected": true, "changed_chars": ["皖→粤", "0→8"], "note": "人工修正：..."}
+{
+  "review_score": 85,
+  "review_priority": "P0",
+  "review_reasons": ["plate_detection_error", "low_detection", "low_trust", "geometry_risk"],
+  "review_required": true,
+  "sampled": false
+}
 ```
 
-## 4. GUI 确认与自动跳转
+### 3.1 硬触发项（不得被其他高分抵消）
 
-`main.py` 中确认逻辑：
+| 条件 | 原因码 | 最低优先级 |
+|---|---|---|
+| `raw_status == failed` | `auto_failed` | P0 |
+| 自动失败且无检测 | `empty_detection` | P0 |
+| 矫正失败/无法有效矫正 | `invalid_rectification` | P0 |
+| 自动结果为空或字符数异常（<2 或 >12） | `empty_or_abnormal_text` | P0 |
+| 检测框面积/长宽比/边界异常（面积占比 >20%、宽 >92% 图宽、宽高比 <1.2 或 >7.5 等） | `false_detection` | P0 |
+| 检测失败后使用 `recognition_scan` 滑窗兜底 | `plate_detection_error` | P0 |
+| 地区不支持 | `unsupported_region` | P2 |
+| 格式校验未通过 | `format_invalid` | P1 |
+| 识别置信度 <0.65 或预警含“低置信度字符” | `low_recognition` | P1 |
+| 检测置信度 <0.70（有检测置信度时） | `low_detection` | P1 |
+| 预警含模糊/偏暗/过曝/夜间/雾 | `image_quality` | P2 |
 
-```python
-def confirm_correction(self):
-    if self._busy:
-        return None
-    record = self._current_record
-    if record is None:
-        return None
-    new_text = self.plate_edit.text().strip()
-    if not new_text:
-        self._set_status("请输入车牌号码后再确认修正（空号码无法复核）。", level="warning")
-        return None
+### 3.2 加权风险分（0–100）
 
-    was_warning = record.effective_status == "warning"
-    current_idx = self._records.index(record)
-    info = record.apply_correction(new_text)
-    self._present_record(record)
-    self._tried_correction = True
+- 识别置信度风险、检测置信度风险、可信度风险、格式校验、地区支持、图像质量、几何质量、字符歧义分别加权；`crop_passthrough` 直通图会调整权重。
+- 字符歧义：同时出现 `0/O`、`1/I`、`8/B`、`5/S`、`2/Z` 等易混对，或出现大陆规则不使用的字母 `O/I`。
+- 阈值：`0–19` 自动通过（但 P3 抽样除外）、`20–49` P2 普通复核、`50–79` P1 高风险、`80–100` P0 紧急；`raw_status=warning/failed` 至少进入 P2/P0。
+- P3 抽样：对自动通过项按 `sha1(filename)` 稳定抽取 10%，避免只复核 AI 自认为有问题的图片。
 
-    if record.is_reviewed:
-        # 更新状态提示；若原为 warning，则自动跳到下一条待复核
-        next_idx = self._next_pending_index_after(current_idx) if was_warning else None
-        if next_idx is not None:
-            self._select_record(next_idx)
-        ...
-    else:
-        self._set_status("号码未发生变化，未标记为人工修正。", level="info")
-    return info
+> 风险分不是识别置信度；阈值/权重仍需用标注数据校准，这里先提供可解释的规则基线。v298 当前会得到 `P0`，原因包含 `plate_detection_error / low_detection / low_trust / geometry_risk`。
+
+---
+
+## 4. 复核操作与审计
+
+### 4.1 提交流程（`HistoryRecord.submit_review`）
+
+- `confirm`：确认无误；要求 `raw_status != failed` 且最终号码与自动号码一致。
+- `correct`：确认修正；校验输入（非空、仅允许中文省份简称/字母/数字、长度 2–16），按地区给警告而不给外国车牌强套大陆规则。
+- `manual_entry`：仅自动失败记录人工补录；`raw_status` 保持 `failed`，`effective_status=manual_entry`。
+- `reject`：无法确认（模糊/遮挡等）→ `rejected / unresolved`。
+- `escalate`：转交高级复核 → `escalated / unresolved`。
+- 提交前调用 `validate_review_plate_input()`：非法字符/空号码直接拒绝；地区规则不符只提示警告，避免误拒外国/港澳车牌。
+
+### 4.2 审计事件（不可覆盖）
+
+每次操作向 `review_history` 追加事件：
+
+```json
+{
+  "event_id": "uuid",
+  "record_id": "R0001",
+  "before_plate": "G626",
+  "after_plate": "TN21BC6225",
+  "action": "correct",
+  "changed_chars": [{"position": 1, "before": "G", "after": "T"}],
+  "reason_code": "character_misrecognition",
+  "reason_note": "",
+  "reviewer_id": "本地复核员",
+  "review_time": "2026-12-23T...+08:00",
+  "previous_event_id": "...",
+  "before_state": "in_progress",
+  "before_effective": "pending",
+  "before_corrected": false
+}
 ```
 
-下一条待复核查找（按历史顺序循环）：
+- 追加写入 `results/review_audit/review_history.jsonl`（`append_review_audit`，flush + fsync）。
+- `undo_last_review()` 不删除旧事件，而是新增 `action=revert` 事件并恢复上一事件前的号码/状态。
+- `restore_auto_result()` 追加 `restore_auto` 事件，恢复 `auto_plate`。
+- `reopen_review(reason_note)` 要求必填原因，追加 `reopen` 事件并把任务重新置为 `in_progress`。
+- 主界面保存过的记录会同步更新其 `record.json`。
 
-```python
-def _next_pending_index_after(self, current_index: int):
-    total = len(self._records)
-    for offset in range(1, total + 1):
-        idx = (current_index + offset) % total
-        if self._records[idx].effective_status == "warning":
-            return idx
-    return None
-```
+### 4.3 原因分类码
 
-## 5. GUI 布局设计
+`character_misrecognition / plate_detection_error / perspective_error / image_blur / low_light / occlusion / unsupported_region / foreign_plate / false_detection / other`；另有系统原因 `auto_failed / empty_detection / invalid_rectification / empty_or_abnormal_text / low_recognition / low_detection / low_trust / format_invalid / character_ambiguity / image_quality / geometry_risk / sampling / manual_rejected / manual_escalated`，展示名称集中在 `REVIEW_REASON_LABELS`。
+
+---
+
+## 5. 人工复核中心 GUI
+
+入口：主窗口顶栏「人工复核中心」（`MainWindow.open_review_center()`），弹出独立 `ReviewCenterWindow`（`gui/review_center.py`），与主窗口共享同一批 `HistoryRecord` 对象。
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ 顶栏：导入图片 │ 开始识别 │ 批量识别 │ 保存结果 │ 导出CSV │ 清空 │ 增强开关 │ 地区提示 │
-├──────────────────────────────────────┬───────────────────────────────────────┤
-│ 左侧：图片画布                       │ 右侧：识别结果卡片                    │
-│  - 原图 / 检测框与角点               │  ┌ 状态徽章：成功 / 待复核 / 失败 / 已复核 │
-│  - 缩放 / 适应 / 上一张 / 下一张     │  ├ 类别 · 地区 · 格式校验              │
-│                                      │  ├ [ 可编辑车牌号码输入框 ] [确认修正] │
-│ 车牌矫正图                          │  ├ 可信度条 / 识别置信度条 / 检测条   │
-│ 增强前后对比                        │  ├ 追踪信息：原始OCR、修复前后、地区判定 │
-│                                      │  ├ 提示条（失败/待复核/已复核/提示）   │
-│                                      │  ├ 问题与预警列表                     │
-│                                      │  └ 检测/透视/质量/增强/识别 耗时芯片   │
-├──────────────────────────────────────┴───────────────────────────────────────┤
-│ 底部：识别历史                                                               │
-│ [全部 N] [成功 N] [待复核 N] [失败 N] [已复核 N]    正确率 XX%              │
-│ ┌────┬──────────────┬──────────┬──────────┬──────┬────────┬──────┬──────┐  │
-│ │序号│ 文件名       │ 最终号码 │ 原始OCR  │ 状态 │ 类别   │ 评分 │ 耗时 │  │
-│ └────┴──────────────┴──────────┴──────────┴──────┴────────┴──────┴──────┘  │
-│ 点击状态按钮筛选集合；点击任意行回看该记录                                   │
+│ 人工复核中心   [待复核 N][高风险 N][已完成 N][未解决 N] 复核员[本地复核员]   │
+│ 导出复核JSON │ 导出复核CSV │ 关闭                                          │
+├───────────────────────────────────────────────┬──────────────────────────────┤
+│ 图像对照：隐藏检测框 放大/恢复 适应 旋转90°   │ 复核确认                     │
+│ 亮度± 对比度± 重置视图                        │ #序号 文件名        [P0 徽章]│
+│ ┌─────────────────────┬───────────────────┐   │ 自动识别：G626（只读）       │
+│ │ 原始车辆图（可缩放/ │ 检测框图          │   │ 状态/置信度/地区/格式        │
+│ │ 拖拽/叠加检测框）   │ 车牌裁剪图        │   │ 风险评分：85/100 · 优先级    │
+│ │                     │ 透视矫正图        │   │ 风险原因：检测框错误；…      │
+│ └─────────────────────┴───────────────────┘   │ [最终号码输入框]             │
+│ 增强前后对比（左矫正 / 右增强）               │ [原因分类▼][复核说明]        │
+│                                               │ [确认无误][确认修正][人工补录]│
+│                                               │ [无法确认][转交高级][撤销]    │
+│                                               │ [恢复AI结果][重新复核]        │
+│                                               │ 复核历史表（追加事件）        │
+│                                               │ 质量统计（准确率/修正率/耗时）│
+├───────────────────────────────────────────────┴──────────────────────────────┤
+│ 复核任务队列：待复核 P0 P1 P2 P3 已完成 未解决 全部                          │
+│ 优先级│序号│文件名│自动号码│最终号码│处理状态/复核状态│风险分│复核原因     │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-界面细节：
+要点：
 
-- 状态颜色：成功绿色、待复核琥珀色、失败红色、已复核蓝色。
-- 号码输入框：`textChanged` 修改后给输入框设置 `modified` 属性，QSS 高亮“已修改未确认”。
-- `确认修正` 按钮仅当「当前有记录 + 非忙碌 + 号码非空」时启用；失败记录补录号码后自动启用。
-- `Enter` 等同于点击「确认修正」。
-- 历史表状态按钮把相同状态记录筛到同一集合；顶部正确率只统计有可靠真值的记录，同时区分自动结果与复核后结果。
-- 保存结果时写 `record.json`，包含 `auto_plate / final_plate / corrected / changed_chars / correction_note / review_state / review_time`；CSV 含「自动识别号码」「最终号码（人工修正后）」「是否人工修正」「复核状态」「复核时间」。
+- **四视图 + 增强对比**：原始车辆图（`ImageCanvas`，滚轮缩放/拖拽/双击适应/检测框开关/旋转/亮度/对比度）、`DetectionView` 检测框图、`FitImageView` 车牌裁剪图与透视矫正图、`CompareView` 增强前后对比。
+- **只读自动区**：自动号码、原始状态、检测/识别/可信度、风险分/优先级/原因全部只读展示。
+- **过滤与排序**：默认「待复核」；队列按 `P0→P1→P2→P3`、风险分降序、序号排序；支持 P0–P3、已完成、未解决、全部筛选。
+- **自动跳转**：提交后先追加审计日志并更新 `record.json`，持久化成功才跳到当前筛选队列的下一条；队列为空提示“当前筛选队列已完成”。保存失败完整回滚记录状态且不切换任务。
+- **快捷键**：`Enter` 确认当前修改（号码改了→修正/补录，未改→确认无误）；`Ctrl+Enter` 确认无误；`←/→` 上/下一条；`Ctrl+Z` 撤销上次修改；`Ctrl+S` 保存当前复核；`Space` 放大/恢复；`Esc` 退出放大/恢复视图；输入框/下拉框获得焦点时不触发左右导航。
+- **批量操作**：不提供“一键全部确认”；仅支持筛选、多选勾选后导出/逐条处理，批量确认必须经过逐条检查。
+
+---
+
+## 6. 质量统计、导出与持久化
+
+`gui/records.py`：
+
+- `review_statistics(records)`：待复核、高风险、已完成/已复核（通过/无法确认/升级）、人工修正数、修正率=修正数/已复核数（≠自动错误率）、未解决比例、平均复核耗时、原因分布、优先级分布；自动准确率/最终准确率来自 `compute_accuracy`（仅统计 `ground_truth.csv` 中 `label_level=reliable` 的已知真值）。
+- CSV 在旧列后追加：`处理状态 / 复核状态码 / 风险评分 / 复核优先级 / 复核原因 / 复核说明 / 复核人 / 修正次数 / 复核历史数 / 复核耗时ms`。
+- `export_review_json()` 按 `record_id` 输出 `auto_result`（只读）/`final_result`（可更新）/`review_history`（追加），临时文件 + `os.replace` 原子写入。
+- 审计日志默认 `results/review_audit/review_history.jsonl`（JSONL 追加），多人协作可平滑迁移 SQLite。

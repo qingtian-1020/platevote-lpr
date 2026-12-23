@@ -159,7 +159,11 @@ def _failed_result_dict() -> dict:
 
 def test_csv_fields_append_tracking_columns_without_reordering_legacy():
     assert CSV_FIELDS[: len(LEGACY_CSV_FIELDS)] == LEGACY_CSV_FIELDS
-    assert CSV_FIELDS[len(LEGACY_CSV_FIELDS) :] == TRACKING_COLUMNS
+    assert CSV_FIELDS[len(LEGACY_CSV_FIELDS) : len(LEGACY_CSV_FIELDS) + len(TRACKING_COLUMNS)] == TRACKING_COLUMNS
+    assert CSV_FIELDS[len(LEGACY_CSV_FIELDS) + len(TRACKING_COLUMNS) :] == [
+        "处理状态", "复核状态码", "风险评分", "复核优先级", "复核原因", "复核说明",
+        "复核人", "修正次数", "复核历史数", "复核耗时ms",
+    ]
 
 
 def test_v240_repair_trace_preserved_in_record_csv_and_summary(tmp_path):
@@ -423,14 +427,16 @@ def test_confirm_pending_jumps_to_next_pending_and_skips_success():
         window._present_record(warn0)
         info = window.confirm_correction()
         assert info is not None
-        assert warn0.effective_status == "reviewed"
+        assert warn0.effective_status == "confirmed"
+        assert warn0.review_state == "approved"
         assert window.current_record is warn2
         assert window.selected_index == 2
         assert "已跳转到下一条待复核" in window.status_text
 
         # 最后一条待复核确认后，没有其他待复核则停留在当前记录
         window.confirm_correction()
-        assert warn2.effective_status == "reviewed"
+        assert warn2.effective_status == "confirmed"
+        assert warn2.review_state == "approved"
         assert window.current_record is warn2
         assert "当前没有其他待复核记录" in window.status_text
     finally:

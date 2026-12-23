@@ -57,6 +57,7 @@ from .records import (  # noqa: E402
     REGION_HINT_ITEMS,
     STATUS_FULL_LABELS,
     HistoryRecord,
+    append_review_audit,
     compare_record_result,
     compute_accuracy,
     count_records,
@@ -343,6 +344,11 @@ class MainWindow(QMainWindow):
             variant="accent",
             tooltip="按队列顺序批量识别所有已导入图片，逐张更新结果与进度，并自动落盘到 results/predictions/batch_*",
         )
+        self.review_btn = make_button(
+            "人工复核中心",
+            variant="accent",
+            tooltip="打开独立复核工作台：风险队列、四视图对照、确认/修正/补录/无法确认、审计日志与质量统计",
+        )
         self.save_btn = make_button(
             "保存结果",
             tooltip="保存当前结果的可视化图片（原始 / 标注 / 车牌 / 矫正 / 增强 / 对比）以及人工修正前后记录（record.json）",
@@ -360,6 +366,7 @@ class MainWindow(QMainWindow):
             self.import_btn,
             self.start_btn,
             self.batch_btn,
+            self.review_btn,
             self.save_btn,
             self.export_btn,
             self.clear_btn,
@@ -742,6 +749,7 @@ class MainWindow(QMainWindow):
         self.start_btn.clicked.connect(self.start_recognition)
         self.batch_btn.clicked.connect(self.start_batch)
         self.save_btn.clicked.connect(self.save_current_result)
+        self.review_btn.clicked.connect(self.open_review_center)
         self.export_btn.clicked.connect(lambda: self.export_records_csv())
         self.clear_btn.clicked.connect(self.clear_history)
         self.retry_btn.clicked.connect(lambda: self._start_warmup(retry=True))
@@ -849,6 +857,7 @@ class MainWindow(QMainWindow):
             and has_image
         )
         self.export_btn.setEnabled(not busy and has_records)
+        self.review_btn.setEnabled(not busy)
         self.clear_btn.setEnabled(not busy and (has_records or has_image or bool(self._image_paths)))
         self.retry_btn.setVisible(self._model_state == "error")
 
@@ -1203,7 +1212,7 @@ class MainWindow(QMainWindow):
         )
 
         # 4) 车牌号码与状态徽章
-        self.status_badge.set_state(record.effective_status)
+        self.status_badge.set_state(record.display_state)
         self.plate_edit.setText(record.final_plate)
         self._set_plate_modified(False)
 
@@ -1240,6 +1249,11 @@ class MainWindow(QMainWindow):
     def _update_alerts(self, record: HistoryRecord) -> None:
         issues = "；".join(record.issues)
         warnings = "；".join(record.warnings)
+        if record.review_state in ("rejected", "escalated"):
+            label = "已转交高级复核" if record.review_state == "escalated" else "人工无法确认"
+            self._set_alert("failed", f"{label}：{record.review_reason_note or record.error or '需要进一步处理'}")
+            self._set_issues(f"问题：{issues}" if issues else "")
+            return
         if record.is_failed and not record.is_reviewed:
             self._set_alert("failed", f"识别失败：{record.error or '未能定位或识别车牌'}")
             self._set_issues("")
@@ -1251,9 +1265,11 @@ class MainWindow(QMainWindow):
             self._set_alert("reviewed", f"已人工复核 · {note}；最终号码以人工确认为准。")
             self._set_issues(f"问题：{issues}" if issues else "")
             return
-        if record.raw_status == "warning":
-            reason = warnings or issues or "该结果未达到自动通过标准，请人工核对。"
-            self._set_alert("warning", f"待人工复核：{reason}")
+        if record.effective_status == "pending":
+            reason = warnings or issues or (
+                f"{record.review_priority_label} · 风险 {record.review_score} 分 · {record.review_reason_text}"
+            )
+            self._set_alert("warning", f"待人工复核（{record.review_priority_label}｜风险 {record.review_score}）：{reason}")
             self._set_issues(f"问题：{issues}" if issues and issues != warnings else "")
             return
         # success：可能带「仅提示」类预警（如原车图画质偏暗/偏模糊：pipeline 判定不阻断自动通过）
@@ -1324,7 +1340,7 @@ class MainWindow(QMainWindow):
                     "success": "success",
                     "warning": "warning",
                     "failed": "error",
-                }.get(record.effective_status, "info"),
+                }.get(record.display_state, "info"),
             )
 
     def select_record(self, index: int) -> bool:
@@ -1443,7 +1459,7 @@ class MainWindow(QMainWindow):
         matching = [
             i
             for i, record in enumerate(self._records)
-            if filter_key == "all" or record.effective_status == filter_key
+            if filter_key == "all" or record.display_state == filter_key
         ]
         self._refresh_history()
         label = names[filter_key]
@@ -1491,7 +1507,7 @@ class MainWindow(QMainWindow):
                 i
                 for i, record in enumerate(self._records)
                 if self._history_filter == "all"
-                or record.effective_status == self._history_filter
+                or record.display_state == self._history_filter
             ]
             filtered_records = [self._records[i] for i in filtered_indices]
             record_idx_by_identity = {id(record): i for i, record in zip(filtered_indices, filtered_records)}
@@ -1532,7 +1548,7 @@ class MainWindow(QMainWindow):
                 self._history_row_to_record[row] = record_idx
                 self._history_record_to_row[record_idx] = row
                 record = self._records[record_idx]
-                status = record.effective_status
+                status = record.display_state
                 status_color = STATUS_COLORS.get(status, COLORS["text_dim"])
                 is_failed = status == "failed"
                 final_text = record.final_plate or "—"
@@ -1739,7 +1755,7 @@ class MainWindow(QMainWindow):
         self._records.append(record)
         self._next_index += 1
         # 新记录不属于当前筛选集合时自动回到「全部」，避免刚识别结果在历史表中被隐藏
-        if self._history_filter != "all" and record.effective_status != self._history_filter:
+        if self._history_filter != "all" and record.display_state != self._history_filter:
             self._history_filter = "all"
         return record
 
@@ -2018,17 +2034,17 @@ class MainWindow(QMainWindow):
         # （点选时由 _on_table_selection_changed → _select_record → _present_record 按需渲染）。
         rep: HistoryRecord | None = None
         for _rec in batch_records:
-            if _rec.effective_status == "warning" and _rec.region == "mainland":
+            if _rec.display_state == "warning" and _rec.region == "mainland":
                 rep = _rec
                 break
         if rep is None:
             for _rec in reversed(batch_records):
-                if _rec.effective_status == "warning":
+                if _rec.display_state == "warning":
                     rep = _rec
                     break
         if rep is None:
             for _rec in reversed(batch_records):
-                if _rec.effective_status == "failed":
+                if _rec.display_state == "failed":
                     rep = _rec
                     break
         if rep is None and batch_records:
@@ -2127,9 +2143,47 @@ class MainWindow(QMainWindow):
         for offset in range(1, total + 1):
             idx = (current_index + offset) % total
             record = self._records[idx]
-            if record.effective_status == "warning":
+            if record.effective_status == "pending":
                 return idx
         return None
+
+    def open_review_center(self) -> None:
+        """打开独立人工复核中心（与主窗口共享同一批 HistoryRecord 对象）。"""
+        from .review_center import ReviewCenterWindow
+
+        existing = getattr(self, "_review_window", None)
+        if existing is not None:
+            try:
+                existing.refresh_all()
+                existing.show()
+                existing.raise_()
+                existing.activateWindow()
+                return
+            except RuntimeError:
+                self._review_window = None
+        try:
+            window = ReviewCenterWindow(
+                self._records,
+                parent=self,
+                on_record_changed=self._on_review_record_changed,
+            )
+        except Exception as exc:  # noqa: BLE001
+            traceback.print_exc()
+            self._set_status(f"无法打开人工复核中心：{type(exc).__name__}: {exc}", level="error")
+            return
+        self._review_window = window
+        window.show()
+        window.raise_()
+        window.activateWindow()
+
+    def _on_review_record_changed(self, record: HistoryRecord | None = None) -> None:
+        """复核中心修改记录后同步刷新主界面（历史筛选/计数/当前结果）。"""
+        if record is not None and record in self._records:
+            self._present_record(record)
+        else:
+            self._refresh_history()
+            self._refresh_footer()
+            self._sync_controls()
 
     def confirm_correction(self) -> dict[str, Any] | None:
         """确认人工修正：更新最终号码、复核状态、历史表，并跳转到下一条待复核。"""
@@ -2144,9 +2198,22 @@ class MainWindow(QMainWindow):
         if not new_text:
             self._set_status("请输入车牌号码后再确认修正（空号码无法复核）。", level="warning")
             return None
-        was_warning = record.effective_status == "warning"
+        was_pending = record.effective_status == "pending"
         current_idx = self._records.index(record) if record in self._records else None
-        info = record.apply_correction(new_text)
+        before_events = len(record.review_history)
+        had_event = False
+        try:
+            info = record.apply_correction(new_text)
+        except ValueError as exc:
+            self._set_status(f"无法提交复核：{exc}", level="warning")
+            return None
+        if len(record.review_history) > before_events:
+            # 先持久化审计事件，成功后才刷新界面并跳转；保存失败时不切换任务
+            try:
+                append_review_audit(record.review_history[-1])
+                had_event = True
+            except Exception as exc:  # noqa: BLE001
+                self._set_status(f"复核日志持久化失败，未自动跳转：{exc}", level="error")
         self._present_record(record)
         self._tried_correction = True
         if record.is_reviewed:
@@ -2157,20 +2224,24 @@ class MainWindow(QMainWindow):
             else:
                 confirmed_text = f"已复核确认无误：{record.final_plate}（未修改号码）"
             # 从待复核确认后自动跳到下一条待复核（按当前历史顺序，末尾回绕到最早的待复核）
-            next_idx = self._next_pending_index_after(current_idx) if (was_warning and current_idx is not None) else None
+            next_idx = (
+                self._next_pending_index_after(current_idx)
+                if (was_pending and current_idx is not None and had_event)
+                else None
+            )
             if next_idx is not None:
                 next_rec = self._records[next_idx]
                 self._select_record(next_idx)
                 self._set_status(
                     f"{confirmed_text} · 已跳转到下一条待复核：{next_rec.final_plate or next_rec.filename}"
-                    f"（待复核还剩 {sum(1 for r in self._records if r.effective_status == 'warning')} 条）",
+                    f"（待复核还剩 {sum(1 for r in self._records if r.effective_status == 'pending')} 条）",
                     level="success",
                 )
-            elif was_warning:
+            elif was_pending and had_event:
                 self._set_status(f"{confirmed_text} · 当前没有其他待复核记录", level="success")
-            else:
+            elif had_event:
                 self._set_status(confirmed_text, level="success")
-        else:
+        elif not had_event and not record.review_history:
             self._set_status("号码未发生变化，未标记为人工修正。", level="info")
         return info
 
@@ -2224,6 +2295,16 @@ class MainWindow(QMainWindow):
                 "review_state": record.review_state,
                 "review_label": record.review_label,
                 "review_time": record.review_time,
+                "effective_status": record.effective_status,
+                "review_score": record.review_score,
+                "review_priority": record.review_priority,
+                "review_reasons": record.review_reasons,
+                "reviewer_id": record.reviewer_id,
+                "review_reason_code": record.review_reason_code,
+                "review_reason_note": record.review_reason_note,
+                "correction_count": record.correction_count,
+                "review_history": record.review_history,
+                "record_id": record.record_id,
                 "recognized_at": record.recognized_at,
                 "enhancement_mode": record.enhancement_mode,
                 "saved_paths": record.saved_paths,

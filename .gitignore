@@ -47,6 +47,7 @@ tools/zz_*/
 docs/~$*
 ~$*
 *.tmp
+results/review_audit/
 
 # 保留 results 下的关键运行日志（供报告/文档引用）
 !results/*.log

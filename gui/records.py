@@ -18,12 +18,24 @@ from __future__ import annotations
 import csv
 import json
 import math
+import os
 import statistics
+import threading
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable, Sequence
+
+from src.review_policy import (
+    PRIORITY_LABELS,
+    PRIORITY_ORDER,
+    REVIEW_REASON_LABELS,
+    compute_review_assessment,
+    make_review_event,
+    normalize_review_plate,
+    validate_review_plate_input,
+)
 
 # ---------------------------------------------------------------------------
 # 字段与显示映射
@@ -75,6 +87,17 @@ CSV_FIELDS: list[str] = [
     "检测框信息",
     "处理建议",
     "增强信息",
+    # 人工复核中心：三层状态、风险分流与审计字段（追加在末尾，保持旧列顺序兼容）
+    "处理状态",
+    "复核状态码",
+    "风险评分",
+    "复核优先级",
+    "复核原因",
+    "复核说明",
+    "复核人",
+    "修正次数",
+    "复核历史数",
+    "复核耗时ms",
 ]
 
 REGION_LABELS: dict[str, str] = {
@@ -120,13 +143,55 @@ STATUS_FULL_LABELS: dict[str, str] = {
     "reviewed": "已复核",
 }
 
-# 复核状态列
+# 复核状态列（三层状态模型）
 REVIEW_LABELS: dict[str, str] = {
-    "reviewed": "已复核",
+    "not_required": "无需复核",
     "pending": "待复核",
+    "in_progress": "复核中",
+    "approved": "已确认",
+    "rejected": "无法确认",
+    "escalated": "已升级",
+    # 兼容旧记录值
+    "reviewed": "已确认",
     "none": "无需复核",
-    "failed": "未通过",
+    "failed": "待复核",
 }
+
+EFFECTIVE_STATUS_LABELS: dict[str, str] = {
+    "confirmed": "已确认",
+    "pending": "待处理",
+    "unresolved": "未解决",
+    "manual_entry": "人工补录",
+}
+
+RAW_STATUS_LABELS: dict[str, str] = {
+    "success": "自动成功",
+    "warning": "自动存疑",
+    "failed": "自动失败",
+}
+
+REVIEW_STATE_ORDER = {
+    "pending": 0,
+    "in_progress": 1,
+    "not_required": 2,
+    "approved": 3,
+    "rejected": 4,
+    "escalated": 5,
+}
+
+
+def normalize_review_state(value: Any) -> str:
+    """把旧版 review_state 值迁移到新的六态模型。"""
+    raw = str(value or "").strip().lower()
+    if raw in ("none", ""):
+        return "not_required"
+    if raw == "reviewed":
+        return "approved"
+    if raw == "failed":
+        return "pending"
+    if raw in ("not_required", "pending", "in_progress", "approved", "rejected", "escalated"):
+        return raw
+    return "not_required"
 
 
 # ---------------------------------------------------------------------------
@@ -615,8 +680,22 @@ class HistoryRecord:
     warnings: list[str] = field(default_factory=list)
     issues: list[str] = field(default_factory=list)
     error: str = ""
-    review_state: str = "none"
+    record_id: str = ""
+    review_state: str = "not_required"
     review_time: str = ""
+    # 人工复核中心：风险分流、原因、审计历史与耗时
+    review_score: int = 0
+    review_priority: str = ""
+    review_reasons: list[str] = field(default_factory=list)
+    reviewer_id: str = ""
+    review_history: list[dict[str, Any]] = field(default_factory=list)
+    review_version: int = 0
+    correction_count: int = 0
+    review_reason_code: str = ""
+    review_reason_note: str = ""
+    review_started_at: str = ""
+    review_finished_at: str = ""
+    review_duration_ms: float | None = None
     recognized_at: str = ""
     image_width: int = 0
     image_height: int = 0
@@ -624,6 +703,11 @@ class HistoryRecord:
     batch_id: str = ""
     # 运行期结果（BGR ndarray 等），不参与 CSV/表格展示
     result: dict[str, Any] | None = field(default=None, repr=False)
+
+    def __post_init__(self) -> None:
+        self.review_state = normalize_review_state(self.review_state)
+        if not self.record_id:
+            self.record_id = f"R{int(self.index):04d}"
 
     # ---- 派生属性 ---------------------------------------------------------
     @property
@@ -637,39 +721,86 @@ class HistoryRecord:
 
     @property
     def is_reviewed(self) -> bool:
-        return self.review_state == "reviewed"
+        """是否已经人工确认/补录（approved）。无法确认/升级不算完成。"""
+        return self.review_state == "approved"
 
     @property
     def is_failed(self) -> bool:
-        return (not self.is_reviewed) and self.raw_status == "failed"
+        """自动失败且尚未完成人工补录/确认。"""
+        return self.raw_status == "failed" and self.review_state != "approved"
 
     @property
     def effective_status(self) -> str:
-        """界面/CSV 使用的结果状态：reviewed / success / warning / failed。"""
-        if self.is_reviewed:
+        """最终业务处理状态：confirmed / pending / unresolved / manual_entry。
+
+        映射规则：
+        - success + not_required -> confirmed
+        - warning/failed + pending/in_progress -> pending
+        - approved：raw=failed -> manual_entry，其余 -> confirmed
+        - rejected / escalated -> unresolved
+        """
+        state = normalize_review_state(self.review_state)
+        if state == "approved":
+            return "manual_entry" if self.raw_status == "failed" else "confirmed"
+        if state in ("rejected", "escalated"):
+            return "unresolved"
+        if state == "not_required":
+            return "confirmed" if self.raw_status == "success" else "pending"
+        return "pending"
+
+    @property
+    def display_state(self) -> str:
+        """界面徽章/历史筛选用的四分法状态（兼容旧视觉）：success/warning/failed/reviewed。"""
+        state = normalize_review_state(self.review_state)
+        if state == "approved":
             return "reviewed"
-        return self.raw_status if self.raw_status in ("success", "warning", "failed") else "failed"
+        if state in ("rejected", "escalated"):
+            return "failed"
+        if self.raw_status == "failed":
+            return "failed"
+        if self.raw_status == "warning":
+            return "warning"
+        if state in ("pending", "in_progress"):
+            return "warning"
+        return "success"
 
     @property
     def status_table_label(self) -> str:
-        return STATUS_TABLE_LABELS.get(self.effective_status, "失败")
+        return STATUS_TABLE_LABELS.get(self.display_state, "失败")
 
     @property
     def status_full_label(self) -> str:
-        return STATUS_FULL_LABELS.get(self.effective_status, "识别失败")
+        return STATUS_FULL_LABELS.get(self.display_state, "识别失败")
+
+    @property
+    def effective_label(self) -> str:
+        return EFFECTIVE_STATUS_LABELS.get(self.effective_status, self.effective_status)
+
+    @property
+    def raw_status_label(self) -> str:
+        return RAW_STATUS_LABELS.get(self.raw_status, self.raw_status)
 
     @property
     def review_label(self) -> str:
         return REVIEW_LABELS.get(self.review_state, "—")
 
     @property
+    def review_priority_label(self) -> str:
+        return PRIORITY_LABELS.get(self.review_priority, "自动通过")
+
+    @property
+    def review_reason_text(self) -> str:
+        labels = [REVIEW_REASON_LABELS.get(code, code) for code in self.review_reasons]
+        return "；".join(dict.fromkeys(labels)) if labels else "—"
+
+    @property
     def review_state_base(self) -> str:
-        """未人工修正时按原始状态给出的复核状态。"""
-        if self.raw_status == "success":
-            return "none"
-        if self.raw_status == "warning":
-            return "pending"
-        return "failed"
+        """未人工处理时按自动结果与风险分流给出的初始复核状态。"""
+        if self.raw_status == "success" and not self.review_priority:
+            return "not_required"
+        if self.raw_status == "success" and self.review_priority not in ("P0", "P1", "P2", "P3"):
+            return "not_required"
+        return "pending"
 
     @property
     def enhancement_mode_label(self) -> str:
@@ -683,30 +814,397 @@ class HistoryRecord:
         return label
 
     def set_auto_plate(self, plate_text: str) -> None:
-        """初始化自动识别号码与最终号码。"""
+        """初始化自动识别号码与最终号码（自动结果只读，不因复核而改写）。"""
         self.auto_plate = (plate_text or "").strip()
         self.final_plate = self.auto_plate
 
-    def apply_correction(self, corrected_text: str, *, record_time: bool = True) -> dict[str, Any]:
-        """应用人工修正：更新最终号码、修正标记与复核状态。"""
-        new_text = (corrected_text or "").strip()
-        info = compare_texts(self.auto_plate, new_text)
-        self.final_plate = new_text
+    def refresh_review_assessment(self, *, sample_key: str | None = None) -> dict[str, Any]:
+        """按当前记录内容重算风险评分、优先级与复核原因。"""
+        detections = self.detections
+        mode = str((self.region_decision or {}).get("mode") or "")
+        current = self.result if isinstance(self.result, dict) else {}
+        payload = {
+            "raw_status": self.raw_status,
+            "plate_text": self.auto_plate or self.final_plate,
+            "confidence": self.confidence,
+            "detection_confidence": self.detection_confidence,
+            "trust_score": self.trust_score,
+            "format_valid": self.format_valid,
+            "region_supported": self.region_supported,
+            "detections": detections,
+            "detection_confidence_present": True,
+            "image_width": self.image_width,
+            "image_height": self.image_height,
+            "warnings": list(self.warnings),
+            "issues": list(self.issues),
+            "error": self.error,
+            "detection_fallback_mode": str(
+                current.get("detection_fallback_mode")
+                or (self.postprocess or {}).get("detection_fallback_mode")
+                or ""
+            ),
+            "source_mode": str(current.get("source_mode") or current.get("mode") or mode),
+            "plate_crop": bool(current.get("plate_crop")),
+            "filename": sample_key or self.filename or self.record_id,
+        }
+        assessment = compute_review_assessment(payload)
+        self.review_score = int(assessment["review_score"])
+        self.review_priority = str(assessment["review_priority"])
+        self.review_reasons = list(assessment["review_reasons"])
+        return assessment
+
+    # ---- 复核操作与审计 ---------------------------------------------------
+    def _last_event_id(self) -> str | None:
+        if not self.review_history:
+            return None
+        return str(self.review_history[-1].get("event_id") or "") or None
+
+    def _append_event(
+        self,
+        *,
+        action: str,
+        before_plate: str,
+        after_plate: str,
+        reason_code: str = "",
+        reason_note: str = "",
+        reviewer_id: str = "",
+        before_state: str | None = None,
+        before_effective: str | None = None,
+        before_corrected: bool | None = None,
+        extra: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        reviewer = reviewer_id or self.reviewer_id or "local_reviewer"
+        payload_extra: dict[str, Any] = {
+            "before_state": normalize_review_state(before_state if before_state is not None else self.review_state),
+            "before_effective": before_effective if before_effective is not None else self.effective_status,
+            "before_corrected": bool(self.corrected if before_corrected is None else before_corrected),
+        }
+        if extra:
+            payload_extra.update(extra)
+        event = make_review_event(
+            record_id=self.record_id or f"R{int(self.index):04d}",
+            before_plate=before_plate,
+            after_plate=after_plate,
+            action=action,
+            reason_code=reason_code,
+            reason_note=reason_note,
+            reviewer_id=reviewer,
+            previous_event_id=self._last_event_id(),
+            extra=payload_extra,
+        )
+        self.review_history.append(event)
+        self.reviewer_id = reviewer
+        self.review_time = str(event["review_time"])
+        self.review_version += 1
+        self._refresh_correction_fields()
+        return event
+
+    def _refresh_correction_fields(self) -> None:
+        info = compare_texts(self.auto_plate, self.final_plate)
         self.corrected = bool(info.get("corrected", False))
         self.changed_chars = list(info.get("changed_chars") or [])
-        self.correction_note = str(info.get("note") or "")
         if self.corrected:
-            # 人工修改了号码 → 已复核
-            self.review_state = "reviewed"
-            self.review_time = now_iso()
-        elif self.raw_status == "warning":
-            # 未修改号码但复核确认无误（人工确认）→ 同样视为已复核
-            self.review_state = "reviewed"
-            self.review_time = now_iso()
-            self.correction_note = "人工复核确认无误（未修改号码）"
+            self.correction_note = str(info.get("note") or f"人工修正：{self.auto_plate} → {self.final_plate}")
+        elif self.review_state == "approved":
+            self.correction_note = self.correction_note or "人工复核确认无误（未修改号码）"
+        self.correction_count = sum(
+            1
+            for e in self.review_history
+            if e.get("action") in ("correct", "manual_entry", "revert")
+            and e.get("before_plate") != e.get("after_plate")
+        )
+
+    def _finish_timing(self) -> None:
+        self.review_finished_at = now_iso()
+        if self.review_started_at:
+            try:
+                start = datetime.fromisoformat(self.review_started_at)
+                end = datetime.fromisoformat(self.review_finished_at)
+                self.review_duration_ms = max(0.0, (end - start).total_seconds() * 1000.0)
+            except ValueError:
+                self.review_duration_ms = None
+
+    def start_review(self) -> None:
+        """进入复核工作台时标记 in_progress，不改动历史与自动结果。"""
+        if self.review_state in ("pending", "in_progress"):
+            if self.review_state == "pending":
+                self.review_state = "in_progress"
+            if not self.review_started_at:
+                self.review_started_at = now_iso()
+
+    def submit_review(
+        self,
+        decision: str,
+        final_plate: str | None = None,
+        *,
+        reason_code: str = "",
+        reason_note: str = "",
+        reviewer_id: str = "",
+    ) -> dict[str, Any]:
+        """提交一次人工复核决定，追加不可覆盖的审计事件。
+
+        decision: confirm / correct / manual_entry / reject / escalate
+        - confirm/correct/manual_entry -> review_state=approved
+        - reject -> rejected；escalate -> escalated（最终均 unresolved）
+        - 自动失败记录人工补录成功后 raw_status 仍保持 failed，不伪装自动成功。
+        """
+        decision = str(decision or "").strip().lower()
+        aliases = {
+            "confirm_correct": "confirm",
+            "manual": "manual_entry",
+            "reject_manual": "reject",
+            "unable": "reject",
+            "escalate_review": "escalate",
+        }
+        decision = aliases.get(decision, decision)
+        if decision not in ("confirm", "correct", "manual_entry", "reject", "escalate"):
+            raise ValueError(f"不支持的复核操作：{decision}")
+
+        before = self.final_plate
+        before_state = self.review_state
+        before_effective = self.effective_status
+        before_corrected = self.corrected
+        if not self.review_started_at:
+            self.review_started_at = now_iso()
+
+        if decision == "confirm":
+            if self.raw_status == "failed":
+                raise ValueError("自动识别失败的记录不能直接确认无误，请使用人工补录或无法确认")
+            target = normalize_review_plate(final_plate if final_plate is not None else self.auto_plate)
+            if not target:
+                target = normalize_review_plate(self.auto_plate)
+            auto_norm = normalize_review_plate(self.auto_plate)
+            if target and auto_norm and target != auto_norm:
+                raise ValueError("确认无误要求最终号码与自动识别号码一致；如需修改请使用“确认修正”")
+            self.final_plate = self.auto_plate if not target else target
+            self.review_state = "approved"
+            self.review_reason_code = reason_code or "other"
+            self.review_reason_note = reason_note
+            if before != self.final_plate:
+                self.corrected = True
+                self.correction_note = "人工复核确认无误"
+            self._append_event(
+                action="confirm",
+                before_plate=before,
+                after_plate=self.final_plate,
+                reason_code=self.review_reason_code,
+                reason_note=reason_note,
+                reviewer_id=reviewer_id,
+                before_state=before_state,
+                before_effective=before_effective,
+                before_corrected=before_corrected,
+            )
+            self._finish_timing()
+            return {"event": self.review_history[-1], "effective_status": self.effective_status}
+
+        if decision in ("correct", "manual_entry"):
+            if self.raw_status == "failed" and decision == "correct":
+                decision = "manual_entry"
+            target = final_plate if final_plate is not None else self.final_plate
+            check = validate_review_plate_input(target, region=self.region, strict=False)
+            if not check["valid"]:
+                raise ValueError("；".join(check["errors"]))
+            normalized = check["normalized"]
+            if decision == "correct" and normalize_review_plate(self.auto_plate) == normalized:
+                # 与自动号码相同：语义上属于确认无误，避免制造一条无变化的修正日志
+                self.final_plate = self.auto_plate if self.auto_plate else normalized
+                self.review_state = "approved"
+                self.review_reason_code = reason_code or "other"
+                self.review_reason_note = reason_note
+                self._append_event(
+                    action="confirm",
+                    before_plate=before,
+                    after_plate=self.final_plate,
+                    reason_code=self.review_reason_code,
+                    reason_note=reason_note or "确认修正内容与自动结果一致",
+                    reviewer_id=reviewer_id,
+                    before_state=before_state,
+                    before_effective=before_effective,
+                    before_corrected=before_corrected,
+                )
+                self._finish_timing()
+                return {"event": self.review_history[-1], "effective_status": self.effective_status}
+            self.final_plate = normalized
+            self.review_state = "approved"
+            self.review_reason_code = reason_code or (
+                "foreign_plate" if self.region in ("foreign", "hongkong", "macau") else "character_misrecognition"
+            )
+            self.review_reason_note = reason_note
+            self.correction_note = (
+                f"人工补录：{before or '（空）'} → {normalized}"
+                if decision == "manual_entry"
+                else f"人工修正：{self.auto_plate or '（空）'} → {normalized}"
+            )
+            self._append_event(
+                action=decision,
+                before_plate=before,
+                after_plate=normalized,
+                reason_code=self.review_reason_code,
+                reason_note=reason_note,
+                reviewer_id=reviewer_id,
+                before_state=before_state,
+                before_effective=before_effective,
+                before_corrected=before_corrected,
+                extra={"input_warnings": check.get("warnings") or []},
+            )
+            self._finish_timing()
+            return {"event": self.review_history[-1], "effective_status": self.effective_status}
+
+        if decision == "reject":
+            self.review_state = "rejected"
+            self.review_reason_code = reason_code or "manual_rejected"
+            self.review_reason_note = reason_note or "人工无法确认（模糊/遮挡/信息不足）"
+            self.correction_note = self.review_reason_note
+            self._append_event(
+                action="reject",
+                before_plate=before,
+                after_plate=self.final_plate,
+                reason_code=self.review_reason_code,
+                reason_note=self.review_reason_note,
+                reviewer_id=reviewer_id,
+                before_state=before_state,
+                before_effective=before_effective,
+                before_corrected=before_corrected,
+            )
+            self._finish_timing()
+            return {"event": self.review_history[-1], "effective_status": self.effective_status}
+
+        # escalate
+        self.review_state = "escalated"
+        self.review_reason_code = reason_code or "manual_escalated"
+        self.review_reason_note = reason_note or "转交高级复核"
+        self.correction_note = self.review_reason_note
+        self._append_event(
+            action="escalate",
+            before_plate=before,
+            after_plate=self.final_plate,
+            reason_code=self.review_reason_code,
+            reason_note=self.review_reason_note,
+            reviewer_id=reviewer_id,
+            before_state=before_state,
+            before_effective=before_effective,
+            before_corrected=before_corrected,
+        )
+        self._finish_timing()
+        return {"event": self.review_history[-1], "effective_status": self.effective_status}
+
+    def undo_last_review(self, *, reason_note: str = "", reviewer_id: str = "") -> dict[str, Any]:
+        """撤销上一次复核操作：追加 revert 事件并恢复之前的号码/状态，不删除历史。"""
+        target_event: dict[str, Any] | None = None
+        for event in reversed(self.review_history):
+            if event.get("action") in ("confirm", "correct", "manual_entry", "reject", "escalate", "revert"):
+                target_event = event
+                break
+        if target_event is None:
+            raise ValueError("没有可撤销的复核操作")
+        current_plate = self.final_plate
+        current_state = self.review_state
+        current_effective = self.effective_status
+        current_corrected = self.corrected
+        restored_plate = str(target_event.get("before_plate") or "")
+        restored_state = normalize_review_state(target_event.get("before_state") or "pending")
+        self.final_plate = restored_plate
+        self.review_state = restored_state
+        self.correction_note = f"撤销上一次操作（{target_event.get('action')}）"
+        self._append_event(
+            action="revert",
+            before_plate=current_plate,
+            after_plate=restored_plate,
+            reason_code="other",
+            reason_note=reason_note or f"撤销事件 {target_event.get('event_id', '')[:8]}",
+            reviewer_id=reviewer_id,
+            before_state=current_state,
+            before_effective=current_effective,
+            before_corrected=current_corrected,
+            extra={"reverted_event_id": target_event.get("event_id")},
+        )
+        if restored_state == "approved":
+            self._finish_timing()
         else:
-            # 成功结果点「确认修正」但号码未变 → 不改变状态；失败结果未补录 → 仍失败
+            self.review_finished_at = ""
+            self.review_duration_ms = None
+        return {"event": self.review_history[-1], "effective_status": self.effective_status}
+
+    def restore_auto_result(self, *, reason_note: str = "恢复原始 AI 结果", reviewer_id: str = "") -> dict[str, Any]:
+        """恢复原始自动识别号码，保留全部复核历史（追加 restore_auto 事件）。"""
+        before = self.final_plate
+        before_state = self.review_state
+        before_effective = self.effective_status
+        before_corrected = self.corrected
+        self.final_plate = self.auto_plate
+        self.corrected = False
+        self.changed_chars = []
+        self.review_state = "in_progress"
+        self.review_reason_code = "other"
+        self.review_reason_note = reason_note
+        self.correction_note = reason_note
+        self._append_event(
+            action="restore_auto",
+            before_plate=before,
+            after_plate=self.final_plate,
+            reason_code="other",
+            reason_note=reason_note,
+            reviewer_id=reviewer_id,
+            before_state=before_state,
+            before_effective=before_effective,
+            before_corrected=before_corrected,
+        )
+        self.review_finished_at = ""
+        self.review_duration_ms = None
+        return {"event": self.review_history[-1], "effective_status": self.effective_status}
+
+    def reopen_review(self, *, reason_note: str = "", reviewer_id: str = "") -> dict[str, Any]:
+        """重新打开已完成/未解决任务，必须记录重新复核原因。"""
+        if not str(reason_note or "").strip():
+            raise ValueError("重新复核必须填写原因")
+        before_state = self.review_state
+        before_effective = self.effective_status
+        before_plate = self.final_plate
+        self.review_state = "in_progress"
+        self.review_finished_at = ""
+        self.review_duration_ms = None
+        self.review_reason_note = reason_note
+        self._append_event(
+            action="reopen",
+            before_plate=before_plate,
+            after_plate=self.final_plate,
+            reason_code="other",
+            reason_note=reason_note,
+            reviewer_id=reviewer_id,
+            before_state=before_state,
+            before_effective=before_effective,
+            before_corrected=self.corrected,
+        )
+        return {"event": self.review_history[-1], "effective_status": self.effective_status}
+
+    def apply_correction(self, corrected_text: str, *, record_time: bool = True) -> dict[str, Any]:
+        """兼容旧主界面的人工修正入口：更新最终号码并走新的复核状态机。"""
+        new_text = (corrected_text or "").strip()
+        info = compare_texts(self.auto_plate, new_text)
+        if new_text != self.auto_plate and new_text:
+            decision = "manual_entry" if self.raw_status == "failed" else "correct"
+            self.submit_review(decision, new_text)
+        elif self.raw_status == "failed":
+            # 失败且号码仍为空：保持待处理，不假装已复核
+            self.final_plate = new_text
+            self.corrected = False
+            self.changed_chars = []
             self.review_state = self.review_state_base
+            self.review_time = ""
+        elif self.raw_status == "warning" or self.effective_status == "pending":
+            self.final_plate = self.auto_plate if not new_text else new_text
+            self.submit_review("confirm", self.final_plate, reason_note="人工复核确认无误（未修改号码）")
+            info = compare_texts(self.auto_plate, self.final_plate)
+            info["note"] = "人工复核确认无误（未修改号码）"
+        else:
+            # 成功结果、号码未变且未处于待复核：不改变复核状态
+            self.final_plate = new_text or self.auto_plate
+            self.corrected = False
+            self.changed_chars = []
+            self.review_state = self.review_state_base
+            if self.review_state != "approved":
+                self.review_time = ""
+        if not record_time and self.review_history:
             self.review_time = ""
         return info
 
@@ -773,6 +1271,16 @@ class HistoryRecord:
             "检测框信息": _json_compact(self.detections),
             "处理建议": self.suggestion,
             "增强信息": _json_compact(self.enhancement),
+            "处理状态": self.effective_label,
+            "复核状态码": self.review_state,
+            "风险评分": str(self.review_score),
+            "复核优先级": self.review_priority_label,
+            "复核原因": self.review_reason_text,
+            "复核说明": self.review_reason_note or self.correction_note,
+            "复核人": self.reviewer_id,
+            "修正次数": str(self.correction_count),
+            "复核历史数": str(len(self.review_history)),
+            "复核耗时ms": ms(self.review_duration_ms),
         }
 
     def to_csv_row(self) -> dict[str, str]:
@@ -887,6 +1395,7 @@ def record_from_result(
         result=res,
     )
     record.set_auto_plate(plate_text)
+    record.refresh_review_assessment(sample_key=filename)
     record.review_state = record.review_state_base
     return record
 
@@ -907,8 +1416,8 @@ def record_from_dict(data: dict[str, Any], index: int, *, result: dict[str, Any]
         plate_type=str(data.get("plate_type") or "未知"),
         region=str(data.get("region") or "unknown"),
         raw_status=raw_status,
-        region_supported=bool(data.get("region_supported", False)),
-        format_valid=bool(data.get("format_valid", False)),
+        region_supported=bool(data.get("region_supported", True)),
+        format_valid=bool(data.get("format_valid", raw_status != "failed")),
         trust_score=_safe_float(data.get("trust_score")),
         confidence=_safe_float(data.get("confidence")),
         detection_confidence=_safe_float(data.get("detection_confidence")),
@@ -940,6 +1449,7 @@ def record_from_dict(data: dict[str, Any], index: int, *, result: dict[str, Any]
         result=result,
     )
     record.set_auto_plate(str(data.get("plate_text") or ""))
+    record.refresh_review_assessment(sample_key=record.filename)
     record.review_state = record.review_state_base
     return record
 
@@ -974,9 +1484,137 @@ def count_records(records: Iterable[HistoryRecord]) -> dict[str, int]:
     counts = {"success": 0, "warning": 0, "failed": 0, "reviewed": 0, "total": 0}
     for record in records:
         counts["total"] += 1
-        status = record.effective_status
+        status = record.display_state
         counts[status] = counts.get(status, 0) + 1
     return counts
+
+
+# ---------------------------------------------------------------------------
+# 人工复核审计、统计与 JSON 导出
+# ---------------------------------------------------------------------------
+_AUDIT_LOCK = threading.Lock()
+DEFAULT_REVIEW_AUDIT_LOG = (
+    Path(__file__).resolve().parents[1] / "results" / "review_audit" / "review_history.jsonl"
+)
+
+
+def append_review_audit(event: dict[str, Any], log_path: str | Path | None = None) -> Path:
+    """把一次复核事件追加到 JSONL 审计日志并落盘；失败时抛出 OSError。"""
+    target = Path(log_path) if log_path is not None else DEFAULT_REVIEW_AUDIT_LOG
+    target.parent.mkdir(parents=True, exist_ok=True)
+    line = json.dumps(event, ensure_ascii=False)
+    with _AUDIT_LOCK:
+        with open(target, "a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+            handle.flush()
+            try:
+                os.fsync(handle.fileno())
+            except OSError:
+                pass
+    return target
+
+
+def review_statistics(records: Sequence[HistoryRecord], ground_truth: dict[str, str] | None = None) -> dict[str, Any]:
+    """质量统计：待复核、已复核、修正率、未解决比例、原因分布与平均复核耗时。"""
+    total = len(records)
+    pending = sum(1 for r in records if r.effective_status == "pending")
+    high_risk = sum(
+        1 for r in records if r.effective_status == "pending" and r.review_priority in ("P0", "P1")
+    )
+    approved = sum(1 for r in records if r.review_state == "approved")
+    rejected = sum(1 for r in records if r.review_state == "rejected")
+    escalated = sum(1 for r in records if r.review_state == "escalated")
+    unresolved = sum(1 for r in records if r.effective_status == "unresolved")
+    manual_entry = sum(1 for r in records if r.effective_status == "manual_entry")
+    confirmed = sum(1 for r in records if r.effective_status == "confirmed")
+    reviewed_decisions = approved + rejected + escalated
+    corrected_count = sum(
+        1
+        for r in records
+        if r.corrected or r.review_state == "approved" and r.correction_count > 0
+    )
+    durations = [r.review_duration_ms for r in records if r.review_duration_ms is not None]
+    reason_counts: dict[str, int] = {}
+    for r in records:
+        if r.review_state in ("approved", "rejected", "escalated") and r.review_reason_code:
+            reason_counts[r.review_reason_code] = reason_counts.get(r.review_reason_code, 0) + 1
+    priority_counts: dict[str, int] = {}
+    for r in records:
+        if r.review_priority:
+            priority_counts[r.review_priority] = priority_counts.get(r.review_priority, 0) + 1
+    accuracy = compute_accuracy(records, ground_truth)
+    return {
+        "total": total,
+        "pending": pending,
+        "high_risk": high_risk,
+        "approved": approved,
+        "rejected": rejected,
+        "escalated": escalated,
+        "reviewed": reviewed_decisions,
+        "unresolved": unresolved,
+        "resolved": confirmed + manual_entry,
+        "manual_entry": manual_entry,
+        "confirmed": confirmed,
+        "corrected_count": corrected_count,
+        "correction_rate": (corrected_count / reviewed_decisions) if reviewed_decisions else None,
+        "unresolved_rate": (unresolved / total) if total else None,
+        "avg_review_ms": statistics.mean(durations) if durations else None,
+        "reason_counts": reason_counts,
+        "priority_counts": priority_counts,
+        "auto_accuracy": accuracy.auto_accuracy,
+        "final_accuracy": accuracy.final_accuracy,
+        "accuracy": accuracy,
+    }
+
+
+def export_review_json(path: str | Path, records: Sequence[HistoryRecord]) -> Path:
+    """按 record_id 导出 JSON：auto_result 只读 / final_result 可更新 / review_history 追加。"""
+    target = Path(path)
+    if target.suffix.lower() != ".json":
+        target = target.with_suffix(".json")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload: dict[str, Any] = {}
+    for record in records:
+        rid = record.record_id or f"R{int(record.index):04d}"
+        payload[rid] = {
+            "image_name": record.filename,
+            "image_path": record.image_path,
+            "auto_result": {
+                "auto_plate": record.auto_plate,
+                "raw_status": record.raw_status,
+                "detection_confidence": record.detection_confidence,
+                "recognition_confidence": record.confidence,
+                "trust_score": record.trust_score,
+                "detections": record.detections,
+                "total_inference_time_ms": record.total_ms,
+                "recognized_at": record.recognized_at,
+                "review_score": record.review_score,
+                "review_priority": record.review_priority,
+                "review_reasons": record.review_reasons,
+            },
+            "final_result": {
+                "final_plate": record.final_plate,
+                "review_state": record.review_state,
+                "effective_status": record.effective_status,
+                "is_corrected": record.corrected,
+                "correction_count": record.correction_count,
+                "reviewer_id": record.reviewer_id,
+                "review_time": record.review_time,
+                "reason_code": record.review_reason_code,
+                "reason_note": record.review_reason_note,
+            },
+            "review_history": list(record.review_history),
+        }
+    tmp = target.with_suffix(target.suffix + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, indent=2)
+        handle.flush()
+        try:
+            os.fsync(handle.fileno())
+        except OSError:
+            pass
+    os.replace(tmp, target)
+    return target
 
 
 # ---------------------------------------------------------------------------
