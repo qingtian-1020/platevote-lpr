@@ -217,7 +217,57 @@ class TestDetectionQualityPipelineRegression:
         assert cand["source"] == "recognition_scan"
         assert cand["decision"] == "reject"
         assert {"scan_touches_border", "scan_area_out_of_range"} <= {r["code"] for r in cand["reasons"]}
-        assert cand["metrics"]["bbox"] == [0.0, 391.0, 775.0, 617.0]
+        # 不再绑定某一次旧实现的固定坐标；关键契约是错误候选被 E1 拒绝、
+        # 且没有任何错误候选被接受成自动识别结果。
+        box = cand["metrics"]["bbox"]
+        assert len(box) == 4 and box[2] > box[0] and box[3] > box[1]
+        assert all(c.get("kept") is False and c.get("decision") == "reject" for c in res["detection_candidates"])
+
+    def test_v295_scan_topk_finds_plate(self, pipeline):
+        path = self._find_pipeline("v295")
+        if path is None:
+            pytest.skip("缺少 v295 样本")
+        res = pipeline.recognize_vehicle(str(path), return_images=False)
+        assert res["status"] != "failed"
+        assert res["plate_text"] == "SB4650"
+        assert res["bbox"] is not None
+        scan = res.get("detection_scan") or {}
+        assert scan.get("work_size") == [960, 540]
+        assert scan.get("coarse_window_count", 0) > 0
+        assert scan.get("fine_window_count", 0) > 0
+        assert scan.get("ranked_candidates"), "候选 trace 必须保留原始排名与去重原因"
+        cand = res["detection_candidates"][0]
+        assert cand["source"] == "recognition_scan"
+        assert cand.get("confidence") is None
+        assert cand.get("scan_confidence") is not None
+
+    def test_v138_v122_night_scan_candidates_keep_trace_without_fake_confidence(self, pipeline):
+        for prefix in ("v138", "v122"):
+            path = self._find_pipeline(prefix)
+            if path is None:
+                pytest.skip(f"缺少 {prefix} 样本")
+            res = pipeline.recognize_vehicle(str(path), return_images=False)
+            scan = res.get("detection_scan") or {}
+            assert scan.get("work_size") == [960, 540]
+            assert scan.get("coarse_window_count", 0) > 0
+            assert scan.get("fine_window_count", 0) > 0
+            assert scan.get("ranked_candidates")
+            if prefix == "v122":
+                assert res["status"] == "failed"
+                assert res["plate_text"] == ""
+                assert all(c.get("confidence") is None for c in res.get("detection_candidates", []))
+            if prefix == "v138":
+                assert res["plate_text"] == "MP2622"
+            from PIL import Image
+
+            for cand in res.get("detection_candidates", []):
+                assert cand["source"] == "recognition_scan"
+                assert cand.get("confidence") is None
+                box = cand["metrics"]["bbox"]
+                with Image.open(path) as im:
+                    iw, ih = im.size
+                assert 0 <= box[0] < box[2] <= iw
+                assert 0 <= box[1] < box[3] <= ih
 
     def test_v229_kept_as_review_and_ocr_unchanged(self, pipeline):
         path = self._find_pipeline("v229")

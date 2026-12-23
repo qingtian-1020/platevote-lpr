@@ -490,6 +490,20 @@ def evaluate_detection_candidates(
             tr["scan_text"] = cand.get("scan_text")
         if cand.get("scan_confidence") is not None:
             tr["scan_confidence"] = cand.get("scan_confidence")
+        # 滑窗候选的原始排名、几何分、粗/细化坐标与边界状态：仅追溯，不参与放宽规则。
+        for key in (
+            "detection_source",
+            "scan_rank",
+            "scan_rank_score",
+            "scan_geometry_score",
+            "scan_support_count",
+            "scan_stage",
+            "scan_coarse_bbox",
+            "scan_refined_bbox",
+            "scan_geometry",
+        ):
+            if cand.get(key) is not None:
+                tr[key] = cand.get(key)
         traces.append(tr)
 
     # 记录 scan 与已拒绝 YOLO 候选的重叠（仅追溯，不放宽 scan 自身硬规则）

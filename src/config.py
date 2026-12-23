@@ -122,6 +122,47 @@ DET_FAST_IMGSZ = 640               # 快速路径方形输入边长（DET_FAST_H
 # 两个维度都必须是 32 的倍数（YOLO11 下采样 32 倍，否则 Concat 维度不匹配）。
 DET_FAST_HW = (480, 288)          # None → 退回方形 (DET_FAST_IMGSZ, DET_FAST_IMGSZ)
 
+# ── recognition_scan 滑窗候选生成（YOLO 无候选时的兜底）──────────
+# 粗扫窗口是“搜索区域”，不是最终车牌框；细化阶段会围绕粗扫 top 种子做缩小/位移。
+# 生成阶段遵守 E1 的 scan 硬规则（面积 [0.0015,0.06]、长宽比 [1.8,6.2]），
+# 并额外使用更严格的 0.045 面积上限，避免把必然被 E1 拒绝的大框送入 LPRNet。
+SCAN_WORK_MAX_SIDE = 960           # 工作图长边；仅影响滑窗工作尺度，不改变原图坐标
+SCAN_COARSE_WIDTH_FRACTIONS = (0.075, 0.10, 0.16, 0.21, 0.27, 0.34, 0.42)
+SCAN_COARSE_ASPECTS = (2.6, 3.4, 4.3, 5.2)
+# 小尺度窗口只保留窄/宽两类搜索比例，避免小框网格数量爆炸；0.10×4.4 覆盖
+# 960 工作图下约 80–100 px 的小车牌（如 v295/v138），0.10×2.4 覆盖更接近
+# 美国牌比例的小目标。这里只是搜索区域，最终框由细化与 E1 决定。
+SCAN_COARSE_ASPECTS_SMALL = (2.4, 4.4)
+SCAN_COARSE_SMALL_MAX_FRACTION = 0.105
+SCAN_GEN_MAX_AREA_RATIO = 0.045
+SCAN_COARSE_STEP_X = 0.72          # 粗扫步长相对窗口宽/高（保留重叠）
+SCAN_COARSE_STEP_Y = 0.72
+SCAN_COARSE_SMALL_STEP_X = 0.90    # 小框网格更稀疏，控制总窗口数
+SCAN_COARSE_SMALL_STEP_Y = 0.90
+SCAN_Y_START_RATIO = 0.22
+SCAN_COARSE_SMALL_Y_START_RATIO = 0.15
+SCAN_MIN_PATCH_W = 24
+SCAN_MIN_PATCH_H = 7
+SCAN_REFINE_TOP_COARSE = 3         # 对排名前 N 且空间分散的粗扫框做细化
+SCAN_FINE_WIDTH_FACTORS = (0.70, 0.85, 1.0, 1.22, 1.50)
+SCAN_FINE_ASPECT_FACTORS = (0.85, 1.0, 1.20)
+SCAN_FINE_DX = (-0.28, -0.14, 0.0, 0.14, 0.28)
+SCAN_FINE_DY = (-0.20, 0.0, 0.20)
+SCAN_TOP_K = 5                     # 返回给 E1 的候选数量上限
+SCAN_DEDUP_IOU = 0.55              # 全局候选去重 IoU
+SCAN_DEDUP_CONTAINMENT = 0.75      # 小框被大框包含/高度重叠时并入同一簇（防片段占位）
+SCAN_DEDUP_ALIGNED_WIDTH = 0.85    # 同一条车牌线上的水平重叠比例
+SCAN_DEDUP_ALIGNED_HEIGHT = 0.70   # 同一车牌线上的垂直重叠比例
+SCAN_MIN_CONF = 0.35               # 滑窗候选最低识别置信度（过滤明显无文本窗口）
+SCAN_MIN_TEXT_LEN = 4
+SCAN_MAX_TEXT_LEN = 11
+SCAN_MIN_TEXT_LETTERS = 2          # 抑制非车牌纹理产生的纯数字/单字母幻觉
+SCAN_MIN_TEXT_DIGITS = 1
+SCAN_MIN_TEXT_SUPPORT = 4          # 至少 4 个不同窗口产出兼容文本才作为稳定候选
+SCAN_ACCEPT_MIN_CONF = 0.93        # 最终候选识别置信度下限（与形态/支持/去重联合过滤）
+SCAN_COMPLETE_CONF_SLACK = 0.02    # 同簇重叠候选：文本更完整且置信度落差在此范围内优先
+SCAN_COARSE_SEED_DIVERSITY_IOU = 0.40  # 粗扫细化种子之间避免挤在同一区域
+
 # ── 可信度评分与预警阈值（启发式，非校准概率）──────────────
 # 说明：LPRNet 输出未经概率校准，以下阈值用于工单分流（绿/黄/红），
 # 不是"识别正确的概率"；实验阶段会统计分数分布并披露依据。

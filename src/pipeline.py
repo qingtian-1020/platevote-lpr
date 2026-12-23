@@ -49,6 +49,13 @@ from src.config import (
     RECTIFY_W,
     RECOGNIZER_CHANNEL_ORDER,
     RESULTS_DIR,
+    SCAN_ACCEPT_MIN_CONF,
+    SCAN_DEDUP_IOU,
+    SCAN_MIN_CONF,
+    SCAN_MIN_TEXT_SUPPORT,
+    SCAN_REFINE_TOP_COARSE,
+    SCAN_TOP_K,
+    SCAN_WORK_MAX_SIDE,
     TILT_DUAL_GEOMETRY,
     YOLO_WEIGHTS,
 )
@@ -72,6 +79,18 @@ from src.plate_region import (
 )
 from src.plate_validator import validate_detection, validate_plate
 from src.recognizer import LPRRecognizer, greedy_decode
+from src.scan_candidates import (
+    bbox_iou,
+    box_allowed,
+    box_metrics,
+    compute_geometry_score,
+    compute_text_support,
+    generate_coarse_windows,
+    generate_fine_windows,
+    select_coarse_seeds,
+    select_topk_candidates,
+    text_is_plausible,
+)
 from src.visualize import draw_overlay, imread_bgr, imwrite_bgr, make_enhancement_compare
 
 ENHANCEMENT_MODES = ("none", "adaptive", "legacy_fixed")
@@ -172,6 +191,8 @@ def _fail_result(plate_text: str = "") -> dict:
         "detection_validation": None,
         "detection_quality": None,
         "detection_candidates": [],
+        "detection_scan": None,
+        "detection_source": None,
         "rectification": None,
         "dual_geometry": None,
         "timestamp": datetime.now().isoformat(timespec="seconds"),
@@ -370,11 +391,12 @@ class PlateRecognitionPipeline:
         return mode
 
     # ── 非大陆候选定位（YOLO 失败的兜底）──────────────────────
-    def _scan_plate_with_intl(self, image: np.ndarray):
-        """在 YOLO 无检出时，用非大陆识别模型做由识别置信度驱动的滑窗定位。
+    def _scan_plate_with_intl_legacy(self, image: np.ndarray):
+        """保留旧版单候选滑窗作为低分辨率图片的兜底候选（便于向后兼容）。
 
-        仅用于低分辨率/小目标漏检兜底，返回 (detection, elapsed_ms, windows) 或 None。
-        先粗扫，再围绕得分最高窗口细化，避免对整图做逐像素昂贵搜索。
+        旧版在低分辨率小图上曾稳定找回 v272/v275 的完整框；这里把它作为
+        TopK 之外的“legacy”候选保留，边界改为越界丢弃（不夹紧），且不再
+        伪造 detection confidence（固定 None，只保留 scan_confidence）。
         """
         intl_recognizer = getattr(self, "intl_recognizer", None)
         if intl_recognizer is None or image is None or image.size == 0:
@@ -383,8 +405,11 @@ class PlateRecognitionPipeline:
         h0, w0 = image.shape[:2]
         scale = min(1.0, 520.0 / max(h0, w0))
         if scale < 1.0:
-            work = cv2.resize(image, (max(1, int(w0 * scale)), max(1, int(h0 * scale))),
-                              interpolation=cv2.INTER_AREA)
+            work = cv2.resize(
+                image,
+                (max(1, int(w0 * scale)), max(1, int(h0 * scale))),
+                interpolation=cv2.INTER_AREA,
+            )
         else:
             work = image
         h, w = work.shape[:2]
@@ -430,7 +455,6 @@ class PlateRecognitionPipeline:
         if not coarse:
             return None
         coarse.sort(key=lambda d: d["score"], reverse=True)
-        # 围绕粗扫 top3 窗口做尺度/位置细化
         fine_boxes = []
         seen = set()
         for item in coarse[:3]:
@@ -445,8 +469,8 @@ class PlateRecognitionPipeline:
                         for dy in (-0.20, 0.0, 0.20):
                             nx = int(round(cx + dx * bw - nbw / 2.0))
                             ny = int(round(cy + dy * bh - nbh / 2.0))
-                            nx = max(0, min(w - nbw, nx))
-                            ny = max(0, min(h - nbh, ny))
+                            if nx < 0 or ny < 0 or nx + nbw > w or ny + nbh > h:
+                                continue  # 越界直接丢弃，不夹紧
                             if nbw < 24 or nbh < 7:
                                 continue
                             key = (nx, ny, nx + nbw, ny + nbh)
@@ -461,8 +485,7 @@ class PlateRecognitionPipeline:
         best = candidates[0]
         if best["score"] < 0.55:
             return None
-        # 边界细化：横/纵向边距对首尾字符识别影响很大，对 top 框的若干外扩候选
-        # 再跑一次识别，按“置信度 × 文本完整度”选最优（避免固定边距裁掉尾字符）。
+
         bx1, by1, bx2, by2 = best["box"]
         bw_scan = bx2 - bx1
         bh_scan = by2 - by1
@@ -472,13 +495,16 @@ class PlateRecognitionPipeline:
             (0.01, 0.06, 0.02, 0.02),
             (0.02, 0.10, 0.06, 0.06),
             (0.05, 0.05, 0.08, 0.08),
+            (0.0, 0.06, 0.0, 0.06),
         )
         variant_boxes = []
         for ml, mr, mt, mb in margin_sets:
-            vx1 = max(0, int(bx1 - bw_scan * ml))
-            vy1 = max(0, int(by1 - bh_scan * mt))
-            vx2 = min(w, int(bx2 + bw_scan * mr))
-            vy2 = min(h, int(by2 + bh_scan * mb))
+            vx1 = int(round(bx1 - bw_scan * ml))
+            vy1 = int(round(by1 - bh_scan * mt))
+            vx2 = int(round(bx2 + bw_scan * mr))
+            vy2 = int(round(by2 + bh_scan * mb))
+            if vx1 < 0 or vy1 < 0 or vx2 > w or vy2 > h:
+                continue  # 越界直接丢弃，不夹紧
             if vx2 - vx1 >= 12 and vy2 - vy1 >= 5:
                 variant_boxes.append((vx1, vy1, vx2, vy2))
         variant_scored = score_windows(variant_boxes)
@@ -486,6 +512,7 @@ class PlateRecognitionPipeline:
             variant_scored.sort(key=lambda d: d["score"], reverse=True)
             if variant_scored[0]["score"] >= best["score"] - 0.02:
                 best = variant_scored[0]
+
         bx1, by1, bx2, by2 = best["box"]
         x1 = max(0, min(w0, int(round(bx1 / scale))))
         y1 = max(0, min(h0, int(round(by1 / scale))))
@@ -499,13 +526,234 @@ class PlateRecognitionPipeline:
             "keypoints": kps,
             "raw_keypoints": kps,
             "keypoint_confidences": [0.55, 0.55, 0.55, 0.55],
-            "confidence": 0.60,
+            "confidence": None,
+            "detection_source": "recognition_scan",
             "scan_text": best["text"],
             "scan_confidence": round(float(best["conf"]), 4),
+            "scan_stage": "legacy",
             "source": "recognition_scan",
         }
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         return det, elapsed_ms, len(coarse_boxes) + len(fine_boxes)
+
+    def _scan_plate_with_intl(self, image: np.ndarray):
+        """在 YOLO 无检出时，用非大陆识别模型做由识别置信度驱动的多尺度滑窗定位。
+
+        第一阶段（滑窗候选生成）：
+        - 粗扫采用多尺度小窗口（覆盖远距离/小尺寸车牌），并按 E1 的 scan 几何门做预筛；
+        - 细化同时包含缩小/原尺度/小幅放大，越界框直接丢弃，不做坐标夹紧；
+        - 按“识别置信度 × 几何合理性”排序并全局去重后返回 TopK（不是单个 Top1）；
+        - 候选的 ``confidence`` 固定为 None：scan 没有真实的检测置信度，识别置信度放在
+          ``scan_confidence``，排序分放在 ``scan_rank_score``，两者不混用。
+
+        返回 ``(candidates, elapsed_ms, stats)``；识别器不可用时返回 None。
+        """
+        intl_recognizer = getattr(self, "intl_recognizer", None)
+        if intl_recognizer is None or image is None or image.size == 0:
+            return None
+        t0 = time.perf_counter()
+        h0, w0 = image.shape[:2]
+        scale = min(1.0, float(SCAN_WORK_MAX_SIDE) / max(h0, w0))
+        if scale < 1.0:
+            work = cv2.resize(
+                image,
+                (max(1, int(round(w0 * scale))), max(1, int(round(h0 * scale)))),
+                interpolation=cv2.INTER_AREA,
+            )
+        else:
+            work = image
+        h, w = work.shape[:2]
+        stats: dict = {
+            "work_size": [int(w), int(h)],
+            "scale": round(float(scale), 6),
+            "coarse_window_count": 0,
+            "fine_window_count": 0,
+            "scored_count": 0,
+            "top_k": int(SCAN_TOP_K),
+            "selected_count": 0,
+            "discarded_count": 0,
+            "ranked_candidates": [],
+        }
+
+        def score_windows(entries: list[dict]) -> list[dict]:
+            if not entries:
+                return []
+            scored: list[dict] = []
+            for start in range(0, len(entries), 384):
+                chunk = entries[start:start + 384]
+                patches = [work[y1:y2, x1:x2] for x1, y1, x2, y2 in (e["bbox"] for e in chunk)]
+                try:
+                    arrs = intl_recognizer.infer_batch(patches)
+                except Exception:
+                    continue
+                for arr, entry in zip(arrs, chunk):
+                    d = greedy_decode(arr, chars=INTL_CHARS)
+                    text = str(d.get("plate_text", ""))
+                    conf = float(d.get("confidence", 0.0))
+                    n = len(text)
+                    if n < 3 or n > 11 or conf < float(SCAN_MIN_CONF):
+                        continue
+                    box = tuple(int(v) for v in entry["bbox"])
+                    geom = box_metrics(box, w, h)
+                    geo_score = compute_geometry_score(box, w, h)
+                    # 文本长度只作为小幅完整度因子（与识别置信度、几何分综合），
+                    # 不再单纯因为文本更长就压过置信度/几何质量。
+                    completeness = min(1.0, float(n) / 8.0)
+                    text_factor = 0.85 + 0.15 * completeness
+                    rank_score = float(conf) * float(geo_score) * float(text_factor)
+                    scored.append(
+                        {
+                            **entry,
+                            "bbox": box,
+                            "scan_text": text,
+                            "scan_confidence": round(float(conf), 4),
+                            "scan_rank_score": round(float(rank_score), 4),
+                            "scan_geometry_score": float(geo_score),
+                            "scan_geometry": geom,
+                        }
+                    )
+            return scored
+
+        def to_original_box(box) -> list[int]:
+            x1, y1, x2, y2 = [int(v) for v in box[:4]]
+            ox1 = max(0, min(w0, int(round(x1 / scale))))
+            oy1 = max(0, min(h0, int(round(y1 / scale))))
+            ox2 = max(0, min(w0, int(round(x2 / scale))))
+            oy2 = max(0, min(h0, int(round(y2 / scale))))
+            return [ox1, oy1, ox2, oy2]
+
+        coarse_windows = generate_coarse_windows(w, h)
+        stats["coarse_window_count"] = len(coarse_windows)
+        coarse_scored = score_windows(coarse_windows)
+        if not coarse_scored:
+            stats["elapsed_ms"] = round((time.perf_counter() - t0) * 1000.0, 3)
+            return [], stats["elapsed_ms"], stats
+
+        coarse_sorted = sorted(
+            coarse_scored,
+            key=lambda c: (
+                -float(c.get("scan_rank_score") or 0.0),
+                -float(c.get("scan_confidence") or 0.0),
+                tuple(c.get("bbox", (0, 0, 0, 0))),
+            ),
+        )
+        seeds = select_coarse_seeds(
+            [c for c in coarse_sorted if text_is_plausible(c.get("scan_text"))],
+            top_n=int(SCAN_REFINE_TOP_COARSE),
+        )
+        fine_windows = generate_fine_windows(seeds, w, h)
+        stats["fine_window_count"] = len(fine_windows)
+        fine_scored = score_windows(fine_windows)
+        all_scored = list(coarse_scored) + list(fine_scored)
+
+        # 第一阶段只使用粗扫 + 缩小/原尺度细化；边界余量留给 E1 判定，不再做额外扩展。
+        stats["margin_window_count"] = 0
+        stats["scored_count"] = len(all_scored)
+
+        selected, discarded = select_topk_candidates(
+            all_scored,
+            k=int(SCAN_TOP_K),
+            iou_threshold=float(SCAN_DEDUP_IOU),
+        )
+
+        # 全部通过置信度过滤的候选都保留原始排名与去重原因（供诊断/追溯）。
+        ranked_summaries: list[dict] = []
+        for item in sorted(selected + discarded, key=lambda c: int(c.get("scan_rank") or 10**9)):
+            ranked_summaries.append(
+                {
+                    "rank": item.get("scan_rank"),
+                    "stage": item.get("stage"),
+                    "bbox_work": [int(v) for v in item["bbox"]],
+                    "bbox_orig": to_original_box(item["bbox"]),
+                    "coarse_bbox_orig": to_original_box(item.get("coarse_bbox") or item["bbox"]),
+                    "scan_text": item.get("scan_text"),
+                    "scan_confidence": item.get("scan_confidence"),
+                    "scan_rank_score": item.get("scan_rank_score"),
+                    "scan_geometry_score": item.get("scan_geometry_score"),
+                    "scan_support_count": item.get("scan_support_count"),
+                    "scan_geometry": item.get("scan_geometry"),
+                    "dedup_reason": item.get("dedup_reason"),
+                    "duplicate_of": item.get("duplicate_of"),
+                    "selected": item in selected,
+                }
+            )
+        stats["ranked_candidates"] = ranked_summaries
+        stats["discarded_count"] = len(discarded)
+
+        detections: list[dict] = []
+        for item in selected:
+            bbox = to_original_box(item["bbox"])
+            x1, y1, x2, y2 = [float(v) for v in bbox]
+            if x2 <= x1 or y2 <= y1:
+                continue
+            kps = [[x1, y1], [x2, y1], [x2, y2], [x1, y2]]
+            geo = dict(item.get("scan_geometry") or {})
+            geo.update(
+                {
+                    "bbox_orig": bbox,
+                    "coarse_bbox_orig": to_original_box(item.get("coarse_bbox") or item["bbox"]),
+                }
+            )
+            detections.append(
+                {
+                    "bbox": [x1, y1, x2, y2],
+                    "keypoints": kps,
+                    "raw_keypoints": kps,
+                    "keypoint_confidences": [0.55, 0.55, 0.55, 0.55],
+                    # 关键：scan 没有真实的检测置信度，不能拿 LPRNet 置信度冒充 detection confidence。
+                    "confidence": None,
+                    "detection_source": "recognition_scan",
+                    "source": "recognition_scan",
+                    "scan_text": item.get("scan_text"),
+                    "scan_confidence": round(float(item.get("scan_confidence", 0.0)), 4),
+                    "scan_rank": item.get("scan_rank"),
+                    "scan_rank_score": float(item.get("scan_rank_score", 0.0)),
+                    "scan_geometry_score": float(item.get("scan_geometry_score", 0.0)),
+                    "scan_support_count": int(item.get("scan_support_count", 0)),
+                    "scan_stage": item.get("stage"),
+                    "scan_coarse_bbox": to_original_box(item.get("coarse_bbox") or item["bbox"]),
+                    "scan_refined_bbox": bbox,
+                    "scan_geometry": geo,
+                }
+            )
+
+        stats["selected_count"] = len(detections)
+
+        # 向后兼容旧版小图兜底候选：低分辨率图片或新候选为空时，保留旧版单候选
+        # （仍经过同一套 E1，且 confidence=None，不伪造检测置信度）。
+        if (not detections) or max(h0, w0) <= 720:
+            legacy = self._scan_plate_with_intl_legacy(image)
+            if legacy is not None:
+                legacy_det, legacy_ms, legacy_windows = legacy
+                stats["legacy_elapsed_ms"] = round(float(legacy_ms), 3)
+                stats["legacy_window_count"] = int(legacy_windows)
+                stats["legacy_candidate"] = {
+                    "bbox": list(legacy_det.get("bbox") or []),
+                    "scan_text": legacy_det.get("scan_text"),
+                    "scan_confidence": legacy_det.get("scan_confidence"),
+                }
+                lbox = legacy_det.get("bbox")
+                kept_new: list[dict] = []
+                skipped_new: list[dict] = []
+                for det in detections:
+                    if lbox is not None and bbox_iou(lbox, det.get("bbox")) >= float(SCAN_DEDUP_IOU):
+                        skipped_new.append(
+                            {
+                                "bbox": list(det.get("bbox") or []),
+                                "scan_text": det.get("scan_text"),
+                                "scan_confidence": det.get("scan_confidence"),
+                                "dedup_reason": "legacy_overlap",
+                            }
+                        )
+                        continue
+                    kept_new.append(det)
+                if skipped_new:
+                    stats["legacy_overlap_skipped"] = skipped_new
+                detections = [legacy_det] + kept_new
+                stats["selected_count"] = len(detections)
+
+        stats["elapsed_ms"] = round((time.perf_counter() - t0) * 1000.0, 3)
+        return detections, stats["elapsed_ms"], stats
 
     # ── 多地区识别分派 ─────────────────────────────────────
     def _recognize_best(self, cropped: np.ndarray, raw_bgr: np.ndarray, hint_used):
@@ -942,12 +1190,14 @@ class PlateRecognitionPipeline:
                 # 做识别置信度驱动的滑窗定位兜底，只在此失败路径付出开销。
                 scan = self._scan_plate_with_intl(img)
                 if scan is not None:
-                    scan_det, scan_ms, _ = scan
-                    raw_candidates = [scan_det]
+                    scan_candidates, scan_ms, scan_stats = scan
+                    result["detection_scan"] = scan_stats
                     result["detection_time_ms"] = float(result["detection_time_ms"]) + float(scan_ms)
-                    result["detection_fallback"] = True
-                    result["detection_fallback_conf"] = None
-                    result["detection_fallback_mode"] = "recognition_scan"
+                    if scan_candidates:
+                        raw_candidates = list(scan_candidates)
+                        result["detection_fallback"] = True
+                        result["detection_fallback_conf"] = None
+                        result["detection_fallback_mode"] = "recognition_scan"
 
             # E1：检测候选几何质量校验（不降低检测阈值；保留全部候选与来源追溯）
             quality_traces, accepted_candidates = evaluate_detection_candidates(
@@ -985,10 +1235,15 @@ class PlateRecognitionPipeline:
             best = detections[0]
             bbox = best.get("bbox")
             keypoints = best.get("keypoints")
-            detection_confidence = float(best.get("confidence", 0.0))
+            raw_det_conf = best.get("confidence")
+            # scan 候选没有真实检测置信度（confidence=None），不要用 LPRNet 置信度冒充。
+            detection_confidence = None if raw_det_conf is None else float(raw_det_conf)
             result["bbox"] = bbox
             result["keypoints"] = keypoints
             result["detection_confidence"] = detection_confidence
+            result["detection_source"] = str(
+                best.get("detection_source") or best.get("source") or ""
+            ) or None
             best_quality = best.get("quality") or {}
             selected_trace = next(
                 (tr for tr in quality_traces if tr.get("index") == best_quality.get("index")),
