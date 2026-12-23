@@ -1,0 +1,2436 @@
+{
+  "task": "E2-D 车牌识别扫描系统自主性能优化",
+  "date": "2026-12-23",
+  "branch": "feat/round5-traceability",
+  "baseline_commit": "e6e753bd800a548ae7839450e2f1965cd3e97547",
+  "status": "accepted_with_partial_performance_target",
+  "architecture": {
+    "before": "scan_candidates.py 与 pipeline.py 按值导入 config 固定 SCAN_COARSE_WIDTH_FRACTIONS(7 档)、SCAN_COARSE_ASPECTS(4 档)；新滑窗固定 coarse step 0.72/0.72、legacy 固定 0.60/0.65；新滑窗 score Windows 384、legacy 192；所有样本固定同一粗扫网格与 batch，legacy 仅在 29/33 小图强制/大图新滑窗空时调用。",
+    "after": "新增 config.SCAN_STRATEGY(默认 adaptive_v1；环境变量 PLATE_SCAN_STRATEGY=baseline 完整回退)，adaptive_v1 粗扫 widths=(0.075,0.10,0.16,0.27)、大尺度 aspects=(2.6,3.4,4.3,5.2)、小尺度 aspects=(2.4,4.4) 和小尺度 step/y_start 不变；新滑窗/legacy OCR batch 通过 _scan_ocr_batch_size() 统一读取为 32（baseline 回退 384/192）；扫描生成函数保留显式 width_fractions/aspects 覆盖；E1、CTC、模型、数据、legacy 候选生成算法及调用条件未改。",
+    "changed_files": [
+      "src/config.py",
+      "src/scan_candidates.py",
+      "src/pipeline.py",
+      "tests/test_scan_strategy.py"
+    ],
+    "fallback": "PLATE_SCAN_STRATEGY=baseline 时使用原 7 档宽度、原 4 档 aspect 与 384/192 batch；显式传入 width_fractions/aspects 仍优先。",
+    "invariants": [
+      "E1 几何规则/阈值/拒绝条件未改",
+      "CTC 解码/字符映射未改",
+      "模型权重与结构未改",
+      "原始数据和 GT 未改",
+      "legacy 生成逻辑未改且调用 29/33 保持不变",
+      "人工复核状态机与历史报告未改",
+      "所有扫描策略可独立开关并完整保留 trace"
+    ]
+  },
+  "measurement_setup": {
+    "dev_total_images": 280,
+    "accuracy_set": "195 reliable dev (175 mainland_truth + 20 hk_macau_truth)，来自 ground_truth.csv label_level=reliable 且 plate_text_norm 非空",
+    "scan_set": "33 个 recognition_scan fallback 样本，逐样本与 e2_experiment_checkpoint.pkl baseline 比较",
+    "performance_rounds": 5,
+    "performance_metric": "dev 280 全量 recognize_vehicle wall_time_ms；先 warmup v138 与该图；报告每轮 mean/median/P95/P99/max 及 5 轮均值/中位数",
+    "timing_note": "33 scan 样本单轮 shadow 独立于全量 dev 5 轮；GPU 前向另用 CUDA synchronize 微基准校核，不能把异步 launch 当 GPU 耗时",
+    "baseline_note": "任务给定验收底线为整牌 82.56%/字符 95.02%；本轮固定 195 reliable 口径实测基线为 83.08%/95.36%。优化后在完全相同口径下与本地基线逐项一致。"
+  },
+  "baseline": {
+    "accuracy": {
+      "reliable_n": 195,
+      "whole_correct": 162,
+      "whole_acc": 0.830769,
+      "char_correct": 1294,
+      "char_total": 1357,
+      "char_acc": 0.953574,
+      "mainland_n": 175,
+      "mainland_whole_correct": 146,
+      "mainland_whole_acc": 0.834286,
+      "mainland_char_acc": 0.961259,
+      "per_cat": {
+        "C1": {
+          "n": 35,
+          "whole": 35,
+          "whole_acc": 1.0,
+          "char_acc": 1.0
+        },
+        "C2": {
+          "n": 35,
+          "whole": 27,
+          "whole_acc": 0.7714,
+          "char_acc": 0.9347
+        },
+        "C3": {
+          "n": 15,
+          "whole": 13,
+          "whole_acc": 0.8667,
+          "char_acc": 0.9808
+        },
+        "C5": {
+          "n": 28,
+          "whole": 25,
+          "whole_acc": 0.8929,
+          "char_acc": 0.9796
+        },
+        "C6": {
+          "n": 21,
+          "whole": 19,
+          "whole_acc": 0.9048,
+          "char_acc": 0.9864
+        },
+        "C7": {
+          "n": 5,
+          "whole": 5,
+          "whole_acc": 1.0,
+          "char_acc": 1.0
+        },
+        "P1": {
+          "n": 21,
+          "whole": 18,
+          "whole_acc": 0.8571,
+          "char_acc": 0.9728
+        },
+        "P2": {
+          "n": 14,
+          "whole": 6,
+          "whole_acc": 0.4286,
+          "char_acc": 0.8482
+        },
+        "P3": {
+          "n": 14,
+          "whole": 10,
+          "whole_acc": 0.7143,
+          "char_acc": 0.8171
+        },
+        "P5": {
+          "n": 7,
+          "whole": 4,
+          "whole_acc": 0.5714,
+          "char_acc": 0.9388
+        }
+      }
+    },
+    "accuracy_rounds_5": [
+      {
+        "round": 0,
+        "dev_wall_ms": {
+          "n": 280,
+          "mean": 198.267,
+          "median": 13.735,
+          "p95": 1518.487,
+          "p99": 2129.3,
+          "max": 2437.392
+        },
+        "accuracy": {
+          "reliable_n": 195,
+          "whole_correct": 162,
+          "whole_acc": 0.830769,
+          "char_correct": 1294,
+          "char_total": 1357,
+          "char_acc": 0.953574
+        }
+      },
+      {
+        "round": 1,
+        "dev_wall_ms": {
+          "n": 280,
+          "mean": 195.143,
+          "median": 13.313,
+          "p95": 1503.739,
+          "p99": 2134.509,
+          "max": 2383.313
+        },
+        "accuracy": {
+          "reliable_n": 195,
+          "whole_correct": 162,
+          "whole_acc": 0.830769,
+          "char_correct": 1294,
+          "char_total": 1357,
+          "char_acc": 0.953574
+        }
+      },
+      {
+        "round": 2,
+        "dev_wall_ms": {
+          "n": 280,
+          "mean": 195.022,
+          "median": 13.242,
+          "p95": 1510.676,
+          "p99": 2115.64,
+          "max": 2398.401
+        },
+        "accuracy": {
+          "reliable_n": 195,
+          "whole_correct": 162,
+          "whole_acc": 0.830769,
+          "char_correct": 1294,
+          "char_total": 1357,
+          "char_acc": 0.953574
+        }
+      },
+      {
+        "round": 3,
+        "dev_wall_ms": {
+          "n": 280,
+          "mean": 194.796,
+          "median": 13.866,
+          "p95": 1518.19,
+          "p99": 2109.725,
+          "max": 2390.674
+        },
+        "accuracy": {
+          "reliable_n": 195,
+          "whole_correct": 162,
+          "whole_acc": 0.830769,
+          "char_correct": 1294,
+          "char_total": 1357,
+          "char_acc": 0.953574
+        }
+      },
+      {
+        "round": 4,
+        "dev_wall_ms": {
+          "n": 280,
+          "mean": 194.525,
+          "median": 13.348,
+          "p95": 1510.794,
+          "p99": 2113.498,
+          "max": 2398.384
+        },
+        "accuracy": {
+          "reliable_n": 195,
+          "whole_correct": 162,
+          "whole_acc": 0.830769,
+          "char_correct": 1294,
+          "char_total": 1357,
+          "char_acc": 0.953574
+        }
+      }
+    ],
+    "performance_5_rounds": {
+      "mean": {
+        "rounds": [
+          198.267,
+          195.143,
+          195.022,
+          194.796,
+          194.525
+        ],
+        "avg": 195.551,
+        "median": 195.022,
+        "min": 194.525,
+        "max": 198.267,
+        "std": 1.537
+      },
+      "median": {
+        "rounds": [
+          13.735,
+          13.313,
+          13.242,
+          13.866,
+          13.348
+        ],
+        "avg": 13.501,
+        "median": 13.348,
+        "min": 13.242,
+        "max": 13.866,
+        "std": 0.28
+      },
+      "p95": {
+        "rounds": [
+          1518.487,
+          1503.739,
+          1510.676,
+          1518.19,
+          1510.794
+        ],
+        "avg": 1512.377,
+        "median": 1510.794,
+        "min": 1503.739,
+        "max": 1518.487,
+        "std": 6.147
+      },
+      "p99": {
+        "rounds": [
+          2129.3,
+          2134.509,
+          2115.64,
+          2109.725,
+          2113.498
+        ],
+        "avg": 2120.534,
+        "median": 2115.64,
+        "min": 2109.725,
+        "max": 2134.509,
+        "std": 10.752
+      },
+      "max": {
+        "rounds": [
+          2437.392,
+          2383.313,
+          2398.401,
+          2390.674,
+          2398.384
+        ],
+        "avg": 2401.633,
+        "median": 2398.384,
+        "min": 2383.313,
+        "max": 2437.392,
+        "std": 20.949
+      }
+    },
+    "scan_33_shadow": {
+      "coarse_window_count": 79195,
+      "fine_window_count": 18002,
+      "new_scan_patches": 97197,
+      "legacy_patches": 53629,
+      "scan_patches": 150826,
+      "legacy_called": 29,
+      "elapsed_s_single_run": 53.5
+    }
+  },
+  "results": {
+    "accuracy": {
+      "reliable_n": 195,
+      "whole_correct": 162,
+      "whole_acc": 0.830769,
+      "char_correct": 1294,
+      "char_total": 1357,
+      "char_acc": 0.953574,
+      "mainland_n": 175,
+      "mainland_whole_correct": 146,
+      "mainland_whole_acc": 0.834286,
+      "mainland_char_acc": 0.961259,
+      "per_cat": {
+        "C1": {
+          "n": 35,
+          "whole": 35,
+          "whole_acc": 1.0,
+          "char_acc": 1.0
+        },
+        "C2": {
+          "n": 35,
+          "whole": 27,
+          "whole_acc": 0.7714,
+          "char_acc": 0.9347
+        },
+        "C3": {
+          "n": 15,
+          "whole": 13,
+          "whole_acc": 0.8667,
+          "char_acc": 0.9808
+        },
+        "C5": {
+          "n": 28,
+          "whole": 25,
+          "whole_acc": 0.8929,
+          "char_acc": 0.9796
+        },
+        "C6": {
+          "n": 21,
+          "whole": 19,
+          "whole_acc": 0.9048,
+          "char_acc": 0.9864
+        },
+        "C7": {
+          "n": 5,
+          "whole": 5,
+          "whole_acc": 1.0,
+          "char_acc": 1.0
+        },
+        "P1": {
+          "n": 21,
+          "whole": 18,
+          "whole_acc": 0.8571,
+          "char_acc": 0.9728
+        },
+        "P2": {
+          "n": 14,
+          "whole": 6,
+          "whole_acc": 0.4286,
+          "char_acc": 0.8482
+        },
+        "P3": {
+          "n": 14,
+          "whole": 10,
+          "whole_acc": 0.7143,
+          "char_acc": 0.8171
+        },
+        "P5": {
+          "n": 7,
+          "whole": 4,
+          "whole_acc": 0.5714,
+          "char_acc": 0.9388
+        }
+      }
+    },
+    "accuracy_rounds_5": [
+      {
+        "round": 0,
+        "dev_wall_ms": {
+          "n": 280,
+          "mean": 166.39,
+          "median": 13.206,
+          "p95": 1274.896,
+          "p99": 1711.217,
+          "max": 1938.613
+        },
+        "accuracy": {
+          "reliable_n": 195,
+          "whole_correct": 162,
+          "whole_acc": 0.830769,
+          "char_correct": 1294,
+          "char_total": 1357,
+          "char_acc": 0.953574
+        }
+      },
+      {
+        "round": 1,
+        "dev_wall_ms": {
+          "n": 280,
+          "mean": 163.191,
+          "median": 13.125,
+          "p95": 1276.937,
+          "p99": 1703.186,
+          "max": 1931.578
+        },
+        "accuracy": {
+          "reliable_n": 195,
+          "whole_correct": 162,
+          "whole_acc": 0.830769,
+          "char_correct": 1294,
+          "char_total": 1357,
+          "char_acc": 0.953574
+        }
+      },
+      {
+        "round": 2,
+        "dev_wall_ms": {
+          "n": 280,
+          "mean": 163.516,
+          "median": 13.146,
+          "p95": 1271.545,
+          "p99": 1686.792,
+          "max": 1945.144
+        },
+        "accuracy": {
+          "reliable_n": 195,
+          "whole_correct": 162,
+          "whole_acc": 0.830769,
+          "char_correct": 1294,
+          "char_total": 1357,
+          "char_acc": 0.953574
+        }
+      },
+      {
+        "round": 3,
+        "dev_wall_ms": {
+          "n": 280,
+          "mean": 163.39,
+          "median": 13.054,
+          "p95": 1262.199,
+          "p99": 1681.564,
+          "max": 1940.123
+        },
+        "accuracy": {
+          "reliable_n": 195,
+          "whole_correct": 162,
+          "whole_acc": 0.830769,
+          "char_correct": 1294,
+          "char_total": 1357,
+          "char_acc": 0.953574
+        }
+      },
+      {
+        "round": 4,
+        "dev_wall_ms": {
+          "n": 280,
+          "mean": 163.027,
+          "median": 13.191,
+          "p95": 1270.079,
+          "p99": 1697.613,
+          "max": 1962.778
+        },
+        "accuracy": {
+          "reliable_n": 195,
+          "whole_correct": 162,
+          "whole_acc": 0.830769,
+          "char_correct": 1294,
+          "char_total": 1357,
+          "char_acc": 0.953574
+        }
+      }
+    ],
+    "performance_5_rounds": {
+      "mean": {
+        "rounds": [
+          166.39,
+          163.191,
+          163.516,
+          163.39,
+          163.027
+        ],
+        "avg": 163.903,
+        "median": 163.39,
+        "min": 163.027,
+        "max": 166.39,
+        "std": 1.403
+      },
+      "median": {
+        "rounds": [
+          13.206,
+          13.125,
+          13.146,
+          13.054,
+          13.191
+        ],
+        "avg": 13.144,
+        "median": 13.146,
+        "min": 13.054,
+        "max": 13.206,
+        "std": 0.06
+      },
+      "p95": {
+        "rounds": [
+          1274.896,
+          1276.937,
+          1271.545,
+          1262.199,
+          1270.079
+        ],
+        "avg": 1271.131,
+        "median": 1271.545,
+        "min": 1262.199,
+        "max": 1276.937,
+        "std": 5.678
+      },
+      "p99": {
+        "rounds": [
+          1711.217,
+          1703.186,
+          1686.792,
+          1681.564,
+          1697.613
+        ],
+        "avg": 1696.074,
+        "median": 1697.613,
+        "min": 1681.564,
+        "max": 1711.217,
+        "std": 12.031
+      },
+      "max": {
+        "rounds": [
+          1938.613,
+          1931.578,
+          1945.144,
+          1940.123,
+          1962.778
+        ],
+        "avg": 1943.647,
+        "median": 1940.123,
+        "min": 1931.578,
+        "max": 1962.778,
+        "std": 11.744
+      }
+    },
+    "performance_change_pct": {
+      "mean": {
+        "avg": -16.18,
+        "median": -16.22
+      },
+      "median": {
+        "avg": -2.64,
+        "median": -1.51
+      },
+      "p95": {
+        "avg": -15.95,
+        "median": -15.84
+      },
+      "p99": {
+        "avg": -20.02,
+        "median": -19.76
+      },
+      "max": {
+        "avg": -19.07,
+        "median": -19.11
+      }
+    },
+    "scan_33_shadow": {
+      "coarse_window_count": 64168,
+      "fine_window_count": 18509,
+      "new_scan_patches": 82677,
+      "legacy_patches": 53629,
+      "scan_patches": 136306,
+      "legacy_called": 29,
+      "elapsed_s_single_run": 41.75
+    },
+    "scan_33_elapsed_change_pct": -21.96
+  },
+  "experiments": [
+    {
+      "id": "E2D-BASE",
+      "direction": "baseline",
+      "parameters": "commit e6e753b 原始参数；scan batch=384, legacy batch=192",
+      "result": {
+        "scan_33_elapsed_s": 53.5,
+        "coarse_windows_33": 79195,
+        "fine_windows_33": 18002,
+        "new_scan_patches_33": 97197,
+        "legacy_patches_33": 53629,
+        "total_patches_33": 150826,
+        "e1_or_final_diff": 0
+      },
+      "decision": "baseline",
+      "reason": "对照基线"
+    },
+    {
+      "id": "E2D-L1",
+      "direction": "legacy_stride",
+      "parameters": "legacy step_x=0.70, step_y=0.72",
+      "result": {
+        "legacy_patches": 48597,
+        "mismatches": 28
+      },
+      "decision": "rejected",
+      "reason": "v122/v298 等 legacy 候选文本/bbox/conf 改变，拒绝 trace 不可保持"
+    },
+    {
+      "id": "E2D-L2",
+      "direction": "legacy_stride",
+      "parameters": "legacy step_x=0.75, step_y=0.75",
+      "result": {
+        "legacy_patches": 46026,
+        "mismatches": 28
+      },
+      "decision": "rejected",
+      "reason": "同上，legacy 输出不稳定"
+    },
+    {
+      "id": "E2D-L3",
+      "direction": "legacy_stride",
+      "parameters": "legacy step_x=0.80, step_y=0.80",
+      "result": {
+        "legacy_patches": 41150,
+        "mismatches": 27
+      },
+      "decision": "rejected",
+      "reason": "同上"
+    },
+    {
+      "id": "E2D-L4",
+      "direction": "legacy_stride",
+      "parameters": "legacy step_x=0.85, step_y=0.85",
+      "result": {
+        "legacy_patches": 38930,
+        "mismatches": 28
+      },
+      "decision": "rejected",
+      "reason": "同上"
+    },
+    {
+      "id": "E2D-L5",
+      "direction": "legacy_stride",
+      "parameters": "legacy step_x=0.90, step_y=0.90",
+      "result": {
+        "legacy_patches": 35048,
+        "mismatches": 27
+      },
+      "decision": "rejected",
+      "reason": "同上"
+    },
+    {
+      "id": "E2D-S80",
+      "direction": "coarse_step",
+      "parameters": "coarse step=0.80/0.80",
+      "result": {
+        "elapsed_s": 48.2,
+        "coarse_windows": 71928,
+        "fine_windows": 18645,
+        "final_or_e1_changed": 5,
+        "changed_ids": [
+          "v262",
+          "v275",
+          "v293",
+          "v295",
+          "v296"
+        ]
+      },
+      "decision": "rejected",
+      "reason": "关键样本 v275/v295/v296 回归"
+    },
+    {
+      "id": "E2D-S90",
+      "direction": "coarse_step",
+      "parameters": "coarse step=0.90/0.90",
+      "result": {
+        "elapsed_s": 47.87,
+        "coarse_windows": 66777,
+        "fine_windows": 17849,
+        "final_or_e1_changed": 3,
+        "changed_ids": [
+          "v275",
+          "v295",
+          "v296"
+        ]
+      },
+      "decision": "rejected",
+      "reason": "v275 第二候选丢失、v295 bbox/conf 变化、v296 最终文本变化"
+    },
+    {
+      "id": "E2D-S100",
+      "direction": "coarse_step",
+      "parameters": "coarse step=1.00/1.00",
+      "result": {
+        "elapsed_s": 42.95,
+        "coarse_windows": 61594,
+        "fine_windows": 18249,
+        "final_or_e1_changed": 6,
+        "changed_ids": [
+          "v168",
+          "v177",
+          "v262",
+          "v275",
+          "v295",
+          "v296"
+        ]
+      },
+      "decision": "rejected",
+      "reason": "更大范围候选丢失和最终结果变化"
+    },
+    {
+      "id": "E2D-A26",
+      "direction": "coarse_aspect",
+      "parameters": "删除 aspect=2.6，宽度仍为原 7 档",
+      "result": {
+        "elapsed_s": 52.88,
+        "coarse_windows": 72790,
+        "fine_windows": 18099,
+        "final_or_e1_changed": 0,
+        "selected_meta_changed": [
+          "v262"
+        ]
+      },
+      "decision": "rejected",
+      "reason": "v262 原有有效候选 02CB4545 消失，仅剩 MMH02CB45；A26 的 E1/最终不变但违反重点样本候选保护"
+    },
+    {
+      "id": "E2D-A52",
+      "direction": "coarse_aspect",
+      "parameters": "删除 aspect=5.2",
+      "result": {
+        "elapsed_s": 49.77,
+        "coarse_windows": 65129,
+        "fine_windows": 18347,
+        "final_or_e1_changed": 2,
+        "changed_ids": [
+          "v262",
+          "v296"
+        ]
+      },
+      "decision": "rejected",
+      "reason": "v262/v296 结果改变"
+    },
+    {
+      "id": "E2D-W42",
+      "direction": "coarse_width",
+      "parameters": "删除 width=0.42",
+      "result": {
+        "elapsed_s": 53.57,
+        "coarse_windows": 78907,
+        "final_or_e1_changed": 0
+      },
+      "decision": "rejected",
+      "reason": "960x540 下基本被面积上限过滤，收益近零"
+    },
+    {
+      "id": "E2D-W34",
+      "direction": "coarse_width",
+      "parameters": "删除 width=0.34",
+      "result": {
+        "elapsed_s": 51.96,
+        "coarse_windows": 76699,
+        "fine_windows": 18062,
+        "final_or_e1_changed": 0
+      },
+      "decision": "rejected",
+      "reason": "收益小，保留 2.6 后进一步复核也无额外收益"
+    },
+    {
+      "id": "E2D-W27",
+      "direction": "coarse_width",
+      "parameters": "删除 width=0.27",
+      "result": {
+        "elapsed_s": 50.61,
+        "coarse_windows": 72715,
+        "final_or_e1_changed": 2,
+        "changed_ids": [
+          "v262",
+          "p087"
+        ]
+      },
+      "decision": "rejected",
+      "reason": "v262/p087 回归"
+    },
+    {
+      "id": "E2D-W21",
+      "direction": "coarse_width",
+      "parameters": "删除 width=0.21",
+      "result": {
+        "elapsed_s": 48.03,
+        "coarse_windows": 66952,
+        "fine_windows": 18449,
+        "final_or_e1_changed": 0,
+        "selected_meta_changed": 0
+      },
+      "decision": "accepted_component",
+      "reason": "33 scan 样本 E1/最终/selected 元数据均无变化，纳入最终自适应网格"
+    },
+    {
+      "id": "E2D-W16",
+      "direction": "coarse_width",
+      "parameters": "删除 width=0.16",
+      "result": {
+        "elapsed_s": 44.65,
+        "coarse_windows": 59431,
+        "fine_windows": 17070,
+        "final_or_e1_changed": 3,
+        "changed_ids": [
+          "v275",
+          "v295",
+          "v296"
+        ]
+      },
+      "decision": "rejected",
+      "reason": "关键样本回归"
+    },
+    {
+      "id": "E2D-W10",
+      "direction": "coarse_width",
+      "parameters": "删除 width=0.10",
+      "result": {
+        "elapsed_s": 47.27,
+        "coarse_windows": 64221,
+        "fine_windows": 17792,
+        "final_or_e1_changed": 1,
+        "changed_ids": [
+          "v177"
+        ]
+      },
+      "decision": "rejected",
+      "reason": "v177 warning 最终结果改变"
+    },
+    {
+      "id": "E2D-SMALL100",
+      "direction": "small_scale_step",
+      "parameters": "小尺度 coarse step=1.00/1.00",
+      "result": {
+        "elapsed_s": 49.25,
+        "coarse_windows": 72042,
+        "fine_windows": 17900,
+        "final_or_e1_changed": 5,
+        "changed_ids": [
+          "v138",
+          "v177",
+          "v295",
+          "v297",
+          "v298"
+        ]
+      },
+      "decision": "rejected",
+      "reason": "5 个核心保护样本变化，小尺度必须保持 0.90 步长"
+    },
+    {
+      "id": "E2D-DROP21-26",
+      "direction": "combined_grid",
+      "parameters": "宽度删除 0.21；aspect 删除 2.6",
+      "result": {
+        "elapsed_s": 47.0,
+        "coarse_windows": 62654,
+        "fine_windows": 18198,
+        "final_or_e1_changed": 0,
+        "selected_meta_changed": [
+          "v262"
+        ]
+      },
+      "decision": "rejected",
+      "reason": "v262 有效候选消失；加入 keep26 复核后恢复"
+    },
+    {
+      "id": "E2D-DROP21-34-42-26",
+      "direction": "combined_grid",
+      "parameters": "宽度 (0.075,0.10,0.16,0.27)；aspect (3.4,4.3,5.2)",
+      "result": {
+        "elapsed_s": 45.35,
+        "coarse_windows": 59938,
+        "fine_windows": 18288,
+        "final_or_e1_changed": 0,
+        "selected_meta_changed": [
+          "v262"
+        ]
+      },
+      "decision": "rejected",
+      "reason": "速度最好但 v262 候选不保；后续恢复 aspect 2.6 后验收通过"
+    },
+    {
+      "id": "E2D-DROP10-ALL",
+      "direction": "combined_grid",
+      "parameters": "再删除 width=0.10",
+      "result": {
+        "elapsed_s": 39.23,
+        "coarse_windows": 44964,
+        "fine_windows": 17646,
+        "final_or_e1_changed": 1,
+        "changed_ids": [
+          "v177"
+        ]
+      },
+      "decision": "rejected",
+      "reason": "v177 回归，0.10 为关键小尺度"
+    },
+    {
+      "id": "E2D-KEEP26",
+      "direction": "combined_grid_batch",
+      "parameters": "宽度 (0.075,0.10,0.16,0.27)；大尺度 aspect (2.6,3.4,4.3,5.2)；小尺度 aspect (2.4,4.4)、step 0.90；scan/legacy batch=32 FP32",
+      "result": {
+        "scan_33_elapsed_s": 41.75,
+        "coarse_windows": 64168,
+        "fine_windows": 18509,
+        "new_scan_patches": 82677,
+        "legacy_patches": 53629,
+        "total_patches": 136306,
+        "final_or_e1_changed": 0,
+        "selected_meta_changed": [
+          "v262",
+          "v272",
+          "v275"
+        ]
+      },
+      "decision": "accepted",
+      "reason": "最终采用：E1/final 0 差异，v262 原候选文本/bbox/置信度保留，GT 无丢失，耗时较基线 33 样本 -22.0%"
+    },
+    {
+      "id": "E2D-KEEP34",
+      "direction": "combined_grid",
+      "parameters": "在 KEEP26 基础上额外保留 width=0.34",
+      "result": {
+        "scan_33_elapsed_s": 41.32,
+        "e1_or_final_changed": 0,
+        "selected_meta_changed": [
+          "v262",
+          "v272",
+          "v275"
+        ],
+        "v262_candidate_kept": false
+      },
+      "decision": "not_needed",
+      "reason": "保留 0.34 不能恢复 v262 的 02CB4545；恢复 aspect 2.6 才有效，因此最终不保留 0.34"
+    },
+    {
+      "id": "E2D-FP16",
+      "direction": "gpu_precision",
+      "parameters": "LPRNet 前向 FP16 autocast（全扫描）",
+      "result": {
+        "scan_33_elapsed_s": 38.41,
+        "logit_max_abs_diff": 0.059,
+        "final_or_e1_changed": 7,
+        "changed_ids": [
+          "v138",
+          "v141",
+          "v148",
+          "v275",
+          "v293",
+          "v295",
+          "v297"
+        ]
+      },
+      "decision": "rejected",
+      "reason": "关键样本候选/E1/最终结果变化，FP32 不可替代"
+    },
+    {
+      "id": "E2D-FP16-COARSE",
+      "direction": "gpu_precision",
+      "parameters": "仅粗扫阶段 FP16",
+      "result": {
+        "scan_33_elapsed_s": 45.94,
+        "final_or_e1_changed": 1,
+        "changed_ids": [
+          "v293"
+        ]
+      },
+      "decision": "rejected",
+      "reason": "即使局部 FP16 仍改变 v293，禁止混用精度"
+    },
+    {
+      "id": "E2D-BATCH",
+      "direction": "gpu_batch",
+      "parameters": "FP32 batch 32/48/64/96/128 端到端 shadow",
+      "result": {
+        "b32_s": 48.0,
+        "b48_s": 49.59,
+        "b64_s": 49.95,
+        "b96_s": 50.82,
+        "b128_s": 51.69,
+        "changed": 0
+      },
+      "decision": "batch32_selected",
+      "reason": "真实端到端 b32 最快且全 0 差异；独立微基准中 batch64 单 patch 略优，端到端结果证明不能假定 batch 越大越快"
+    },
+    {
+      "id": "E2D-GPU-OPTS",
+      "direction": "gpu_options",
+      "parameters": "cudnn.benchmark / channels_last / 更大 batch 微基准",
+      "result": "无稳定端到端收益",
+      "decision": "rejected",
+      "reason": "保持默认后端，避免不可复现的算法选择波动"
+    },
+    {
+      "id": "E2D-SEED-PREFILTER",
+      "direction": "seed_prefilter",
+      "parameters": "Sobel/Laplacian/局部方差积分图给 coarse 窗口预筛 top600/top800",
+      "result": {
+        "top600_recall_all_samples": "22/33",
+        "top800_recall_all_samples": "25/33",
+        "v275_seed_rank_gt": 1000
+      },
+      "decision": "rejected",
+      "reason": "召回不足，会漏 v275 等弱边缘小牌候选"
+    },
+    {
+      "id": "E2D-LEGACY-SCHEDULE",
+      "direction": "legacy_scheduling",
+      "parameters": "跳过 22 张大图 legacy（参考 E2-B2 审计）",
+      "result": {
+        "warning_to_failed": 14,
+        "e1_trace_changed": 22,
+        "lost_v298_v122_trace": true
+      },
+      "decision": "rejected",
+      "reason": "丢失 v122/v298 拒绝 trace 与多图识别稳定性；legacy 调用保持 29/33 不变"
+    }
+  ],
+  "audit": {
+    "final_output_diff_count": 0,
+    "e1_trace_diff_count": 0,
+    "legacy_return_diff_count": 0,
+    "selected_meta_diff_count": 3,
+    "selected_meta_changes": [
+      {
+        "id": "v262",
+        "base": [
+          [
+            "02CB4545",
+            "fine",
+            0.9954,
+            22,
+            [
+              149.0,
+              262.0,
+              227.0,
+              287.0
+            ]
+          ]
+        ],
+        "new": [
+          [
+            "02CB4545",
+            "fine",
+            0.9954,
+            17,
+            [
+              149.0,
+              262.0,
+              227.0,
+              287.0
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "v272",
+        "base": [
+          [
+            "TN21BC6225",
+            "fine",
+            0.9903,
+            95,
+            [
+              168.0,
+              132.0,
+              264.0,
+              156.0
+            ]
+          ]
+        ],
+        "new": [
+          [
+            "TN21BC6225",
+            "fine",
+            0.9903,
+            81,
+            [
+              168.0,
+              132.0,
+              264.0,
+              156.0
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "v275",
+        "base": [
+          [
+            "12MR6613",
+            "fine",
+            0.9762,
+            9,
+            [
+              320.0,
+              163.0,
+              409.0,
+              189.0
+            ]
+          ],
+          [
+            "M1WX",
+            "fine",
+            0.9524,
+            9,
+            [
+              64.0,
+              253.0,
+              153.0,
+              274.0
+            ]
+          ]
+        ],
+        "new": [
+          [
+            "12MR6613",
+            "fine",
+            0.9762,
+            12,
+            [
+              320.0,
+              163.0,
+              409.0,
+              189.0
+            ]
+          ],
+          [
+            "M1WX",
+            "fine",
+            0.9524,
+            9,
+            [
+              64.0,
+              253.0,
+              153.0,
+              274.0
+            ]
+          ]
+        ]
+      }
+    ],
+    "topk": {
+      "top20_changed_sample_count": 26,
+      "top1_text_changed_count": 7,
+      "top1_text_changed_ids": [
+        "v139",
+        "v145",
+        "v149",
+        "v157",
+        "v173",
+        "p071",
+        "p087"
+      ],
+      "note": "Top1 文本变化只发生在原本无最终有效候选/由 legacy 或过滤决定的样本；所有样本最终 status/plate_text/bbox/confidence 与 E1 决策/文本/bbox/置信度/原因均 0 差异。支持数因粗扫窗口减少而小幅变化，未改变排序所依赖的几何/文本规则。"
+    },
+    "gt_coverage": {
+      "baseline_totals": {
+        "coarse": 92,
+        "fine": 1023,
+        "scored": 1040,
+        "selected": 3
+      },
+      "adaptive_totals": {
+        "coarse": 55,
+        "fine": 1084,
+        "scored": 1077,
+        "selected": 3
+      },
+      "gt_text_in_selected_diff_count": 0,
+      "zero_coverage_drop_count": 0,
+      "per_sample_changes": [
+        {
+          "id": "v262",
+          "gt_text": "MH02CB4545",
+          "changes": {
+            "coarse": {
+              "count": [
+                41,
+                24
+              ],
+              "max_iou": [
+                0.71,
+                0.5345
+              ]
+            },
+            "scored": {
+              "count": [
+                274,
+                259
+              ],
+              "max_iou": [
+                0.904,
+                0.904
+              ]
+            }
+          }
+        },
+        {
+          "id": "v272",
+          "gt_text": "TN21BC6225",
+          "changes": {
+            "coarse": {
+              "count": [
+                25,
+                15
+              ],
+              "max_iou": [
+                0.6524,
+                0.5663
+              ]
+            },
+            "fine": {
+              "count": [
+                446,
+                436
+              ],
+              "max_iou": [
+                0.8948,
+                0.8948
+              ]
+            },
+            "scored": {
+              "count": [
+                433,
+                409
+              ],
+              "max_iou": [
+                0.8948,
+                0.8948
+              ]
+            }
+          }
+        },
+        {
+          "id": "v275",
+          "gt_text": "MH12MR0613",
+          "changes": {
+            "coarse": {
+              "count": [
+                26,
+                16
+              ],
+              "max_iou": [
+                0.6829,
+                0.6829
+              ]
+            },
+            "fine": {
+              "count": [
+                329,
+                400
+              ],
+              "max_iou": [
+                0.8512,
+                0.7307
+              ]
+            },
+            "scored": {
+              "count": [
+                333,
+                409
+              ],
+              "max_iou": [
+                0.8512,
+                0.7307
+              ]
+            },
+            "best_gt": {
+              "base": {
+                "scan_text": "0MH12MR061",
+                "stage": "fine",
+                "scan_rank": 81,
+                "scan_support_count": 46,
+                "gt_iou": 0.8512,
+                "gt_text_compatible": false
+              },
+              "new": {
+                "scan_text": "MH12MR0613",
+                "stage": "fine",
+                "scan_rank": 11,
+                "scan_support_count": 101,
+                "gt_iou": 0.7307,
+                "gt_text_compatible": true
+              }
+            }
+          }
+        },
+        {
+          "id": "p071",
+          "gt_text": "TN37DS2765",
+          "changes": {
+            "coarse": {
+              "count": [
+                0,
+                0
+              ],
+              "max_iou": [
+                0.0538,
+                0.0496
+              ]
+            },
+            "fine": {
+              "count": [
+                0,
+                0
+              ],
+              "max_iou": [
+                0.0405,
+                0.0125
+              ]
+            },
+            "scored": {
+              "count": [
+                0,
+                0
+              ],
+              "max_iou": [
+                0.0538,
+                0.0378
+              ]
+            }
+          }
+        }
+      ],
+      "note": "coarse GT-overlap 窗口总数下降（92→55），但 fine/scored 总覆盖上升（1023→1084、1040→1077），selected GT 兼容候选数保持 3→3，gt_text_in_selected 无任何变化；v262/v272 的 scored 覆盖仍 >250，v275 最佳 GT 候选反而由不兼容变兼容且 rank 81→11。"
+    },
+    "legacy": {
+      "called_samples": {
+        "baseline": 29,
+        "adaptive": 29
+      },
+      "patches": {
+        "baseline": 53629,
+        "adaptive": 53629
+      },
+      "legacy_return_diff_count": 0,
+      "note": "legacy 调用条件、窗口算法、E1 校验与拒绝 trace 完全保留；仅批量推理 batch 由 192 改为 32，返回文本/bbox/conf 0 差异。"
+    },
+    "patches": {
+      "baseline": {
+        "coarse_window_count": 79195,
+        "fine_window_count": 18002,
+        "new_scan_patches": 97197,
+        "legacy_patches": 53629,
+        "scan_patches": 150826
+      },
+      "adaptive": {
+        "coarse_window_count": 64168,
+        "fine_window_count": 18509,
+        "new_scan_patches": 82677,
+        "legacy_patches": 53629,
+        "scan_patches": 136306
+      },
+      "new_scan_patches_change_pct": -14.94,
+      "total_patches_change_pct": -9.63,
+      "coarse_windows_change_pct": -18.97,
+      "fine_windows_change_pct": 2.82,
+      "note": "legacy patch 53629 未变；减少全部来自新滑窗 coarse，fine 因 coarse seed 变化略增 507（+2.8%），总 OCR patch 150826→136306（-9.6%），新滑窗 patch 97197→82677（-14.9%）。"
+    }
+  },
+  "protected_samples": {
+    "v138": {
+      "note": "最终 warning/MP2622；select 第 1，支持数 20，置信度 0.9979；E1 review 原因 low_area_margin/scan_uncorroborated 与基线完整一致。",
+      "final": {
+        "status": "warning",
+        "plate_text": "MP2622",
+        "bbox": [
+          1342.0,
+          764.0,
+          1442.0,
+          806.0
+        ],
+        "confidence": 0.929982195297877,
+        "detection_source": "recognition_scan",
+        "fallback_mode": "recognition_scan"
+      },
+      "legacy_return": null,
+      "e1_candidates": [
+        {
+          "stage": "fine",
+          "decision": "review",
+          "text": "MP2622",
+          "confidence": 0.9979,
+          "reasons": [
+            "low_area_margin",
+            "scan_uncorroborated"
+          ]
+        }
+      ],
+      "selected_ranked": [
+        {
+          "rank": 1,
+          "stage": "fine",
+          "text": "MP2622",
+          "confidence": 0.9979,
+          "support": 20,
+          "bbox_work": [
+            671,
+            382,
+            721,
+            403
+          ]
+        }
+      ],
+      "gt_text_in_selected": {
+        "baseline": true,
+        "adaptive": true
+      },
+      "gt_coverage": {
+        "baseline": {
+          "coarse": {
+            "count": null,
+            "max_iou": null
+          },
+          "fine": {
+            "count": null,
+            "max_iou": null
+          },
+          "scored": {
+            "count": null,
+            "max_iou": null
+          },
+          "selected": {
+            "count": null,
+            "max_iou": null
+          },
+          "best_gt_candidate": null
+        },
+        "adaptive": {
+          "coarse": {
+            "count": null,
+            "max_iou": null
+          },
+          "fine": {
+            "count": null,
+            "max_iou": null
+          },
+          "scored": {
+            "count": null,
+            "max_iou": null
+          },
+          "selected": {
+            "count": null,
+            "max_iou": null
+          },
+          "best_gt_candidate": null
+        }
+      }
+    },
+    "v122": {
+      "note": "最终 failed 空文本；legacy 返回 T6069，E1 reject（scan_area_out_of_range, scan_uncorroborated）完整保留；未产生错误车牌。",
+      "final": {
+        "status": "failed",
+        "plate_text": "",
+        "bbox": null,
+        "confidence": 0.0,
+        "detection_source": null,
+        "fallback_mode": "recognition_scan"
+      },
+      "legacy_return": {
+        "bbox": [
+          1041.0,
+          207.0,
+          1669.0,
+          421.0
+        ],
+        "scan_text": "T6069",
+        "scan_confidence": 0.8788,
+        "detection_source": "recognition_scan",
+        "scan_stage": "legacy",
+        "elapsed_ms": 417.1314000050188,
+        "window_count": 1617
+      },
+      "e1_candidates": [
+        {
+          "stage": "legacy",
+          "decision": "reject",
+          "text": "T6069",
+          "confidence": 0.8788,
+          "reasons": [
+            "scan_area_out_of_range",
+            "scan_uncorroborated"
+          ]
+        }
+      ],
+      "selected_ranked": [],
+      "gt_text_in_selected": {
+        "baseline": null,
+        "adaptive": null
+      },
+      "gt_coverage": {
+        "baseline": {
+          "coarse": {
+            "count": null,
+            "max_iou": null
+          },
+          "fine": {
+            "count": null,
+            "max_iou": null
+          },
+          "scored": {
+            "count": null,
+            "max_iou": null
+          },
+          "selected": {
+            "count": null,
+            "max_iou": null
+          },
+          "best_gt_candidate": null
+        },
+        "adaptive": {
+          "coarse": {
+            "count": null,
+            "max_iou": null
+          },
+          "fine": {
+            "count": null,
+            "max_iou": null
+          },
+          "scored": {
+            "count": null,
+            "max_iou": null
+          },
+          "selected": {
+            "count": null,
+            "max_iou": null
+          },
+          "best_gt_candidate": null
+        }
+      }
+    },
+    "v295": {
+      "note": "最终 warning/SB4650；select 第 1 SB4650 支持数 88（第二候选 M3I6 第 112 支持数 45）；E1/bbox/置信度与基线完全一致。",
+      "final": {
+        "status": "warning",
+        "plate_text": "SB4650",
+        "bbox": [
+          1556.0,
+          390.0,
+          1772.0,
+          440.0
+        ],
+        "confidence": 0.9986973901589712,
+        "detection_source": "recognition_scan",
+        "fallback_mode": "recognition_scan"
+      },
+      "legacy_return": null,
+      "e1_candidates": [
+        {
+          "stage": "fine",
+          "decision": "review",
+          "text": "SB4650",
+          "confidence": 0.999,
+          "reasons": [
+            "scan_uncorroborated"
+          ]
+        },
+        {
+          "stage": "fine",
+          "decision": "review",
+          "text": "M3I6",
+          "confidence": 0.9626,
+          "reasons": [
+            "aspect_unusual",
+            "low_area_margin",
+            "scan_uncorroborated"
+          ]
+        }
+      ],
+      "selected_ranked": [
+        {
+          "rank": 1,
+          "stage": "fine",
+          "text": "SB4650",
+          "confidence": 0.999,
+          "support": 88,
+          "bbox_work": [
+            778,
+            195,
+            886,
+            220
+          ]
+        },
+        {
+          "rank": 112,
+          "stage": "fine",
+          "text": "M3I6",
+          "confidence": 0.9626,
+          "support": 45,
+          "bbox_work": [
+            242,
+            151,
+            330,
+            167
+          ]
+        }
+      ],
+      "gt_text_in_selected": {
+        "baseline": null,
+        "adaptive": null
+      },
+      "gt_coverage": {
+        "baseline": {
+          "coarse": {
+            "count": null,
+            "max_iou": null
+          },
+          "fine": {
+            "count": null,
+            "max_iou": null
+          },
+          "scored": {
+            "count": null,
+            "max_iou": null
+          },
+          "selected": {
+            "count": null,
+            "max_iou": null
+          },
+          "best_gt_candidate": null
+        },
+        "adaptive": {
+          "coarse": {
+            "count": null,
+            "max_iou": null
+          },
+          "fine": {
+            "count": null,
+            "max_iou": null
+          },
+          "scored": {
+            "count": null,
+            "max_iou": null
+          },
+          "selected": {
+            "count": null,
+            "max_iou": null
+          },
+          "best_gt_candidate": null
+        }
+      }
+    },
+    "v298": {
+      "note": "最终 failed 空文本；legacy 返回 K3953，E1 reject（scan_area_out_of_range, scan_touches_border, scan_uncorroborated）完整保留；安全失败。",
+      "final": {
+        "status": "failed",
+        "plate_text": "",
+        "bbox": null,
+        "confidence": 0.0,
+        "detection_source": null,
+        "fallback_mode": "recognition_scan"
+      },
+      "legacy_return": {
+        "bbox": [
+          0.0,
+          262.0,
+          805.0,
+          517.0
+        ],
+        "scan_text": "K3953",
+        "scan_confidence": 0.8641,
+        "detection_source": "recognition_scan",
+        "scan_stage": "legacy",
+        "elapsed_ms": 389.1189999994822,
+        "window_count": 1536
+      },
+      "e1_candidates": [
+        {
+          "stage": "legacy",
+          "decision": "reject",
+          "text": "K3953",
+          "confidence": 0.8641,
+          "reasons": [
+            "scan_area_out_of_range",
+            "scan_touches_border",
+            "scan_uncorroborated"
+          ]
+        }
+      ],
+      "selected_ranked": [],
+      "gt_text_in_selected": {
+        "baseline": null,
+        "adaptive": null
+      },
+      "gt_coverage": {
+        "baseline": {
+          "coarse": {
+            "count": null,
+            "max_iou": null
+          },
+          "fine": {
+            "count": null,
+            "max_iou": null
+          },
+          "scored": {
+            "count": null,
+            "max_iou": null
+          },
+          "selected": {
+            "count": null,
+            "max_iou": null
+          },
+          "best_gt_candidate": null
+        },
+        "adaptive": {
+          "coarse": {
+            "count": null,
+            "max_iou": null
+          },
+          "fine": {
+            "count": null,
+            "max_iou": null
+          },
+          "scored": {
+            "count": null,
+            "max_iou": null
+          },
+          "selected": {
+            "count": null,
+            "max_iou": null
+          },
+          "best_gt_candidate": null
+        }
+      }
+    },
+    "v272": {
+      "note": "最终 warning/TN21BC6225，legacy 返回 TN21BC6225（bbox [167,134,269,153]）完全一致；scan 候选 TN21BC6225 第 2 名，支持数 95→81，文本/bbox/conf/E1 均一致。",
+      "final": {
+        "status": "warning",
+        "plate_text": "TN21BC6225",
+        "bbox": [
+          167.0,
+          134.0,
+          269.0,
+          153.0
+        ],
+        "confidence": 0.9907247602939606,
+        "detection_source": "recognition_scan",
+        "fallback_mode": "recognition_scan"
+      },
+      "legacy_return": {
+        "bbox": [
+          167.0,
+          134.0,
+          269.0,
+          153.0
+        ],
+        "scan_text": "TN21BC6225",
+        "scan_confidence": 0.9969,
+        "detection_source": "recognition_scan",
+        "scan_stage": "legacy",
+        "elapsed_ms": 439.70830000034766,
+        "window_count": 1739
+      },
+      "e1_candidates": [
+        {
+          "stage": "legacy",
+          "decision": "review",
+          "text": "TN21BC6225",
+          "confidence": 0.9969,
+          "reasons": [
+            "aspect_unusual",
+            "scan_uncorroborated",
+            "short_side"
+          ]
+        }
+      ],
+      "selected_ranked": [
+        {
+          "rank": 2,
+          "stage": "fine",
+          "text": "TN21BC6225",
+          "confidence": 0.9903,
+          "support": 81,
+          "bbox_work": [
+            168,
+            132,
+            264,
+            156
+          ]
+        }
+      ],
+      "gt_text_in_selected": {
+        "baseline": true,
+        "adaptive": true
+      },
+      "gt_coverage": {
+        "baseline": {
+          "coarse": {
+            "count": 25,
+            "max_iou": 0.6524
+          },
+          "fine": {
+            "count": 446,
+            "max_iou": 0.8948
+          },
+          "scored": {
+            "count": 433,
+            "max_iou": 0.8948
+          },
+          "selected": {
+            "count": 1,
+            "max_iou": 0.8948
+          },
+          "best_gt_candidate": {
+            "scan_text": "TN21BC6225",
+            "stage": "fine",
+            "scan_rank": 2,
+            "scan_support_count": 95,
+            "gt_iou": 0.8948,
+            "gt_text_compatible": true
+          }
+        },
+        "adaptive": {
+          "coarse": {
+            "count": 15,
+            "max_iou": 0.5663
+          },
+          "fine": {
+            "count": 436,
+            "max_iou": 0.8948
+          },
+          "scored": {
+            "count": 409,
+            "max_iou": 0.8948
+          },
+          "selected": {
+            "count": 1,
+            "max_iou": 0.8948
+          },
+          "best_gt_candidate": {
+            "scan_text": "TN21BC6225",
+            "stage": "fine",
+            "scan_rank": 2,
+            "scan_support_count": 81,
+            "gt_iou": 0.8948,
+            "gt_text_compatible": true
+          }
+        }
+      }
+    },
+    "v275": {
+      "note": "最终 warning/MH12MR0613，legacy 返回 MH12MR0613（bbox [304,168,412,188]）完全一致；scan 候选 12MR6613 支持数 9→12、M1WX 9→9；E1 legacy review 与 fine review 均与基线一致；GT 最佳候选由不兼容 0MH12MR061 变为兼容 MH12MR0613（rank 81→11，support 46→101）。",
+      "final": {
+        "status": "warning",
+        "plate_text": "MH12MR0613",
+        "bbox": [
+          304.0,
+          168.0,
+          412.0,
+          188.0
+        ],
+        "confidence": 0.9361111402511597,
+        "detection_source": "recognition_scan",
+        "fallback_mode": "recognition_scan"
+      },
+      "legacy_return": {
+        "bbox": [
+          304.0,
+          168.0,
+          412.0,
+          188.0
+        ],
+        "scan_text": "MH12MR0613",
+        "scan_confidence": 0.9632,
+        "detection_source": "recognition_scan",
+        "scan_stage": "legacy",
+        "elapsed_ms": 534.8902000041562,
+        "window_count": 2113
+      },
+      "e1_candidates": [
+        {
+          "stage": "legacy",
+          "decision": "review",
+          "text": "MH12MR0613",
+          "confidence": 0.9632,
+          "reasons": [
+            "aspect_unusual",
+            "scan_uncorroborated",
+            "short_side"
+          ]
+        },
+        {
+          "stage": "fine",
+          "decision": "review",
+          "text": "M1WX",
+          "confidence": 0.9524,
+          "reasons": [
+            "scan_uncorroborated",
+            "short_side"
+          ]
+        }
+      ],
+      "selected_ranked": [
+        {
+          "rank": 1,
+          "stage": "fine",
+          "text": "12MR6613",
+          "confidence": 0.9762,
+          "support": 12,
+          "bbox_work": [
+            320,
+            163,
+            409,
+            189
+          ]
+        },
+        {
+          "rank": 77,
+          "stage": "fine",
+          "text": "M1WX",
+          "confidence": 0.9524,
+          "support": 9,
+          "bbox_work": [
+            64,
+            253,
+            153,
+            274
+          ]
+        }
+      ],
+      "gt_text_in_selected": {
+        "baseline": false,
+        "adaptive": false
+      },
+      "gt_coverage": {
+        "baseline": {
+          "coarse": {
+            "count": 26,
+            "max_iou": 0.6829
+          },
+          "fine": {
+            "count": 329,
+            "max_iou": 0.8512
+          },
+          "scored": {
+            "count": 333,
+            "max_iou": 0.8512
+          },
+          "selected": {
+            "count": 1,
+            "max_iou": 0.633
+          },
+          "best_gt_candidate": {
+            "scan_text": "0MH12MR061",
+            "stage": "fine",
+            "scan_rank": 81,
+            "scan_support_count": 46,
+            "gt_iou": 0.8512,
+            "gt_text_compatible": false
+          }
+        },
+        "adaptive": {
+          "coarse": {
+            "count": 16,
+            "max_iou": 0.6829
+          },
+          "fine": {
+            "count": 400,
+            "max_iou": 0.7307
+          },
+          "scored": {
+            "count": 409,
+            "max_iou": 0.7307
+          },
+          "selected": {
+            "count": 1,
+            "max_iou": 0.633
+          },
+          "best_gt_candidate": {
+            "scan_text": "MH12MR0613",
+            "stage": "fine",
+            "scan_rank": 11,
+            "scan_support_count": 101,
+            "gt_iou": 0.7307,
+            "gt_text_compatible": true
+          }
+        }
+      }
+    },
+    "v149": {
+      "note": "最终 warning/T66N5；legacy 返回 T666 并进入 E1 review（scan_uncorroborated）完整保留；E1/最终与基线 0 差异。",
+      "final": {
+        "status": "warning",
+        "plate_text": "T66N5",
+        "bbox": [
+          49.0,
+          428.0,
+          394.0,
+          581.0
+        ],
+        "confidence": 0.8541094064712524,
+        "detection_source": "recognition_scan",
+        "fallback_mode": "recognition_scan"
+      },
+      "legacy_return": {
+        "bbox": [
+          49.0,
+          428.0,
+          394.0,
+          581.0
+        ],
+        "scan_text": "T666",
+        "scan_confidence": 0.9352,
+        "detection_source": "recognition_scan",
+        "scan_stage": "legacy",
+        "elapsed_ms": 431.3165999992634,
+        "window_count": 1702
+      },
+      "e1_candidates": [
+        {
+          "stage": "legacy",
+          "decision": "review",
+          "text": "T666",
+          "confidence": 0.9352,
+          "reasons": [
+            "scan_uncorroborated"
+          ]
+        }
+      ],
+      "selected_ranked": [],
+      "gt_text_in_selected": {
+        "baseline": null,
+        "adaptive": null
+      },
+      "gt_coverage": {
+        "baseline": {
+          "coarse": {
+            "count": null,
+            "max_iou": null
+          },
+          "fine": {
+            "count": null,
+            "max_iou": null
+          },
+          "scored": {
+            "count": null,
+            "max_iou": null
+          },
+          "selected": {
+            "count": null,
+            "max_iou": null
+          },
+          "best_gt_candidate": null
+        },
+        "adaptive": {
+          "coarse": {
+            "count": null,
+            "max_iou": null
+          },
+          "fine": {
+            "count": null,
+            "max_iou": null
+          },
+          "scored": {
+            "count": null,
+            "max_iou": null
+          },
+          "selected": {
+            "count": null,
+            "max_iou": null
+          },
+          "best_gt_candidate": null
+        }
+      }
+    },
+    "v296": {
+      "note": "最终 warning/皖AB4650（基线结果保持）；scan 第 1 候选 SB4650 支持数 75，E1 review 与基线完全一致。",
+      "final": {
+        "status": "warning",
+        "plate_text": "皖AB4650",
+        "bbox": [
+          1644.0,
+          392.0,
+          1860.0,
+          434.0
+        ],
+        "confidence": 0.9642491340637207,
+        "detection_source": "recognition_scan",
+        "fallback_mode": "recognition_scan"
+      },
+      "legacy_return": null,
+      "e1_candidates": [
+        {
+          "stage": "fine",
+          "decision": "review",
+          "text": "SB4650",
+          "confidence": 0.9992,
+          "reasons": [
+            "scan_uncorroborated"
+          ]
+        }
+      ],
+      "selected_ranked": [
+        {
+          "rank": 1,
+          "stage": "fine",
+          "text": "SB4650",
+          "confidence": 0.9992,
+          "support": 75,
+          "bbox_work": [
+            822,
+            196,
+            930,
+            217
+          ]
+        }
+      ],
+      "gt_text_in_selected": {
+        "baseline": null,
+        "adaptive": null
+      },
+      "gt_coverage": {
+        "baseline": {
+          "coarse": {
+            "count": null,
+            "max_iou": null
+          },
+          "fine": {
+            "count": null,
+            "max_iou": null
+          },
+          "scored": {
+            "count": null,
+            "max_iou": null
+          },
+          "selected": {
+            "count": null,
+            "max_iou": null
+          },
+          "best_gt_candidate": null
+        },
+        "adaptive": {
+          "coarse": {
+            "count": null,
+            "max_iou": null
+          },
+          "fine": {
+            "count": null,
+            "max_iou": null
+          },
+          "scored": {
+            "count": null,
+            "max_iou": null
+          },
+          "selected": {
+            "count": null,
+            "max_iou": null
+          },
+          "best_gt_candidate": null
+        }
+      }
+    },
+    "v262": {
+      "note": "最终 warning/MMH02CB4545，legacy 返回完全一致；scan 第 1 候选保持 02CB4545 文本/bbox/置信度 0.9954/rank 1 不变，仅支持数 22→17；GT scored 覆盖 274→259，max IoU 保持 0.904。",
+      "final": {
+        "status": "warning",
+        "plate_text": "MMH02CB4545",
+        "bbox": [
+          117.0,
+          260.0,
+          243.0,
+          288.0
+        ],
+        "confidence": 0.9913265271620317,
+        "detection_source": "recognition_scan",
+        "fallback_mode": "recognition_scan"
+      },
+      "legacy_return": {
+        "bbox": [
+          117.0,
+          260.0,
+          243.0,
+          288.0
+        ],
+        "scan_text": "MMH02CB4545",
+        "scan_confidence": 0.9631,
+        "detection_source": "recognition_scan",
+        "scan_stage": "legacy",
+        "elapsed_ms": 514.1924999988987,
+        "window_count": 2009
+      },
+      "e1_candidates": [
+        {
+          "stage": "legacy",
+          "decision": "review",
+          "text": "MMH02CB4545",
+          "confidence": 0.9631,
+          "reasons": [
+            "scan_uncorroborated"
+          ]
+        }
+      ],
+      "selected_ranked": [
+        {
+          "rank": 1,
+          "stage": "fine",
+          "text": "02CB4545",
+          "confidence": 0.9954,
+          "support": 17,
+          "bbox_work": [
+            149,
+            262,
+            227,
+            287
+          ]
+        }
+      ],
+      "gt_text_in_selected": {
+        "baseline": true,
+        "adaptive": true
+      },
+      "gt_coverage": {
+        "baseline": {
+          "coarse": {
+            "count": 41,
+            "max_iou": 0.71
+          },
+          "fine": {
+            "count": 248,
+            "max_iou": 0.904
+          },
+          "scored": {
+            "count": 274,
+            "max_iou": 0.904
+          },
+          "selected": {
+            "count": 1,
+            "max_iou": 0.6311
+          },
+          "best_gt_candidate": {
+            "scan_text": "MH02CB4545",
+            "stage": "fine",
+            "scan_rank": 55,
+            "scan_support_count": 55,
+            "gt_iou": 0.904,
+            "gt_text_compatible": true
+          }
+        },
+        "adaptive": {
+          "coarse": {
+            "count": 24,
+            "max_iou": 0.5345
+          },
+          "fine": {
+            "count": 248,
+            "max_iou": 0.904
+          },
+          "scored": {
+            "count": 259,
+            "max_iou": 0.904
+          },
+          "selected": {
+            "count": 1,
+            "max_iou": 0.6311
+          },
+          "best_gt_candidate": {
+            "scan_text": "MH02CB4545",
+            "stage": "fine",
+            "scan_rank": 53,
+            "scan_support_count": 49,
+            "gt_iou": 0.904,
+            "gt_text_compatible": true
+          }
+        }
+      }
+    },
+    "v297": {
+      "note": "最终 warning/ISB46，未无依据缩短；scan 候选 ISB46 rank 23、支持数 48，E1 review（position_unusual, scan_uncorroborated）与基线完全一致。",
+      "final": {
+        "status": "warning",
+        "plate_text": "ISB46",
+        "bbox": [
+          1740.0,
+          364.0,
+          1916.0,
+          426.0
+        ],
+        "confidence": 0.9882565259933471,
+        "detection_source": "recognition_scan",
+        "fallback_mode": "recognition_scan"
+      },
+      "legacy_return": null,
+      "e1_candidates": [
+        {
+          "stage": "fine",
+          "decision": "review",
+          "text": "ISB46",
+          "confidence": 0.9784,
+          "reasons": [
+            "position_unusual",
+            "scan_uncorroborated"
+          ]
+        }
+      ],
+      "selected_ranked": [
+        {
+          "rank": 23,
+          "stage": "fine",
+          "text": "ISB46",
+          "confidence": 0.9784,
+          "support": 48,
+          "bbox_work": [
+            870,
+            182,
+            958,
+            213
+          ]
+        }
+      ],
+      "gt_text_in_selected": {
+        "baseline": null,
+        "adaptive": null
+      },
+      "gt_coverage": {
+        "baseline": {
+          "coarse": {
+            "count": null,
+            "max_iou": null
+          },
+          "fine": {
+            "count": null,
+            "max_iou": null
+          },
+          "scored": {
+            "count": null,
+            "max_iou": null
+          },
+          "selected": {
+            "count": null,
+            "max_iou": null
+          },
+          "best_gt_candidate": null
+        },
+        "adaptive": {
+          "coarse": {
+            "count": null,
+            "max_iou": null
+          },
+          "fine": {
+            "count": null,
+            "max_iou": null
+          },
+          "scored": {
+            "count": null,
+            "max_iou": null
+          },
+          "selected": {
+            "count": null,
+            "max_iou": null
+          },
+          "best_gt_candidate": null
+        }
+      }
+    }
+  },
+  "gpu": {
+    "device_note": "LPRNet forward 使用 CUDA synchronize 计时；未修改模型权重/结构",
+    "precision": "FP32；FP16 全扫描/仅粗扫均被否决",
+    "batch_bench_33_end_to_end_s": {
+      "batch32": 48.0,
+      "batch48": 49.59,
+      "batch64": 49.95,
+      "batch96": 50.82,
+      "batch128": 51.69
+    },
+    "isolated_batch_benchmark_ms_per_patch": {
+      "32": 0.3422,
+      "64": 0.2577,
+      "128": 0.2705,
+      "192": 0.2706,
+      "256": 0.2745,
+      "384": 0.2737,
+      "512": 0.2766,
+      "768": 0.268,
+      "1024": 0.2645
+    },
+    "conclusion": "孤立微基准 batch64/1024 单 patch 更快，但真实端到端扫描 batch32 最快（48.0s vs 49.95s），所以正式采用 batch32；这说明不能假定大 batch 一定更快。正式报告中性能以 dev 280 5 轮 wall time 为准。"
+  },
+  "tests": {
+    "new_test_file": "tests/test_scan_strategy.py",
+    "new_test_cases": [
+      "test_adaptive_coarse_grid_is_subset_and_keeps_small_scales",
+      "test_baseline_strategy_restores_original_coarse_grid",
+      "test_scan_batch_size_follows_strategy_and_is_fallback_safe"
+    ],
+    "pytest": {
+      "passed": 533,
+      "warnings": 11,
+      "duration_s": 70.83,
+      "baseline_passed": 530
+    }
+  },
+  "acceptance": {
+    "whole_acc_floor": 0.8256,
+    "whole_acc_actual": 0.830769,
+    "whole_acc_pass": true,
+    "char_acc_floor": 0.9502,
+    "char_acc_actual": 0.953574,
+    "char_acc_pass": true,
+    "wrong_auto_success_increase": false,
+    "protected_regression": false,
+    "gt_key_candidate_loss": false,
+    "e1_audit_complete": true,
+    "legacy_function_retained": true,
+    "mean_target": "-20%~-30%",
+    "mean_actual_pct": -16.18,
+    "mean_target_met": false,
+    "p95_target": "-20%",
+    "p95_actual_pct": -15.95,
+    "p95_target_met": false,
+    "p99_target": "不明显恶化",
+    "p99_actual_pct": -20.02,
+    "p99_target_met": true,
+    "overall": "功能与审计验收全部通过；P99 改善约 20%，但全量 dev mean/P95 改善约 16%，未完全达到 20%~30% 性能目标下限。按任务要求没有为追指标牺牲准确率/E1 审计。33 scan 样本子集 shadow 平均耗时 53.5→41.75s（-22.0%），全量 280 图因非 scan 图片稀释后为 -16.2%。"
+  },
+  "limitations": [
+    "全量 dev 280 图（含非 scan 图）5 轮平均耗时下降 16.2%，P95 下降 16.0%，未达到 20%~30% 目标；只对 33 scan 子集达到 -22.0%。",
+    "33 scan 样本中 7 个样本 Top1 文本改变（均为无最终有效候选/由 legacy 决定样本），需继续关注 TopK 排序质量；最终输出 0 差异。",
+    "v272 支持数 95→81、v262 22→17 属粗扫窗口减少带来的元数据变化，文本/bbox/置信度/E1 未变；记录在案作为可解释变化。",
+    "本轮未修改 legacy 算法或启用更激进的 legacy 调度，因为这些方案会丢失拒绝 trace/重点样本；后续若继续追求性能，应在独立分支重新做完整 shadow。"
+  ],
+  "artifacts": {
+    "report_md": "docs/e2_d_autonomous_optimization.md",
+    "report_json": "results/reports/e2_d_autonomous_optimization.json",
+    "code_diff": "results/reports/e2_d_code_changes.diff",
+    "new_tests": "tests/test_scan_strategy.py",
+    "source_files": [
+      "src/config.py",
+      "src/scan_candidates.py",
+      "src/pipeline.py"
+    ],
+    "temp_evidence": [
+      "tools/tmp/e2d_baseline_5r.json",
+      "tools/tmp/e2d_adaptive_final_5r.json",
+      "tools/tmp/e2d_final_audit.json",
+      "tools/tmp/e2d_shadow_combo.json",
+      "tools/tmp/e2d_shadow_keep26.json",
+      "tools/tmp/e2d_shadow_fp16.json",
+      "tools/tmp/e2d_shadow_scan.json",
+      "tools/tmp/e2d_legacy_variants.json",
+      "tools/tmp/e2d_pytest.txt"
+    ]
+  }
+}

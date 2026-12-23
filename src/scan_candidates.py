@@ -15,6 +15,8 @@ from typing import Any, Iterable
 
 from src.config import (
     SCAN_ACCEPT_MIN_CONF,
+    SCAN_ADAPTIVE_COARSE_ASPECTS,
+    SCAN_ADAPTIVE_COARSE_WIDTH_FRACTIONS,
     SCAN_COARSE_ASPECTS,
     SCAN_COARSE_ASPECTS_SMALL,
     SCAN_COARSE_SEED_DIVERSITY_IOU,
@@ -42,6 +44,7 @@ from src.config import (
     SCAN_MIN_TEXT_LEN,
     SCAN_MIN_TEXT_LETTERS,
     SCAN_MIN_TEXT_SUPPORT,
+    SCAN_STRATEGY,
     SCAN_Y_START_RATIO,
 )
 from src.detection_quality import (
@@ -172,7 +175,16 @@ def generate_coarse_windows(
     粗扫窗口只作为搜索区域，后续会在 top 粗扫框附近做缩小/位移细化；
     所有窗口均不越界、不夹紧，且面积/长宽比满足生成阶段预筛。
     """
-    wf_list = tuple(SCAN_COARSE_WIDTH_FRACTIONS if width_fractions is None else width_fractions)
+    strategy = str(SCAN_STRATEGY or "baseline").strip().lower()
+    adaptive = strategy == "adaptive_v1"
+    if width_fractions is None:
+        wf_list = (
+            tuple(SCAN_ADAPTIVE_COARSE_WIDTH_FRACTIONS)
+            if adaptive
+            else tuple(SCAN_COARSE_WIDTH_FRACTIONS)
+        )
+    else:
+        wf_list = tuple(width_fractions)
     windows: list[dict[str, Any]] = []
     seen: set[tuple[int, int, int, int]] = set()
     for wf in wf_list:
@@ -181,6 +193,8 @@ def generate_coarse_windows(
             ar_list = tuple(aspects)
         elif is_small:
             ar_list = tuple(SCAN_COARSE_ASPECTS_SMALL)
+        elif adaptive:
+            ar_list = tuple(SCAN_ADAPTIVE_COARSE_ASPECTS)
         else:
             ar_list = tuple(SCAN_COARSE_ASPECTS)
         for ar in ar_list:

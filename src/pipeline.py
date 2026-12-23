@@ -50,10 +50,15 @@ from src.config import (
     RECOGNIZER_CHANNEL_ORDER,
     RESULTS_DIR,
     SCAN_ACCEPT_MIN_CONF,
+    SCAN_BASELINE_BATCH_SIZE,
+    SCAN_BASELINE_LEGACY_BATCH_SIZE,
+    SCAN_BATCH_SIZE,
     SCAN_DEDUP_IOU,
+    SCAN_LEGACY_BATCH_SIZE,
     SCAN_MIN_CONF,
     SCAN_MIN_TEXT_SUPPORT,
     SCAN_REFINE_TOP_COARSE,
+    SCAN_STRATEGY,
     SCAN_TOP_K,
     SCAN_WORK_MAX_SIDE,
     TILT_DUAL_GEOMETRY,
@@ -94,6 +99,14 @@ from src.scan_candidates import (
 from src.visualize import draw_overlay, imread_bgr, imwrite_bgr, make_enhancement_compare
 
 ENHANCEMENT_MODES = ("none", "adaptive", "legacy_fixed")
+
+
+def _scan_ocr_batch_size(*, legacy: bool = False) -> int:
+    """扫描 OCR 批大小；baseline 策略恢复旧值，便于独立回退与对比。"""
+    strategy = str(SCAN_STRATEGY or "baseline").strip().lower()
+    if strategy == "baseline":
+        return int(SCAN_BASELINE_LEGACY_BATCH_SIZE if legacy else SCAN_BASELINE_BATCH_SIZE)
+    return max(1, int(SCAN_LEGACY_BATCH_SIZE if legacy else SCAN_BATCH_SIZE))
 
 
 def is_plate_crop_image(image) -> bool:
@@ -418,8 +431,9 @@ class PlateRecognitionPipeline:
             if not boxes:
                 return []
             scored = []
-            for start in range(0, len(boxes), 192):
-                chunk = boxes[start:start + 192]
+            batch_size = _scan_ocr_batch_size(legacy=True)
+            for start in range(0, len(boxes), batch_size):
+                chunk = boxes[start:start + batch_size]
                 patches = [work[y1:y2, x1:x2] for x1, y1, x2, y2 in chunk]
                 try:
                     arrs = intl_recognizer.infer_batch(patches)
@@ -579,8 +593,9 @@ class PlateRecognitionPipeline:
             if not entries:
                 return []
             scored: list[dict] = []
-            for start in range(0, len(entries), 384):
-                chunk = entries[start:start + 384]
+            batch_size = _scan_ocr_batch_size(legacy=False)
+            for start in range(0, len(entries), batch_size):
+                chunk = entries[start:start + batch_size]
                 patches = [work[y1:y2, x1:x2] for x1, y1, x2, y2 in (e["bbox"] for e in chunk)]
                 try:
                     arrs = intl_recognizer.infer_batch(patches)

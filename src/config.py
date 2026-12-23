@@ -126,6 +126,21 @@ DET_FAST_HW = (480, 288)          # None → 退回方形 (DET_FAST_IMGSZ, DET_F
 # 粗扫窗口是“搜索区域”，不是最终车牌框；细化阶段会围绕粗扫 top 种子做缩小/位移。
 # 生成阶段遵守 E1 的 scan 硬规则（面积 [0.0015,0.06]、长宽比 [1.8,6.2]），
 # 并额外使用更严格的 0.045 面积上限，避免把必然被 E1 拒绝的大框送入 LPRNet。
+# ── E2-D 扫描策略开关（可回退 baseline）────────────────────
+# 通过环境变量 PLATE_SCAN_STRATEGY=baseline 可恢复旧扫描网格与旧 batch 大小。
+import os as _os
+SCAN_STRATEGY = (_os.environ.get("PLATE_SCAN_STRATEGY", "adaptive_v1") or "adaptive_v1").strip().lower()
+# 自适应粗扫：保留小尺度 0.075/0.10 与大尺度 0.16/0.27；去掉 0.21/0.34/0.42 宽度。
+# 大尺度保留 2.6 长宽比：去掉后 v262 的原有有效候选 02CB4545 会从 selected 中消失
+# （虽然最终 E1/输出不变，但不满足“v262 保留原有有效候选”的保护要求）。
+SCAN_ADAPTIVE_COARSE_WIDTH_FRACTIONS = (0.075, 0.10, 0.16, 0.27)
+SCAN_ADAPTIVE_COARSE_ASPECTS = (2.6, 3.4, 4.3, 5.2)
+# scanned OCR batch：实测 32 比 384/192 更快且输出逐样本一致；baseline 回退仍用 384/192。
+SCAN_BATCH_SIZE = 32
+SCAN_LEGACY_BATCH_SIZE = 32
+SCAN_BASELINE_BATCH_SIZE = 384
+SCAN_BASELINE_LEGACY_BATCH_SIZE = 192
+
 SCAN_WORK_MAX_SIDE = 960           # 工作图长边；仅影响滑窗工作尺度，不改变原图坐标
 SCAN_COARSE_WIDTH_FRACTIONS = (0.075, 0.10, 0.16, 0.21, 0.27, 0.34, 0.42)
 SCAN_COARSE_ASPECTS = (2.6, 3.4, 4.3, 5.2)
