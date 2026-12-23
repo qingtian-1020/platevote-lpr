@@ -1,0 +1,477 @@
+{
+  "paths": {
+    "expected": 400,
+    "missing": [],
+    "disk_jpg": 400,
+    "extra": []
+  },
+  "exact_duplicate_groups": [],
+  "dhash_near_duplicates_le6": {
+    "total_pairs": 2,
+    "examples": [
+      {
+        "a": "v146",
+        "b": "v155",
+        "distance": 0,
+        "a_split": "dev",
+        "b_split": "dev",
+        "a_cat": "C4",
+        "b_cat": "C4"
+      },
+      {
+        "a": "v296",
+        "b": "v297",
+        "distance": 4,
+        "a_split": "dev",
+        "b_split": "dev",
+        "a_cat": "C7",
+        "b_cat": "C7"
+      }
+    ],
+    "cross_split_pairs": []
+  },
+  "group_cross_split": [
+    {
+      "group_id": "rf:04",
+      "ids": [
+        "v283",
+        "p052"
+      ],
+      "splits": [
+        "blind",
+        "test"
+      ]
+    },
+    {
+      "group_id": "rf:06",
+      "ids": [
+        "v284",
+        "p053"
+      ],
+      "splits": [
+        "blind",
+        "test"
+      ]
+    },
+    {
+      "group_id": "rf:13",
+      "ids": [
+        "v287",
+        "p055"
+      ],
+      "splits": [
+        "blind",
+        "test"
+      ]
+    },
+    {
+      "group_id": "rf:16",
+      "ids": [
+        "v289",
+        "p057"
+      ],
+      "splits": [
+        "blind",
+        "test"
+      ]
+    },
+    {
+      "group_id": "rf:18",
+      "ids": [
+        "v290",
+        "p058"
+      ],
+      "splits": [
+        "blind",
+        "test"
+      ]
+    },
+    {
+      "group_id": "rf:23",
+      "ids": [
+        "v140",
+        "p062"
+      ],
+      "splits": [
+        "blind",
+        "test"
+      ]
+    }
+  ],
+  "group_multi_rows_within_split": [
+    {
+      "group_id": "hk:video_hk_cars",
+      "ids": [
+        "v293",
+        "v294",
+        "v295",
+        "v296",
+        "v297",
+        "v298",
+        "v299",
+        "v300",
+        "p063",
+        "p064",
+        "p065",
+        "p066",
+        "p067",
+        "p068",
+        "p069",
+        "p070"
+      ],
+      "types": [
+        "车辆照片",
+        "车辆照片",
+        "车辆照片",
+        "车辆照片",
+        "车辆照片",
+        "车辆照片",
+        "车辆照片",
+        "车辆照片",
+        "车牌照片",
+        "车牌照片",
+        "车牌照片",
+        "车牌照片",
+        "车牌照片",
+        "车牌照片",
+        "车牌照片",
+        "车牌照片"
+      ],
+      "split": [
+        "dev"
+      ]
+    },
+    {
+      "group_id": "rf:03",
+      "ids": [
+        "v282",
+        "p051"
+      ],
+      "types": [
+        "车辆照片",
+        "车牌照片"
+      ],
+      "split": [
+        "dev"
+      ]
+    },
+    {
+      "group_id": "rf:04",
+      "ids": [
+        "v283",
+        "p052"
+      ],
+      "types": [
+        "车辆照片",
+        "车牌照片"
+      ],
+      "split": [
+        "blind",
+        "test"
+      ]
+    },
+    {
+      "group_id": "rf:06",
+      "ids": [
+        "v284",
+        "p053"
+      ],
+      "types": [
+        "车辆照片",
+        "车牌照片"
+      ],
+      "split": [
+        "blind",
+        "test"
+      ]
+    },
+    {
+      "group_id": "rf:12",
+      "ids": [
+        "v286",
+        "p054"
+      ],
+      "types": [
+        "车辆照片",
+        "车牌照片"
+      ],
+      "split": [
+        "dev"
+      ]
+    },
+    {
+      "group_id": "rf:13",
+      "ids": [
+        "v287",
+        "p055"
+      ],
+      "types": [
+        "车辆照片",
+        "车牌照片"
+      ],
+      "split": [
+        "blind",
+        "test"
+      ]
+    },
+    {
+      "group_id": "rf:14",
+      "ids": [
+        "v288",
+        "p056"
+      ],
+      "types": [
+        "车辆照片",
+        "车牌照片"
+      ],
+      "split": [
+        "dev"
+      ]
+    },
+    {
+      "group_id": "rf:16",
+      "ids": [
+        "v289",
+        "p057"
+      ],
+      "types": [
+        "车辆照片",
+        "车牌照片"
+      ],
+      "split": [
+        "blind",
+        "test"
+      ]
+    },
+    {
+      "group_id": "rf:18",
+      "ids": [
+        "v290",
+        "p058"
+      ],
+      "types": [
+        "车辆照片",
+        "车牌照片"
+      ],
+      "split": [
+        "blind",
+        "test"
+      ]
+    },
+    {
+      "group_id": "rf:19",
+      "ids": [
+        "v291",
+        "p059"
+      ],
+      "types": [
+        "车辆照片",
+        "车牌照片"
+      ],
+      "split": [
+        "dev"
+      ]
+    },
+    {
+      "group_id": "rf:20",
+      "ids": [
+        "v292",
+        "p060"
+      ],
+      "types": [
+        "车辆照片",
+        "车牌照片"
+      ],
+      "split": [
+        "dev"
+      ]
+    },
+    {
+      "group_id": "rf:21",
+      "ids": [
+        "v138",
+        "p061"
+      ],
+      "types": [
+        "车辆照片",
+        "车牌照片"
+      ],
+      "split": [
+        "dev"
+      ]
+    },
+    {
+      "group_id": "rf:23",
+      "ids": [
+        "v140",
+        "p062"
+      ],
+      "types": [
+        "车辆照片",
+        "车牌照片"
+      ],
+      "split": [
+        "blind",
+        "test"
+      ]
+    }
+  ],
+  "plate_text_cross_split": [
+    {
+      "text": "ME2298",
+      "ids": [
+        "v284",
+        "p053"
+      ],
+      "splits": [
+        "blind",
+        "test"
+      ]
+    },
+    {
+      "text": "MH5738",
+      "ids": [
+        "v283",
+        "p052"
+      ],
+      "splits": [
+        "blind",
+        "test"
+      ]
+    },
+    {
+      "text": "MP8657",
+      "ids": [
+        "v140",
+        "p062"
+      ],
+      "splits": [
+        "blind",
+        "test"
+      ]
+    },
+    {
+      "text": "MQ7917",
+      "ids": [
+        "v289",
+        "p057"
+      ],
+      "splits": [
+        "blind",
+        "test"
+      ]
+    },
+    {
+      "text": "MR7711",
+      "ids": [
+        "v290",
+        "p058"
+      ],
+      "splits": [
+        "blind",
+        "test"
+      ]
+    },
+    {
+      "text": "MT2210",
+      "ids": [
+        "v287",
+        "p055"
+      ],
+      "splits": [
+        "blind",
+        "test"
+      ]
+    }
+  ],
+  "plate_text_multi_rows_same_split": [
+    {
+      "text": "AA5548",
+      "ids": [
+        "v282",
+        "p051"
+      ],
+      "splits": [
+        "dev"
+      ]
+    },
+    {
+      "text": "MP2622",
+      "ids": [
+        "v138",
+        "p061"
+      ],
+      "splits": [
+        "dev"
+      ]
+    },
+    {
+      "text": "MP5784",
+      "ids": [
+        "v291",
+        "p059"
+      ],
+      "splits": [
+        "dev"
+      ]
+    },
+    {
+      "text": "MR1697",
+      "ids": [
+        "v288",
+        "p056"
+      ],
+      "splits": [
+        "dev"
+      ]
+    },
+    {
+      "text": "MX3055",
+      "ids": [
+        "v292",
+        "p060"
+      ],
+      "splits": [
+        "dev"
+      ]
+    },
+    {
+      "text": "MY3631",
+      "ids": [
+        "v286",
+        "p054"
+      ],
+      "splits": [
+        "dev"
+      ]
+    }
+  ],
+  "splits_json_vs_ground_truth": {
+    "vehicles.dev": {
+      "n_splits": 210,
+      "n_gt": 210,
+      "same_set": true,
+      "diff": []
+    },
+    "vehicles.test": {
+      "n_splits": 90,
+      "n_gt": 90,
+      "same_set": true,
+      "diff": []
+    },
+    "plates.dev": {
+      "n_splits": 70,
+      "n_gt": 70,
+      "same_set": true,
+      "diff": []
+    },
+    "plates.blind": {
+      "n_splits": 30,
+      "n_gt": 30,
+      "same_set": true,
+      "diff": []
+    }
+  },
+  "blind_plates_note": "blind 30 张车牌照片不进入 dev210/test90 车辆预测，本审计不运行其预测",
+  "training_overlap_note": "本仓库数据集只有 dev/test/blind 评测划分，没有本地训练图像清单；YOLOv11/LPRNet 为外部预训练权重，无法在本地文件层面比对训练集与评测集的图片重叠。"
+}

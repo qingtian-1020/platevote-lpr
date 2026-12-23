@@ -1,0 +1,470 @@
+{
+  "dev": {
+    "n_samples": 210,
+    "repair_applied_n": 3,
+    "repair_applied_by_scope": {
+      "mainland_truth": 3
+    },
+    "outcome_mainland_truth": {
+      "fixed_wrong_to_right": 3
+    },
+    "outcome_mainland_truth_by_cat": {
+      "C2:fixed_wrong_to_right": 1,
+      "C5:fixed_wrong_to_right": 1,
+      "C6:fixed_wrong_to_right": 1
+    },
+    "raw_vs_gt_mainland_truth": {
+      "wrong": 3
+    },
+    "final_vs_gt_mainland_truth": {
+      "correct": 3
+    },
+    "region_changed_by_repair_n": 3,
+    "region_changed_cases": [
+      {
+        "id": "v051",
+        "scope": "mainland_truth",
+        "raw": "皖ABP090W",
+        "final": "皖ABP090",
+        "raw_replay_region": "unknown",
+        "final_region": "mainland",
+        "raw_ev": {
+          "action": "unknown",
+          "matched_rule": "auto_style_weak_positive:blue+invalid_text",
+          "reason": "蓝底占比 89%，符合中国大陆民用号牌样式（弱正向证据）；但文本不符合大陆号牌格式，弱颜色证据不足以判定大陆"
+        }
+      },
+      {
+        "id": "v196",
+        "scope": "mainland_truth",
+        "raw": "皖A3TY756",
+        "final": "皖ATY756",
+        "raw_replay_region": "unknown",
+        "final_region": "mainland",
+        "raw_ev": {
+          "action": "unknown",
+          "matched_rule": "auto_style_weak_positive:blue+invalid_text",
+          "reason": "蓝底占比 94%，符合中国大陆民用号牌样式（弱正向证据）；但文本不符合大陆号牌格式，弱颜色证据不足以判定大陆"
+        }
+      },
+      {
+        "id": "v240",
+        "scope": "mainland_truth",
+        "raw": "浙J1NC535",
+        "final": "浙JNC535",
+        "raw_replay_region": "unknown",
+        "final_region": "mainland",
+        "raw_ev": {
+          "action": "unknown",
+          "matched_rule": "auto_style_weak_positive:blue+invalid_text",
+          "reason": "蓝底占比 85%，符合中国大陆民用号牌样式（弱正向证据）；但文本不符合大陆号牌格式，弱颜色证据不足以判定大陆"
+        }
+      }
+    ],
+    "repaired_non_mainland_scope": [],
+    "rejected_len8_mainland_cases": [
+      {
+        "id": "v170",
+        "scope": "none",
+        "raw": "皖14FR840",
+        "repair_reason": null,
+        "postprocess": {},
+        "raw_char_confidences": [
+          0.643048882484436,
+          0.697864830493927,
+          0.5335456132888794,
+          0.7959374785423279,
+          0.35622432827949524,
+          0.9784802198410034,
+          0.8417041897773743,
+          0.9849056601524353
+        ]
+      },
+      {
+        "id": "v256",
+        "scope": "foreign_reference",
+        "raw": "皖A7N4268",
+        "repair_reason": null,
+        "postprocess": {},
+        "raw_char_confidences": [
+          0.9994070529937744,
+          0.8931249976158142,
+          0.2671184539794922,
+          0.999967098236084,
+          0.9911760091781616,
+          0.9993700385093689,
+          0.9015194773674011,
+          0.5771334171295166
+        ]
+      },
+      {
+        "id": "v269",
+        "scope": "foreign_reference",
+        "raw": "皖FAY6FXU",
+        "repair_reason": null,
+        "postprocess": {},
+        "raw_char_confidences": [
+          0.9882334470748901,
+          0.8952056765556335,
+          0.45562824606895447,
+          0.7306676506996155,
+          0.9999784231185913,
+          0.6792200207710266,
+          0.9996238946914673,
+          0.7596015334129333
+        ]
+      },
+      {
+        "id": "v274",
+        "scope": "foreign_reference",
+        "raw": "皖A644887",
+        "repair_reason": null,
+        "postprocess": {},
+        "raw_char_confidences": [
+          0.9934563040733337,
+          0.9999686479568481,
+          0.5435835123062134,
+          0.9994533658027649,
+          0.987630307674408,
+          0.8980463743209839,
+          0.999992847442627,
+          0.9955714344978333
+        ]
+      },
+      {
+        "id": "v286",
+        "scope": "hk_macau_truth",
+        "raw": "皖MY53631",
+        "repair_reason": null,
+        "postprocess": {},
+        "raw_char_confidences": [
+          0.8918178081512451,
+          0.9989715814590454,
+          0.9632569551467896,
+          0.5297289490699768,
+          0.9999901056289673,
+          0.9999990463256836,
+          0.9999679327011108,
+          0.9999973773956299
+        ]
+      }
+    ],
+    "high_trust_or_success_wrong": [
+      {
+        "id": "v052",
+        "gt": "浙CP33E2",
+        "final": "皖A22C66",
+        "status": "warning",
+        "trust_score": 0.8388566759003618,
+        "edit_type": "mixed",
+        "repair_applied": false
+      },
+      {
+        "id": "v060",
+        "gt": "鲁A1500W",
+        "final": "皖A1500W",
+        "status": "warning",
+        "trust_score": 0.9431221858060477,
+        "edit_type": "substitution",
+        "repair_applied": false
+      },
+      {
+        "id": "v064",
+        "gt": "闽AB3635",
+        "final": "皖AB3635",
+        "status": "warning",
+        "trust_score": 0.9183373920351722,
+        "edit_type": "substitution",
+        "repair_applied": false
+      },
+      {
+        "id": "v065",
+        "gt": "皖AB911T",
+        "final": "皖AB9111",
+        "status": "warning",
+        "trust_score": 0.9544513654608198,
+        "edit_type": "substitution",
+        "repair_applied": false
+      },
+      {
+        "id": "v071",
+        "gt": "皖AWT683",
+        "final": "皖AWT68",
+        "status": "warning",
+        "trust_score": 0.8867285443375473,
+        "edit_type": "deletion",
+        "repair_applied": false
+      },
+      {
+        "id": "v087",
+        "gt": "浙AR6R01",
+        "final": "皖AR6R14",
+        "status": "warning",
+        "trust_score": 0.810773905038315,
+        "edit_type": "mixed",
+        "repair_applied": false
+      },
+      {
+        "id": "v094",
+        "gt": "皖HA525A",
+        "final": "皖HA5254",
+        "status": "warning",
+        "trust_score": 0.9344650558709784,
+        "edit_type": "substitution",
+        "repair_applied": false
+      },
+      {
+        "id": "v099",
+        "gt": "鲁R689A5",
+        "final": "粤R689A5",
+        "status": "warning",
+        "trust_score": 0.9303913296789554,
+        "edit_type": "substitution",
+        "repair_applied": false
+      },
+      {
+        "id": "v111",
+        "gt": "闽C8521U",
+        "final": "浙C8521U",
+        "status": "warning",
+        "trust_score": 0.8419945406402001,
+        "edit_type": "substitution",
+        "repair_applied": false
+      },
+      {
+        "id": "v184",
+        "gt": "皖AY8L29",
+        "final": "皖AY8L",
+        "status": "warning",
+        "trust_score": 0.8612794329073347,
+        "edit_type": "mixed",
+        "repair_applied": false
+      },
+      {
+        "id": "v193",
+        "gt": "皖A4N466",
+        "final": "皖A4NA66",
+        "status": "warning",
+        "trust_score": 0.8770268943013818,
+        "edit_type": "substitution",
+        "repair_applied": false
+      },
+      {
+        "id": "v195",
+        "gt": "皖ALY966",
+        "final": "皖ALY968",
+        "status": "warning",
+        "trust_score": 0.9188443505156147,
+        "edit_type": "substitution",
+        "repair_applied": false
+      },
+      {
+        "id": "v232",
+        "gt": "皖AHS091",
+        "final": "皖AH8091",
+        "status": "warning",
+        "trust_score": 0.9075114495781542,
+        "edit_type": "substitution",
+        "repair_applied": false
+      },
+      {
+        "id": "v250",
+        "gt": "冀A09370",
+        "final": "皖A09370",
+        "status": "warning",
+        "trust_score": 0.933312315684075,
+        "edit_type": "substitution",
+        "repair_applied": false
+      }
+    ],
+    "errors": {
+      "total": 15,
+      "edit_types": {
+        "mixed": 3,
+        "substitution": 10,
+        "deletion": 2
+      },
+      "status": {
+        "warning": 15
+      },
+      "trust_ge_0.8": 14,
+      "trust_ge_0.9": 8,
+      "region": {
+        "mainland": 13,
+        "unknown": 2
+      },
+      "repair_applied": 0
+    }
+  },
+  "test": {
+    "n_samples": 90,
+    "repair_applied_n": 1,
+    "repair_applied_by_scope": {
+      "foreign_reference": 1
+    },
+    "outcome_mainland_truth": {},
+    "outcome_mainland_truth_by_cat": {},
+    "raw_vs_gt_mainland_truth": {},
+    "final_vs_gt_mainland_truth": {},
+    "region_changed_by_repair_n": 1,
+    "region_changed_cases": [
+      {
+        "id": "v279",
+        "scope": "foreign_reference",
+        "raw": "皖D11UR14",
+        "final": "皖D11R14",
+        "raw_replay_region": "unknown",
+        "final_region": "mainland",
+        "raw_ev": {
+          "action": "unknown",
+          "matched_rule": "auto_style_weak_positive:blue+invalid_text",
+          "reason": "蓝底占比 56%，符合中国大陆民用号牌样式（弱正向证据）；但文本不符合大陆号牌格式，弱颜色证据不足以判定大陆"
+        }
+      }
+    ],
+    "repaired_non_mainland_scope": [
+      {
+        "id": "v279",
+        "cat": "C7",
+        "scope": "foreign_reference",
+        "gt_ref": "ORINNIE",
+        "raw": "皖D11UR14",
+        "final": "皖D11R14",
+        "region": "mainland",
+        "trust_score": 0.8276191260257533,
+        "removed_char": "U",
+        "removed_index": 4,
+        "style": "blue"
+      }
+    ],
+    "rejected_len8_mainland_cases": [
+      {
+        "id": "v092",
+        "scope": "mainland_truth",
+        "raw": "皖AUJS826",
+        "repair_reason": "conditions_not_met_keep_original",
+        "postprocess": {
+          "repair_applied": false,
+          "repair_reason": "conditions_not_met_keep_original",
+          "original_text": "皖AUJS826",
+          "corrected_text": "皖AUJS826",
+          "removed_char": null,
+          "removed_index": null,
+          "removed_confidence": null
+        },
+        "raw_char_confidences": [
+          0.9983201622962952,
+          0.9898158311843872,
+          0.9312112331390381,
+          0.9970086216926575,
+          0.9999973773956299,
+          0.9999998807907104,
+          0.9999997615814209,
+          1.0
+        ]
+      },
+      {
+        "id": "v198",
+        "scope": "mainland_truth",
+        "raw": "皖ANMX103",
+        "repair_reason": null,
+        "postprocess": {},
+        "raw_char_confidences": [
+          0.9999032020568848,
+          0.8500131368637085,
+          0.5580732822418213,
+          0.9956120252609253,
+          0.9999819993972778,
+          0.9999914169311523,
+          0.9999998807907104,
+          1.0
+        ]
+      }
+    ],
+    "high_trust_or_success_wrong": [
+      {
+        "id": "v072",
+        "gt": "皖ABD418",
+        "final": "皖AP0716",
+        "status": "success",
+        "trust_score": 0.8727995020302559,
+        "edit_type": "mixed",
+        "repair_applied": false
+      },
+      {
+        "id": "v092",
+        "gt": "皖AUS826",
+        "final": "皖AUJS826",
+        "status": "warning",
+        "trust_score": 0.882295243163963,
+        "edit_type": "insertion",
+        "repair_applied": false
+      },
+      {
+        "id": "v096",
+        "gt": "粤S1190U",
+        "final": "皖A6",
+        "status": "warning",
+        "trust_score": 0.8411746938386188,
+        "edit_type": "mixed",
+        "repair_applied": false
+      },
+      {
+        "id": "v100",
+        "gt": "皖A303C4",
+        "final": "皖A3034",
+        "status": "warning",
+        "trust_score": 0.8634182183387182,
+        "edit_type": "deletion",
+        "repair_applied": false
+      },
+      {
+        "id": "v115",
+        "gt": "皖ATX466",
+        "final": "皖A3X466",
+        "status": "warning",
+        "trust_score": 0.9143371246868728,
+        "edit_type": "substitution",
+        "repair_applied": false
+      },
+      {
+        "id": "v194",
+        "gt": "皖AL5A80",
+        "final": "皖AL5480",
+        "status": "warning",
+        "trust_score": 0.9487656124612387,
+        "edit_type": "substitution",
+        "repair_applied": false
+      },
+      {
+        "id": "v247",
+        "gt": "皖AF076A",
+        "final": "皖AFU76A",
+        "status": "warning",
+        "trust_score": 0.9662417707802452,
+        "edit_type": "substitution",
+        "repair_applied": false
+      }
+    ],
+    "errors": {
+      "total": 9,
+      "edit_types": {
+        "mixed": 3,
+        "insertion": 2,
+        "deletion": 1,
+        "substitution": 3
+      },
+      "status": {
+        "success": 1,
+        "warning": 8
+      },
+      "trust_ge_0.8": 7,
+      "trust_ge_0.9": 3,
+      "region": {
+        "mainland": 5,
+        "unknown": 4
+      },
+      "repair_applied": 0
+    }
+  }
+}

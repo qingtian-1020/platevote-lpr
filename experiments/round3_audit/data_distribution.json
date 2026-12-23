@@ -1,0 +1,393 @@
+{
+  "total": 400,
+  "by_type": {
+    "车辆照片": 300,
+    "车牌照片": 100
+  },
+  "by_eval_split": {
+    "dev": 280,
+    "test": 90,
+    "blind": 30
+  },
+  "by_type_split": {
+    "车辆照片": {
+      "n": 300,
+      "by_eval_split": {
+        "dev": 210,
+        "test": 90
+      },
+      "by_label_scope": {
+        "mainland_truth": 190,
+        "none": 67,
+        "hk_macau_truth": 12,
+        "foreign_reference": 31
+      },
+      "by_label_level": {
+        "reliable": 202,
+        "none": 67,
+        "weak": 31
+      },
+      "by_cat": {
+        "C1": 50,
+        "C2": 50,
+        "C3": 40,
+        "C4": 40,
+        "C5": 40,
+        "C6": 30,
+        "C7": 50
+      },
+      "by_source": {
+        "CCPD": 190,
+        "adverse": 39,
+        "Macau": 14,
+        "DAWN": 18,
+        "AMVD": 31,
+        "HK": 8
+      },
+      "by_caveat": [
+        {
+          "id": "v138",
+          "type": "车辆照片",
+          "eval_split": "dev",
+          "cat_code": "C3",
+          "source": "Macau",
+          "label_level": "reliable",
+          "label_scope": "hk_macau_truth",
+          "plate_text_raw": "MP-26-22",
+          "gt_caveat": "night_dashcam;low_confidence_manual;paired_plate=p061"
+        },
+        {
+          "id": "v140",
+          "type": "车辆照片",
+          "eval_split": "test",
+          "cat_code": "C3",
+          "source": "Macau",
+          "label_level": "reliable",
+          "label_scope": "hk_macau_truth",
+          "plate_text_raw": "MP-86-57",
+          "gt_caveat": "night_dashcam;low_confidence_manual;paired_plate=p062"
+        },
+        {
+          "id": "v260",
+          "type": "车辆照片",
+          "eval_split": "dev",
+          "cat_code": "C7",
+          "source": "AMVD",
+          "label_level": "weak",
+          "label_scope": "foreign_reference",
+          "plate_text_raw": "BA-D0000",
+          "gt_caveat": "foreign_class_mislabeled_cn_green;true_text=闽AD00008;manual_recheck"
+        }
+      ],
+      "by_scope_split": {
+        "dev": {
+          "mainland_truth": 133,
+          "none": 50,
+          "hk_macau_truth": 6,
+          "foreign_reference": 21
+        },
+        "test": {
+          "mainland_truth": 57,
+          "none": 17,
+          "hk_macau_truth": 6,
+          "foreign_reference": 10
+        }
+      },
+      "by_cat_split": {
+        "C1": {
+          "dev": 35,
+          "test": 15
+        },
+        "C2": {
+          "dev": 35,
+          "test": 15
+        },
+        "C3": {
+          "dev": 28,
+          "test": 12
+        },
+        "C4": {
+          "dev": 28,
+          "test": 12
+        },
+        "C5": {
+          "test": 12,
+          "dev": 28
+        },
+        "C6": {
+          "dev": 21,
+          "test": 9
+        },
+        "C7": {
+          "dev": 35,
+          "test": 15
+        }
+      },
+      "by_cat_name": {
+        "C1": [
+          "正常光照、正面"
+        ],
+        "C2": [
+          "不同角度、倾斜"
+        ],
+        "C3": [
+          "夜间、暗光"
+        ],
+        "C4": [
+          "雨天、雾天"
+        ],
+        "C5": [
+          "模糊、远距离"
+        ],
+        "C6": [
+          "遮挡、反光"
+        ],
+        "C7": [
+          "粤港澳及外国车辆"
+        ]
+      },
+      "by_sub_split": {
+        "CCPD-Base 正常光照正面": {
+          "dev": 35,
+          "test": 15
+        },
+        "CCPD-Blur 模糊": {
+          "test": 6,
+          "dev": 14
+        },
+        "CCPD-Challenge 遮挡/反光/复杂场景": {
+          "dev": 21,
+          "test": 9
+        },
+        "CCPD-DB 极暗光": {
+          "dev": 14,
+          "test": 6
+        },
+        "CCPD-FN 远距离小牌": {
+          "test": 6,
+          "dev": 14
+        },
+        "CCPD-Rotate 旋转": {
+          "dev": 21,
+          "test": 4
+        },
+        "CCPD-Tilt 倾斜": {
+          "test": 11,
+          "dev": 14
+        },
+        "DAWN 雨天": {
+          "dev": 9,
+          "test": 3
+        },
+        "DAWN 雾天": {
+          "test": 2,
+          "dev": 4
+        },
+        "adverse_lpr Foggy 雾天": {
+          "dev": 15,
+          "test": 7
+        },
+        "adverse_lpr Night 夜间": {
+          "dev": 12,
+          "test": 5
+        },
+        "外国车辆照片": {
+          "dev": 21,
+          "test": 10
+        },
+        "澳门夜间雨街（行车记录仪）": {
+          "dev": 2,
+          "test": 1
+        },
+        "澳门车辆照片": {
+          "dev": 6,
+          "test": 5
+        },
+        "香港街景视频帧": {
+          "dev": 8
+        }
+      },
+      "width_height": {
+        "min_width": 400,
+        "max_width": 5712,
+        "min_height": 225,
+        "max_height": 5712
+      }
+    },
+    "车牌照片": {
+      "n": 100,
+      "by_eval_split": {
+        "dev": 70,
+        "blind": 30
+      },
+      "by_label_scope": {
+        "mainland_truth": 60,
+        "hk_macau_truth": 20,
+        "foreign_reference": 20
+      },
+      "by_label_level": {
+        "reliable": 80,
+        "weak": 20
+      },
+      "by_cat": {
+        "P1": 30,
+        "P2": 20,
+        "P3": 20,
+        "P4": 20,
+        "P5": 10
+      },
+      "by_source": {
+        "CCPD": 60,
+        "Macau": 12,
+        "HK": 8,
+        "AMVD": 20
+      },
+      "by_caveat": [
+        {
+          "id": "p061",
+          "type": "车牌照片",
+          "eval_split": "dev",
+          "cat_code": "P3",
+          "source": "Macau",
+          "label_level": "reliable",
+          "label_scope": "hk_macau_truth",
+          "plate_text_raw": "MP-26-22",
+          "gt_caveat": "night_blur_overlay;low_confidence_manual;paired_vehicle=v138"
+        },
+        {
+          "id": "p062",
+          "type": "车牌照片",
+          "eval_split": "blind",
+          "cat_code": "P3",
+          "source": "Macau",
+          "label_level": "reliable",
+          "label_scope": "hk_macau_truth",
+          "plate_text_raw": "MP-86-57 (ZM 6134)",
+          "gt_caveat": "night_dashcam;low_confidence_manual;dual_plate_secondary=ZM6134;paired_vehicle=v140"
+        },
+        {
+          "id": "p068",
+          "type": "车牌照片",
+          "eval_split": "dev",
+          "cat_code": "P3",
+          "source": "HK",
+          "label_level": "reliable",
+          "label_scope": "hk_macau_truth",
+          "plate_text_raw": "GIBEON",
+          "gt_caveat": "low_res_75x23;self_defined_plate"
+        }
+      ],
+      "by_scope_split": {
+        "blind": {
+          "mainland_truth": 18,
+          "hk_macau_truth": 6,
+          "foreign_reference": 6
+        },
+        "dev": {
+          "mainland_truth": 42,
+          "hk_macau_truth": 14,
+          "foreign_reference": 14
+        }
+      },
+      "by_cat_split": {
+        "P1": {
+          "dev": 21,
+          "blind": 9
+        },
+        "P2": {
+          "dev": 14,
+          "blind": 6
+        },
+        "P3": {
+          "dev": 14,
+          "blind": 6
+        },
+        "P4": {
+          "dev": 14,
+          "blind": 6
+        },
+        "P5": {
+          "dev": 7,
+          "blind": 3
+        }
+      },
+      "by_cat_name": {
+        "P1": [
+          "大陆蓝牌"
+        ],
+        "P2": [
+          "大陆绿牌"
+        ],
+        "P3": [
+          "香港、澳门车牌"
+        ],
+        "P4": [
+          "外国车牌"
+        ],
+        "P5": [
+          "模糊、反光、特殊角度"
+        ]
+      },
+      "by_sub_split": {
+        "CCPD-Base 蓝牌": {
+          "dev": 21,
+          "blind": 9
+        },
+        "CCPD-Blur 模糊": {
+          "dev": 2,
+          "blind": 2
+        },
+        "CCPD-Challenge 反光/遮挡": {
+          "dev": 2,
+          "blind": 1
+        },
+        "CCPD-Green 绿牌": {
+          "dev": 14,
+          "blind": 6
+        },
+        "CCPD-Rotate 特殊角度": {
+          "dev": 3
+        },
+        "外国车牌（VOC 框裁剪）": {
+          "dev": 14,
+          "blind": 6
+        },
+        "澳门车牌（原图裁剪）": {
+          "dev": 6,
+          "blind": 6
+        },
+        "香港车牌（视频帧裁剪）": {
+          "dev": 8
+        }
+      },
+      "width_height": {
+        "min_width": 75,
+        "max_width": 635,
+        "min_height": 23,
+        "max_height": 224
+      }
+    }
+  },
+  "vehicles_by_scope_split": {
+    "dev": {
+      "mainland_truth": 133,
+      "none": 50,
+      "hk_macau_truth": 6,
+      "foreign_reference": 21
+    },
+    "test": {
+      "mainland_truth": 57,
+      "none": 17,
+      "hk_macau_truth": 6,
+      "foreign_reference": 10
+    }
+  },
+  "plates_gt_color_hint": {
+    "P1_blue": 30,
+    "P2_green": 20,
+    "P3_hk_macau": 20,
+    "P4_foreign": 20,
+    "P5_blur_reflect_angle": 10
+  },
+  "vehicles_gt_type_note": "车辆照片没有人工车牌颜色标签；颜色统计见预测 plate_style 分布，仅作为模型估计而非真值"
+}

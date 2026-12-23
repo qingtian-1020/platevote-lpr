@@ -1,0 +1,5 @@
+﻿split,id,cat,source,label_scope,gt_ref,raw,final,raw_match_gt,final_match_gt,repair_applied,repair_reason,removed_char,removed_index,removed_confidence,style,style_conf,raw_replay_region,final_region,region_changed_by_repair,status,trust_score,format_valid,region_decision_source,matched_rule
+dev,v051,C2,CCPD,mainland_truth,皖ABP090,皖ABP090W,皖ABP090,False,True,True,overlong_mainland_8_to_7,W,7,0.6468,blue,0.8883,unknown,mainland,True,warning,0.9564994532559208,True,auto_text,mainland_normal_7
+dev,v196,C5,CCPD,mainland_truth,皖ATY756,皖A3TY756,皖ATY756,False,True,True,overlong_mainland_8_to_7,3,2,0.6194,blue,0.9368,unknown,mainland,True,warning,0.934381375146611,True,auto_text,mainland_normal_7
+dev,v240,C6,CCPD,mainland_truth,浙JNC535,浙J1NC535,浙JNC535,False,True,True,overlong_mainland_8_to_7,1,2,0.839,blue,0.8485,unknown,mainland,True,warning,0.9642876100162514,True,auto_text,mainland_normal_7
+test,v279,C7,AMVD,foreign_reference,ORINNIE,皖D11UR14,皖D11R14,False,False,True,overlong_mainland_8_to_7,U,4,0.4514,blue,0.5594,unknown,mainland,True,warning,0.8276191260257533,True,auto_style,auto_style_weak_positive:blue+invalid_text

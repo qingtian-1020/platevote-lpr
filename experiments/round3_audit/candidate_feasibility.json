@@ -1,0 +1,1267 @@
+{
+  "dev": {
+    "n_vehicle": 210,
+    "n_len8_invalid_mainland_with_8_scores": 9,
+    "n_with_any_valid_deletion": 8,
+    "n_no_valid_deletion_ids": [
+      "v170"
+    ],
+    "n_ambiguous_multiple_unique_candidates": 8,
+    "n_duplicate_text_collisions": 1,
+    "n_mainland_truth": 3,
+    "n_gt_in_unique_candidates": 3,
+    "n_gt_rank1_by_kept_mean": 3,
+    "n_baseline_repair_applied": 3,
+    "baseline_repair_applied_ids": [
+      "v051",
+      "v196",
+      "v240"
+    ],
+    "multiple_unique_candidate_ids": [
+      "v051",
+      "v196",
+      "v240",
+      "v256",
+      "v263",
+      "v269",
+      "v274",
+      "v286"
+    ],
+    "gt_in_candidates_but_not_rank1": [],
+    "cases": [
+      {
+        "raw_norm": "皖ABP090W",
+        "is_len8": true,
+        "starts_with_province": true,
+        "already_valid_8": false,
+        "has_8_scores": true,
+        "valid_deletions_count": 7,
+        "unique_candidates": [
+          {
+            "index": 7,
+            "removed_char": "W",
+            "removed_conf": 0.6468,
+            "candidate": "皖ABP090",
+            "kept_mean": 0.979475,
+            "gt_match": true,
+            "rank": 1
+          },
+          {
+            "index": 6,
+            "removed_char": "0",
+            "removed_conf": 0.857,
+            "candidate": "皖ABP09W",
+            "kept_mean": 0.949455,
+            "gt_match": false,
+            "rank": 2
+          },
+          {
+            "index": 3,
+            "removed_char": "P",
+            "removed_conf": 0.9997,
+            "candidate": "皖AB090W",
+            "kept_mean": 0.929068,
+            "gt_match": false,
+            "rank": 3
+          },
+          {
+            "index": 4,
+            "removed_char": "0",
+            "removed_conf": 0.9997,
+            "candidate": "皖ABP90W",
+            "kept_mean": 0.929061,
+            "gt_match": false,
+            "rank": 4
+          },
+          {
+            "index": 1,
+            "removed_char": "A",
+            "removed_conf": 1.0,
+            "candidate": "皖BP090W",
+            "kept_mean": 0.929027,
+            "gt_match": false,
+            "rank": 5
+          },
+          {
+            "index": 2,
+            "removed_char": "B",
+            "removed_conf": 1.0,
+            "candidate": "皖AP090W",
+            "kept_mean": 0.929025,
+            "gt_match": false,
+            "rank": 6
+          },
+          {
+            "index": 5,
+            "removed_char": "9",
+            "removed_conf": 1.0,
+            "candidate": "皖ABP00W",
+            "kept_mean": 0.929023,
+            "gt_match": false,
+            "rank": 7
+          }
+        ],
+        "unique_candidate_count": 7,
+        "duplicate_text_collisions": 0,
+        "top1_top2_kept_mean_margin": 0.03002,
+        "top1_top2_removed_conf_margin": 0.2102,
+        "gt_in_unique_candidates": true,
+        "gt_best_rank": 1,
+        "id": "v051",
+        "cat": "C2",
+        "source": "CCPD",
+        "label_scope": "mainland_truth",
+        "gt": "皖ABP090",
+        "baseline_final": "皖ABP090",
+        "baseline_repair_applied": true,
+        "baseline_removed_index": 7,
+        "baseline_removed_char": "W",
+        "baseline_removed_conf": 0.6468,
+        "valid_deletions": [
+          {
+            "index": 1,
+            "removed_char": "A",
+            "removed_conf": 1.0,
+            "candidate": "皖BP090W",
+            "kept_mean": 0.929027,
+            "gt_match": false
+          },
+          {
+            "index": 2,
+            "removed_char": "B",
+            "removed_conf": 1.0,
+            "candidate": "皖AP090W",
+            "kept_mean": 0.929025,
+            "gt_match": false
+          },
+          {
+            "index": 3,
+            "removed_char": "P",
+            "removed_conf": 0.9997,
+            "candidate": "皖AB090W",
+            "kept_mean": 0.929068,
+            "gt_match": false
+          },
+          {
+            "index": 4,
+            "removed_char": "0",
+            "removed_conf": 0.9997,
+            "candidate": "皖ABP90W",
+            "kept_mean": 0.929061,
+            "gt_match": false
+          },
+          {
+            "index": 5,
+            "removed_char": "9",
+            "removed_conf": 1.0,
+            "candidate": "皖ABP00W",
+            "kept_mean": 0.929023,
+            "gt_match": false
+          },
+          {
+            "index": 6,
+            "removed_char": "0",
+            "removed_conf": 0.857,
+            "candidate": "皖ABP09W",
+            "kept_mean": 0.949455,
+            "gt_match": false
+          },
+          {
+            "index": 7,
+            "removed_char": "W",
+            "removed_conf": 0.6468,
+            "candidate": "皖ABP090",
+            "kept_mean": 0.979475,
+            "gt_match": true
+          }
+        ]
+      },
+      {
+        "raw_norm": "皖14FR840",
+        "is_len8": true,
+        "starts_with_province": true,
+        "already_valid_8": false,
+        "has_8_scores": true,
+        "valid_deletions_count": 0,
+        "unique_candidates": [],
+        "unique_candidate_count": 0,
+        "duplicate_text_collisions": 0,
+        "top1_top2_kept_mean_margin": null,
+        "top1_top2_removed_conf_margin": null,
+        "id": "v170",
+        "cat": "C4",
+        "source": "adverse",
+        "label_scope": "none",
+        "gt": "",
+        "baseline_final": "皖14FR840",
+        "baseline_repair_applied": false,
+        "baseline_removed_index": null,
+        "baseline_removed_char": null,
+        "baseline_removed_conf": null,
+        "valid_deletions": []
+      },
+      {
+        "raw_norm": "皖A3TY756",
+        "is_len8": true,
+        "starts_with_province": true,
+        "already_valid_8": false,
+        "has_8_scores": true,
+        "valid_deletions_count": 6,
+        "unique_candidates": [
+          {
+            "index": 2,
+            "removed_char": "3",
+            "removed_conf": 0.6194,
+            "candidate": "皖ATY756",
+            "kept_mean": 0.964191,
+            "gt_match": true,
+            "rank": 1
+          },
+          {
+            "index": 3,
+            "removed_char": "T",
+            "removed_conf": 0.7527,
+            "candidate": "皖A3Y756",
+            "kept_mean": 0.945147,
+            "gt_match": false,
+            "rank": 2
+          },
+          {
+            "index": 7,
+            "removed_char": "6",
+            "removed_conf": 0.998,
+            "candidate": "皖A3TY75",
+            "kept_mean": 0.910097,
+            "gt_match": false,
+            "rank": 3
+          },
+          {
+            "index": 4,
+            "removed_char": "Y",
+            "removed_conf": 0.9988,
+            "candidate": "皖A3T756",
+            "kept_mean": 0.909987,
+            "gt_match": false,
+            "rank": 4
+          },
+          {
+            "index": 6,
+            "removed_char": "5",
+            "removed_conf": 0.9999,
+            "candidate": "皖A3TY76",
+            "kept_mean": 0.909827,
+            "gt_match": false,
+            "rank": 5
+          },
+          {
+            "index": 5,
+            "removed_char": "7",
+            "removed_conf": 1.0,
+            "candidate": "皖A3TY56",
+            "kept_mean": 0.909818,
+            "gt_match": false,
+            "rank": 6
+          }
+        ],
+        "unique_candidate_count": 6,
+        "duplicate_text_collisions": 0,
+        "top1_top2_kept_mean_margin": 0.019044,
+        "top1_top2_removed_conf_margin": 0.1333,
+        "gt_in_unique_candidates": true,
+        "gt_best_rank": 1,
+        "id": "v196",
+        "cat": "C5",
+        "source": "CCPD",
+        "label_scope": "mainland_truth",
+        "gt": "皖ATY756",
+        "baseline_final": "皖ATY756",
+        "baseline_repair_applied": true,
+        "baseline_removed_index": 2,
+        "baseline_removed_char": "3",
+        "baseline_removed_conf": 0.6194,
+        "valid_deletions": [
+          {
+            "index": 2,
+            "removed_char": "3",
+            "removed_conf": 0.6194,
+            "candidate": "皖ATY756",
+            "kept_mean": 0.964191,
+            "gt_match": true
+          },
+          {
+            "index": 3,
+            "removed_char": "T",
+            "removed_conf": 0.7527,
+            "candidate": "皖A3Y756",
+            "kept_mean": 0.945147,
+            "gt_match": false
+          },
+          {
+            "index": 4,
+            "removed_char": "Y",
+            "removed_conf": 0.9988,
+            "candidate": "皖A3T756",
+            "kept_mean": 0.909987,
+            "gt_match": false
+          },
+          {
+            "index": 5,
+            "removed_char": "7",
+            "removed_conf": 1.0,
+            "candidate": "皖A3TY56",
+            "kept_mean": 0.909818,
+            "gt_match": false
+          },
+          {
+            "index": 6,
+            "removed_char": "5",
+            "removed_conf": 0.9999,
+            "candidate": "皖A3TY76",
+            "kept_mean": 0.909827,
+            "gt_match": false
+          },
+          {
+            "index": 7,
+            "removed_char": "6",
+            "removed_conf": 0.998,
+            "candidate": "皖A3TY75",
+            "kept_mean": 0.910097,
+            "gt_match": false
+          }
+        ]
+      },
+      {
+        "raw_norm": "浙J1NC535",
+        "is_len8": true,
+        "starts_with_province": true,
+        "already_valid_8": false,
+        "has_8_scores": true,
+        "valid_deletions_count": 6,
+        "unique_candidates": [
+          {
+            "index": 2,
+            "removed_char": "1",
+            "removed_conf": 0.839,
+            "candidate": "浙JNC535",
+            "kept_mean": 0.990692,
+            "gt_match": true,
+            "rank": 1
+          },
+          {
+            "index": 3,
+            "removed_char": "N",
+            "removed_conf": 0.9501,
+            "candidate": "浙J1C535",
+            "kept_mean": 0.974822,
+            "gt_match": false,
+            "rank": 2
+          },
+          {
+            "index": 4,
+            "removed_char": "C",
+            "removed_conf": 1.0,
+            "candidate": "浙J1N535",
+            "kept_mean": 0.967687,
+            "gt_match": false,
+            "rank": 3
+          },
+          {
+            "index": 5,
+            "removed_char": "5",
+            "removed_conf": 1.0,
+            "candidate": "浙J1NC35",
+            "kept_mean": 0.967687,
+            "gt_match": false,
+            "rank": 4
+          },
+          {
+            "index": 6,
+            "removed_char": "3",
+            "removed_conf": 1.0,
+            "candidate": "浙J1NC55",
+            "kept_mean": 0.967687,
+            "gt_match": false,
+            "rank": 5
+          },
+          {
+            "index": 7,
+            "removed_char": "5",
+            "removed_conf": 1.0,
+            "candidate": "浙J1NC53",
+            "kept_mean": 0.967687,
+            "gt_match": false,
+            "rank": 6
+          }
+        ],
+        "unique_candidate_count": 6,
+        "duplicate_text_collisions": 0,
+        "top1_top2_kept_mean_margin": 0.01587,
+        "top1_top2_removed_conf_margin": 0.1111,
+        "gt_in_unique_candidates": true,
+        "gt_best_rank": 1,
+        "id": "v240",
+        "cat": "C6",
+        "source": "CCPD",
+        "label_scope": "mainland_truth",
+        "gt": "浙JNC535",
+        "baseline_final": "浙JNC535",
+        "baseline_repair_applied": true,
+        "baseline_removed_index": 2,
+        "baseline_removed_char": "1",
+        "baseline_removed_conf": 0.839,
+        "valid_deletions": [
+          {
+            "index": 2,
+            "removed_char": "1",
+            "removed_conf": 0.839,
+            "candidate": "浙JNC535",
+            "kept_mean": 0.990692,
+            "gt_match": true
+          },
+          {
+            "index": 3,
+            "removed_char": "N",
+            "removed_conf": 0.9501,
+            "candidate": "浙J1C535",
+            "kept_mean": 0.974822,
+            "gt_match": false
+          },
+          {
+            "index": 4,
+            "removed_char": "C",
+            "removed_conf": 1.0,
+            "candidate": "浙J1N535",
+            "kept_mean": 0.967687,
+            "gt_match": false
+          },
+          {
+            "index": 5,
+            "removed_char": "5",
+            "removed_conf": 1.0,
+            "candidate": "浙J1NC35",
+            "kept_mean": 0.967687,
+            "gt_match": false
+          },
+          {
+            "index": 6,
+            "removed_char": "3",
+            "removed_conf": 1.0,
+            "candidate": "浙J1NC55",
+            "kept_mean": 0.967687,
+            "gt_match": false
+          },
+          {
+            "index": 7,
+            "removed_char": "5",
+            "removed_conf": 1.0,
+            "candidate": "浙J1NC53",
+            "kept_mean": 0.967687,
+            "gt_match": false
+          }
+        ]
+      },
+      {
+        "raw_norm": "皖A7N4268",
+        "is_len8": true,
+        "starts_with_province": true,
+        "already_valid_8": false,
+        "has_8_scores": true,
+        "valid_deletions_count": 6,
+        "unique_candidates": [
+          {
+            "index": 2,
+            "removed_char": "7",
+            "removed_conf": 0.2671,
+            "candidate": "皖AN4268",
+            "kept_mean": 0.908814,
+            "gt_match": false,
+            "rank": 1
+          },
+          {
+            "index": 7,
+            "removed_char": "8",
+            "removed_conf": 0.5771,
+            "candidate": "皖A7N426",
+            "kept_mean": 0.864526,
+            "gt_match": false,
+            "rank": 2
+          },
+          {
+            "index": 6,
+            "removed_char": "6",
+            "removed_conf": 0.9015,
+            "candidate": "皖A7N428",
+            "kept_mean": 0.818185,
+            "gt_match": false,
+            "rank": 3
+          },
+          {
+            "index": 4,
+            "removed_char": "4",
+            "removed_conf": 0.9912,
+            "candidate": "皖A7N268",
+            "kept_mean": 0.805377,
+            "gt_match": false,
+            "rank": 4
+          },
+          {
+            "index": 5,
+            "removed_char": "2",
+            "removed_conf": 0.9994,
+            "candidate": "皖A7N468",
+            "kept_mean": 0.804207,
+            "gt_match": false,
+            "rank": 5
+          },
+          {
+            "index": 3,
+            "removed_char": "N",
+            "removed_conf": 1.0,
+            "candidate": "皖A74268",
+            "kept_mean": 0.804121,
+            "gt_match": false,
+            "rank": 6
+          }
+        ],
+        "unique_candidate_count": 6,
+        "duplicate_text_collisions": 0,
+        "top1_top2_kept_mean_margin": 0.044288,
+        "top1_top2_removed_conf_margin": 0.31,
+        "gt_in_unique_candidates": false,
+        "gt_best_rank": null,
+        "id": "v256",
+        "cat": "C7",
+        "source": "AMVD",
+        "label_scope": "foreign_reference",
+        "gt": "DL1N4266",
+        "baseline_final": "皖A7N4268",
+        "baseline_repair_applied": false,
+        "baseline_removed_index": null,
+        "baseline_removed_char": null,
+        "baseline_removed_conf": null,
+        "valid_deletions": [
+          {
+            "index": 2,
+            "removed_char": "7",
+            "removed_conf": 0.2671,
+            "candidate": "皖AN4268",
+            "kept_mean": 0.908814,
+            "gt_match": false
+          },
+          {
+            "index": 3,
+            "removed_char": "N",
+            "removed_conf": 1.0,
+            "candidate": "皖A74268",
+            "kept_mean": 0.804121,
+            "gt_match": false
+          },
+          {
+            "index": 4,
+            "removed_char": "4",
+            "removed_conf": 0.9912,
+            "candidate": "皖A7N268",
+            "kept_mean": 0.805377,
+            "gt_match": false
+          },
+          {
+            "index": 5,
+            "removed_char": "2",
+            "removed_conf": 0.9994,
+            "candidate": "皖A7N468",
+            "kept_mean": 0.804207,
+            "gt_match": false
+          },
+          {
+            "index": 6,
+            "removed_char": "6",
+            "removed_conf": 0.9015,
+            "candidate": "皖A7N428",
+            "kept_mean": 0.818185,
+            "gt_match": false
+          },
+          {
+            "index": 7,
+            "removed_char": "8",
+            "removed_conf": 0.5771,
+            "candidate": "皖A7N426",
+            "kept_mean": 0.864526,
+            "gt_match": false
+          }
+        ]
+      },
+      {
+        "raw_norm": "辽D7G1567",
+        "is_len8": true,
+        "starts_with_province": true,
+        "already_valid_8": false,
+        "has_8_scores": true,
+        "valid_deletions_count": 6,
+        "unique_candidates": [
+          {
+            "index": 3,
+            "removed_char": "G",
+            "removed_conf": 0.3957,
+            "candidate": "辽D71567",
+            "kept_mean": 0.817168,
+            "gt_match": false,
+            "rank": 1
+          },
+          {
+            "index": 2,
+            "removed_char": "7",
+            "removed_conf": 0.5098,
+            "candidate": "辽DG1567",
+            "kept_mean": 0.800874,
+            "gt_match": false,
+            "rank": 2
+          },
+          {
+            "index": 6,
+            "removed_char": "6",
+            "removed_conf": 0.6236,
+            "candidate": "辽D7G157",
+            "kept_mean": 0.784614,
+            "gt_match": false,
+            "rank": 3
+          },
+          {
+            "index": 7,
+            "removed_char": "7",
+            "removed_conf": 0.8781,
+            "candidate": "辽D7G156",
+            "kept_mean": 0.748255,
+            "gt_match": false,
+            "rank": 4
+          },
+          {
+            "index": 5,
+            "removed_char": "5",
+            "removed_conf": 0.8995,
+            "candidate": "辽D7G167",
+            "kept_mean": 0.745205,
+            "gt_match": false,
+            "rank": 5
+          },
+          {
+            "index": 4,
+            "removed_char": "1",
+            "removed_conf": 0.9579,
+            "candidate": "辽D7G567",
+            "kept_mean": 0.73686,
+            "gt_match": false,
+            "rank": 6
+          }
+        ],
+        "unique_candidate_count": 6,
+        "duplicate_text_collisions": 0,
+        "top1_top2_kept_mean_margin": 0.016294,
+        "top1_top2_removed_conf_margin": 0.1141,
+        "gt_in_unique_candidates": false,
+        "gt_best_rank": null,
+        "id": "v263",
+        "cat": "C7",
+        "source": "AMVD",
+        "label_scope": "foreign_reference",
+        "gt": "DL7CN5617",
+        "baseline_final": "辽D7G1567",
+        "baseline_repair_applied": false,
+        "baseline_removed_index": null,
+        "baseline_removed_char": null,
+        "baseline_removed_conf": null,
+        "valid_deletions": [
+          {
+            "index": 2,
+            "removed_char": "7",
+            "removed_conf": 0.5098,
+            "candidate": "辽DG1567",
+            "kept_mean": 0.800874,
+            "gt_match": false
+          },
+          {
+            "index": 3,
+            "removed_char": "G",
+            "removed_conf": 0.3957,
+            "candidate": "辽D71567",
+            "kept_mean": 0.817168,
+            "gt_match": false
+          },
+          {
+            "index": 4,
+            "removed_char": "1",
+            "removed_conf": 0.9579,
+            "candidate": "辽D7G567",
+            "kept_mean": 0.73686,
+            "gt_match": false
+          },
+          {
+            "index": 5,
+            "removed_char": "5",
+            "removed_conf": 0.8995,
+            "candidate": "辽D7G167",
+            "kept_mean": 0.745205,
+            "gt_match": false
+          },
+          {
+            "index": 6,
+            "removed_char": "6",
+            "removed_conf": 0.6236,
+            "candidate": "辽D7G157",
+            "kept_mean": 0.784614,
+            "gt_match": false
+          },
+          {
+            "index": 7,
+            "removed_char": "7",
+            "removed_conf": 0.8781,
+            "candidate": "辽D7G156",
+            "kept_mean": 0.748255,
+            "gt_match": false
+          }
+        ]
+      },
+      {
+        "raw_norm": "皖FAY6FXU",
+        "is_len8": true,
+        "starts_with_province": true,
+        "already_valid_8": false,
+        "has_8_scores": true,
+        "valid_deletions_count": 7,
+        "unique_candidates": [
+          {
+            "index": 2,
+            "removed_char": "A",
+            "removed_conf": 0.4556,
+            "candidate": "皖FY6FXU",
+            "kept_mean": 0.864647,
+            "gt_match": false,
+            "rank": 1
+          },
+          {
+            "index": 5,
+            "removed_char": "F",
+            "removed_conf": 0.6792,
+            "candidate": "皖FAY6XU",
+            "kept_mean": 0.832706,
+            "gt_match": false,
+            "rank": 2
+          },
+          {
+            "index": 3,
+            "removed_char": "Y",
+            "removed_conf": 0.7307,
+            "candidate": "皖FA6FXU",
+            "kept_mean": 0.825356,
+            "gt_match": false,
+            "rank": 3
+          },
+          {
+            "index": 7,
+            "removed_char": "U",
+            "removed_conf": 0.7596,
+            "candidate": "皖FAY6FX",
+            "kept_mean": 0.821222,
+            "gt_match": false,
+            "rank": 4
+          },
+          {
+            "index": 1,
+            "removed_char": "F",
+            "removed_conf": 0.8952,
+            "candidate": "皖AY6FXU",
+            "kept_mean": 0.80185,
+            "gt_match": false,
+            "rank": 5
+          },
+          {
+            "index": 6,
+            "removed_char": "X",
+            "removed_conf": 0.9996,
+            "candidate": "皖FAY6FU",
+            "kept_mean": 0.786934,
+            "gt_match": false,
+            "rank": 6
+          },
+          {
+            "index": 4,
+            "removed_char": "6",
+            "removed_conf": 1.0,
+            "candidate": "皖FAYFXU",
+            "kept_mean": 0.786883,
+            "gt_match": false,
+            "rank": 7
+          }
+        ],
+        "unique_candidate_count": 7,
+        "duplicate_text_collisions": 0,
+        "top1_top2_kept_mean_margin": 0.031941,
+        "top1_top2_removed_conf_margin": 0.2236,
+        "gt_in_unique_candidates": false,
+        "gt_best_rank": null,
+        "id": "v269",
+        "cat": "C7",
+        "source": "AMVD",
+        "label_scope": "foreign_reference",
+        "gt": "PY56BXU",
+        "baseline_final": "皖FAY6FXU",
+        "baseline_repair_applied": false,
+        "baseline_removed_index": null,
+        "baseline_removed_char": null,
+        "baseline_removed_conf": null,
+        "valid_deletions": [
+          {
+            "index": 1,
+            "removed_char": "F",
+            "removed_conf": 0.8952,
+            "candidate": "皖AY6FXU",
+            "kept_mean": 0.80185,
+            "gt_match": false
+          },
+          {
+            "index": 2,
+            "removed_char": "A",
+            "removed_conf": 0.4556,
+            "candidate": "皖FY6FXU",
+            "kept_mean": 0.864647,
+            "gt_match": false
+          },
+          {
+            "index": 3,
+            "removed_char": "Y",
+            "removed_conf": 0.7307,
+            "candidate": "皖FA6FXU",
+            "kept_mean": 0.825356,
+            "gt_match": false
+          },
+          {
+            "index": 4,
+            "removed_char": "6",
+            "removed_conf": 1.0,
+            "candidate": "皖FAYFXU",
+            "kept_mean": 0.786883,
+            "gt_match": false
+          },
+          {
+            "index": 5,
+            "removed_char": "F",
+            "removed_conf": 0.6792,
+            "candidate": "皖FAY6XU",
+            "kept_mean": 0.832706,
+            "gt_match": false
+          },
+          {
+            "index": 6,
+            "removed_char": "X",
+            "removed_conf": 0.9996,
+            "candidate": "皖FAY6FU",
+            "kept_mean": 0.786934,
+            "gt_match": false
+          },
+          {
+            "index": 7,
+            "removed_char": "U",
+            "removed_conf": 0.7596,
+            "candidate": "皖FAY6FX",
+            "kept_mean": 0.821222,
+            "gt_match": false
+          }
+        ]
+      },
+      {
+        "raw_norm": "皖A644887",
+        "is_len8": true,
+        "starts_with_province": true,
+        "already_valid_8": false,
+        "has_8_scores": true,
+        "valid_deletions_count": 6,
+        "unique_candidates": [
+          {
+            "index": 2,
+            "removed_char": "6",
+            "removed_conf": 0.5436,
+            "candidate": "皖A44887",
+            "kept_mean": 0.982017,
+            "gt_match": false,
+            "rank": 1
+          },
+          {
+            "index": 5,
+            "removed_char": "8",
+            "removed_conf": 0.898,
+            "candidate": "皖A64487",
+            "kept_mean": 0.931379,
+            "gt_match": false,
+            "rank": 2
+          },
+          {
+            "index": 4,
+            "removed_char": "4",
+            "removed_conf": 0.9876,
+            "candidate": "皖A64887",
+            "kept_mean": 0.918582,
+            "gt_match": false,
+            "rank": 3
+          },
+          {
+            "index": 7,
+            "removed_char": "7",
+            "removed_conf": 0.9956,
+            "candidate": "皖A64488",
+            "kept_mean": 0.917447,
+            "gt_match": false,
+            "rank": 4
+          }
+        ],
+        "unique_candidate_count": 4,
+        "duplicate_text_collisions": 2,
+        "top1_top2_kept_mean_margin": 0.050638,
+        "top1_top2_removed_conf_margin": 0.3544,
+        "gt_in_unique_candidates": false,
+        "gt_best_rank": null,
+        "id": "v274",
+        "cat": "C7",
+        "source": "AMVD",
+        "label_scope": "foreign_reference",
+        "gt": "AB44887",
+        "baseline_final": "皖A644887",
+        "baseline_repair_applied": false,
+        "baseline_removed_index": null,
+        "baseline_removed_char": null,
+        "baseline_removed_conf": null,
+        "valid_deletions": [
+          {
+            "index": 2,
+            "removed_char": "6",
+            "removed_conf": 0.5436,
+            "candidate": "皖A44887",
+            "kept_mean": 0.982017,
+            "gt_match": false
+          },
+          {
+            "index": 3,
+            "removed_char": "4",
+            "removed_conf": 0.9995,
+            "candidate": "皖A64887",
+            "kept_mean": 0.916893,
+            "gt_match": false
+          },
+          {
+            "index": 4,
+            "removed_char": "4",
+            "removed_conf": 0.9876,
+            "candidate": "皖A64887",
+            "kept_mean": 0.918582,
+            "gt_match": false
+          },
+          {
+            "index": 5,
+            "removed_char": "8",
+            "removed_conf": 0.898,
+            "candidate": "皖A64487",
+            "kept_mean": 0.931379,
+            "gt_match": false
+          },
+          {
+            "index": 6,
+            "removed_char": "8",
+            "removed_conf": 1.0,
+            "candidate": "皖A64487",
+            "kept_mean": 0.916816,
+            "gt_match": false
+          },
+          {
+            "index": 7,
+            "removed_char": "7",
+            "removed_conf": 0.9956,
+            "candidate": "皖A64488",
+            "kept_mean": 0.917447,
+            "gt_match": false
+          }
+        ]
+      },
+      {
+        "raw_norm": "皖MY53631",
+        "is_len8": true,
+        "starts_with_province": true,
+        "already_valid_8": false,
+        "has_8_scores": true,
+        "valid_deletions_count": 7,
+        "unique_candidates": [
+          {
+            "index": 3,
+            "removed_char": "5",
+            "removed_conf": 0.5297,
+            "candidate": "皖MY3631",
+            "kept_mean": 0.979143,
+            "gt_match": false,
+            "rank": 1
+          },
+          {
+            "index": 2,
+            "removed_char": "Y",
+            "removed_conf": 0.9633,
+            "candidate": "皖M53631",
+            "kept_mean": 0.91721,
+            "gt_match": false,
+            "rank": 2
+          },
+          {
+            "index": 1,
+            "removed_char": "M",
+            "removed_conf": 0.999,
+            "candidate": "皖Y53631",
+            "kept_mean": 0.912108,
+            "gt_match": false,
+            "rank": 3
+          },
+          {
+            "index": 6,
+            "removed_char": "3",
+            "removed_conf": 1.0,
+            "candidate": "皖MY5361",
+            "kept_mean": 0.911966,
+            "gt_match": false,
+            "rank": 4
+          },
+          {
+            "index": 4,
+            "removed_char": "3",
+            "removed_conf": 1.0,
+            "candidate": "皖MY5631",
+            "kept_mean": 0.911963,
+            "gt_match": false,
+            "rank": 5
+          },
+          {
+            "index": 5,
+            "removed_char": "6",
+            "removed_conf": 1.0,
+            "candidate": "皖MY5331",
+            "kept_mean": 0.911962,
+            "gt_match": false,
+            "rank": 6
+          },
+          {
+            "index": 7,
+            "removed_char": "1",
+            "removed_conf": 1.0,
+            "candidate": "皖MY5363",
+            "kept_mean": 0.911962,
+            "gt_match": false,
+            "rank": 7
+          }
+        ],
+        "unique_candidate_count": 7,
+        "duplicate_text_collisions": 0,
+        "top1_top2_kept_mean_margin": 0.061933,
+        "top1_top2_removed_conf_margin": 0.4336,
+        "gt_in_unique_candidates": false,
+        "gt_best_rank": null,
+        "id": "v286",
+        "cat": "C7",
+        "source": "Macau",
+        "label_scope": "hk_macau_truth",
+        "gt": "MY3631",
+        "baseline_final": "皖MY53631",
+        "baseline_repair_applied": false,
+        "baseline_removed_index": null,
+        "baseline_removed_char": null,
+        "baseline_removed_conf": null,
+        "valid_deletions": [
+          {
+            "index": 1,
+            "removed_char": "M",
+            "removed_conf": 0.999,
+            "candidate": "皖Y53631",
+            "kept_mean": 0.912108,
+            "gt_match": false
+          },
+          {
+            "index": 2,
+            "removed_char": "Y",
+            "removed_conf": 0.9633,
+            "candidate": "皖M53631",
+            "kept_mean": 0.91721,
+            "gt_match": false
+          },
+          {
+            "index": 3,
+            "removed_char": "5",
+            "removed_conf": 0.5297,
+            "candidate": "皖MY3631",
+            "kept_mean": 0.979143,
+            "gt_match": false
+          },
+          {
+            "index": 4,
+            "removed_char": "3",
+            "removed_conf": 1.0,
+            "candidate": "皖MY5631",
+            "kept_mean": 0.911963,
+            "gt_match": false
+          },
+          {
+            "index": 5,
+            "removed_char": "6",
+            "removed_conf": 1.0,
+            "candidate": "皖MY5331",
+            "kept_mean": 0.911962,
+            "gt_match": false
+          },
+          {
+            "index": 6,
+            "removed_char": "3",
+            "removed_conf": 1.0,
+            "candidate": "皖MY5361",
+            "kept_mean": 0.911966,
+            "gt_match": false
+          },
+          {
+            "index": 7,
+            "removed_char": "1",
+            "removed_conf": 1.0,
+            "candidate": "皖MY5363",
+            "kept_mean": 0.911962,
+            "gt_match": false
+          }
+        ]
+      }
+    ]
+  },
+  "v279": {
+    "raw_norm": "皖D11UR14",
+    "is_len8": true,
+    "starts_with_province": true,
+    "already_valid_8": false,
+    "has_8_scores": true,
+    "valid_deletions": [
+      {
+        "index": 2,
+        "removed_char": "1",
+        "removed_conf": 0.5541,
+        "candidate": "皖D1UR14",
+        "kept_mean": 0.768708,
+        "gt_match": false
+      },
+      {
+        "index": 3,
+        "removed_char": "1",
+        "removed_conf": 0.9945,
+        "candidate": "皖D1UR14",
+        "kept_mean": 0.705798,
+        "gt_match": false
+      },
+      {
+        "index": 4,
+        "removed_char": "U",
+        "removed_conf": 0.4514,
+        "candidate": "皖D11R14",
+        "kept_mean": 0.783382,
+        "gt_match": false
+      },
+      {
+        "index": 5,
+        "removed_char": "R",
+        "removed_conf": 0.966,
+        "candidate": "皖D11U14",
+        "kept_mean": 0.709874,
+        "gt_match": false
+      },
+      {
+        "index": 6,
+        "removed_char": "1",
+        "removed_conf": 0.9425,
+        "candidate": "皖D11UR4",
+        "kept_mean": 0.71323,
+        "gt_match": false
+      },
+      {
+        "index": 7,
+        "removed_char": "4",
+        "removed_conf": 0.7143,
+        "candidate": "皖D11UR1",
+        "kept_mean": 0.745829,
+        "gt_match": false
+      }
+    ],
+    "valid_deletions_count": 6,
+    "unique_candidates": [
+      {
+        "index": 4,
+        "removed_char": "U",
+        "removed_conf": 0.4514,
+        "candidate": "皖D11R14",
+        "kept_mean": 0.783382,
+        "gt_match": false,
+        "rank": 1
+      },
+      {
+        "index": 2,
+        "removed_char": "1",
+        "removed_conf": 0.5541,
+        "candidate": "皖D1UR14",
+        "kept_mean": 0.768708,
+        "gt_match": false,
+        "rank": 2
+      },
+      {
+        "index": 7,
+        "removed_char": "4",
+        "removed_conf": 0.7143,
+        "candidate": "皖D11UR1",
+        "kept_mean": 0.745829,
+        "gt_match": false,
+        "rank": 3
+      },
+      {
+        "index": 6,
+        "removed_char": "1",
+        "removed_conf": 0.9425,
+        "candidate": "皖D11UR4",
+        "kept_mean": 0.71323,
+        "gt_match": false,
+        "rank": 4
+      },
+      {
+        "index": 5,
+        "removed_char": "R",
+        "removed_conf": 0.966,
+        "candidate": "皖D11U14",
+        "kept_mean": 0.709874,
+        "gt_match": false,
+        "rank": 5
+      }
+    ],
+    "unique_candidate_count": 5,
+    "duplicate_text_collisions": 1,
+    "top1_top2_kept_mean_margin": 0.014674,
+    "top1_top2_removed_conf_margin": 0.1027,
+    "gt_in_unique_candidates": false,
+    "gt_best_rank": null,
+    "id": "v279",
+    "cat": "C7",
+    "source": "AMVD",
+    "label_scope": "foreign_reference",
+    "gt": "ORINNIE",
+    "raw_plate_text": "皖D11UR14",
+    "final_plate_text": "皖D11R14",
+    "final_region": "mainland",
+    "raw_replay_region": "unknown",
+    "raw_replay_ev": {
+      "action": "unknown",
+      "matched_rule": "auto_style_weak_positive:blue+invalid_text",
+      "reason": "蓝底占比 56%，符合中国大陆民用号牌样式（弱正向证据）；但文本不符合大陆号牌格式，弱颜色证据不足以判定大陆"
+    },
+    "baseline_postprocess": {
+      "repair_applied": true,
+      "repair_reason": "overlong_mainland_8_to_7",
+      "original_text": "皖D11UR14",
+      "corrected_text": "皖D11R14",
+      "removed_char": "U",
+      "removed_index": 4,
+      "removed_confidence": 0.4514
+    },
+    "baseline_trust_score": 0.8276191260257533,
+    "baseline_status": "warning"
+  }
+}

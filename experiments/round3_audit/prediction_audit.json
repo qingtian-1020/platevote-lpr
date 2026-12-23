@@ -1,0 +1,665 @@
+{
+  "dev": {
+    "n_gt_vehicle": 210,
+    "n_pred": 210,
+    "scope_metrics": {
+      "foreign_reference": {
+        "n": 21,
+        "pred_region": {
+          "mainland": 3,
+          "foreign": 10,
+          "unknown": 8
+        },
+        "region_correct": 10,
+        "mis_to_mainland": 3,
+        "unknown": 8
+      },
+      "hk_macau_truth": {
+        "n": 6,
+        "pred_region": {
+          "mainland": 2,
+          "foreign": 1,
+          "unknown": 3
+        },
+        "region_correct_exact": 0,
+        "mis_to_mainland": 2,
+        "unknown": 3
+      },
+      "mainland_truth": {
+        "n": 133,
+        "pred_region": {
+          "mainland": 131,
+          "unknown": 2
+        },
+        "em": 118,
+        "em_rate": 0.8872180451127819,
+        "char_acc": 0.9742212674543501,
+        "empty": 0,
+        "chars_total": 931,
+        "mis_to_overseas": 0,
+        "mis_to_unknown": 2
+      },
+      "none": {
+        "n": 50,
+        "pred_region": {
+          "mainland": 2,
+          "foreign": 5,
+          "unknown": 43
+        }
+      }
+    },
+    "by_cat": {
+      "C1": {
+        "n": 35,
+        "mainland_n": 35,
+        "mainland_em": 35,
+        "mainland_em_rate": 1.0,
+        "mainland_char_acc": 1.0,
+        "pred_region": {
+          "mainland": 35
+        }
+      },
+      "C2": {
+        "n": 35,
+        "mainland_n": 35,
+        "mainland_em": 27,
+        "mainland_em_rate": 0.7714285714285715,
+        "mainland_char_acc": 0.9346938775510204,
+        "pred_region": {
+          "mainland": 34,
+          "unknown": 1
+        }
+      },
+      "C3": {
+        "n": 28,
+        "mainland_n": 14,
+        "mainland_em": 12,
+        "mainland_em_rate": 0.8571428571428571,
+        "mainland_char_acc": 0.9795918367346939,
+        "pred_region": {
+          "mainland": 16,
+          "foreign": 2,
+          "unknown": 10
+        }
+      },
+      "C4": {
+        "n": 28,
+        "pred_region": {
+          "foreign": 3,
+          "unknown": 25
+        }
+      },
+      "C5": {
+        "n": 28,
+        "mainland_n": 28,
+        "mainland_em": 25,
+        "mainland_em_rate": 0.8928571428571429,
+        "mainland_char_acc": 0.9795918367346939,
+        "pred_region": {
+          "mainland": 27,
+          "unknown": 1
+        }
+      },
+      "C6": {
+        "n": 21,
+        "mainland_n": 21,
+        "mainland_em": 19,
+        "mainland_em_rate": 0.9047619047619048,
+        "mainland_char_acc": 0.9863945578231292,
+        "pred_region": {
+          "mainland": 21
+        }
+      },
+      "C7": {
+        "n": 35,
+        "pred_region": {
+          "mainland": 5,
+          "foreign": 11,
+          "unknown": 19
+        }
+      }
+    },
+    "by_source": {
+      "AMVD": {
+        "n": 21,
+        "pred_region": {
+          "mainland": 3,
+          "foreign": 10,
+          "unknown": 8
+        }
+      },
+      "CCPD": {
+        "n": 133,
+        "mainland_n": 133,
+        "mainland_em": 118,
+        "mainland_em_rate": 0.8872180451127819,
+        "mainland_char_acc": 0.9742212674543501,
+        "pred_region": {
+          "mainland": 131,
+          "unknown": 2
+        }
+      },
+      "DAWN": {
+        "n": 13,
+        "pred_region": {
+          "unknown": 13
+        }
+      },
+      "HK": {
+        "n": 8,
+        "pred_region": {
+          "unknown": 8
+        }
+      },
+      "Macau": {
+        "n": 8,
+        "pred_region": {
+          "mainland": 2,
+          "foreign": 1,
+          "unknown": 5
+        }
+      },
+      "adverse": {
+        "n": 27,
+        "pred_region": {
+          "mainland": 2,
+          "foreign": 5,
+          "unknown": 20
+        }
+      }
+    },
+    "by_pred_style": {
+      "blue": {
+        "n": 123,
+        "mainland_n": 119,
+        "mainland_em": 107,
+        "mainland_em_rate": 0.8991596638655462,
+        "mainland_char_acc": 0.9771908763505402
+      },
+      "overexposed": {
+        "n": 3,
+        "mainland_n": 3,
+        "mainland_em": 3,
+        "mainland_em_rate": 1.0,
+        "mainland_char_acc": 1.0
+      },
+      "conflict": {
+        "n": 2,
+        "mainland_n": 2,
+        "mainland_em": 1,
+        "mainland_em_rate": 0.5,
+        "mainland_char_acc": 0.9285714285714286
+      },
+      "unknown": {
+        "n": 5,
+        "mainland_n": 2,
+        "mainland_em": 1,
+        "mainland_em_rate": 0.5,
+        "mainland_char_acc": 0.7857142857142857
+      },
+      "low_light": {
+        "n": 8,
+        "mainland_n": 6,
+        "mainland_em": 5,
+        "mainland_em_rate": 0.8333333333333334,
+        "mainland_char_acc": 0.9761904761904762
+      },
+      "green": {
+        "n": 2,
+        "mainland_n": 1,
+        "mainland_em": 1,
+        "mainland_em_rate": 1.0,
+        "mainland_char_acc": 1.0
+      },
+      "none": {
+        "n": 49,
+        "mainland_n": 0,
+        "mainland_em": 0,
+        "mainland_em_rate": null,
+        "mainland_char_acc": null
+      },
+      "yellow": {
+        "n": 9,
+        "mainland_n": 0,
+        "mainland_em": 0,
+        "mainland_em_rate": null,
+        "mainland_char_acc": null
+      },
+      "white": {
+        "n": 9,
+        "mainland_n": 0,
+        "mainland_em": 0,
+        "mainland_em_rate": null,
+        "mainland_char_acc": null
+      }
+    },
+    "distributions": {
+      "n": 210,
+      "status": {
+        "success": 36,
+        "warning": 125,
+        "failed": 49
+      },
+      "region": {
+        "mainland": 138,
+        "foreign": 16,
+        "unknown": 56
+      },
+      "plate_style": {
+        "blue": 123,
+        "overexposed": 3,
+        "conflict": 2,
+        "unknown": 5,
+        "low_light": 8,
+        "green": 2,
+        "null": 49,
+        "yellow": 9,
+        "white": 9
+      },
+      "plate_style_reliable": {
+        "true": 140,
+        "false": 21,
+        "null": 49
+      },
+      "plate_style_conflict": 2,
+      "plate_style_none": 49,
+      "plate_type": {
+        "蓝牌": 117,
+        "白牌": 1,
+        "未知": 57,
+        "绿牌": 4,
+        "黑牌": 13,
+        "外国车牌": 16,
+        "黄牌": 1,
+        "8 位新能源车牌": 1
+      },
+      "trust_bins": {
+        "lt_0.55": 49,
+        "0.55_0.80": 21,
+        "ge_0.80": 140
+      },
+      "brightness_bins": {
+        "lt_40": 11,
+        "40_100": 20,
+        "100_180": 44,
+        "180_245": 83,
+        "ge_245": 3,
+        "n_available": 161
+      },
+      "brightness_stats": {
+        "min": 11.0,
+        "median": 186.0,
+        "max": 250.0
+      },
+      "warning_prefix_counts": {
+        "矫正车牌画质": 211,
+        "原车图画质": 131,
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分": 49,
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠": 49,
+        "自动地区判定": 23,
+        "存在低置信度字符": 19,
+        "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核": 13,
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核": 13,
+        "可信度评分 0.10 低于复核阈值 0.55，强烈建议人工复核": 9,
+        "可信度评分 0.12 低于复核阈值 0.55，强烈建议人工复核": 7,
+        "识别文本含字符集外/非法字符": 5,
+        "可信度评分 0.14 低于复核阈值 0.55，强烈建议人工复核": 4,
+        "可信度评分 0.74 低于成功阈值 0.80，建议人工复核": 3,
+        "可信度评分 0.09 低于复核阈值 0.55，强烈建议人工复核": 3,
+        "可信度评分 0.79 低于成功阈值 0.80，建议人工复核": 3,
+        "车牌格式校验未通过": 2,
+        "可信度评分 0.67 低于成功阈值 0.80，建议人工复核": 2,
+        "可信度评分 0.76 低于成功阈值 0.80，建议人工复核": 2,
+        "可信度评分 0.69 低于成功阈值 0.80，建议人工复核": 2,
+        "可信度评分 0.70 低于成功阈值 0.80，建议人工复核": 2,
+        "四角点退化（多边形面积仅为检测框面积的 16% < 25%），角点可能共线或排序异常": 1,
+        "四角点退化（多边形面积仅为检测框面积的 15% < 25%），角点可能共线或排序异常": 1,
+        "四角点退化（多边形面积仅为检测框面积的 13% < 25%），角点可能共线或排序异常": 1,
+        "检测框长宽比异常（10.72，正常车牌约 2.5–4.5），疑似误检或框选不准": 1,
+        "检测置信度低（0.17 < 预警阈值 0.30），检测结果可能不可靠": 1,
+        "可信度评分 0.72 低于成功阈值 0.80，建议人工复核": 1,
+        "可信度评分 0.75 低于成功阈值 0.80，建议人工复核": 1,
+        "识别置信度评分 0.63 低于预警阈值 0.65，识别结果可能不可靠": 1,
+        "可信度评分 0.65 低于成功阈值 0.80，建议人工复核": 1,
+        "可信度评分 0.68 低于成功阈值 0.80，建议人工复核": 1,
+        "检测置信度低（0.12 < 预警阈值 0.30），检测结果可能不可靠": 1,
+        "识别置信度评分 0.62 低于预警阈值 0.65，识别结果可能不可靠": 1,
+        "可信度评分 0.66 低于成功阈值 0.80，建议人工复核": 1,
+        "检测置信度低（0.19 < 预警阈值 0.30），检测结果可能不可靠": 1,
+        "可信度评分 0.73 低于成功阈值 0.80，建议人工复核": 1,
+        "裁剪图直通模式": 1,
+        "可信度评分 0.78 低于成功阈值 0.80，建议人工复核": 1,
+        "检测置信度低（0.14 < 预警阈值 0.30），检测结果可能不可靠": 1
+      },
+      "samples_with_plate_quality_warning": 121,
+      "samples_with_low_char_warning": 19,
+      "samples_with_high_highlight": 0
+    },
+    "saved_trace_audit": {
+      "missing_region_decision": 0,
+      "final_region_mismatch": 0,
+      "auto_style_with_repaired_mainland": 0,
+      "stale_trace_ids": [],
+      "note": "dev210_round2.json 由最终 9634d28 代码重跑，可用于追踪审计；test90_round2.json 为冻结的早期保存结果，其 region_decision 是追踪一致性修正前生成，仅文本/地区/样式/后处理字段用于本审计，追踪字段不作为当前代码缺陷证据。"
+    }
+  },
+  "test": {
+    "n_gt_vehicle": 90,
+    "n_pred": 90,
+    "scope_metrics": {
+      "foreign_reference": {
+        "n": 10,
+        "pred_region": {
+          "mainland": 1,
+          "foreign": 4,
+          "unknown": 5
+        },
+        "region_correct": 4,
+        "mis_to_mainland": 1,
+        "unknown": 5
+      },
+      "hk_macau_truth": {
+        "n": 6,
+        "pred_region": {
+          "foreign": 2,
+          "unknown": 4
+        },
+        "region_correct_exact": 0,
+        "mis_to_mainland": 0,
+        "unknown": 4
+      },
+      "mainland_truth": {
+        "n": 57,
+        "pred_region": {
+          "mainland": 53,
+          "unknown": 4
+        },
+        "em": 48,
+        "em_rate": 0.8421052631578947,
+        "char_acc": 0.9423558897243107,
+        "empty": 0,
+        "chars_total": 399,
+        "mis_to_overseas": 0,
+        "mis_to_unknown": 4
+      },
+      "none": {
+        "n": 17,
+        "pred_region": {
+          "mainland": 1,
+          "foreign": 3,
+          "unknown": 13
+        }
+      }
+    },
+    "by_cat": {
+      "C1": {
+        "n": 15,
+        "mainland_n": 15,
+        "mainland_em": 15,
+        "mainland_em_rate": 1.0,
+        "mainland_char_acc": 1.0,
+        "pred_region": {
+          "mainland": 15
+        }
+      },
+      "C2": {
+        "n": 15,
+        "mainland_n": 15,
+        "mainland_em": 10,
+        "mainland_em_rate": 0.6666666666666666,
+        "mainland_char_acc": 0.819047619047619,
+        "pred_region": {
+          "mainland": 11,
+          "unknown": 4
+        }
+      },
+      "C3": {
+        "n": 12,
+        "mainland_n": 6,
+        "mainland_em": 5,
+        "mainland_em_rate": 0.8333333333333334,
+        "mainland_char_acc": 0.9761904761904762,
+        "pred_region": {
+          "mainland": 7,
+          "foreign": 1,
+          "unknown": 4
+        }
+      },
+      "C4": {
+        "n": 12,
+        "pred_region": {
+          "foreign": 2,
+          "unknown": 10
+        }
+      },
+      "C5": {
+        "n": 12,
+        "mainland_n": 12,
+        "mainland_em": 10,
+        "mainland_em_rate": 0.8333333333333334,
+        "mainland_char_acc": 0.9761904761904762,
+        "pred_region": {
+          "mainland": 12
+        }
+      },
+      "C6": {
+        "n": 9,
+        "mainland_n": 9,
+        "mainland_em": 8,
+        "mainland_em_rate": 0.8888888888888888,
+        "mainland_char_acc": 0.9841269841269841,
+        "pred_region": {
+          "mainland": 9
+        }
+      },
+      "C7": {
+        "n": 15,
+        "pred_region": {
+          "mainland": 1,
+          "foreign": 6,
+          "unknown": 8
+        }
+      }
+    },
+    "by_source": {
+      "AMVD": {
+        "n": 10,
+        "pred_region": {
+          "mainland": 1,
+          "foreign": 4,
+          "unknown": 5
+        }
+      },
+      "CCPD": {
+        "n": 57,
+        "mainland_n": 57,
+        "mainland_em": 48,
+        "mainland_em_rate": 0.8421052631578947,
+        "mainland_char_acc": 0.9423558897243107,
+        "pred_region": {
+          "mainland": 53,
+          "unknown": 4
+        }
+      },
+      "DAWN": {
+        "n": 5,
+        "pred_region": {
+          "unknown": 5
+        }
+      },
+      "Macau": {
+        "n": 6,
+        "pred_region": {
+          "foreign": 2,
+          "unknown": 4
+        }
+      },
+      "adverse": {
+        "n": 12,
+        "pred_region": {
+          "mainland": 1,
+          "foreign": 3,
+          "unknown": 8
+        }
+      }
+    },
+    "by_pred_style": {
+      "blue": {
+        "n": 52,
+        "mainland_n": 50,
+        "mainland_em": 41,
+        "mainland_em_rate": 0.82,
+        "mainland_char_acc": 0.9342857142857143
+      },
+      "low_light": {
+        "n": 4,
+        "mainland_n": 4,
+        "mainland_em": 4,
+        "mainland_em_rate": 1.0,
+        "mainland_char_acc": 1.0
+      },
+      "overexposed": {
+        "n": 1,
+        "mainland_n": 1,
+        "mainland_em": 1,
+        "mainland_em_rate": 1.0,
+        "mainland_char_acc": 1.0
+      },
+      "none": {
+        "n": 20,
+        "mainland_n": 0,
+        "mainland_em": 0,
+        "mainland_em_rate": null,
+        "mainland_char_acc": null
+      },
+      "white": {
+        "n": 7,
+        "mainland_n": 0,
+        "mainland_em": 0,
+        "mainland_em_rate": null,
+        "mainland_char_acc": null
+      },
+      "conflict": {
+        "n": 3,
+        "mainland_n": 2,
+        "mainland_em": 2,
+        "mainland_em_rate": 1.0,
+        "mainland_char_acc": 1.0
+      },
+      "black": {
+        "n": 1,
+        "mainland_n": 0,
+        "mainland_em": 0,
+        "mainland_em_rate": null,
+        "mainland_char_acc": null
+      },
+      "unknown": {
+        "n": 2,
+        "mainland_n": 0,
+        "mainland_em": 0,
+        "mainland_em_rate": null,
+        "mainland_char_acc": null
+      }
+    },
+    "distributions": {
+      "n": 90,
+      "status": {
+        "success": 18,
+        "warning": 52,
+        "failed": 20
+      },
+      "region": {
+        "mainland": 55,
+        "foreign": 9,
+        "unknown": 26
+      },
+      "plate_style": {
+        "blue": 52,
+        "low_light": 4,
+        "overexposed": 1,
+        "null": 20,
+        "white": 7,
+        "conflict": 3,
+        "black": 1,
+        "unknown": 2
+      },
+      "plate_style_reliable": {
+        "true": 58,
+        "false": 12,
+        "null": 20
+      },
+      "plate_style_conflict": 3,
+      "plate_style_none": 20,
+      "plate_type": {
+        "蓝牌": 46,
+        "未知": 26,
+        "黑牌": 5,
+        "绿牌": 3,
+        "外国车牌": 9,
+        "8 位新能源车牌": 1
+      },
+      "trust_bins": {
+        "lt_0.55": 21,
+        "0.55_0.80": 12,
+        "ge_0.80": 57
+      },
+      "brightness_bins": {
+        "lt_40": 6,
+        "40_100": 6,
+        "100_180": 16,
+        "180_245": 39,
+        "ge_245": 3,
+        "n_available": 70
+      },
+      "brightness_stats": {
+        "min": 10.0,
+        "median": 200.0,
+        "max": 249.0
+      },
+      "warning_prefix_counts": {
+        "矫正车牌画质": 85,
+        "原车图画质": 49,
+        "缺少检测置信度（detection_confidence），按 0 计入可信度评分": 20,
+        "识别置信度评分 0.00 低于预警阈值 0.65，识别结果可能不可靠": 20,
+        "自动地区判定": 15,
+        "存在低置信度字符": 11,
+        "可信度评分 0.13 低于复核阈值 0.55，强烈建议人工复核": 9,
+        "可信度评分 0.11 低于复核阈值 0.55，强烈建议人工复核": 6,
+        "识别置信度评分 0.64 低于预警阈值 0.65，识别结果可能不可靠": 3,
+        "可信度评分 0.12 低于复核阈值 0.55，强烈建议人工复核": 3,
+        "可信度评分 0.10 低于复核阈值 0.55，强烈建议人工复核": 2,
+        "检测置信度低（0.23 < 预警阈值 0.30），检测结果可能不可靠": 2,
+        "可信度评分 0.73 低于成功阈值 0.80，建议人工复核": 2,
+        "可信度评分 0.74 低于成功阈值 0.80，建议人工复核": 2,
+        "可信度评分 0.68 低于成功阈值 0.80，建议人工复核": 1,
+        "四角点退化（多边形面积仅为检测框面积的 16% < 25%），角点可能共线或排序异常": 1,
+        "四角点退化（多边形面积仅为检测框面积的 22% < 25%），角点可能共线或排序异常": 1,
+        "识别置信度评分 0.60 低于预警阈值 0.65，识别结果可能不可靠": 1,
+        "可信度评分 0.63 低于成功阈值 0.80，建议人工复核": 1,
+        "可信度评分 0.72 低于成功阈值 0.80，建议人工复核": 1,
+        "可信度评分 0.59 低于成功阈值 0.80，建议人工复核": 1,
+        "检测置信度低（0.24 < 预警阈值 0.30），检测结果可能不可靠": 1,
+        "可信度评分 0.54 低于复核阈值 0.55，强烈建议人工复核": 1,
+        "车牌格式校验未通过": 1,
+        "可信度评分 0.76 低于成功阈值 0.80，建议人工复核": 1,
+        "识别文本含字符集外/非法字符": 1,
+        "可信度评分 0.62 低于成功阈值 0.80，建议人工复核": 1,
+        "可信度评分 0.79 低于成功阈值 0.80，建议人工复核": 1,
+        "检测置信度低（0.12 < 预警阈值 0.30），检测结果可能不可靠": 1,
+        "可信度评分 0.78 低于成功阈值 0.80，建议人工复核": 1
+      },
+      "samples_with_plate_quality_warning": 49,
+      "samples_with_low_char_warning": 11,
+      "samples_with_high_highlight": 0
+    },
+    "saved_trace_audit": {
+      "missing_region_decision": 20,
+      "final_region_mismatch": 0,
+      "auto_style_with_repaired_mainland": 1,
+      "stale_trace_ids": [
+        "v279"
+      ],
+      "note": "dev210_round2.json 由最终 9634d28 代码重跑，可用于追踪审计；test90_round2.json 为冻结的早期保存结果，其 region_decision 是追踪一致性修正前生成，仅文本/地区/样式/后处理字段用于本审计，追踪字段不作为当前代码缺陷证据。"
+    }
+  }
+}

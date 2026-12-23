@@ -1,0 +1,8 @@
+﻿split,id,scope,raw,repair_reason,has_postprocess
+dev,v170,none,皖14FR840,,False
+dev,v256,foreign_reference,皖A7N4268,,False
+dev,v269,foreign_reference,皖FAY6FXU,,False
+dev,v274,foreign_reference,皖A644887,,False
+dev,v286,hk_macau_truth,皖MY53631,,False
+test,v092,mainland_truth,皖AUJS826,conditions_not_met_keep_original,True
+test,v198,mainland_truth,皖ANMX103,,False

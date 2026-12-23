@@ -1,0 +1,2581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>车牌识别项目 · 零基础图解手册</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#f3f0e8;
+  --paper:#fffdf7;
+  --paper-2:#faf7ef;
+  --ink:#142033;
+  --ink-2:#344156;
+  --muted:#667085;
+  --line:#ded7c8;
+  --line-2:#ebe5d9;
+  --navy:#0a1c2e;
+  --navy-2:#10283f;
+  --cobalt:#1f5eff;
+  --cyan:#0899a8;
+  --orange:#ff6a2a;
+  --green:#11875a;
+  --green-bg:#e5f5ed;
+  --amber:#b86c00;
+  --amber-bg:#fff1d6;
+  --red:#c93f3f;
+  --red-bg:#fde8e8;
+  --violet:#6847d9;
+  --violet-bg:#eee9ff;
+  --shadow:0 18px 50px rgba(20,32,51,.08);
+  --shadow-sm:0 8px 22px rgba(20,32,51,.06);
+  --radius:20px;
+  --sidebar:248px;
+  --serif:"Noto Serif SC","Songti SC","SimSun",serif;
+  --sans:"Noto Sans SC","Microsoft YaHei UI","PingFang SC",sans-serif;
+  --mono:"Cascadia Code","Consolas","SFMono-Regular",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family:var(--sans);
+  background-color:var(--bg);
+  background-image:radial-gradient(rgba(20,32,51,.055) 1px,transparent 1px);
+  background-size:22px 22px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:#ffd7c5;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit}
+button{cursor:pointer}
+img{max-width:100%;display:block}
+code,pre{font-family:var(--mono)}
+code{
+  background:#efeade;
+  border:1px solid #e3dbcb;
+  border-radius:6px;
+  padding:.1em .4em;
+  font-size:.9em;
+  overflow-wrap:anywhere;
+}
+h1,h2,h3,h4,p{margin-top:0}
+p{margin-bottom:1em}
+ul{margin:.4em 0 1em;padding-left:1.25em}
+li{margin:.35em 0}
+strong{font-weight:700}
+
+/* ---------- 进度条 / 侧边栏 ---------- */
+#scrollProgress{
+  position:fixed;top:0;left:0;height:3px;width:0;z-index:100;
+  background:linear-gradient(90deg,var(--cyan),var(--cobalt),var(--orange));
+  box-shadow:0 0 12px rgba(31,94,255,.5);
+}
+.sidebar{
+  position:fixed;left:0;top:0;bottom:0;width:var(--sidebar);z-index:90;
+  background:
+    radial-gradient(circle at 10% 0%,rgba(31,94,255,.25),transparent 32%),
+    linear-gradient(180deg,var(--navy),#081624 70%);
+  color:#fff;padding:26px 18px 20px;display:flex;flex-direction:column;
+  border-right:1px solid rgba(255,255,255,.08);
+}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
+.brand-mark{
+  width:38px;height:38px;border-radius:11px;flex:none;
+  background:linear-gradient(135deg,var(--orange),#ffb24d);
+  display:grid;place-items:center;font-weight:900;color:#1a2030;
+  box-shadow:0 8px 22px rgba(255,106,42,.28);
+}
+.brand-name{font-weight:800;font-size:15px;line-height:1.3;letter-spacing:.02em}
+.brand-sub{font-size:11px;color:#8fa6bd;letter-spacing:.08em;margin-top:2px}
+.side-label{font-size:10px;letter-spacing:.16em;color:#7590aa;margin:18px 8px 8px;font-weight:700}
+.side-nav{display:flex;flex-direction:column;gap:3px;overflow-y:auto;scrollbar-width:none}
+.side-nav::-webkit-scrollbar{display:none}
+.side-nav a{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;
+  color:#b9c9d9;font-size:13px;line-height:1.35;transition:.18s;border:1px solid transparent;
+}
+.side-nav a .num{font-family:var(--mono);font-size:10px;color:#6f8da8;width:20px;flex:none}
+.side-nav a:hover{color:#fff;background:rgba(255,255,255,.06)}
+.side-nav a.active{color:#fff;background:rgba(31,94,255,.25);border-color:rgba(92,144,255,.35)}
+.side-nav a.active .num{color:#7eb6ff}
+.side-foot{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+.side-tip{
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);
+  border-radius:12px;padding:10px 11px;font-size:11px;color:#a9bdd0;line-height:1.55;margin-bottom:10px;
+}
+.side-tip b{color:#fff}
+.print-btn{
+  width:100%;border:1px solid rgba(255,255,255,.15);background:transparent;color:#c6d5e3;
+  border-radius:9px;padding:8px 10px;font-size:12px;transition:.18s;
+}
+.print-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+
+/* ---------- 布局 ---------- */
+.main{margin-left:var(--sidebar);min-width:0}
+.hero{
+  background:
+    radial-gradient(circle at 82% 10%,rgba(31,94,255,.28),transparent 35%),
+    radial-gradient(circle at 5% 90%,rgba(255,106,42,.15),transparent 32%),
+    linear-gradient(145deg,#0a1b2d 0%,#0d2740 58%,#0f3150 100%);
+  color:#fff;padding:54px clamp(24px,5vw,74px) 66px;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:42px 42px;mask-image:linear-gradient(90deg,transparent,#000 55%,#000);
+}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(330px,.88fr);gap:clamp(26px,4vw,58px);align-items:center;position:relative;z-index:1;max-width:1320px;margin:0 auto}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.12em;color:#9eb9d3;margin-bottom:18px;font-weight:600}
+.eyebrow::before{content:"";width:28px;height:2px;background:var(--orange)}
+.hero h1{font-family:var(--serif);font-size:clamp(38px,4.3vw,62px);line-height:1.14;margin-bottom:20px;font-weight:900;letter-spacing:-.02em}
+.hero h1 .accent{color:#ff8d57;position:relative;white-space:nowrap}
+.hero h1 .underline{background:linear-gradient(transparent 72%,rgba(8,153,168,.55) 72%)}
+.hero-lead{font-size:clamp(15px,1.3vw,18px);color:#c7d8e8;max-width:660px;line-height:1.85;margin-bottom:24px}
+.hero-lead b{color:#fff}
+.hero-chips{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:28px}
+.hero-chip{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);padding:6px 11px;border-radius:999px;font-size:12px;color:#d9e5f0;backdrop-filter:blur(6px)}
+.hero-chip b{color:#fff}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{border:none;border-radius:12px;padding:11px 18px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.18s;line-height:1.3}
+.btn-primary{background:var(--orange);color:#fff;box-shadow:0 10px 26px rgba(255,106,42,.32)}
+.btn-primary:hover{background:#ff7d44;transform:translateY(-1px)}
+.btn-ghost{background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.19)}
+.btn-ghost:hover{background:rgba(255,255,255,.12)}
+.btn-dark{background:var(--navy);color:#fff}
+.btn-dark:hover{background:#163754}
+.btn-line{border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.btn-line:hover{border-color:#b8ae9b;background:#fff}
+.btn-sm{padding:7px 12px;border-radius:9px;font-size:12.5px}
+.btn:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.hero-note{font-size:11.5px;color:#829ab1;margin-top:13px}
+
+.hero-visual{
+  border-radius:20px;border:1px solid rgba(255,255,255,.16);
+  background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.035));
+  box-shadow:0 30px 70px rgba(0,0,0,.32);padding:14px;position:relative;backdrop-filter:blur(10px);
+}
+.visual-top{display:flex;align-items:center;justify-content:space-between;padding:2px 5px 10px;font-family:var(--mono);font-size:10.5px;color:#96b2cb;letter-spacing:.08em}
+.live-dot{display:inline-flex;align-items:center;gap:6px;color:#83e6ba}
+.live-dot::before{content:"";width:6px;height:6px;border-radius:50%;background:#48dc9c;box-shadow:0 0 0 5px rgba(72,220,156,.14);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.hero-svg{width:100%;height:auto;border-radius:13px;background:#081726;display:block}
+.scan-line{animation:scanY 3s ease-in-out infinite}
+@keyframes scanY{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(158px);opacity:.95}}
+.detect-bracket{animation:boxGlow 2.6s ease-in-out infinite}
+@keyframes boxGlow{0%,100%{opacity:.55}50%{opacity:1}}
+.visual-result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 5px 1px}
+.visual-result .label{font-size:10px;color:#87a2bc;display:block;letter-spacing:.08em}
+.visual-result strong{font-family:var(--serif);font-size:26px;letter-spacing:.05em;color:#fff;line-height:1.25}
+.mini-score{width:126px;flex:none}
+.mini-score .row{display:flex;justify-content:space-between;font-size:10.5px;color:#9cb5cd;margin-bottom:5px}
+.mini-score .row b{color:#fff;font-family:var(--mono)}
+.mini-track{height:5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.mini-track i{display:block;height:100%;width:96%;border-radius:99px;background:linear-gradient(90deg,#39d3a1,#7ae8ff)}
+.float-chip{
+  position:absolute;background:#fff;color:var(--ink);border-radius:11px;padding:8px 11px;font-size:10.5px;
+  box-shadow:0 12px 30px rgba(0,0,0,.25);line-height:1.4;border:1px solid rgba(255,255,255,.8);
+}
+.float-chip b{display:block;font-size:12px}
+.float-chip.a{left:-22px;top:78px;transform:rotate(-2deg)}
+.float-chip.b{right:-20px;top:205px;transform:rotate(2deg)}
+.hero-strip{
+  max-width:1320px;margin:38px auto 0;padding-top:22px;border-top:1px solid rgba(255,255,255,.13);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:relative;z-index:1;
+}
+.strip-title{font-size:11px;letter-spacing:.12em;color:#8ca7c0;font-weight:600}
+.strip-flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;color:#d7e4ef}
+.strip-flow span{padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09)}
+.strip-flow i{font-style:normal;color:#6f8ca7}
+
+/* ---------- 通用版块 ---------- */
+.section{padding:72px clamp(20px,5vw,70px) 18px;scroll-margin-top:20px}
+.section-inner{max-width:1160px;margin:0 auto}
+.section-head{margin-bottom:32px;max-width:980px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.13em;color:var(--cobalt);font-weight:700;margin-bottom:11px;text-transform:uppercase}
+.kicker::before{content:"";width:18px;height:2px;background:currentColor}
+.h2{font-family:var(--serif);font-size:clamp(28px,3.2vw,42px);line-height:1.25;margin-bottom:13px;font-weight:900;letter-spacing:-.01em}
+.section-lead{font-size:16px;color:var(--muted);line-height:1.85;margin-bottom:0;max-width:820px}
+.section-lead b{color:var(--ink)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.pad{padding:24px}
+.flag{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;letter-spacing:.06em;font-weight:700;padding:3px 8px;border-radius:99px;vertical-align:middle}
+.flag.demo{background:var(--violet-bg);color:var(--violet)}
+.flag.real{background:var(--green-bg);color:var(--green)}
+.flag.code{background:#e7eefc;color:#2553ba}
+.callout{
+  border-radius:14px;padding:14px 17px;margin:20px 0;border:1px solid;font-size:14px;line-height:1.75;
+}
+.callout b{font-weight:800}
+.callout.tip{background:#eef7ff;border-color:#cfe4fa;color:#23415e}
+.callout.warn{background:#fff5dc;border-color:#f0d79b;color:#704b05}
+.callout.key{background:#eaf8f2;border-color:#bfe5d3;color:#145c42}
+.callout.note{background:#f3f0ff;border-color:#ded5ff;color:#47359a}
+.callout .ttl{display:block;font-weight:800;margin-bottom:2px;font-size:12px;letter-spacing:.06em}
+.small{font-size:12.5px;color:var(--muted)}
+.reveal{transition:opacity .6s ease,transform .6s ease}
+.js .reveal{opacity:0;transform:translateY(18px)}
+.js .reveal.in{opacity:1;transform:none}
+.mt-0{margin-top:0}.mb-0{margin-bottom:0}
+.mt-18{margin-top:18px}.mt-26{margin-top:26px}
+
+/* ---------- 流水线地图 ---------- */
+.flow-layout{display:grid;grid-template-columns:minmax(290px,.78fr) minmax(0,1.22fr);gap:22px;align-items:start}
+.flow-panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+.flow-panel-head{padding:16px 18px;border-bottom:1px solid var(--line-2);display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--paper-2)}
+.flow-panel-head h3{margin:0;font-size:15px}
+.flow-list{padding:12px}
+.flow-node{
+  width:100%;background:transparent;border:1px solid transparent;border-radius:12px;text-align:left;
+  display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 10px;color:var(--ink);
+  transition:.18s;position:relative;
+}
+.flow-node + .flow-node{margin-top:4px}
+.flow-node:hover{background:#f5f1e7}
+.flow-node.active{background:#eef3ff;border-color:#c9d9ff;box-shadow:inset 3px 0 0 var(--cobalt)}
+.flow-node .n{
+  width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:700;
+  background:#ede7da;color:var(--ink-2);border:1px solid #dfd7c7;
+}
+.flow-node.active .n{background:var(--cobalt);color:#fff;border-color:var(--cobalt)}
+.flow-node .name{display:block;font-size:13.5px;font-weight:700;line-height:1.35}
+.flow-node .sub{display:block;font-size:10.5px;color:var(--muted);line-height:1.35;margin-top:1px}
+.flow-node .file-tag{font-family:var(--mono);font-size:9.5px;color:#8993a2;background:#f2eee5;border-radius:5px;padding:2px 5px;white-space:nowrap}
+.flow-node.active .file-tag{background:#dfe8ff;color:#3159bd}
+.flow-guide{padding:11px 15px;border-top:1px solid var(--line-2);font-size:11.5px;color:var(--muted);background:#fbf8f0;line-height:1.6}
+.step-detail{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:26px 28px;min-height:466px}
+.detail-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.step-tag{background:#eaf6f7;color:#08717d;font-size:11px;font-weight:800;letter-spacing:.06em;border-radius:99px;padding:4px 9px}
+.step-index{font-family:var(--mono);font-size:10.5px;color:#8b95a4;letter-spacing:.05em}
+.step-detail h3{font-family:var(--serif);font-size:25px;line-height:1.35;margin-bottom:10px}
+.step-summary{font-size:15px;color:var(--ink-2);line-height:1.8;margin-bottom:18px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail-box{background:#faf7ef;border:1px solid var(--line-2);border-radius:12px;padding:13px 14px}
+.detail-box h4{font-size:11px;letter-spacing:.08em;color:#8992a1;margin-bottom:5px;font-weight:800}
+.detail-box p{margin:0;font-size:13px;line-height:1.7;color:var(--ink-2)}
+.detail-box .mono{font-family:var(--mono);font-size:11.5px;color:#3655a5;overflow-wrap:anywhere}
+.branch-line{margin-top:13px;background:#fff6e9;border:1px dashed #ecc98f;border-radius:11px;padding:10px 13px;font-size:12.5px;color:#6d4a09;line-height:1.65}
+.branch-line b{color:#9a5a00}
+.step-quote{margin-top:14px;border-left:3px solid var(--orange);padding:2px 0 2px 13px;font-size:13.5px;color:#4b5565;line-height:1.7}
+.step-quote b{color:var(--ink)}
+
+/* ---------- 基础概念 ---------- */
+.concept-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.concept-card{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:19px 18px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.concept-card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--accent,var(--cobalt))}
+.concept-vis{height:98px;border-radius:11px;background:#f5f1e7;margin-bottom:14px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line-2)}
+.concept-card h3{font-size:17px;margin-bottom:6px;line-height:1.4}
+.concept-card p{font-size:13px;color:var(--ink-2);line-height:1.7;margin-bottom:0}
+.concept-card .one-liner{display:block;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+.concept-card .one-liner b{color:var(--ink)}
+
+/* ---------- 通用实验台 ---------- */
+.lab{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;margin-top:26px}
+.lab-head{padding:17px 22px;border-bottom:1px solid var(--line-2);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(180deg,#fffdf8,#faf6ed)}
+.lab-head h3{margin:0;font-size:18px;line-height:1.4}
+.lab-head .lab-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.lab-body{padding:22px}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:24px;align-items:start}
+.lab-controls{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px}
+.lab-status{font-size:12.5px;color:var(--ink-2);background:#f5f1e7;border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;line-height:1.65;min-height:42px}
+.lab-status b{color:var(--cobalt)}
+.detect-stage{
+  position:relative;border-radius:16px;overflow:hidden;background:#0b2034;border:1px solid #24425e;min-height:320px;
+}
+.detect-stage svg{display:block;width:100%;height:auto}
+.detect-stage .bbox,.detect-stage .kp,.detect-stage .kp-label{opacity:0;transition:opacity .35s ease}
+.detect-stage.detected .bbox,.detect-stage.detected .kp{opacity:1}
+.detect-stage.detected .kp-label{opacity:.95}
+.detect-stage.rectifying .kp,.detect-stage.rectifying .kp-label{opacity:0}
+.detect-stage.done .bbox{stroke:#2bd3a0;opacity:.95}
+.detect-stage.done #demoPlatePolygon,.detect-stage.done #demoPlateText{opacity:0;transition:opacity .35s ease}
+.rect-pop{
+  position:absolute;right:16px;bottom:16px;width:min(255px,70%);border-radius:13px;padding:11px 13px;
+  background:rgba(255,255,255,.97);box-shadow:0 16px 34px rgba(0,0,0,.28);border:1px solid #dfe7ee;
+  opacity:0;transform:translateY(10px);transition:.4s ease;pointer-events:none;
+}
+.detect-stage.done .rect-pop{opacity:1;transform:none}
+.rect-pop .cap{font-size:9.5px;letter-spacing:.08em;color:#768291;font-weight:800;margin-bottom:6px}
+.rect-pop .mini-plate{height:56px;border-radius:6px;background:linear-gradient(180deg,#1664d9,#0d49aa);border:2px solid #eef5ff;color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:.09em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.rect-pop .dim{font-family:var(--mono);font-size:10px;color:#5a6675;margin-top:6px;display:flex;justify-content:space-between}
+.lab-side h4{font-size:13px;margin-bottom:8px}
+.kv-list{display:grid;gap:8px;margin-bottom:14px}
+.kv{display:flex;justify-content:space-between;gap:12px;background:#faf7ef;border:1px solid var(--line-2);border-radius:9px;padding:8px 11px;font-size:12px}
+.kv span{color:var(--muted)}.kv b{font-family:var(--mono);font-weight:600;color:var(--ink);text-align:right;overflow-wrap:anywhere}
+
+/* ---------- 质量实验室 ---------- */
+.quality-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.plate-stage{background:#0d2237;border-radius:16px;padding:26px 22px 18px;border:1px solid #24425e;position:relative;overflow:hidden}
+.plate-stage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:26px 26px}
+.plate-visual{position:relative;width:min(100%,390px);margin:0 auto 15px;z-index:1}
+.plate-face{
+  height:104px;border-radius:9px;background:linear-gradient(180deg,#1665dc,#0c48a8);border:2px solid #e7f1ff;
+  display:flex;align-items:center;justify-content:center;gap:7px;color:#fff;font-family:var(--serif);font-weight:900;font-size:31px;
+  letter-spacing:.04em;box-shadow:0 12px 30px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.25);transition:filter .25s ease;
+}
+.plate-face .dot{width:6px;height:6px;border-radius:50%;background:#fff;margin:0 4px 6px;opacity:.9}
+.plate-noise{position:absolute;inset:0;border-radius:9px;pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background-image:radial-gradient(rgba(255,255,255,.95) 1px,transparent 1.2px),radial-gradient(rgba(0,0,0,.8) 1px,transparent 1.2px);
+  background-size:7px 8px,9px 6px;background-position:0 0,3px 2px;transition:opacity .2s ease;
+}
+.plate-meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:#9ab2c9;position:relative;z-index:1}
+.diag-line{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 2px}
+.tag{font-size:11.5px;border-radius:99px;padding:4px 10px;border:1px solid;font-weight:600;line-height:1.35}
+.tag.ok{background:#e6f6ee;border-color:#bfe6d3;color:#116b49}
+.tag.bad{background:#fff0dc;border-color:#f1cf96;color:#925600}
+.tag.info{background:#eaf1ff;border-color:#cbdafd;color:#2c54b7}
+.tag.plain{background:#f2eee5;border-color:#e1d9c9;color:#596474}
+.sliders{display:grid;gap:14px}
+.slider-row{display:grid;grid-template-columns:86px 1fr 58px;gap:10px;align-items:center}
+.slider-row label{font-size:12.5px;color:var(--ink-2);font-weight:600}
+.slider-row output{font-family:var(--mono);font-size:12px;text-align:right;color:var(--ink)}
+.slider-row .hint{grid-column:2/4;font-size:10.5px;color:var(--muted);margin-top:-8px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;background:#e5dfd2;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;background:var(--cobalt);border:3px solid #fff;box-shadow:0 2px 7px rgba(31,94,255,.35);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--cobalt);border:3px solid #fff;box-shadow:0 2px 7px rgba(31,94,255,.35);cursor:pointer}
+input[type=range]:disabled{opacity:.45}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:13px}
+.metric-tile{background:#faf7ef;border:1px solid var(--line-2);border-radius:10px;padding:9px 10px}
+.metric-tile .m-name{font-size:10px;color:var(--muted);margin-bottom:2px}
+.metric-tile .m-val{font-family:var(--mono);font-size:15px;font-weight:700}
+.metric-tile.bad{border-color:#efcc90;background:#fff7e7}
+.metric-tile.bad .m-val{color:#a15c00}
+.chain-box{margin-top:14px;background:#f7f3ea;border:1px dashed #d9d0bf;border-radius:11px;padding:10px 12px;font-size:12.5px;color:var(--ink-2);line-height:1.7}
+.chain-box b{color:var(--ink)}
+.chain-arrow{display:inline-block;margin:0 5px;color:var(--orange);font-weight:800}
+
+/* ---------- LPRNet / CTC ---------- */
+.ctc-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:24px;align-items:start}
+.ctc-bottom{margin-top:20px}
+.ctc-scroll{overflow-x:auto;padding:7px 2px 13px}
+.ctc-frames{display:grid;grid-template-columns:repeat(23,37px);gap:5px;min-width:max-content}
+.ctc-frame{
+  height:64px;border-radius:9px;background:#f4f0e6;border:1px solid #dfd7c8;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:.22s;position:relative;
+}
+.ctc-frame .idx{position:absolute;top:3px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:8px;color:#a0a7b2}
+.ctc-frame .ch{font-family:var(--serif);font-size:19px;font-weight:900;color:#354154;margin-top:8px;line-height:1}
+.ctc-frame.active{transform:translateY(-4px);border-color:var(--cobalt);box-shadow:0 8px 18px rgba(31,94,255,.18)}
+.ctc-frame.keep{background:#e8f1ff;border-color:#b7cdfb}.ctc-frame.keep .ch{color:#1d4fbe}
+.ctc-frame.repeated{background:#f1ede5;opacity:.52}.ctc-frame.repeated .ch{text-decoration:line-through;color:#7b8492}
+.ctc-frame.blank{background:#fff3d9;border-color:#efcf90}.ctc-frame.blank .ch{color:#a76200;font-family:var(--mono);font-size:15px}
+.ctc-frame.processing{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,106,42,.16)}
+.ctc-legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.ctc-output-box{background:#0c2135;border-radius:16px;padding:20px;color:#fff;border:1px solid #24425e;margin-bottom:15px;position:relative;overflow:hidden}
+.ctc-output-box::after{content:"";position:absolute;right:-35px;top:-45px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(31,94,255,.38),transparent 68%)}
+.ctc-output-label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#8ba8c3;margin-bottom:8px}
+.ctc-output{font-family:var(--serif);font-size:clamp(28px,3.2vw,40px);font-weight:900;letter-spacing:.08em;line-height:1.3;min-height:52px;position:relative;z-index:1}
+.ctc-output .cursor{display:inline-block;width:2px;height:1em;background:var(--orange);vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.ctc-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ctc-stat{background:#faf7ef;border:1px solid var(--line-2);border-radius:10px;padding:9px 10px}
+.ctc-stat b{display:block;font-family:var(--mono);font-size:15px}
+.ctc-stat span{font-size:10.5px;color:var(--muted)}
+.channel-card{margin-top:22px;background:#faf7ef;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.channel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.channel-head h4{margin:0;font-size:15px}
+.seg{display:inline-flex;background:#ebe5d8;border-radius:10px;padding:3px;gap:3px}
+.seg button{border:none;background:transparent;border-radius:8px;padding:6px 11px;font-size:12px;color:var(--ink-2);font-weight:600}
+.seg button.active{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(20,32,51,.1)}
+.channel-bars{display:grid;gap:10px}
+.channel-row{display:grid;grid-template-columns:78px 1fr 66px;gap:10px;align-items:center;font-size:12px;padding:4px 7px;margin:0 -7px;border-radius:8px;transition:.2s}
+.channel-row.focus{background:#eef3ff;box-shadow:inset 0 0 0 1px #cbdafd}
+.channel-track{height:12px;border-radius:99px;background:#e8e2d6;overflow:hidden}
+.channel-fill{height:100%;border-radius:99px;transition:width .55s ease;width:0}
+.channel-fill.rgb{background:linear-gradient(90deg,#1c8a61,#47d09e)}
+.channel-fill.bgr{background:linear-gradient(90deg,#d46a2d,#f1a44d)}
+.channel-val{font-family:var(--mono);font-size:12px;text-align:right}
+
+/* ---------- 可信度实验室 ---------- */
+.trust-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:start}
+.trust-controls{display:grid;gap:12px}
+.control-row{display:grid;grid-template-columns:94px 1fr;gap:10px;align-items:center}
+.control-row label{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.control-row .slider-in{display:grid;grid-template-columns:1fr 52px;gap:9px;align-items:center}
+.control-row output{font-family:var(--mono);font-size:12px;text-align:right}
+select,.text-input{
+  width:100%;border:1px solid #d9d1c1;background:#fffdf8;border-radius:9px;padding:8px 10px;color:var(--ink);font-size:12.5px;outline:none;
+}
+select:focus,.text-input:focus{border-color:var(--cobalt);box-shadow:0 0 0 3px rgba(31,94,255,.11)}
+.scenario-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.trust-result{background:#0c2135;border-radius:18px;padding:22px;color:#fff;border:1px solid #24425e;position:relative;overflow:hidden}
+.trust-result::before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;right:-90px;top:-110px;background:radial-gradient(circle,rgba(31,94,255,.28),transparent 68%)}
+.trust-score-row{display:flex;align-items:center;gap:17px;position:relative;z-index:1;margin-bottom:15px}
+.trust-ring{
+  --pct:0;--ring:var(--green);width:94px;height:94px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:conic-gradient(var(--ring) calc(var(--pct)*1%),rgba(255,255,255,.13) 0);position:relative;
+}
+.trust-ring::before{content:"";position:absolute;inset:8px;border-radius:50%;background:#0c2135}
+.trust-ring span{position:relative;z-index:1;font-family:var(--mono);font-size:19px;font-weight:700}
+.trust-headline .status-pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:800;margin-bottom:6px;background:rgba(255,255,255,.12)}
+.trust-headline h4{margin:0;font-size:20px;line-height:1.3}
+.trust-headline p{margin:4px 0 0;font-size:11.5px;color:#a9bfd3;line-height:1.55}
+.trust-breakdown{display:grid;gap:8px;position:relative;z-index:1;margin-bottom:14px}
+.tb-row{display:grid;grid-template-columns:96px 1fr 52px;gap:9px;align-items:center;font-size:11.5px;color:#c6d6e5}
+.tb-track{height:7px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden}
+.tb-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#2f7dff,#7cdcff);width:0;transition:width .4s ease}
+.tb-val{font-family:var(--mono);text-align:right;color:#fff}
+.trust-msg{position:relative;z-index:1;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:10px 12px;font-size:11.5px;color:#cbdbe9;line-height:1.65}
+.trust-msg ul{margin:4px 0 0;padding-left:1.15em}
+.trust-msg b{color:#fff}
+.formula-strip{background:#f8f4ea;border:1px solid var(--line-2);border-radius:11px;padding:10px 12px;font-family:var(--mono);font-size:11px;color:#3d4b60;line-height:1.7;margin-top:12px;overflow-wrap:anywhere}
+
+/* ---------- 数据结构 ---------- */
+.ds-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.ds-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column}
+.ds-top{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.ds-icon{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#eef3ff;color:#2757c8;font-family:var(--mono);font-size:11px;font-weight:800;flex:none}
+.ds-card h3{font-size:15.5px;margin:0;line-height:1.4}
+.ds-card p{font-size:12.5px;color:var(--ink-2);line-height:1.75;margin-bottom:10px}
+.mini-code{font-family:var(--mono);font-size:10.5px;background:#0d2136;color:#c7d8e9;border-radius:9px;padding:9px 11px;line-height:1.65;margin-top:auto;overflow-wrap:anywhere}
+.mini-code .k{color:#7dc4ff}.mini-code .s{color:#b9e78f}.mini-code .c{color:#7f98b1}
+.state-panel{margin-top:22px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow-sm)}
+.state-track{display:flex;align-items:center;gap:0;margin:18px 0 16px;overflow-x:auto;padding-bottom:4px}
+.state-node{display:flex;align-items:center;gap:7px;flex:none;font-size:12px;color:var(--muted);padding:7px 11px;border-radius:99px;border:1px solid transparent;transition:.2s}
+.state-node i{width:9px;height:9px;border-radius:50%;background:#c8c0b1;display:block}
+.state-node.active{background:#eef3ff;border-color:#c7d8ff;color:var(--ink);font-weight:700}
+.state-node.active i{background:var(--cobalt);box-shadow:0 0 0 4px rgba(31,94,255,.12)}
+.state-node.active.green{background:#e7f6ef;border-color:#bfe6d3}.state-node.active.green i{background:var(--green);box-shadow:0 0 0 4px rgba(17,135,90,.12)}
+.state-node.active.amber{background:#fff3dd;border-color:#f0d19b}.state-node.active.amber i{background:#c27a08;box-shadow:0 0 0 4px rgba(194,122,8,.13)}
+.state-node.active.red{background:#fdeaea;border-color:#f3c4c4}.state-node.active.red i{background:var(--red);box-shadow:0 0 0 4px rgba(201,63,63,.12)}
+.state-node.active.blue{background:#e9f1ff;border-color:#c1d5ff}.state-node.active.blue i{background:#2761d8;box-shadow:0 0 0 4px rgba(39,97,216,.12)}
+.state-link{width:28px;height:1px;background:#d8d0c0;flex:none}
+.state-explain{background:#faf7ef;border:1px solid var(--line-2);border-radius:11px;padding:11px 13px;font-size:12.5px;color:var(--ink-2);line-height:1.65;min-height:50px}
+
+/* ---------- 文件地图 ---------- */
+.explorer{display:grid;grid-template-columns:minmax(270px,.8fr) minmax(0,1.2fr);gap:18px;align-items:start}
+.file-list{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:10px;box-shadow:var(--shadow-sm);max-height:640px;overflow:auto}
+.file-group{font-size:10px;letter-spacing:.12em;color:#8a94a3;font-weight:800;padding:10px 9px 5px}
+.file-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid transparent;background:transparent;border-radius:9px;padding:8px 9px;text-align:left;color:var(--ink);font-size:12.5px;transition:.16s}
+.file-btn:hover{background:#f5f1e8}
+.file-btn.active{background:#eef3ff;border-color:#c9d8ff;color:#1e4cbd;font-weight:700}
+.file-btn .path{font-family:var(--mono);font-size:11px;overflow-wrap:anywhere}
+.file-btn .tag-mini{font-size:9.5px;padding:2px 5px;border-radius:4px;background:#efeadd;color:#737d8c;flex:none}
+.file-btn.active .tag-mini{background:#dce7ff;color:#3158b8}
+.file-detail{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:24px 25px;box-shadow:var(--shadow-sm);min-height:390px;position:sticky;top:20px}
+.file-detail .fd-path{font-family:var(--mono);font-size:12px;color:#2f5ec4;background:#edf3ff;border-radius:8px;padding:7px 10px;display:inline-block;margin-bottom:13px;overflow-wrap:anywhere}
+.file-detail h3{font-family:var(--serif);font-size:23px;margin-bottom:9px;line-height:1.4}
+.file-detail .fd-role{font-size:14.5px;color:var(--ink-2);line-height:1.8;margin-bottom:15px}
+.file-detail h4{font-size:11px;letter-spacing:.08em;color:#8791a0;margin-bottom:6px}
+.file-detail ul{margin:0 0 14px;padding-left:1.2em;font-size:12.5px;color:var(--ink-2);line-height:1.75}
+.read-order{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0 22px}
+.read-step{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:10px 11px}
+.read-step b{display:block;font-family:var(--mono);font-size:11px;color:var(--cobalt);margin-bottom:2px}
+.read-step span{font-size:11.5px;line-height:1.45;display:block}
+
+/* ---------- IDE 对比 ---------- */
+.ide-hero{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin-bottom:20px}
+.ide-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:23px;box-shadow:var(--shadow-sm);position:relative}
+.ide-card.winner{border:2px solid var(--cobalt);box-shadow:0 16px 38px rgba(31,94,255,.14)}
+.ide-card .verdict{position:absolute;right:16px;top:15px;background:var(--cobalt);color:#fff;font-size:10px;font-weight:800;border-radius:99px;padding:3px 9px;letter-spacing:.05em}
+.ide-card h3{font-size:21px;margin-bottom:5px;font-family:var(--serif)}
+.ide-card .tagline{font-size:12px;color:var(--muted);margin-bottom:12px}
+.ide-card ul{font-size:13px;color:var(--ink-2);margin-bottom:0;line-height:1.75}
+.ide-card li::marker{color:var(--cobalt)}
+.ide-card:not(.winner) li::marker{color:#98a1ae}
+.setup-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.setup-step{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:15px 14px;position:relative}
+.setup-step .step-no{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;font-family:var(--mono);font-size:11px;font-weight:700;margin-bottom:9px}
+.setup-step h4{font-size:13.5px;margin-bottom:5px;line-height:1.4}
+.setup-step p{font-size:11.5px;color:var(--muted);line-height:1.65;margin:0}
+.setup-step code{font-size:10.5px}
+
+/* ---------- 命令 ---------- */
+.cmd-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+.cmd-tab{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:7px 14px;font-size:12.5px;color:var(--ink-2);font-weight:600;transition:.18s}
+.cmd-tab:hover{border-color:#bdb4a2}
+.cmd-tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cmd-panel{display:none;gap:12px}
+.cmd-panel.active{display:grid}
+.cmd-card{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:16px 18px;box-shadow:var(--shadow-sm)}
+.cmd-title{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;margin-bottom:9px}
+.cmd-title .badge{font-size:9.5px;letter-spacing:.05em;border-radius:5px;padding:2px 6px;background:#eef3ff;color:#315bc1;font-weight:800}
+.cmd-title .badge.warn{background:#fff0d7;color:#985d00}
+.cmd-code-wrap{position:relative;background:#0b1f33;border-radius:10px;border:1px solid #24405b;margin-bottom:9px}
+.cmd-code-wrap pre{margin:0;padding:13px 66px 13px 14px;color:#e2edf7;font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-family:var(--mono)}
+.copy-btn{position:absolute;right:8px;top:8px;border:1px solid rgba(255,255,255,.17);background:rgba(255,255,255,.08);color:#d5e5f3;border-radius:7px;padding:4px 8px;font-size:10.5px;transition:.16s}
+.copy-btn:hover{background:rgba(255,255,255,.17);color:#fff}
+.cmd-why{font-size:12.5px;color:var(--ink-2);line-height:1.72;margin:0}
+.cmd-why b{color:var(--ink)}
+
+/* ---------- 界面截图 ---------- */
+.gui-steps{display:grid;gap:28px}
+.gui-step{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,.65fr);gap:22px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow-sm)}
+.gui-step:nth-child(even){grid-template-columns:minmax(250px,.65fr) minmax(0,1.35fr)}
+.gui-step:nth-child(even) .shot-wrap{order:2}
+.gui-step:nth-child(even) .gui-copy{order:1}
+.shot-wrap{position:relative;border-radius:13px;overflow:hidden;border:1px solid #cfd8e2;background:#0b1b2b;box-shadow:0 12px 28px rgba(13,35,55,.16);cursor:zoom-in}
+.shot-wrap img{width:100%;height:auto}
+.shot-wrap::after{content:"点击放大";position:absolute;right:9px;bottom:9px;background:rgba(8,20,34,.78);color:#fff;font-size:10px;padding:3px 7px;border-radius:6px;backdrop-filter:blur(4px)}
+.gui-copy .step-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--cobalt);font-weight:700;margin-bottom:6px}
+.gui-copy h3{font-size:19px;line-height:1.4;margin-bottom:8px}
+.gui-copy p{font-size:13px;color:var(--ink-2);line-height:1.78;margin-bottom:10px}
+.gui-copy .do-line{background:#f7f3ea;border:1px solid var(--line-2);border-radius:9px;padding:8px 10px;font-size:12px;line-height:1.65;color:var(--ink-2)}
+.gui-copy .do-line b{color:var(--ink)}
+
+/* ---------- 结果 ---------- */
+.results-top{display:grid;grid-template-columns:minmax(260px,.75fr) minmax(0,1.25fr);gap:18px;align-items:start}
+.big-score{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:25px;box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:20px}
+.donut{--p:72.4;width:120px;height:120px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--cobalt) calc(var(--p)*1%),#ebe5d8 0);position:relative}
+.donut::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--paper)}
+.donut b{position:relative;z-index:1;font-family:var(--serif);font-size:27px;line-height:1}
+.donut small{position:relative;z-index:1;font-size:9px;color:var(--muted);display:block;text-align:center;margin-top:1px}
+.big-score h3{font-size:16px;margin-bottom:4px}
+.big-score p{font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:0}
+.big-score p b{color:var(--ink);font-family:var(--mono)}
+.results-bars{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:21px 22px;box-shadow:var(--shadow-sm)}
+.results-bars h3{font-size:14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.results-bars h3 span{font-size:10.5px;color:var(--muted);font-weight:400}
+.result-bar-row{display:grid;grid-template-columns:120px 1fr 92px;gap:10px;align-items:center;margin:8px 0;font-size:11.5px}
+.result-bar-row .sc{color:var(--ink-2)}
+.result-bar-row .sc b{display:inline-block;min-width:24px;font-family:var(--mono);color:var(--ink);font-weight:700}
+.result-track{height:9px;border-radius:99px;background:#ebe5d8;overflow:hidden}
+.result-fill{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#1e5eff,#58a6ff);transition:width 1s cubic-bezier(.2,.75,.2,1)}
+.in .result-fill{width:var(--v)}
+.result-fill.low{background:linear-gradient(90deg,#d36527,#f3a34d)}
+.result-val{font-family:var(--mono);font-size:11px;text-align:right;color:var(--ink-2)}
+.result-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.rc-card{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:var(--shadow-sm)}
+.rc-card .rc-k{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#8691a0;font-weight:700;margin-bottom:6px}
+.rc-card h4{font-size:14.5px;margin-bottom:7px;line-height:1.45}
+.rc-card p{font-size:12px;color:var(--ink-2);line-height:1.72;margin:0}
+.rc-card code{font-size:10.5px}
+.caliber{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.cal-item{border-radius:14px;padding:15px 16px;border:1px solid}
+.cal-item .num{font-family:var(--serif);font-size:25px;font-weight:900;line-height:1.1;margin-bottom:4px}
+.cal-item b{display:block;font-size:12px;margin-bottom:2px}
+.cal-item span{font-size:11px;line-height:1.55;display:block;opacity:.82}
+.cal-item.muted{background:#f0ede5;border-color:#dfd8ca;color:#657080}
+.cal-item.amber{background:#fff4df;border-color:#efd199;color:#7a5007}
+.cal-item.blue{background:#eaf2ff;border-color:#c5d8fb;color:#214a9f}
+
+/* ---------- 测验 ---------- */
+.quiz-card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:25px;box-shadow:var(--shadow);max-width:840px}
+.quiz-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;font-size:11.5px;color:var(--muted)}
+.quiz-progress{height:5px;border-radius:99px;background:#ebe5d8;overflow:hidden;margin-bottom:20px}
+.quiz-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--cobalt));border-radius:99px;transition:width .3s ease}
+.quiz-q{font-size:17px;line-height:1.65;font-weight:700;margin-bottom:14px}
+.quiz-options{display:grid;gap:9px}
+.quiz-option{
+  width:100%;text-align:left;border:1px solid var(--line);background:#fbf8f1;border-radius:11px;padding:11px 13px;
+  font-size:13.5px;line-height:1.55;color:var(--ink-2);display:flex;gap:10px;align-items:flex-start;transition:.16s;
+}
+.quiz-option:hover{border-color:#bdb4a2;background:#fff}
+.quiz-option .letter{font-family:var(--mono);font-size:11px;font-weight:700;width:22px;height:22px;border-radius:50%;background:#e9e3d6;display:grid;place-items:center;flex:none;color:#5a6676;margin-top:1px}
+.quiz-option.correct{border-color:#77c9a2;background:#e9f7ef;color:#145b40}
+.quiz-option.correct .letter{background:var(--green);color:#fff}
+.quiz-option.wrong{border-color:#e8a5a5;background:#fdeeee;color:#8a3030}
+.quiz-option.wrong .letter{background:var(--red);color:#fff}
+.quiz-option.dim{opacity:.55}
+.quiz-feedback{display:none;margin-top:14px;border-radius:11px;padding:11px 13px;font-size:12.5px;line-height:1.7}
+.quiz-feedback.show{display:block}
+.quiz-feedback.good{background:#e8f7ef;border:1px solid #bfe4d2;color:#155c42}
+.quiz-feedback.bad{background:#fff1e3;border:1px solid #f0c998;color:#75490a}
+.quiz-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
+.quiz-score{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.quiz-result{text-align:center;padding:16px 8px}
+.quiz-result .qs-big{font-family:var(--serif);font-size:52px;font-weight:900;line-height:1.1;margin-bottom:6px}
+.quiz-result h3{font-size:20px;margin-bottom:8px}
+.quiz-result p{font-size:13.5px;color:var(--muted);max-width:560px;margin:0 auto 18px;line-height:1.75}
+
+/* ---------- FAQ / 页脚 / 弹层 ---------- */
+.faq{display:grid;gap:9px}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:0 17px;box-shadow:var(--shadow-sm)}
+.faq summary{cursor:pointer;list-style:none;padding:14px 28px 14px 0;font-size:13.5px;font-weight:700;position:relative;line-height:1.55}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:3px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:18px;color:var(--cobalt);font-weight:400}
+.faq details[open] summary::after{content:"−"}
+.faq .faq-body{padding:0 0 14px;font-size:12.5px;color:var(--ink-2);line-height:1.78;border-top:1px dashed var(--line);padding-top:11px}
+.footer{margin-top:70px;padding:35px clamp(20px,5vw,70px) 46px;background:var(--navy);color:#c7d8e8}
+.footer-inner{max-width:1160px;margin:0 auto;display:flex;justify-content:space-between;gap:24px;align-items:flex-end;flex-wrap:wrap}
+.footer blockquote{margin:0;max-width:760px;font-family:var(--serif);font-size:clamp(20px,2.4vw,29px);line-height:1.5;color:#fff;font-weight:700}
+.footer blockquote span{color:#ff9361}
+.footer-meta{font-size:11px;color:#829bb4;line-height:1.8;text-align:right}
+.lightbox{position:fixed;inset:0;background:rgba(5,12,21,.9);z-index:200;display:none;align-items:center;justify-content:center;padding:28px;cursor:zoom-out}
+.lightbox.open{display:flex}
+.lightbox img{max-width:96vw;max-height:88vh;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.16)}
+.lightbox .lb-cap{position:absolute;left:0;right:0;bottom:20px;text-align:center;color:#c9d7e5;font-size:12px;padding:0 20px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:12.5px;box-shadow:0 15px 35px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:210;border:1px solid rgba(255,255,255,.14)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1120px){
+  :root{--sidebar:220px}
+  .concept-grid{grid-template-columns:repeat(2,1fr)}
+  .ds-grid{grid-template-columns:repeat(2,1fr)}
+  .setup-steps{grid-template-columns:repeat(2,1fr)}
+  .hero-grid{grid-template-columns:1fr;gap:32px}
+  .hero-visual{max-width:620px}
+  .float-chip.a{left:-8px}.float-chip.b{right:-8px}
+  .read-order{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:900px){
+  :root{--sidebar:0px}
+  .sidebar{
+    position:sticky;top:0;left:auto;bottom:auto;width:100%;height:auto;padding:10px 14px;
+    flex-direction:row;align-items:center;gap:10px;overflow:hidden;
+  }
+  .brand{border:none;padding:0;flex:none;gap:8px}
+  .brand-mark{width:30px;height:30px;border-radius:8px;font-size:12px}
+  .brand-name{font-size:12px;white-space:nowrap}.brand-sub,.side-label,.side-foot{display:none}
+  .side-nav{flex-direction:row;overflow-x:auto;gap:4px;padding:2px 0;flex:1}
+  .side-nav a{padding:6px 9px;white-space:nowrap;font-size:11.5px}
+  .side-nav a .num{display:none}
+  .main{margin-left:0}
+  .section{scroll-margin-top:62px;padding-top:56px}
+  .flow-layout,.lab-grid,.quality-grid,.ctc-layout,.trust-layout,.explorer,.results-top,.ide-hero{grid-template-columns:1fr}
+  .file-detail{position:static}
+  .results-top{grid-template-columns:1fr}
+  .gui-step,.gui-step:nth-child(even){grid-template-columns:1fr}
+  .gui-step:nth-child(even) .shot-wrap{order:0}.gui-step:nth-child(even) .gui-copy{order:1}
+  .result-cards{grid-template-columns:1fr}
+  .caliber{grid-template-columns:1fr}
+  .read-order{grid-template-columns:repeat(2,1fr)}
+  .step-detail{min-height:0}
+}
+@media (max-width:620px){
+  .hero{padding:36px 18px 44px}
+  .hero h1{font-size:36px}
+  .hero-cta .btn{flex:1 1 auto}
+  .float-chip{display:none}
+  .section{padding-left:16px;padding-right:16px}
+  .lab-body,.step-detail,.state-panel,.quiz-card{padding:17px}
+  .lab-head{padding:14px 16px}
+  .concept-grid,.ds-grid,.setup-steps{grid-template-columns:1fr}
+  .detail-grid{grid-template-columns:1fr}
+  .flow-node{grid-template-columns:32px 1fr}.flow-node .file-tag{display:none}
+  .metric-grid{grid-template-columns:repeat(2,1fr)}
+  .slider-row{grid-template-columns:75px 1fr 48px}
+  .big-score{flex-direction:column;align-items:flex-start}
+  .result-bar-row{grid-template-columns:94px 1fr 68px}
+  .control-row{grid-template-columns:78px 1fr}
+  .ctc-stats{grid-template-columns:1fr}
+  .read-order{grid-template-columns:1fr}
+  .footer-meta{text-align:left}
+  .state-track{margin-left:-4px;margin-right:-4px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .js .reveal{opacity:1;transform:none}
+}
+@media print{
+  #scrollProgress,.sidebar,.lightbox,.toast,.copy-btn,.lab-controls,.cmd-tabs,.quiz-actions{display:none!important}
+  .main{margin-left:0}.hero{background:#0a1c2e!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff}.card,.lab,.quiz-card,.file-detail{box-shadow:none}
+  .section{padding-top:32px;break-inside:avoid}
+  a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div id="scrollProgress" aria-hidden="true"></div>
+
+<!-- ===== 侧边导航 ===== -->
+<aside class="sidebar" aria-label="章节导航">
+  <div class="brand">
+    <div class="brand-mark">识</div>
+    <div>
+      <div class="brand-name">车牌识别 · 学习手册</div>
+      <div class="brand-sub">ZERO TO ONE · 图解版</div>
+    </div>
+  </div>
+  <div class="side-label">开始阅读</div>
+  <nav class="side-nav" id="sideNav">
+    <a href="#hero" class="active"><span class="num">00</span>先看结论</a>
+    <a href="#map"><span class="num">01</span>全局流水线</a>
+    <a href="#basics"><span class="num">02</span>四个核心名词</a>
+    <a href="#detect"><span class="num">03</span>检测与透视矫正</a>
+    <a href="#quality"><span class="num">04</span>画质诊断与增强</a>
+    <a href="#recognize"><span class="num">05</span>LPRNet 怎么认字</a>
+    <a href="#trust"><span class="num">06</span>规则校验与可信度</a>
+    <a href="#datastructures"><span class="num">07</span>项目里的数据结构</a>
+    <a href="#files"><span class="num">08</span>代码文件地图</a>
+    <a href="#ide"><span class="num">09</span>VS Code 还是 PyCharm</a>
+    <a href="#commands"><span class="num">10</span>启动与操作指令</a>
+    <a href="#gui"><span class="num">11</span>界面实操 8 步</a>
+    <a href="#results"><span class="num">12</span>看懂实验结果</a>
+    <a href="#quiz"><span class="num">13</span>自测 7 题</a>
+    <a href="#faq"><span class="num">14</span>常见问题</a>
+  </nav>
+  <div class="side-foot">
+    <div class="side-tip"><b>先剧透：</b>编辑器建议用 <b>VS Code</b>，打开项目根目录，并把解释器选成项目自带的 <b>.venv</b>。</div>
+    <button class="print-btn" id="printBtn" type="button">打印 / 存为 PDF</button>
+  </div>
+</aside>
+
+<main class="main">
+<!-- ===== 视图：首屏 ===== -->
+<header class="hero" id="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">数据结构课程设计 · 零基础图解手册</div>
+      <h1>一张车图，<br>怎样变成<span class="accent">车牌号</span>？</h1>
+      <p class="hero-lead">不用先学完 YOLO、OpenCV 和数据结构。先把项目想成一条<b>“车牌加工流水线”</b>：车图进去，经过定位、摆正、诊断、增强、认字、校验，最后出来一个带评分和状态的号码。下面每一关，我们都拆开看。</p>
+      <div class="hero-chips">
+        <span class="hero-chip"><b>2</b> 个模型</span>
+        <span class="hero-chip"><b>8</b> 道主流程关卡</span>
+        <span class="hero-chip"><b>3</b> 种自动状态</span>
+        <span class="hero-chip"><b>1</b> 个人工复核闭环</span>
+      </div>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#map">从第一关开始 <span>→</span></a>
+        <a class="btn btn-ghost" href="#ide">先看怎么打开项目</a>
+        <a class="btn btn-ghost" href="#commands">直接看运行命令</a>
+      </div>
+      <div class="hero-note">阅读顺序已按“看懂原理 → 看懂代码 → 跑起来 → 看得懂结果”排好，预计 25–35 分钟。</div>
+    </div>
+
+    <div class="hero-visual" aria-label="车牌识别流水线示意动画">
+      <div class="visual-top"><span>PLATE_RECOGNITION.PIPELINE</span><span class="live-dot">RUNNING</span></div>
+      <svg class="hero-svg" viewBox="0 0 560 340" role="img" aria-label="车辆与车牌检测示意">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a2036"/><stop offset="1" stop-color="#0d2d44"/></linearGradient>
+          <linearGradient id="carBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#244f70"/><stop offset=".55" stop-color="#163750"/><stop offset="1" stop-color="#0e273b"/></linearGradient>
+          <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c87a8"/><stop offset="1" stop-color="#183c55"/></linearGradient>
+          <linearGradient id="plateBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7ff0"/><stop offset="1" stop-color="#1350bd"/></linearGradient>
+          <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="560" height="340" fill="url(#sky)"/>
+        <g opacity=".22" stroke="#79a9cc" stroke-width="1">
+          <path d="M0 70H560M0 140H560M0 210H560M0 280H560"/>
+          <path d="M70 0V340M140 0V340M210 0V340M280 0V340M350 0V340M420 0V340M490 0V340"/>
+        </g>
+        <ellipse cx="280" cy="288" rx="190" ry="26" fill="#04101c" opacity=".72"/>
+        <!-- 车尾 -->
+        <g>
+          <path d="M120 262 C128 222 143 201 170 189 L193 128 C204 102 226 88 258 88 L315 88 C346 88 366 104 378 130 L398 188 C426 204 439 230 442 262 C444 274 436 280 420 280 L142 280 C126 280 118 274 120 262Z" fill="url(#carBody)" stroke="#4f7f9f" stroke-width="1.5"/>
+          <path d="M190 132 L208 104 C215 95 228 92 243 92 L323 92 C337 92 348 98 356 111 L371 146 Z" fill="url(#glass)" stroke="#70a6c7" stroke-width="1.3"/>
+          <path d="M282 93 V146" stroke="#0b2236" stroke-width="5" opacity=".8"/>
+          <rect x="145" y="203" width="46" height="19" rx="7" fill="#ff6a2a" opacity=".88"/>
+          <rect x="375" y="203" width="46" height="19" rx="7" fill="#ff6a2a" opacity=".88"/>
+          <rect x="150" y="245" width="34" height="8" rx="4" fill="#5a8fad" opacity=".5"/>
+          <rect x="383" y="245" width="34" height="8" rx="4" fill="#5a8fad" opacity=".5"/>
+          <text x="280" y="171" text-anchor="middle" font-size="13" fill="#8cb4d0" font-family="monospace" letter-spacing="3">AUTO · 01</text>
+        </g>
+        <!-- 车牌 -->
+        <g transform="rotate(-2 282 223)">
+          <rect x="222" y="199" width="120" height="48" rx="5" fill="url(#plateBlue)" stroke="#eef7ff" stroke-width="2.2"/>
+          <text x="282" y="231" text-anchor="middle" fill="#fff" font-size="22" font-weight="800" font-family="serif" letter-spacing="2">皖AM195A</text>
+        </g>
+        <!-- 检测框与角点 -->
+        <g class="detect-bracket" fill="none" stroke="#ff7a38" stroke-width="2.6">
+          <path d="M198 181h-13v13M366 181h13v13M198 265h-13v-13M366 265h13v-13"/>
+          <rect x="198" y="181" width="168" height="84" rx="8" stroke-dasharray="4 6" opacity=".65"/>
+        </g>
+        <g fill="#ffcf5c">
+          <circle cx="200" cy="183" r="4.5"/><circle cx="364" cy="183" r="4.5"/><circle cx="364" cy="266" r="4.5"/><circle cx="200" cy="266" r="4.5"/>
+        </g>
+        <g font-family="monospace" font-size="9.5" fill="#ffcf5c">
+          <text x="174" y="176">TL</text><text x="370" y="176">TR</text><text x="370" y="282">BR</text><text x="172" y="282">BL</text>
+        </g>
+        <!-- 扫描线 -->
+        <g class="scan-line">
+          <rect x="188" y="172" width="188" height="2" fill="#58e7ff" filter="url(#glow)"/>
+          <rect x="188" y="174" width="188" height="22" fill="#58e7ff" opacity=".07"/>
+        </g>
+        <text x="24" y="309" font-family="monospace" font-size="10" fill="#7fa4c2">FRAME 001 / 0025</text>
+        <text x="24" y="28" font-family="monospace" font-size="10" fill="#7fa4c2">YOLOv11-POSE · 480×288 FAST PATH</text>
+      </svg>
+      <div class="visual-result">
+        <div><span class="label">示例输出 / PLATE TEXT</span><strong>皖AM195A</strong></div>
+        <div class="mini-score">
+          <div class="row"><span>可信度（示意）</span><b>0.96</b></div>
+          <div class="mini-track"><i></i></div>
+        </div>
+      </div>
+      <div class="float-chip a">YOLOv11-Pose<b>框 + 4 个角点</b></div>
+      <div class="float-chip b">LPRNet<b>字符序列识别</b></div>
+    </div>
+  </div>
+
+  <div class="hero-strip">
+    <div class="strip-title">今天你会搞懂这条线</div>
+    <div class="strip-flow">
+      <span>读图</span><i>→</i><span>检测</span><i>→</i><span>透视矫正</span><i>→</i><span>质量诊断</span><i>→</i><span>自适应增强</span><i>→</i><span>LPRNet 识别</span><i>→</i><span>规则校验</span><i>→</i><span>复核 / 导出</span>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 视图：全局流水线 ===== -->
+<section class="section" id="map">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="kicker">01 · Pipeline Map</div>
+      <h2 class="h2">先看全局：这不是黑盒，是一条流水线</h2>
+      <p class="section-lead">把项目想象成工厂：每个工位只干一件事，然后把一张“结果单”交给下一个工位。点击左边任意关卡，右边会告诉你它<b>做什么、为什么做、对应哪个文件、输入输出是什么</b>；也可以点“自动跑一遍”。</p>
+    </div>
+
+    <div class="flow-layout reveal">
+      <div class="flow-panel">
+        <div class="flow-panel-head">
+          <h3>8 道主流程关卡</h3>
+          <button class="btn btn-dark btn-sm" id="flowPlayBtn" type="button">▶ 自动跑一遍</button>
+        </div>
+        <div class="flow-list" id="flowList">
+          <button class="flow-node active" data-step="0" type="button"><span class="n">01</span><span><span class="name">读图与输入判断</span><span class="sub">把照片变数组；识别裁剪图直通</span></span><span class="file-tag">pipeline.py</span></button>
+          <button class="flow-node" data-step="1" type="button"><span class="n">02</span><span><span class="name">YOLOv11-Pose 检测</span><span class="sub">找车牌框 + 4 个角点</span></span><span class="file-tag">detector.py</span></button>
+          <button class="flow-node" data-step="2" type="button"><span class="n">03</span><span><span class="name">角点校验与透视矫正</span><span class="sub">把斜车牌“拉正”成 440×140</span></span><span class="file-tag">perspective.py</span></button>
+          <button class="flow-node" data-step="3" type="button"><span class="n">04</span><span><span class="name">图像质量诊断</span><span class="sub">亮度 / 对比度 / 锐度 / 噪声</span></span><span class="file-tag">image_quality.py</span></button>
+          <button class="flow-node" data-step="4" type="button"><span class="n">05</span><span><span class="name">自适应增强</span><span class="sub">按病下药；正常图零改动</span></span><span class="file-tag">image_enhancement.py</span></button>
+          <button class="flow-node" data-step="5" type="button"><span class="n">06</span><span><span class="name">LPRNet 字符识别</span><span class="sub">94×24 输入 → 23 帧 → 车牌文本</span></span><span class="file-tag">recognizer.py</span></button>
+          <button class="flow-node" data-step="6" type="button"><span class="n">07</span><span><span class="name">规则校验与可信度</span><span class="sub">地区 / 格式 / 评分 / 三态</span></span><span class="file-tag">plate_validator.py</span></button>
+          <button class="flow-node" data-step="7" type="button"><span class="n">08</span><span><span class="name">展示、复核与导出</span><span class="sub">GUI 线程、历史记录、修正、CSV</span></span><span class="file-tag">gui/main.py</span></button>
+        </div>
+        <div class="flow-guide">提示：点击任意关卡查看细节。蓝色高亮表示当前选中；右上角按钮会自动依次播放 8 关。</div>
+      </div>
+      <div class="step-detail" id="stepDetail" aria-live="polite"></div>
+    </div>
+
+    <div class="callout key reveal">
+      <span class="ttl">一句话记住主流程</span>
+      <b>读图 → 找车牌与四角点 → 透视拉正 → 看画质 → 按需增强 → LPRNet 认字 → 规则打分 → 人决定要不要改。</b> 项目里所有代码，都是围绕这 8 步展开的。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：四个核心名词 ===== -->
+<section class="section" id="basics">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="kicker">02 · Four Ideas</div>
+      <h2 class="h2">四个名词，先用生活语言讲清楚</h2>
+      <p class="section-lead">你不需要先会训练模型。把这个项目当成一条流水线，先认识四个“角色”：<b>YOLO 是找位置的，OpenCV 是做图像手术的，LPRNet 是认字的，数据结构是管信息和流程的。</b></p>
+    </div>
+    <div class="concept-grid reveal">
+      <article class="concept-card" style="--accent:#ff6a2a">
+        <div class="concept-vis">
+          <svg width="190" height="84" viewBox="0 0 190 84" aria-hidden="true">
+            <rect x="25" y="18" width="140" height="48" rx="15" fill="#1b405c"/>
+            <rect x="34" y="25" width="58" height="18" rx="7" fill="#e4f1fa" opacity=".8"/>
+            <rect x="75" y="45" width="46" height="15" rx="3" fill="#1e63d5" stroke="#fff" stroke-width="1.5"/>
+            <rect x="18" y="11" width="154" height="62" rx="7" fill="none" stroke="#ff6a2a" stroke-width="2" stroke-dasharray="5 4"/>
+            <circle cx="18" cy="11" r="4" fill="#ffb03a"/><circle cx="172" cy="11" r="4" fill="#ffb03a"/><circle cx="172" cy="73" r="4" fill="#ffb03a"/><circle cx="18" cy="73" r="4" fill="#ffb03a"/>
+          </svg>
+        </div>
+        <h3>YOLO：找位置 + 四个角</h3>
+        <p>它不负责念出车牌号，只负责回答：“车牌在哪？框多大？四个角点在哪里？”项目用的是 <b>YOLOv11-Pose</b>，所以既能给框，也能给四个关键点。</p>
+        <span class="one-liner"><b>类比：</b>在合照里把每个人的脸框出来，并点出眼角的位置。</span>
+      </article>
+      <article class="concept-card" style="--accent:#0899a8">
+        <div class="concept-vis">
+          <svg width="190" height="84" viewBox="0 0 190 84" aria-hidden="true">
+            <g transform="translate(37 13)">
+              <rect x="20" y="0" width="90" height="44" rx="7" fill="#d8f2f4" stroke="#0899a8"/><rect x="10" y="9" width="90" height="44" rx="7" fill="#bde7eb" stroke="#0899a8"/><rect x="0" y="18" width="90" height="44" rx="7" fill="#fff" stroke="#0899a8" stroke-width="2"/>
+              <g fill="#b9d9dd"><circle cx="17" cy="31" r="3"/><circle cx="32" cy="31" r="3"/><circle cx="47" cy="31" r="3"/><circle cx="62" cy="31" r="3"/><circle cx="77" cy="31" r="3"/><circle cx="17" cy="46" r="3"/><circle cx="32" cy="46" r="3"/><circle cx="47" cy="46" r="3"/><circle cx="62" cy="46" r="3"/><circle cx="77" cy="46" r="3"/></g>
+            </g>
+          </svg>
+        </div>
+        <h3>OpenCV：图像手术台</h3>
+        <p>读图、裁切、旋转、透视变换、调亮、锐化、画检测框，都归它。对它来说，图片不是“照片”，而是一个 <b>高×宽×3 层的数字矩阵</b>。</p>
+        <span class="one-liner"><b>类比：</b>Photoshop 的自动化手术刀，只是用代码下刀。</span>
+      </article>
+      <article class="concept-card" style="--accent:#6847d9">
+        <div class="concept-vis">
+          <svg width="196" height="84" viewBox="0 0 196 84" aria-hidden="true">
+            <g font-family="serif" font-size="14" font-weight="700" text-anchor="middle">
+              <rect x="8" y="22" width="27" height="36" rx="6" fill="#e9e2ff" stroke="#6847d9"/><text x="21.5" y="45" fill="#4932a6">皖</text>
+              <rect x="39" y="22" width="27" height="36" rx="6" fill="#f1ede5" stroke="#cfc6b7"/><text x="52.5" y="45" fill="#8c93a0">∅</text>
+              <rect x="70" y="22" width="27" height="36" rx="6" fill="#e9e2ff" stroke="#6847d9"/><text x="83.5" y="45" fill="#4932a6">A</text>
+              <rect x="101" y="22" width="27" height="36" rx="6" fill="#f1ede5" stroke="#cfc6b7" opacity=".6"/><text x="114.5" y="45" fill="#8c93a0" text-decoration="line-through">A</text>
+              <rect x="132" y="22" width="27" height="36" rx="6" fill="#e9e2ff" stroke="#6847d9"/><text x="145.5" y="45" fill="#4932a6">M</text>
+              <path d="M159 40h17" stroke="#ff6a2a" stroke-width="2"/><path d="M171 35l6 5-6 5" fill="none" stroke="#ff6a2a" stroke-width="2"/>
+              <text x="180" y="66" font-size="10" fill="#667085" font-family="sans-serif">皖AM…</text>
+            </g>
+          </svg>
+        </div>
+        <h3>LPRNet：逐帧认字的小秘书</h3>
+        <p>把矫正后的车牌缩成 <b>94×24</b> 的小图，输出 23 个时间帧、每帧 66 类得分。再用 CTC 规则把重复字符和空位删掉，拼出车牌文本。</p>
+        <span class="one-liner"><b>类比：</b>沿着车牌从左往右看 23 眼，每眼记一个最可能的字。</span>
+      </article>
+      <article class="concept-card" style="--accent:#11875a">
+        <div class="concept-vis">
+          <svg width="196" height="84" viewBox="0 0 196 84" aria-hidden="true">
+            <g font-family="monospace" font-size="9" font-weight="700">
+              <rect x="12" y="16" width="48" height="18" rx="5" fill="#e5f4ec" stroke="#11875a"/><text x="36" y="28.5" text-anchor="middle" fill="#0f6a49">ndarray</text>
+              <rect x="68" y="16" width="40" height="18" rx="5" fill="#eaf1ff" stroke="#1f5eff"/><text x="88" y="28.5" text-anchor="middle" fill="#1e4db7">list</text>
+              <rect x="116" y="16" width="40" height="18" rx="5" fill="#fff1db" stroke="#c27a08"/><text x="136" y="28.5" text-anchor="middle" fill="#925800">dict</text>
+              <rect x="164" y="16" width="22" height="18" rx="5" fill="#eee9ff" stroke="#6847d9"/><text x="175" y="28.5" text-anchor="middle" fill="#5639bc">…</text>
+              <path d="M36 38v10M88 38v10M136 38v10" stroke="#a8a08f" stroke-dasharray="3 3"/>
+              <rect x="44" y="50" width="104" height="22" rx="6" fill="#142033"/><text x="96" y="64" text-anchor="middle" fill="#fff" font-size="9">HistoryRecord</text>
+              <path d="M96 72v8" stroke="#a8a08f"/><circle cx="96" cy="80" r="2" fill="#11875a"/>
+            </g>
+          </svg>
+        </div>
+        <h3>数据结构：信息收纳盒 + 调度表</h3>
+        <p>图像用数组，候选检测用列表，统一结果用字典，历史记录用 dataclass；界面和识别分别跑在不同线程里，通过信号传结果。</p>
+        <span class="one-liner"><b>类比：</b>快递分拣系统——每个包裹都有固定格口和流转状态。</span>
+      </article>
+    </div>
+    <div class="callout tip reveal">
+      <span class="ttl">先记住这个分工</span>
+      <b>YOLO 找位置，OpenCV 做手术，LPRNet 认字符，规则模块做质检，GUI 负责让你看得见、改得了。</b> 它们不是互相替代，而是接力。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：检测与透视矫正 ===== -->
+<section class="section" id="detect">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="kicker">03 · Detection &amp; Perspective</div>
+      <h2 class="h2">第一关：先把车牌“找出来、摆正”</h2>
+      <p class="section-lead">斜着拍的车牌，直接送去认字会很吃力。YOLO 先给出<b>框和四角点</b>，透视矫正再把四个角“拉”成标准矩形 <b>440×140</b>。下面亲手点两下，看看这一步到底改变了什么。</p>
+    </div>
+
+    <div class="lab reveal" id="detectLab">
+      <div class="lab-head">
+        <div>
+          <h3>交互实验 ①：让 YOLO 找车牌，再做透视矫正 <span class="flag demo">教学示意</span></h3>
+          <div class="lab-sub">图形是画的，流程和输出字段与项目一致。</div>
+        </div>
+        <div class="lab-controls" style="margin:0">
+          <button class="btn btn-primary btn-sm" id="btnDetect" type="button">① 让 YOLO 检测</button>
+          <button class="btn btn-line btn-sm" id="btnRectify" type="button">② 透视矫正</button>
+          <button class="btn btn-line btn-sm" id="btnDetectReset" type="button">重置</button>
+        </div>
+      </div>
+      <div class="lab-body">
+        <div class="lab-grid">
+          <div>
+            <div class="detect-stage" id="detectStage">
+              <svg viewBox="0 0 560 320" role="img" aria-label="斜拍车辆与车牌检测示意">
+                <defs>
+                  <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#102c44"/><stop offset="1" stop-color="#081725"/></linearGradient>
+                  <linearGradient id="car2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#345f7d"/><stop offset="1" stop-color="#15354d"/></linearGradient>
+                  <linearGradient id="pblue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3987ef"/><stop offset="1" stop-color="#1246aa"/></linearGradient>
+                </defs>
+                <rect width="560" height="320" fill="url(#road)"/>
+                <path d="M0 278H560" stroke="#6e94af" stroke-width="2" opacity=".28"/>
+                <path d="M96 286L160 320M464 286L400 320" stroke="#8cb0c9" stroke-width="3" opacity=".3"/>
+                <g opacity=".28" stroke="#7ea5c0" stroke-width="1"><path d="M48 0V320M112 0V320M176 0V320M240 0V320M304 0V320M368 0V320M432 0V320M496 0V320"/></g>
+                <!-- 车身 -->
+                <g transform="rotate(-4 280 170)">
+                  <ellipse cx="280" cy="281" rx="162" ry="18" fill="#020b13" opacity=".7"/>
+                  <path d="M148 260 C154 218 172 197 198 187 L218 129 C226 108 244 97 270 97 L314 97 C341 97 358 110 368 132 L386 186 C410 198 421 224 423 260 C424 271 417 276 402 276 L169 276 C154 276 146 271 148 260Z" fill="url(#car2)" stroke="#6591af" stroke-width="1.4"/>
+                  <path d="M218 132 L231 109 C237 102 246 100 258 100 L321 100 C333 100 342 105 348 116 L360 143Z" fill="#377291" stroke="#83b6d1" opacity=".8"/>
+                  <rect x="167" y="205" width="39" height="17" rx="6" fill="#ff6a2a" opacity=".85"/>
+                  <rect x="371" y="205" width="39" height="17" rx="6" fill="#ff6a2a" opacity=".85"/>
+                  <text x="280" y="170" text-anchor="middle" fill="#83abc7" font-family="monospace" font-size="11" letter-spacing="3">AUTO · 01</text>
+                </g>
+                <!-- 倾斜车牌：初始四点 -->
+                <polygon id="demoPlatePolygon" points="198,164 370,137 389,212 219,244" fill="url(#pblue)" stroke="#edf6ff" stroke-width="2.5"/>
+                <g id="demoPlateText" transform="rotate(-9 286 190)">
+                  <text x="286" y="198" text-anchor="middle" fill="#fff" font-family="serif" font-size="23" font-weight="900" letter-spacing="2">皖AM195A</text>
+                </g>
+                <!-- 检测框 -->
+                <g id="demoBBox" class="bbox" fill="none" stroke="#ff7b3a" stroke-width="2.6">
+                  <rect x="182" y="119" width="222" height="142" rx="10" stroke-dasharray="6 6" opacity=".68"/>
+                  <path d="M170 119h12v0M394 119h12M170 261h12M394 261h12" stroke-width="5"/>
+                </g>
+                <!-- 四个角点 -->
+                <g id="demoKps">
+                  <g class="kp"><circle cx="198" cy="164" r="6.5" fill="#ffcc4d" stroke="#102033" stroke-width="2"/></g>
+                  <g class="kp"><circle cx="370" cy="137" r="6.5" fill="#52d6ff" stroke="#102033" stroke-width="2"/></g>
+                  <g class="kp"><circle cx="389" cy="212" r="6.5" fill="#54df9f" stroke="#102033" stroke-width="2"/></g>
+                  <g class="kp"><circle cx="219" cy="244" r="6.5" fill="#ff7b78" stroke="#102033" stroke-width="2"/></g>
+                  <g class="kp-label" font-family="monospace" font-size="10" font-weight="700">
+                    <text x="173" y="153" fill="#ffcc4d">TL 左上</text>
+                    <text x="379" y="131" fill="#52d6ff">TR 右上</text>
+                    <text x="396" y="228" fill="#54df9f">BR 右下</text>
+                    <text x="160" y="267" fill="#ff7b78">BL 左下</text>
+                  </g>
+                </g>
+                <text x="18" y="28" font-family="monospace" font-size="10" fill="#7fa4c2">INPUT · VEHICLE IMAGE</text>
+                <text x="18" y="303" font-family="monospace" font-size="10" fill="#7fa4c2">C2 TILT EXAMPLE</text>
+              </svg>
+              <div class="rect-pop" aria-hidden="true">
+                <div class="cap">RECTIFIED PLATE / 矫正结果</div>
+                <div class="mini-plate">皖A M195A</div>
+                <div class="dim"><span>目标尺寸</span><b>440 × 140 px</b></div>
+              </div>
+            </div>
+            <div class="lab-status mt-18" id="detectStatus" aria-live="polite">先点 <b>① 让 YOLO 检测</b>：会出现检测框和 TL / TR / BR / BL 四个角点。</div>
+          </div>
+          <div class="lab-side">
+            <h4>你会看到的 3 组输出</h4>
+            <div class="kv-list">
+              <div class="kv"><span>bbox 检测框</span><b>[x1, y1, x2, y2]</b></div>
+              <div class="kv"><span>keypoints 四角点</span><b>[[x,y] × 4]</b></div>
+              <div class="kv"><span>detection_confidence</span><b>0 ~ 1</b></div>
+              <div class="kv"><span>rectified_image</span><b>440 × 140 × 3</b></div>
+            </div>
+            <h4>代码里的两个小机关</h4>
+            <p class="small mb-0" style="line-height:1.75">① 常规阈值 <code>DET_CONF = 0.25</code>；没检出时复用同一预测张量，把阈值降到 <code>0.10</code> 再试一次，叫“兜底检测”。<br><br>② 如果检测框四角不可靠，<code>rectify_with_fallback</code> 会退回用检测框的四个角完成矫正，而不是立刻报错。</p>
+            <div class="callout warn" style="margin-bottom:0;margin-top:14px;font-size:12px">
+              <span class="ttl">倾斜场景的特别处理</span>当角点看起来被“压扁”了（<code>|v|/|u| &lt; 0.28</code> 或高度方向角异常），流水线会额外按“质心 + 水平方向 + 先验长宽比 2.5”重建四边形，再认一遍，取识别置信度更高的那个。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：画质诊断与增强 ===== -->
+<section class="section" id="quality">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="kicker">04 · Quality &amp; Enhancement</div>
+      <h2 class="h2">第二关：先“体检”，再决定要不要“吃药”</h2>
+      <p class="section-lead">这个项目不搞“不管什么图都固定增强一遍”。它先用四个指标给车牌做体检：<b>亮度、对比度、锐度、噪声</b>；只有某项不达标，才调用对应的小工具。正常车牌原样放行。</p>
+    </div>
+
+    <div class="lab reveal" id="qualityLab">
+      <div class="lab-head">
+        <div>
+          <h3>交互实验 ②：拖动滑块，看增强策略怎么变 <span class="flag demo">教学示意</span></h3>
+          <div class="lab-sub">阈值来自 <code>src/config.py</code>；画面滤镜与“达标数”仅用于帮助理解，真实 <code>quality_score</code> 由项目公式计算。</div>
+        </div>
+        <div class="lab-controls" style="margin:0">
+          <button class="btn btn-line btn-sm" data-quality-preset="normal" type="button">正常车牌</button>
+          <button class="btn btn-line btn-sm" data-quality-preset="dark" type="button">夜间偏暗</button>
+          <button class="btn btn-line btn-sm" data-quality-preset="lowc" type="button">低对比</button>
+          <button class="btn btn-line btn-sm" data-quality-preset="blur" type="button">模糊</button>
+          <button class="btn btn-line btn-sm" data-quality-preset="noisy" type="button">噪声明显</button>
+        </div>
+      </div>
+      <div class="lab-body">
+        <div class="quality-grid">
+          <div>
+            <div class="plate-stage">
+              <div class="plate-visual">
+                <div class="plate-face" id="plateFace"><span>皖</span><span>A</span><span class="dot"></span><span>M</span><span>1</span><span>9</span><span>5</span><span>A</span></div>
+                <div class="plate-noise" id="plateNoise"></div>
+              </div>
+              <div class="plate-meta"><span>矫正后车牌 · 440×140</span><span id="plateFilterInfo">画质正常</span></div>
+            </div>
+            <div class="diag-line" id="qualityTags"></div>
+            <div class="chain-box" id="enhanceChain"></div>
+            <div class="callout tip" style="margin-bottom:0;font-size:12.5px">
+              <span class="ttl">项目实测（不是本节滑块的数值）</span>自适应增强只触发 <b>122 / 280（43.6%）</b>，固定增强会动 <b>227 / 280（81.1%）</b>；增强分量平均耗时 <b>1.57 ms</b>，固定增强为 <b>133.53 ms</b>。A/B 实验中三组整牌正确数为 <b>126 / 125 / 128</b>，差异不显著——所以项目<b>不宣称增强能提高准确率</b>，它的价值是“按需、可解释、低耗时”。
+            </div>
+          </div>
+          <div>
+            <div class="sliders">
+              <div class="slider-row">
+                <label for="qBright">平均亮度</label>
+                <input id="qBright" type="range" min="25" max="220" value="110" step="1">
+                <output id="qBrightOut">110</output>
+                <div class="hint">阈值：&lt; 70 判为暗光</div>
+              </div>
+              <div class="slider-row">
+                <label for="qContrast">对比度</label>
+                <input id="qContrast" type="range" min="5" max="85" value="46" step="1">
+                <output id="qContrastOut">46</output>
+                <div class="hint">阈值：灰度标准差 &lt; 40 判为低对比</div>
+              </div>
+              <div class="slider-row">
+                <label for="qSharp">锐度</label>
+                <input id="qSharp" type="range" min="10" max="260" value="140" step="1">
+                <output id="qSharpOut">140</output>
+                <div class="hint">阈值：Laplacian 方差 &lt; 100 判为模糊</div>
+              </div>
+              <div class="slider-row">
+                <label for="qNoise">噪声 sigma</label>
+                <input id="qNoise" type="range" min="0" max="26" value="5" step="1">
+                <output id="qNoiseOut">5</output>
+                <div class="hint">阈值：估计噪声 sigma &gt; 12 判为噪声明显</div>
+              </div>
+            </div>
+            <div class="metric-grid" id="qualityMetrics">
+              <div class="metric-tile"><div class="m-name">亮度</div><div class="m-val" id="mBright">110</div></div>
+              <div class="metric-tile"><div class="m-name">对比度</div><div class="m-val" id="mContrast">46</div></div>
+              <div class="metric-tile"><div class="m-name">锐度</div><div class="m-val" id="mSharp">140</div></div>
+              <div class="metric-tile"><div class="m-name">噪声</div><div class="m-val" id="mNoise">5</div></div>
+            </div>
+            <div class="callout key" style="margin-bottom:0;margin-top:14px;font-size:12.5px">
+              <span class="ttl">三种模式，别搞混</span>
+              <b>adaptive</b>：按质量诊断按需增强（默认）<br>
+              <b>legacy_fixed</b>：复现旧方案，固定去噪 + CLAHE + 锐化（跑得慢）<br>
+              <b>none</b>：完全不增强（命令行 <code>--no-enhance</code>）
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：LPRNet ===== -->
+<section class="section" id="recognize">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="kicker">05 · Read the Characters</div>
+      <h2 class="h2">第三关：LPRNet 怎样把一张小图念成车牌号？</h2>
+      <p class="section-lead">流程不是“一个字一个字分类”，而是把车牌压成 <b>94×24</b> 的小图，一次输出 <b>23 帧 × 66 类</b>的得分，再用 CTC 的“合并重复、去掉空位”规则读成最终字符串。点“解码下一帧”，看它一眼一眼地读。</p>
+    </div>
+
+    <div class="lab reveal" id="ctcLab">
+      <div class="lab-head">
+        <div>
+          <h3>交互实验 ③：23 帧 CTC 贪心解码 <span class="flag demo">教学示意</span></h3>
+          <div class="lab-sub">示意序列对应的结果是“皖AM195A”；真实模型每帧会在 66 类里取最高分。</div>
+        </div>
+        <div class="lab-controls" style="margin:0">
+          <button class="btn btn-primary btn-sm" id="ctcStepBtn" type="button">解码下一帧</button>
+          <button class="btn btn-line btn-sm" id="ctcAutoBtn" type="button">自动播放</button>
+          <button class="btn btn-line btn-sm" id="ctcResetBtn" type="button">重置</button>
+        </div>
+      </div>
+      <div class="lab-body">
+        <div class="ctc-scroll">
+          <div class="ctc-frames" id="ctcFrames" aria-label="23 个时间帧"></div>
+        </div>
+        <div class="ctc-legend">
+          <span class="tag info">蓝框 = 保留字符</span>
+          <span class="tag plain">划线 = 连续重复，合并</span>
+          <span class="tag bad">黄框 = blank 空位，删掉</span>
+        </div>
+        <div class="ctc-layout ctc-bottom">
+          <div>
+            <div class="channel-card" style="margin-top:0">
+              <div class="channel-head">
+                <h4>为什么项目默认必须用 RGB？ <span class="flag real">项目实测</span></h4>
+                <div class="seg" id="channelSeg">
+                  <button class="active" data-ch="rgb" type="button">RGB（默认）</button>
+                  <button data-ch="bgr" type="button">BGR（旧写法）</button>
+                </div>
+              </div>
+              <div class="channel-bars">
+                <div class="channel-row" id="chRowRgb">
+                  <span>RGB</span>
+                  <div class="channel-track"><div class="channel-fill rgb" id="chRgbFill"></div></div>
+                  <span class="channel-val" id="chRgbVal">71.4%</span>
+                </div>
+                <div class="channel-row" id="chRowBgr">
+                  <span>BGR</span>
+                  <div class="channel-track"><div class="channel-fill bgr" id="chBgrFill"></div></div>
+                  <span class="channel-val" id="chBgrVal">17.1%</span>
+                </div>
+              </div>
+              <p class="small" id="channelVerdict" style="margin:10px 0 0;line-height:1.7">同一批 dev 175 张：项目默认按 <b>RGB</b> 读取，整牌正确 <b>125/175（71.4%）</b>，这是正确口径。原因是 LPRNet 训练时按 RGB 读图；<code>src/config.py</code> 因此固定 <code>RECOGNIZER_CHANNEL_ORDER = "rgb"</code>，且 BGR→RGB 只转一次。</p>
+            </div>
+          </div>
+          <div>
+            <div class="ctc-output-box">
+              <div class="ctc-output-label">GREEDY DECODE OUTPUT / 解码结果</div>
+              <div class="ctc-output" id="ctcOutput"><span class="cursor"></span></div>
+            </div>
+            <div class="ctc-stats">
+              <div class="ctc-stat"><b>94 × 24</b><span>LPRNet 输入（宽×高）</span></div>
+              <div class="ctc-stat"><b>23 × 66</b><span>输出帧 × 类别</span></div>
+              <div class="ctc-stat"><b>65 + 1</b><span>65 个字符 + 1 个 blank</span></div>
+            </div>
+            <h4 style="margin:18px 0 8px;font-size:13px">65 个字符到底有哪些？</h4>
+            <p class="small" style="line-height:1.75">数字 <b>0–9</b>（10 个）＋ 大写字母 24 个（没有 <b>I、O</b>）＋ 31 个省级简称（京、沪、皖、粤……）。再加 1 个 CTC 空位 blank，共 <b>66 类</b>。所以港澳/外国车牌字符不在训练域里，强行识别可能“硬凑”成大陆牌。</p>
+            <div class="callout tip" style="margin-bottom:0;font-size:12px">
+              <span class="ttl">还有一个可选小招：TTA</span>如果实际送去识别的是“增强后的车牌”，而增强前图还在，识别器会额外用 <code>gamma=1.5</code> 再认一次；只有备用候选置信度比主候选高出 <code>0.02</code> 以上才替换。它不是每次都跑。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：可信度 ===== -->
+<section class="section" id="trust">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="kicker">06 · Validate &amp; Trust Score</div>
+      <h2 class="h2">第四关：认出来不算完，还要“质检打分”</h2>
+      <p class="section-lead">LPRNet 给出一个号码，规则模块接着检查：<b>地区支不支持、长度格式对不对、检测和识别可不可信、画质怎么样</b>。最后输出三种颜色状态之一。<b>warning 不是程序坏了，是提醒人来看一眼。</b></p>
+    </div>
+
+    <div class="lab reveal" id="trustLab">
+      <div class="lab-head">
+        <div>
+          <h3>交互实验 ④：拖动评分，看状态与可信度怎么变 <span class="flag demo">教学示意</span></h3>
+          <div class="lab-sub">公式与阈值来自 <code>src/plate_validator.py</code> 和 <code>src/config.py</code>；分数为规则模拟，不是模型实时推理。</div>
+        </div>
+        <div class="lab-controls" style="margin:0">
+          <button class="btn btn-primary btn-sm" data-trust-preset="normal" type="button">正常大陆蓝牌</button>
+          <button class="btn btn-line btn-sm" data-trust-preset="foreign" type="button">港澳 / 外国牌</button>
+          <button class="btn btn-line btn-sm" data-trust-preset="crop" type="button">裁剪图直通</button>
+          <button class="btn btn-line btn-sm" data-trust-preset="low" type="button">低置信结果</button>
+        </div>
+      </div>
+      <div class="lab-body">
+        <div class="trust-layout">
+          <div class="trust-controls">
+            <div class="control-row">
+              <label>输入模式</label>
+              <div class="seg" id="trustModeSeg">
+                <button class="active" data-mode="vehicle" type="button">车辆图（走 YOLO）</button>
+                <button data-mode="crop" type="button">裁剪图直通</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <label for="trustPlate">识别文本</label>
+              <input class="text-input" id="trustPlate" type="text" value="皖AM195A" maxlength="12" spellcheck="false" aria-label="模拟识别文本">
+            </div>
+            <div class="control-row">
+              <label for="trustRegion">地区判断</label>
+              <select id="trustRegion">
+                <option value="mainland">中国大陆</option>
+                <option value="hongkong">香港</option>
+                <option value="macau">澳门</option>
+                <option value="foreign">外国 / 无法判定</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <label for="trustFmt">格式得分</label>
+              <select id="trustFmt">
+                <option value="1">1.0 · 格式合法</option>
+                <option value="0.4">0.4 · 地区不支持 / 未知</option>
+                <option value="0">0.0 · 格式非法</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <label for="trustRec">识别置信度</label>
+              <div class="slider-in"><input id="trustRec" type="range" min="0" max="1" value="0.98" step="0.01"><output id="trustRecOut">0.98</output></div>
+            </div>
+            <div class="control-row">
+              <label for="trustDet">检测置信度</label>
+              <div class="slider-in"><input id="trustDet" type="range" min="0" max="1" value="0.94" step="0.01"><output id="trustDetOut">0.94</output></div>
+            </div>
+            <div class="control-row">
+              <label for="trustQ">原图画质分</label>
+              <div class="slider-in"><input id="trustQ" type="range" min="0" max="1" value="0.92" step="0.01"><output id="trustQOut">0.92</output></div>
+            </div>
+            <div class="formula-strip">车辆图：trust = 0.60×识别 + 0.20×检测 + 0.10×格式 + 0.10×画质<br>裁剪直通：trust = 0.75×识别 + 0.125×格式 + 0.125×画质（检测跳过）</div>
+            <p class="small" style="margin:0;line-height:1.65">注意：<code>trust_score</code> 是启发式分流分，<b>不是“识别正确的概率”</b>。项目实验里 <code>trust &lt; 0.80</code> 的 38 行大陆可靠真值全部识别错误，因此它很适合用来决定“谁该先复核”。</p>
+          </div>
+
+          <div class="trust-result" id="trustResult">
+            <div class="trust-score-row">
+              <div class="trust-ring" id="trustRing"><span id="trustScoreNum">0.97</span></div>
+              <div class="trust-headline">
+                <span class="status-pill" id="trustStatusPill">● success · 识别成功</span>
+                <h4 id="trustHeadline">可以直接通过，无需强制复核</h4>
+                <p id="trustSubline">检测、识别、格式、画质都在阈值内。</p>
+              </div>
+            </div>
+            <div class="trust-breakdown">
+              <div class="tb-row"><span id="tbRecWeight">识别 × 0.60</span><div class="tb-track"><i class="tb-fill" id="tbRec"></i></div><span class="tb-val" id="tbRecVal">0.588</span></div>
+              <div class="tb-row" id="tbDetRow"><span id="tbDetWeight">检测 × 0.20</span><div class="tb-track"><i class="tb-fill" id="tbDet"></i></div><span class="tb-val" id="tbDetVal">0.188</span></div>
+              <div class="tb-row"><span id="tbFmtWeight">格式 × 0.10</span><div class="tb-track"><i class="tb-fill" id="tbFmt"></i></div><span class="tb-val" id="tbFmtVal">0.100</span></div>
+              <div class="tb-row"><span id="tbQWeight">画质 × 0.10</span><div class="tb-track"><i class="tb-fill" id="tbQ"></i></div><span class="tb-val" id="tbQVal">0.092</span></div>
+            </div>
+            <div class="trust-msg" id="trustMsg"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-grid reveal" style="grid-template-columns:repeat(3,1fr);margin-top:22px">
+      <div class="concept-card" style="--accent:#11875a">
+        <h3 style="margin-bottom:8px">success · 绿灯</h3>
+        <p>所有硬条件都过关：支持大陆、格式合法、trust ≥ 0.80、识别 ≥ 0.65、检测 ≥ 0.30（车辆图）、无检测框异常。可以自动通过。</p>
+      </div>
+      <div class="concept-card" style="--accent:#c27a08">
+        <h3 style="margin-bottom:8px">warning · 黄灯</h3>
+        <p>流程跑完了，但有需要人确认的地方：低分、格式异常、地区暂不支持、画质/检测预警等。进入“待人工复核”。</p>
+      </div>
+      <div class="concept-card" style="--accent:#c93f3f">
+        <h3 style="margin-bottom:8px">failed · 红灯</h3>
+        <p>没有检测到车牌、矫正失败、增强后为空或识别文本为空。不是“世界末日”，界面上仍可补录号码后进入人工复核。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：数据结构 ===== -->
+<section class="section" id="datastructures">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="kicker">07 · Data Structures in This Project</div>
+      <h2 class="h2">这门课叫“数据结构”，项目里到底用了什么？</h2>
+      <p class="section-lead">先说实话：这个项目没有为了凑课程而手写链表、红黑树。它的“数据结构味”在于<b>为不同信息选对容器，并让数据沿着清晰的状态流走</b>：图像是数组，候选是列表，结果是字典，记录是 dataclass，线程通过信号传递结果。</p>
+    </div>
+
+    <div class="ds-grid reveal">
+      <article class="ds-card">
+        <div class="ds-top"><div class="ds-icon">ND</div><h3>ndarray：图像就是三维数组</h3></div>
+        <p>一张彩色图 = 高 × 宽 × 3 的数字矩阵，每个像素有 B、G、R 三个 0–255 的数。裁剪、透视、亮度调整，本质都是在对数组切片和做运算。</p>
+        <div class="mini-code"><span class="c"># 形状：(高, 宽, 3)，通道顺序 BGR</span><br>img.shape <span class="k">→</span> (720, 1280, 3)<br>img[100:260, 220:380] <span class="c"># 切出车牌</span></div>
+      </article>
+      <article class="ds-card">
+        <div class="ds-top"><div class="ds-icon">LS</div><h3>list：候选与步骤的有序清单</h3></div>
+        <p>YOLO 可能给出多个候选框，所以 <code>detections</code> 是列表，按置信度从高到低排；流水线默认取第一个作为主结果。四个角点也按固定顺序存成列表。</p>
+        <div class="mini-code">detections = [<br>&nbsp; {<span class="s">"bbox"</span>: [...], <span class="s">"confidence"</span>: 0.94},<br>&nbsp; {<span class="s">"bbox"</span>: [...], <span class="s">"confidence"</span>: 0.41}<br>]<br><span class="c"># keypoints 顺序：TL → TR → BR → BL</span></div>
+      </article>
+      <article class="ds-card">
+        <div class="ds-top"><div class="ds-icon">{}</div><h3>dict：一张“万能结果单”</h3></div>
+        <p>流水线最后返回一个大字典：号码、状态、评分、耗时、图片、警告、保存路径都按字段名取。<code>_PIPELINE_CACHE</code> 也是字典，用参数元组当 key 缓存模型，避免重复加载。</p>
+        <div class="mini-code">result[<span class="s">"plate_text"</span>] <span class="k">→</span> <span class="s">"皖AM195A"</span><br>result[<span class="s">"status"</span>] <span class="k">→</span> <span class="s">"success"</span><br>result[<span class="s">"trust_score"</span>] <span class="k">→</span> 0.96<br>result[<span class="s">"warnings"</span>] <span class="k">→</span> []</div>
+      </article>
+      <article class="ds-card">
+        <div class="ds-top"><div class="ds-icon">@</div><h3>dataclass：历史记录有固定字段</h3></div>
+        <p><code>HistoryRecord</code> 把界面表格的一行封装成对象：自动号码、最终号码、状态、评分、耗时、复核时间……导出 CSV 时按固定列顺序读取，不会到处传散装变量。</p>
+        <div class="mini-code"><span class="k">@dataclass</span>(eq=False)<br><span class="k">class</span> HistoryRecord:<br>&nbsp; auto_plate: str<br>&nbsp; final_plate: str<br>&nbsp; status: str<br>&nbsp; trust_score: float</div>
+      </article>
+      <article class="ds-card">
+        <div class="ds-top"><div class="ds-icon">Q</div><h3>QThread + Signal：后台队列感</h3></div>
+        <p>模型加载、单张识别、批量识别、保存分别放进后台线程。批量时逐张顺序处理，每完成一张就发信号回主线程刷新界面——所以界面不卡，也不会被后台线程乱改。</p>
+        <div class="mini-code"><span class="c"># 后台纯计算，主线程只更新 UI</span><br>BatchWorker → item_done(dict)<br>&nbsp;&nbsp;→ 主线程记录 HistoryRecord<br>&nbsp;&nbsp;→ 历史表 / 进度条 / 徽章刷新</div>
+      </article>
+      <article class="ds-card">
+        <div class="ds-top"><div class="ds-icon">SM</div><h3>状态机：下一步该做什么，写死</h3></div>
+        <p>“识别成功 / 待人工复核 / 识别失败 / 已复核”不是随便改的文字，而是有含义的状态。它会决定按钮能不能点、记录能不能导出、是否需要人工修正。</p>
+        <div class="mini-code">识别中 → success <span class="c">// 自动通过</span><br>识别中 → warning <span class="c">// 待复核</span><br>warning → reviewed <span class="c">// 确认修正</span><br>识别中 → failed <span class="c">// 可补录后复核</span></div>
+      </article>
+    </div>
+
+    <div class="state-panel reveal">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div>
+          <h3 style="font-size:17px;margin:0">点一下：一条记录在界面里怎么流转 <span class="flag demo">教学示意</span></h3>
+          <div class="small" style="margin-top:3px">真实代码里由 <code>gui/main.py</code> 的状态处理 + <code>gui/records.py</code> 的复核逻辑完成。</div>
+        </div>
+        <div class="scenario-row" style="margin:0">
+          <button class="btn btn-line btn-sm" data-state-action="success" type="button">识别通过</button>
+          <button class="btn btn-line btn-sm" data-state-action="warning" type="button">触发预警</button>
+          <button class="btn btn-line btn-sm" data-state-action="failed" type="button">没检到车牌</button>
+          <button class="btn btn-primary btn-sm" data-state-action="reviewed" type="button">人工确认修正</button>
+          <button class="btn btn-line btn-sm" data-state-action="reset" type="button">重置</button>
+        </div>
+      </div>
+      <div class="state-track" id="stateTrack">
+        <div class="state-node active" data-state="running"><i></i>识别中</div><div class="state-link"></div>
+        <div class="state-node" data-state="success"><i></i>success · 识别成功</div><div class="state-link"></div>
+        <div class="state-node" data-state="warning"><i></i>warning · 待人工复核</div><div class="state-link"></div>
+        <div class="state-node" data-state="failed"><i></i>failed · 识别失败</div><div class="state-link"></div>
+        <div class="state-node" data-state="reviewed"><i></i>reviewed · 已复核</div>
+      </div>
+      <div class="state-explain" id="stateExplain" aria-live="polite"><b>识别中：</b>后台线程正在跑流水线。此时主线程只显示进度，不允许重复提交任务。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：文件地图 ===== -->
+<section class="section" id="files">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="kicker">08 · Code Map</div>
+      <h2 class="h2">打开项目先别慌：只需要先认识这些文件</h2>
+      <p class="section-lead">顺序很重要：<b>先看地图，再看总导演，最后看演员</b>。不要在第一天就一头扎进 2000 行的 GUI 或实验脚本里。点击左边文件，右边会告诉你它负责什么、什么时候读它。</p>
+    </div>
+
+    <div class="section-head reveal" style="margin-bottom:14px;max-width:none">
+      <div class="read-order">
+        <div class="read-step"><b>READ 01</b><span><code>README.md</code><br>先知道项目能干嘛、怎么跑</span></div>
+        <div class="read-step"><b>READ 02</b><span><code>src/config.py</code><br>所有路径、阈值、字符集</span></div>
+        <div class="read-step"><b>READ 03</b><span><code>src/pipeline.py</code><br>主流程总导演</span></div>
+        <div class="read-step"><b>READ 04</b><span><code>gui/main.py</code><br>界面如何调用主流程</span></div>
+        <div class="read-step"><b>READ 05</b><span><code>tests/test_core.py</code><br>用最小测试确认自己没懂错</span></div>
+      </div>
+    </div>
+
+    <div class="explorer reveal">
+      <div class="file-list" id="fileList">
+        <div class="file-group">入口与总览</div>
+        <button class="file-btn active" data-file="readme" type="button"><span class="path">README.md</span><span class="tag-mini">先读</span></button>
+        <button class="file-btn" data-file="run" type="button"><span class="path">run.py</span><span class="tag-mini">入口</span></button>
+        <button class="file-btn" data-file="config" type="button"><span class="path">src/config.py</span><span class="tag-mini">常量</span></button>
+        <button class="file-btn" data-file="pipeline" type="button"><span class="path">src/pipeline.py</span><span class="tag-mini">总导演</span></button>
+        <div class="file-group">主流程的 6 个工位</div>
+        <button class="file-btn" data-file="detector" type="button"><span class="path">src/detector.py</span><span class="tag-mini">检测</span></button>
+        <button class="file-btn" data-file="perspective" type="button"><span class="path">src/perspective.py</span><span class="tag-mini">矫正</span></button>
+        <button class="file-btn" data-file="quality" type="button"><span class="path">src/image_quality.py</span><span class="tag-mini">诊断</span></button>
+        <button class="file-btn" data-file="enhance" type="button"><span class="path">src/image_enhancement.py</span><span class="tag-mini">增强</span></button>
+        <button class="file-btn" data-file="recognizer" type="button"><span class="path">src/recognizer.py</span><span class="tag-mini">识别</span></button>
+        <button class="file-btn" data-file="region" type="button"><span class="path">src/plate_region.py</span><span class="tag-mini">地区规则</span></button>
+        <button class="file-btn" data-file="validator" type="button"><span class="path">src/plate_validator.py</span><span class="tag-mini">评分</span></button>
+        <button class="file-btn" data-file="visualize" type="button"><span class="path">src/visualize.py</span><span class="tag-mini">读写/画框</span></button>
+        <div class="file-group">桌面界面</div>
+        <button class="file-btn" data-file="gui" type="button"><span class="path">gui/main.py</span><span class="tag-mini">窗口</span></button>
+        <button class="file-btn" data-file="worker" type="button"><span class="path">gui/worker.py</span><span class="tag-mini">线程</span></button>
+        <button class="file-btn" data-file="records" type="button"><span class="path">gui/records.py</span><span class="tag-mini">记录</span></button>
+        <div class="file-group">实验、测试与报告</div>
+        <button class="file-btn" data-file="experiments" type="button"><span class="path">scripts/run_experiments.py</span><span class="tag-mini">实验</span></button>
+        <button class="file-btn" data-file="tests" type="button"><span class="path">tests/</span><span class="tag-mini">验收</span></button>
+      </div>
+      <div class="file-detail" id="fileDetail" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：IDE 选择 ===== -->
+<section class="section" id="ide">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="kicker">09 · VS Code or PyCharm</div>
+      <h2 class="h2">要用 PyCharm 还是 VS Code 打开？</h2>
+      <p class="section-lead"><b>建议先用 VS Code。</b> 这个项目是“Python + 虚拟环境 + 终端命令 + 文档 + 实验脚本”的组合，没有复杂的 Java 企业工程配置。VS Code 更轻、打开快、终端和 Markdown 预览顺手；等你以后要做大规模重构，再用 PyCharm 也不迟。</p>
+    </div>
+
+    <div class="ide-hero reveal">
+      <div class="ide-card winner">
+        <span class="verdict">更推荐</span>
+        <h3>VS Code</h3>
+        <div class="tagline">对零基础更友好，配置步骤少</div>
+        <ul>
+          <li>打开“文件夹”就是打开整个项目，左侧文件树清晰</li>
+          <li>集成 PowerShell 终端，复制运行命令不容易迷路</li>
+          <li>Markdown 预览方便看 <code>README.md</code> 和 <code>docs/</code></li>
+          <li>装一个 Python 扩展，选好 <code>.venv</code> 解释器即可</li>
+          <li>本项目没有依赖 PyCharm 专属配置，也无需打开 <code>.idea</code></li>
+        </ul>
+      </div>
+      <div class="ide-card">
+        <h3>PyCharm</h3>
+        <div class="tagline">功能强，但界面和概念更多</div>
+        <ul>
+          <li>重构、跳转、调试很舒服，适合中大型工程长期开发</li>
+          <li>第一次用容易被“项目 / 模块 / 解释器 / 运行配置”绕晕</li>
+          <li>如果你已经装了 PyCharm 且更熟，它也能用：只要解释器选 <code>.venv\Scripts\python.exe</code>，运行文件选 <code>run.py</code>，工作目录设为项目根目录</li>
+          <li>社区版也能跑；不需要为了这个项目特意买专业版</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-head reveal" style="margin-bottom:0;max-width:none">
+      <h3 style="font-size:18px;margin-bottom:10px">VS Code 第一次打开，按这 4 步</h3>
+      <div class="setup-steps">
+        <div class="setup-step">
+          <div class="step-no">1</div>
+          <h4>打开项目文件夹</h4>
+          <p>VS Code → 文件 → 打开文件夹，选择 <code>D:\项目\数据结构-车牌识别</code>。不要只单独打开 <code>run.py</code>。</p>
+        </div>
+        <div class="setup-step">
+          <div class="step-no">2</div>
+          <h4>选择项目解释器</h4>
+          <p>按 <code>Ctrl+Shift+P</code>，输入 “Python: Select Interpreter”，选择 <code>.venv\Scripts\python.exe</code>。</p>
+        </div>
+        <div class="setup-step">
+          <div class="step-no">3</div>
+          <h4>打开 PowerShell 终端</h4>
+          <p>菜单“终端 → 新建终端”。确认提示符在项目根目录，先运行 <code>Test-Path .venv\Scripts\python.exe</code>，应返回 <code>True</code>。</p>
+        </div>
+        <div class="setup-step">
+          <div class="step-no">4</div>
+          <h4>用终端启动图形界面</h4>
+          <p>运行 <code>.\.venv\Scripts\python.exe run.py</code>，等右上角徽章变成“模型就绪”，再开始导入图片。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout warn reveal">
+      <span class="ttl">新手最容易踩的 3 个坑</span>
+      ① 直接用系统 <code>python run.py</code>，结果提示缺 <code>torch</code> / <code>cv2</code> —— 一定用项目自带的 <code>.venv\Scripts\python.exe</code>。<br>
+      ② 在 VS Code 里点右上角“运行”时没有确认解释器 —— 先按第 2 步选 <code>.venv</code>，或者干脆在终端里运行。<br>
+      ③ 路径写成 Linux 的 <code>.venv/bin/python</code> —— 这是 Windows 项目，要用 <code>.venv\Scripts\python.exe</code>。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：命令 ===== -->
+<section class="section" id="commands">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="kicker">10 · Run It</div>
+      <h2 class="h2">启动、单张、批量、测试：每条命令都告诉你为什么</h2>
+      <p class="section-lead">先把 PowerShell 切到项目根目录：<code>cd "D:\项目\数据结构-车牌识别"</code>。下面所有命令都假设你已经在这个目录里，并且使用的是项目自带的虚拟环境 <code>.venv\Scripts\python.exe</code>。点代码块右上角可复制。</p>
+    </div>
+
+    <div class="reveal">
+      <div class="cmd-tabs" id="cmdTabs">
+        <button class="cmd-tab active" data-tab="gui" type="button">① 启动 GUI</button>
+        <button class="cmd-tab" data-tab="cli" type="button">② 单张 CLI</button>
+        <button class="cmd-tab" data-tab="test" type="button">③ 测试与冒烟</button>
+        <button class="cmd-tab" data-tab="exp" type="button">④ 实验与报告</button>
+      </div>
+
+      <div class="cmd-panel active" data-panel="gui">
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge">先自检</span>确认你真的在用项目虚拟环境</div>
+          <div class="cmd-code-wrap"><pre id="cmd-python-check">.\.venv\Scripts\python.exe -c "import torch, cv2, PySide6; print('torch', torch.__version__, '| cuda', torch.cuda.is_available())"</pre><button class="copy-btn" data-copy-target="cmd-python-check" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b>如果这里能成功打印版本号，说明 Python、PyTorch、OpenCV、Qt 都装在了正确的环境里。输出 <code>cuda True</code> 表示会用显卡；<code>False</code> 会自动回退 CPU，程序仍能跑，只是慢一些。</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge">最常用</span>启动桌面 GUI</div>
+          <div class="cmd-code-wrap"><pre id="cmd-gui">.\.venv\Scripts\python.exe run.py</pre><button class="copy-btn" data-copy-target="cmd-gui" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b>这是最终演示的入口。终端负责启动 Python，<code>run.py</code> 只做参数转发，真正的识别逻辑都在 <code>src/pipeline.py</code>。窗口左上角会先显示模型加载状态，首次约 19–25 秒（受电脑影响），等徽章变成“模型就绪”。</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge">演示方便</span>启动时预载两张图片</div>
+          <div class="cmd-code-wrap"><pre id="cmd-gui-images">.\.venv\Scripts\python.exe run.py --image dataset\vehicles\dev\v001_c1_normal.jpg --image dataset\vehicles\dev\v251_c7_hkmacao_foreign.jpg</pre><button class="copy-btn" data-copy-target="cmd-gui-images" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b><code>--image</code> 可以重复写多次；<code>run.py</code> 会把相对路径依次按“当前目录、项目根目录”解析。启动后不用再点“导入图片”，直接可以识别。第一张是正常蓝牌，第二张是港澳/外国参考牌，适合对比 success 与 warning。</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge warn">一键验证</span>无显示器也能跑完整 GUI 冒烟</div>
+          <div class="cmd-code-wrap"><pre id="cmd-smoke">.\.venv\Scripts\python.exe run.py --offscreen-smoke</pre><button class="copy-btn" data-copy-target="cmd-smoke" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b>它会真正启动 <code>MainWindow</code>，注入样本，自动完成单张、批量、人工修正、导出和断言，并把截图/CSV 放到 <code>results/gui_smoke/</code>。不是给你拍一张“假截图”，而是验证整个界面流程能跑通。默认总超时 120 秒。</p>
+        </div>
+      </div>
+
+      <div class="cmd-panel" data-panel="cli">
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge">正常车辆图</span>命令行识别一张图，输出结构化 JSON</div>
+          <div class="cmd-code-wrap"><pre id="cmd-cli-one">.\.venv\Scripts\python.exe -m src.pipeline dataset\vehicles\dev\v001_c1_normal.jpg</pre><button class="copy-btn" data-copy-target="cmd-cli-one" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b><code>-m src.pipeline</code> 会运行模块里的 <code>main()</code>，不是启动界面。终端会打印一段摘要 JSON：<code>plate_text</code>、<code>status</code>、<code>trust_score</code>、<code>bbox</code>、<code>keypoints</code>、各阶段耗时、警告等。适合排错和截图。</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge">倾斜场景</span>看 C2 倾斜样张</div>
+          <div class="cmd-code-wrap"><pre id="cmd-cli-tilt">.\.venv\Scripts\python.exe -m src.pipeline dataset\vehicles\dev\v051_c2_tilt.jpg --save-dir results\predictions\tilt_demo</pre><button class="copy-btn" data-copy-target="cmd-cli-tilt" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b>会触发倾斜车牌的“双几何候选”路径，并可能走 <code>rectify_with_fallback</code>。<code>--save-dir</code> 会把原图、标注图、矫正图、增强对比图存下来，方便你亲眼看四角点与矫正结果。</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge">裁剪图直通</span>输入本身就是车牌小图</div>
+          <div class="cmd-code-wrap"><pre id="cmd-cli-crop">.\.venv\Scripts\python.exe -m src.pipeline dataset\plates\dev\p001_p1_blue.jpg --plate-crop on</pre><button class="copy-btn" data-copy-target="cmd-cli-crop" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b><code>--plate-crop on</code> 强制跳过 YOLO 检测，直接 resize 到 440×140 后进入质量分析、增强、识别。输出里 <code>input_mode</code> 会是 <code>crop_passthrough</code>，<code>bbox</code> 为 <code>null</code>，可信度权重改成 0.75 / 0.125 / 0.125。默认 <code>auto</code> 会按“高 ≤ 240 且 宽/高 ≥ 1.8”自动判断。</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge">对照实验</span>关闭增强 / 用旧固定增强</div>
+          <div class="cmd-code-wrap"><pre id="cmd-cli-modes"># 关闭增强
+.\.venv\Scripts\python.exe -m src.pipeline dataset\vehicles\dev\v001_c1_normal.jpg --no-enhance
+
+# 固定增强（legacy_fixed）
+.\.venv\Scripts\python.exe -m src.pipeline dataset\vehicles\dev\v001_c1_normal.jpg --mode legacy_fixed</pre><button class="copy-btn" data-copy-target="cmd-cli-modes" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b>同样是正常图，比较三种模式的 <code>enhancement.applied</code>、<code>methods</code>、<code>enhancement_time_ms</code> 和最终号码。你会发现自适应模式对正常图往往“不动手”，而固定模式每次都会跑去噪 + CLAHE + 锐化。</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge">地区提示</span>明确告诉程序“这可能是港澳/外国牌”</div>
+          <div class="cmd-code-wrap"><pre id="cmd-cli-region">.\.venv\Scripts\python.exe -m src.pipeline dataset\vehicles\dev\v251_c7_hkmacao_foreign.jpg --region-hint foreign</pre><button class="copy-btn" data-copy-target="cmd-cli-region" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b><code>--region-hint</code> 可取 <code>mainland / hongkong / macau / foreign</code>。港澳/外国目前不在 LPRNet 训练域，项目会明确标成 <code>warning</code> + 待人工复核，而不是假装识别成功。</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge">只看代码跑不跑得通</span>强制 CPU / 跳过预热</div>
+          <div class="cmd-code-wrap"><pre id="cmd-cli-device">.\.venv\Scripts\python.exe -m src.pipeline dataset\plates\dev\p001_p1_blue.jpg --device cpu --no-warmup</pre><button class="copy-btn" data-copy-target="cmd-cli-device" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b><code>--device cpu</code> 强制不用 GPU；<code>--no-warmup</code> 跳过预热，启动更快但第一次推理更慢。仅在排查环境或没有显卡时使用。</p>
+        </div>
+      </div>
+
+      <div class="cmd-panel" data-panel="test">
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge">改完代码先跑</span>全量测试</div>
+          <div class="cmd-code-wrap"><pre id="cmd-pytest">.\.venv\Scripts\python.exe -m pytest tests\ -q</pre><button class="copy-btn" data-copy-target="cmd-pytest" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b><code>tests\</code> 必须写上。仓库根直接跑 <code>pytest</code> 可能会收集到 <code>tools/</code> 下的临时脚本而报错。项目 README 记录为 417 项（后续模块摘要记录到 432 项，以你本机实际输出为准），全部通过会显示 <code>passed</code>，大约 1–2 分钟。</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge">只测核心</span>先跑最小测试集</div>
+          <div class="cmd-code-wrap"><pre id="cmd-pytest-core">.\.venv\Scripts\python.exe -m pytest tests\test_core.py -q</pre><button class="copy-btn" data-copy-target="cmd-pytest-core" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b>覆盖配置、字符集、解码、预处理、关键点、透视矫正、校验、保存和流水线端到端。读懂它比一次看完全部 400 多项测试更现实。</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge warn">界面回归</span>只测创新模块（规则/增强/评分）</div>
+          <div class="cmd-code-wrap"><pre id="cmd-pytest-innov">.\.venv\Scripts\python.exe -m pytest tests\test_innovation.py -q</pre><button class="copy-btn" data-copy-target="cmd-pytest-innov" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b>覆盖质量评估、自适应增强、校验器、裁剪直通、地区/牌色规则、TTA 与阈值标定。改阈值或增强参数前，先跑它。</p>
+        </div>
+      </div>
+
+      <div class="cmd-panel" data-panel="exp">
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge">最安全</span>实验环境冒烟探针</div>
+          <div class="cmd-code-wrap"><pre id="cmd-exp-smoke">.\.venv\Scripts\python.exe scripts\run_experiments.py --smoke</pre><button class="copy-btn" data-copy-target="cmd-exp-smoke" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b>快速验证权重、数据和实验脚本环境是否可用。第一次碰实验，从这个命令开始。</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge">按需重跑</span>指定实验编号</div>
+          <div class="cmd-code-wrap"><pre id="cmd-exp-some">.\.venv\Scripts\python.exe scripts\run_experiments.py --exp 1,10</pre><button class="copy-btn" data-copy-target="cmd-exp-some" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b>只重跑 exp01 和 exp10（用逗号分隔）；先运行 <code>--list</code> 可以查看全部步骤与依赖。别在答辩前随手全跑。</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge warn">重操作</span>全量 12 项实验</div>
+          <div class="cmd-code-wrap"><pre id="cmd-exp-all">.\.venv\Scripts\python.exe scripts\run_experiments.py --all</pre><button class="copy-btn" data-copy-target="cmd-exp-all" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b>会依次跑 exp01–exp12、消融、汇总、画图和实验报告，约 30–45 分钟（依赖 GPU），并且会覆盖 <code>results/experiments/</code> 与聚合 JSON（旧结果会进 <code>_archive/</code>）。<b>不要与 GUI 或其他 GPU 任务并行</b>，否则计时结论会受干扰。</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-title"><span class="badge">报告链路</span>重新汇总 / 重画图 / 构建报告</div>
+          <div class="cmd-code-wrap"><pre id="cmd-exp-report"># 仅重新汇总结果
+.\.venv\Scripts\python.exe scripts\experiments\analysis.py
+
+# 仅重画实验图
+.\.venv\Scripts\python.exe scripts\experiments\make_figures.py
+
+# 组装并构建 DOCX（不刷新 Word 域）
+.\.venv\Scripts\python.exe scripts\assemble_report.py
+.\.venv\Scripts\python.exe scripts\build_report.py --no-word</pre><button class="copy-btn" data-copy-target="cmd-exp-report" type="button">复制</button></div>
+          <p class="cmd-why"><b>意义：</b>修改报告时，应该改 <code>docs\reports\parts\</code> 下的分章草稿，再依次组装和构建；不要直接改会被覆盖的 <code>technical_report.md</code>。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout tip reveal">
+      <span class="ttl">第一次拿到这个项目，只需要跑这两条</span>
+      ① 在 VS Code 终端运行 <code>.\.venv\Scripts\python.exe run.py</code> 启动界面；② 想快速确认没坏，运行 <code>.\.venv\Scripts\python.exe -m src.pipeline dataset\vehicles\dev\v001_c1_normal.jpg</code> 看终端输出 JSON。其余命令等你熟悉后再碰。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：界面实操 ===== -->
+<section class="section" id="gui">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="kicker">11 · GUI Walkthrough</div>
+      <h2 class="h2">第一次打开界面：照着这 8 步操作</h2>
+      <p class="section-lead">下面是项目里的真实离屏截图（不是画的概念图）。你不需要一次记住所有按钮，先完成一个小闭环：<b>打开一张正常图 → 识别 → 看结果 → 批量 → 修正一条 → 导出</b>。</p>
+    </div>
+
+    <div class="gui-steps reveal">
+      <article class="gui-step">
+        <div class="shot-wrap"><img class="zoomable" src="docs/figures/gui_main.png" alt="智能车牌识别系统主界面截图" loading="lazy"></div>
+        <div class="gui-copy">
+          <div class="step-label">STEP 01–02 / 启动与等待</div>
+          <h3>先等“模型就绪”，再开始</h3>
+          <p>运行 <code>run.py</code> 后，程序会在后台线程加载 YOLOv11-Pose 和 LPRNet 并预热。刚打开时按钮可能是灰色，这是正常的。</p>
+          <div class="do-line"><b>看哪里：</b>右上角模型徽章从“模型加载中…”变成“模型就绪”；顶部工具栏有导入图片、开始识别、批量识别、保存结果、导出 CSV。</div>
+        </div>
+      </article>
+
+      <article class="gui-step">
+        <div class="shot-wrap"><img class="zoomable" src="docs/figures/gui_result.png" alt="单张识别结果界面截图" loading="lazy"></div>
+        <div class="gui-copy">
+          <div class="step-label">STEP 03–04 / 单张识别</div>
+          <h3>导入 v001，点“开始识别”</h3>
+          <p>点“导入图片”，选择 <code>dataset\vehicles\dev\v001_c1_normal.jpg</code>；或者启动时加 <code>--image</code> 直接预载。然后点“开始识别”。</p>
+          <div class="do-line"><b>右侧从上到下看：</b>检测框和四角点 → 矫正车牌 440×140 → 增强前后对比（正常图会显示未触发）→ 号码、状态徽章、三项评分、五段耗时。</div>
+        </div>
+      </article>
+
+      <article class="gui-step">
+        <div class="shot-wrap"><img class="zoomable" src="docs/figures/gui_correction.png" alt="人工复核修正后界面截图" loading="lazy"></div>
+        <div class="gui-copy">
+          <div class="step-label">STEP 05–08 / 批量、复核、导出</div>
+          <h3>遇到黄灯不要慌：改号码 → 确认修正</h3>
+          <p>用“批量识别”一次选多张图（推荐 v001、v051、v251、p031 等），逐张跑完会进历史表。选中一条“待人工复核”的记录，在号码框里改成你人工判读的值，点“确认修正”。</p>
+          <div class="do-line"><b>结果：</b>徽章变为蓝色“已复核”，自动号码和最终号码分开保存，不污染自动指标。最后点“导出 CSV”，得到 24 列记录。</div>
+        </div>
+      </article>
+    </div>
+
+    <div class="callout key reveal">
+      <span class="ttl">界面上 5 个最值得你看懂的词</span>
+      <b>待人工复核</b>：流程跑完但需要确认；<b>已复核</b>：人已经改过并确认；<b>可信度 trust_score</b>：分流分，不是正确概率；<b>增强未触发</b>：画质合格，不需要处理；<b>裁剪图直通</b>：输入本身是车牌小图，跳过 YOLO。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：实验结果 ===== -->
+<section class="section" id="results">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="kicker">12 · Read the Numbers</div>
+      <h2 class="h2">看懂实验结果：它有多强，也有哪些短板</h2>
+      <p class="section-lead">一个靠谱的项目不是只报一个漂亮数字。这里把<b>主结果、分场景表现、三套准确率口径、性能与诚实的边界</b>放在一起看。数字来自 <code>results/reports/experiment_results.json</code>（2026-12-22 16:43:55）。</p>
+    </div>
+
+    <div class="results-top reveal">
+      <div class="big-score">
+        <div class="donut" style="--p:72.4"><div><b>72.4%</b><small>整牌正确</small></div></div>
+        <div>
+          <h3>250 张大陆可靠真值</h3>
+          <p>整牌完全正确 <b>181 / 250</b>；字符准确率 <b>1555 / 1770（87.8%）</b>。failed 计错、不剔除，也不拿“只算成功样本”来美化。</p>
+        </div>
+      </div>
+      <div class="results-bars">
+        <h3>分场景整牌正确率 <span>分子 / 分母都写出来</span></h3>
+        <div class="result-bar-row"><div class="sc"><b>C1</b> 正常光照</div><div class="result-track"><i class="result-fill" style="--v:100%"></i></div><div class="result-val">50/50 · 100%</div></div>
+        <div class="result-bar-row"><div class="sc"><b>C2</b> 倾斜车牌</div><div class="result-track"><i class="result-fill low" style="--v:42%"></i></div><div class="result-val">21/50 · 42.0%</div></div>
+        <div class="result-bar-row"><div class="sc"><b>C3</b> 夜间</div><div class="result-track"><i class="result-fill" style="--v:75%"></i></div><div class="result-val">15/20 · 75.0%</div></div>
+        <div class="result-bar-row"><div class="sc"><b>C5</b> 模糊/远距</div><div class="result-track"><i class="result-fill" style="--v:77.5%"></i></div><div class="result-val">31/40 · 77.5%</div></div>
+        <div class="result-bar-row"><div class="sc"><b>C6</b> 反光/遮挡</div><div class="result-track"><i class="result-fill" style="--v:83.3%"></i></div><div class="result-val">25/30 · 83.3%</div></div>
+        <div class="result-bar-row"><div class="sc"><b>P1</b> 蓝牌裁剪</div><div class="result-track"><i class="result-fill" style="--v:83.3%"></i></div><div class="result-val">25/30 · 83.3%</div></div>
+        <div class="result-bar-row"><div class="sc"><b>P2</b> 绿牌 8 位裁剪</div><div class="result-track"><i class="result-fill low" style="--v:50%"></i></div><div class="result-val">10/20 · 50.0%</div></div>
+        <div class="result-bar-row"><div class="sc"><b>P5</b> 困难裁剪</div><div class="result-track"><i class="result-fill low" style="--v:40%"></i></div><div class="result-val">4/10 · 40.0%</div></div>
+      </div>
+    </div>
+
+    <div class="result-cards reveal">
+      <div class="rc-card">
+        <div class="rc-k">STATUS DISTRIBUTION · 400 行</div>
+        <h4>不是所有结果都直接“成功”</h4>
+        <p><b>success 90</b> / <b>warning 237</b> / <b>failed 73</b>，复核率约 <b>77.5%</b>。73 条 failed 中，70 条是没检测到车牌，3 条是透视矫正失败——<b>检测是端到端的第一道上限</b>。</p>
+      </div>
+      <div class="rc-card">
+        <div class="rc-k">SPEED · RTX 5060 Laptop</div>
+        <h4>GPU 端到端约 125 ms，CPU 约 160 ms</h4>
+        <p>GPU 端到端 <b>124.75 ms</b>，CPU <b>159.54 ms</b>，整体约 <b>1.28×</b>。大部分时间花在透视矫正等 OpenCV 环节，所以不是“换了显卡就飞起”，这是 Amdahl 定律的直观例子。</p>
+      </div>
+      <div class="rc-card">
+        <div class="rc-k">STABILITY · 400 张 × 2 遍</div>
+        <h4>逐图预测与状态 400/400 一致</h4>
+        <p>两遍批量结果逐图一致，没观察到累积性劣化。工作集约 1.4 GB、峰值约 2.1 GB。说明重复跑同一批图，结果稳定、可复现。</p>
+      </div>
+    </div>
+
+    <div class="caliber reveal">
+      <div class="cal-item muted"><div class="num">95.37%</div><b>原仓库 README 自述</b><span>上游项目自己的说法，没有本项目可复现脚本支撑——不是本项目实测，不能拿来答辩。</span></div>
+      <div class="cal-item amber"><div class="num">93.93%</div><b>权重文件内嵌指标</b><span>训练记录里带的 val_acc，只能用来说明模型来源，不等于在这 250 张上的表现。</span></div>
+      <div class="cal-item blue"><div class="num">72.4%</div><b>本项目实测（唯一对外口径）</b><span>181 / 250 整牌正确，全部来自 <code>results/experiments/</code> 的逐样本 CSV，可追溯。</span></div>
+    </div>
+
+    <div class="concept-grid reveal" style="grid-template-columns:repeat(3,1fr);margin-top:20px">
+      <div class="concept-card" style="--accent:#c93f3f">
+        <h3 style="margin-bottom:7px">明显短板：倾斜车牌</h3>
+        <p>C2 只有 <b>21/50（42%）</b>。瓶颈不在“认字”，而在四个角点不稳定，导致矫正后的车牌被压扁或拉歪。项目试过“双几何候选”，有改善但没根治。</p>
+      </div>
+      <div class="concept-card" style="--accent:#c27a08">
+        <h3 style="margin-bottom:7px">能力边界：8 位绿牌 / 港澳 / 外国</h3>
+        <p>绿牌只有裁剪图 20 张验证（10/20），车辆图上的绿牌检测<b>未验证</b>；港澳/外国不在训练域，自动识别可能硬凑成大陆牌，所以一律 warning，不宣称支持。</p>
+      </div>
+      <div class="concept-card" style="--accent:#6847d9">
+        <h3 style="margin-bottom:7px">创新一没有吹“提准确率”</h3>
+        <p>增强 A/B 三组整牌正确数 126 / 125 / 128，统计上不显著（p ≥ 0.60）。它的价值是<b>只在需要时动手、可解释、耗时低</b>，而不是“加了就更高准确率”。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：自测 ===== -->
+<section class="section" id="quiz">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="kicker">13 · Quick Check</div>
+      <h2 class="h2">7 道题，检查你是不是真的看懂了</h2>
+      <p class="section-lead">不用背代码，选完会立刻告诉你为什么。答错也没关系，回到对应章节再看一眼就行。</p>
+    </div>
+    <div class="quiz-card reveal" id="quizCard" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ===== 视图：常见问题 ===== -->
+<section class="section" id="faq">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="kicker">14 · Troubleshooting</div>
+      <h2 class="h2">第一次运行，最容易遇到的 7 个问题</h2>
+      <p class="section-lead">先看错误信息属于哪一类：环境问题、模型加载慢、路径问题，还是批量中的单张失败。大多数都不是代码坏了。</p>
+    </div>
+    <div class="faq reveal">
+      <details>
+        <summary>终端报 ModuleNotFoundError: No module named 'torch' / 'cv2' / 'PySide6'</summary>
+        <div class="faq-body">九成是用了系统 Python，而不是项目虚拟环境。把命令开头的 <code>python</code> 换成 <code>.\.venv\Scripts\python.exe</code>；在 VS Code 里按 <code>Ctrl+Shift+P</code> → “Python: Select Interpreter” → 选 <code>.venv\Scripts\python.exe</code>。再不行就确认 <code>.venv</code> 文件夹确实在项目根目录下。</div>
+      </details>
+      <details>
+        <summary>启动后一直“模型加载中…”，是不是卡死了？</summary>
+        <div class="faq-body">首次加载两个模型并做预热，本机大约 19–25 秒，慢一点的电脑可能更久，属正常现象。看终端日志有没有报错；如果超过 1 分钟仍无变化，检查显卡驱动/内存占用。模型加载失败时右上角会出现“重试”按钮，状态栏会写原因。</div>
+      </details>
+      <details>
+        <summary>运行后终端显示 cuda False，还能用吗？</summary>
+        <div class="faq-body">能用。项目会自动回退 CPU，流程和结果不变，只是更慢。CPU 实测端到端约 160 ms/张（这是本机 Ryzen 9 的参考值，不同电脑差异会更大）。演示答辩时如果只有 CPU，避免现场跑全量实验即可。</div>
+      </details>
+      <details>
+        <summary>图片路径里有中文，读图会不会失败？</summary>
+        <div class="faq-body">项目专门处理过：读写统一走 <code>src/visualize.py</code> 的 <code>imread_bgr</code> / <code>imwrite_bgr</code>（用 <code>np.fromfile</code> + <code>cv2.imdecode</code>），不要自己写 <code>cv2.imread</code> 去读中文路径就行。命令行传路径时用双引号包住整个路径。</div>
+      </details>
+      <details>
+        <summary>批量识别时其中一张失败了，会中断整批吗？</summary>
+        <div class="faq-body">不会。批量在后台线程逐张执行，单张异常会被转成一条 <code>failed</code> 记录（带错误文本），历史表该行标红“识别失败”，其余图片继续。这样可以专门拿失败样本做分析。</div>
+      </details>
+      <details>
+        <summary>为什么同一张倾斜图片有时识别不出来？</summary>
+        <div class="faq-body">倾斜场景（C2）是已知短板：四角点可能被模型估计得偏扁，透视矫正后字符变形，LPRNet 就会认错或输出很短。项目会尝试“双几何候选”和“检测框四角回退”，但仍无法保证成功。这类样本正确状态往往是 warning 或 failed，需要人工复核。</div>
+      </details>
+      <details>
+        <summary>导出 CSV 后，为什么既有“自动号码”又有“最终号码”？</summary>
+        <div class="faq-body">这是人工复核闭环的关键：自动号码保留模型原始输出，最终号码记录人工确认后的结果，两者分列保存。这样既能让界面显示正确号码，又不会污染自动识别的评估指标，后续还能统计“哪些图模型容易错”。</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <blockquote>模型负责“看”，规则负责“把关”，<br>数据结构负责让每一步<span>有秩序</span>，<br>人负责最后的判断。</blockquote>
+    <div class="footer-meta">
+      基于项目实际代码与文档整理 · 零基础图解版<br>
+      交互数值已标注为“教学示意”，实测数字来自项目报告<br>
+      第一步：VS Code 打开项目根目录 → 选 .venv 解释器 → 终端运行 run.py
+    </div>
+  </div>
+</footer>
+</main>
+
+<!-- ===== 放大看图 ===== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="截图放大预览">
+  <img id="lightboxImg" src="" alt="">
+  <div class="lb-cap" id="lightboxCap"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+document.documentElement.classList.add('js');
+(function(){
+  'use strict';
+
+  /* ---------- 基础工具 ---------- */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  function showToast(msg){
+    const el = $('#toast');
+    if(!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  /* ---------- 阅读进度 + 导航高亮 ---------- */
+  const progressEl = $('#scrollProgress');
+  const navLinks = $$('#sideNav a');
+  const sectionEls = navLinks.map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+
+  function updateScroll(){
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    const p = max > 0 ? Math.min(100, Math.max(0, (doc.scrollTop / max) * 100)) : 0;
+    progressEl.style.width = p + '%';
+    let currentId = 'hero';
+    for(const sec of sectionEls){
+      if(sec.getBoundingClientRect().top <= 160) currentId = sec.id;
+    }
+    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + currentId));
+  }
+  window.addEventListener('scroll', updateScroll, {passive:true});
+  window.addEventListener('resize', updateScroll);
+  updateScroll();
+
+  /* ---------- 滚动出现 ---------- */
+  const revealEls = $$('.reveal');
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){ entry.target.classList.add('in'); io.unobserve(entry.target); }
+      });
+    }, {threshold:0.06, rootMargin:'0px 0px -30px 0px'});
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('in'));
+  }
+
+  /* ---------- 复制命令 ---------- */
+  function fallbackCopy(text){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly','');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch(e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.copy-btn');
+    if(!btn) return;
+    const target = document.getElementById(btn.getAttribute('data-copy-target'));
+    if(!target) return;
+    const text = target.innerText.trim();
+    const done = () => { showToast('已复制，可粘贴到 PowerShell 运行'); btn.textContent = '已复制'; setTimeout(() => btn.textContent = '复制', 1400); };
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(done).catch(() => { if(fallbackCopy(text)) done(); else showToast('复制失败，请手动选中复制'); });
+    } else {
+      if(fallbackCopy(text)) done(); else showToast('复制失败，请手动选中复制');
+    }
+  });
+
+  /* ---------- 流水线 8 关 ---------- */
+  const stepData = [
+    {
+      tag:'读图',
+      title:'把图片变成程序能算的数字',
+      do:'OpenCV 把 JPG/PNG 读成 NumPy 三维数组（高 × 宽 × 3，通道顺序 BGR），同时判断它是车辆图还是车牌裁剪图。',
+      why:'模型不认识“照片”，只认识数字矩阵。裁剪图整张就是车牌，直接送 YOLO 几乎检测不到，所以尺寸满足「高 ≤ 240 且 宽/高 ≥ 1.8」时走直通模式，跳过检测。',
+      files:'src/pipeline.py · src/visualize.py · src/config.py',
+      io:'JPG/PNG 路径 → H×W×3 的 uint8 数组',
+      analogy:'把一张实体照片扫描成带格子的数字表格。',
+      branch:'<b>分支：</b>裁剪图直通：<code>bbox = null</code>，直接 resize 到 440×140，从第 4 关继续；检测置信度不参与可信度评分。',
+      quote:'中文路径也用 <code>imdecode</code> 读，避免 <code>cv2.imread</code> 在中文路径上失败。'
+    },
+    {
+      tag:'检测',
+      title:'YOLOv11-Pose：找框 + 找四个角点',
+      do:'输出所有候选的 bbox（[x1,y1,x2,y2]）、四个关键点 [[x,y]×4] 和检测置信度，按置信度从高到低排序，默认取第一个。',
+      why:'后面要把车牌“拉正”，只知道矩形框不够，必须知道车牌的四个真实角在哪里。Pose 模型正好同时给框和关键点。',
+      files:'src/detector.py · src/config.py',
+      io:'H×W×3 图像 → detections 列表（bbox / keypoints / confidence）',
+      analogy:'先拿荧光笔框出车牌，再拿四个图钉钉住四个角。',
+      branch:'<b>兜底：</b>常规阈值 <code>0.25</code> 没检出时，复用同一预测张量把阈值降到 <code>0.10</code> 再解码一次；再没有就返回 <code>failed「未检测到车牌」</code>。GPU 上检测快路径输入 <code>480×288</code>，失败自动回退。<br><b>分支：</b>裁剪图直通时整关跳过。',
+      quote:'box 置信度高，不代表四角点一定准——倾斜场景的麻烦就从这里开始。'
+    },
+    {
+      tag:'矫正',
+      title:'把斜拍车牌“拉正”成标准矩形',
+      do:'先按固定顺序整理四角点（左上 TL → 右上 TR → 右下 BR → 左下 BL），做合法性校验；再通过透视变换把四边形映射成 440×140 的车牌图。',
+      why:'相机斜着拍，车牌在原图里是任意四边形。LPRNet 期望大致水平的标准输入，不摆正就会变形、认错。',
+      files:'src/perspective.py',
+      io:'原图 + 四角点 → 440×140×3 的 rectified_image',
+      analogy:'把一张被风吹歪的纸，四角一拉，抖平成一个矩形。',
+      branch:'<b>回退：</b>关键点不可用时，<code>rectify_with_fallback</code> 用检测框四角再试一次。 <b>倾斜双几何：</b>当 <code>|v|/|u| &lt; 0.28</code> 或高度方向角异常，额外按「质心 + 水平方向 + 先验长宽比 2.5」重建四边形，再跑一遍后续识别，取识别置信度更高的候选。',
+      quote:'这是整个项目耗时占比最大的阶段之一；也是 C2 倾斜场景的主要瓶颈。'
+    },
+    {
+      tag:'诊断',
+      title:'四项体检：亮度、对比度、锐度、噪声',
+      do:'在原图上（后台线程）和矫正后的车牌上各分析一次，输出四个指标、问题标签、level 和 0–1 的质量分。',
+      why:'增强不能乱做：正常图增强反而可能引入伪影、浪费时间。先诊断，才知道该不该“吃药”。',
+      files:'src/image_quality.py · src/config.py',
+      io:'图像数组 → 质量字典（brightness / contrast / sharpness / noise / quality_score / issues）',
+      analogy:'拍片体检：先量四项指标，再决定要不要开药。',
+      branch:'<b>四条阈值：</b>平均亮度 &lt; 70 → 暗光；灰度标准差 &lt; 40 → 低对比；Laplacian 方差 &lt; 100 → 模糊；噪声 sigma &gt; 12 → 噪声明显。',
+      quote:'原图质量分析放到后台线程，与检测/识别重叠执行，把等待时间“藏”起来；它只做提示，不单独决定失败。'
+    },
+    {
+      tag:'增强',
+      title:'质量感知自适应增强：按病下药',
+      do:'根据上一步的标签组合，从「轻去噪 → Gamma 校正 → CLAHE → 非锐化」里按需选择，处理顺序固定；画质正常则原样返回，不改一个像素。',
+      why:'夜间偏暗要提亮，低对比要拉层次，轻微模糊要锐化，噪声明显要轻滤波。不同问题用不同工具，避免“一套猛药全上”。',
+      files:'src/image_enhancement.py',
+      io:'440×140 车牌 + 质量字典 → 实际送入 LPRNet 的 cropped_plate',
+      analogy:'医生按化验单开药，不是每个人都吃同一把药。',
+      branch:'<b>三种模式：</b><code>adaptive</code>（默认，按需）/ <code>legacy_fixed</code>（固定去噪+CLAHE+锐化）/ <code>none</code>（不增强）。<br><b>实测：</b>自适应触发 122/280（43.6%）；固定增强触发 227/280（81.1%）。',
+      quote:'项目没有宣称增强提高准确率：A/B 三组 126/125/128，差异不显著；它的卖点是按需、可解释、低耗时。'
+    },
+    {
+      tag:'识别',
+      title:'LPRNet：23 帧、66 类，再用 CTC 解码',
+      do:'把车牌缩到 94×24、按 RGB 通道归一化，送入 LPRNet 得到 23×66 的 logits；每帧取最大类别，再做「合并连续重复 + 去掉 blank」得到文本和各字符置信度。',
+      why:'车牌是字符序列，CTC 让模型不用提前知道每个字精确在第几列；而且只输出数字、24 个字母和 31 个省份简称。',
+      files:'src/recognizer.py · src/config.py',
+      io:'94×24 RGB 图 → plate_text + confidence + char_confidences',
+      analogy:'沿着车牌从左到右看 23 眼，每眼记下最像的字，再整理成一句话。',
+      branch:'<b>字符集：</b>10 数字 + 24 字母（无 I、O）+ 31 省简称 = 65，再加 blank = 66 类。<br><b>TTA：</b>如果增强前后图不同，会额外用 gamma=1.5 再认一次，备用候选置信度高出 0.02 才替换。',
+      quote:'通道顺序实测 RGB 71.4% vs BGR 17.1%——这个“小细节”对结果影响巨大，所以配置固定为 rgb。'
+    },
+    {
+      tag:'校验',
+      title:'规则校验与可信度：给结果贴三色标签',
+      do:'判断地区、车牌类型和格式，检查非法字符、长度、检测框/角点是否异常，再按权重算 trust_score，决定 success / warning / failed 和是否需要人工复核。',
+      why:'模型输出的是“最像的字符串”，不保证合法、也不保证正确。规则层负责把明显不可靠的结果拦下来，交给人工。',
+      files:'src/plate_region.py · src/plate_validator.py',
+      io:'plate_text + 检测/识别/画质信息 → status / trust_score / region / issues / warnings / suggestion',
+      analogy:'考试卷交给老师复核：先看格式，再看分数，最后决定是直接过还是叫家长。',
+      branch:'<b>可信度：</b>车辆图 = 0.60×识别 + 0.20×检测 + 0.10×格式 + 0.10×画质；裁剪直通 = 0.75×识别 + 0.125×格式 + 0.125×画质。<br><b>三态：</b>trust ≥ 0.80 且其他条件都过关 → success；否则 warning；空结果/未检测 → failed。',
+      quote:'trust_score 是启发式分流分，不是校准概率；0.9 不等于“90% 一定正确”。'
+    },
+    {
+      tag:'交付',
+      title:'结果展示、人工复核与导出',
+      do:'主线程把结果包装成 HistoryRecord 写入历史表；人工可以改号码并确认修正，记录自动号码与最终号码；支持保存产物和导出 24 列 CSV。',
+      why:'真实系统不能只报“成功/失败”：要让人看到每一步的证据，并且让人工修正成为一条可追踪的闭环。',
+      files:'gui/main.py · gui/worker.py · gui/records.py',
+      io:'统一结果 dict → 界面卡片 / 历史记录 / record.json / CSV',
+      analogy:'快递签收台：自动分拣完，有人工复核窗口，签收记录留档。',
+      branch:'<b>线程：</b>WarmupWorker、RecognitionWorker、BatchWorker、SaveWorker 都在后台；后台只做计算和写盘，所有控件更新都回主线程。 <b>复核：</b>warning/failed → 待复核 → 编辑号码 → 确认修正 → 已复核。',
+      quote:'人工修正不会改写“自动号码”，所以不会污染自动实验指标。'
+    }
+  ];
+
+  let currentStep = 0, flowTimer = null, flowRemaining = 0;
+  const stepDetail = $('#stepDetail');
+  const flowNodes = $$('.flow-node');
+  const flowPlayBtn = $('#flowPlayBtn');
+
+  function renderStep(i){
+    const s = stepData[i];
+    currentStep = i;
+    flowNodes.forEach((btn, idx) => btn.classList.toggle('active', idx === i));
+    stepDetail.innerHTML =
+      '<div class="detail-top"><span class="step-tag">' + s.tag + '</span><span class="step-index">STEP 0' + (i+1) + ' / 08</span></div>' +
+      '<h3>' + s.title + '</h3>' +
+      '<p class="step-summary">' + s.do + '</p>' +
+      '<div class="detail-grid">' +
+        '<div class="detail-box"><h4>为什么要有这一步</h4><p>' + s.why + '</p></div>' +
+        '<div class="detail-box"><h4>输入 → 输出</h4><p class="mono">' + s.io + '</p></div>' +
+        '<div class="detail-box"><h4>对应代码文件</h4><p class="mono">' + s.files + '</p></div>' +
+        '<div class="detail-box"><h4>小白类比</h4><p>' + s.analogy + '</p></div>' +
+      '</div>' +
+      '<div class="branch-line">' + s.branch + '</div>' +
+      '<div class="step-quote"><b>关键细节：</b>' + s.quote + '</div>';
+  }
+  function stopFlowPlay(){
+    if(flowTimer){ clearInterval(flowTimer); flowTimer = null; }
+    flowRemaining = 0;
+    flowPlayBtn.textContent = '▶ 自动跑一遍';
+  }
+  flowNodes.forEach(btn => btn.addEventListener('click', () => {
+    stopFlowPlay();
+    renderStep(Number(btn.getAttribute('data-step')));
+  }));
+  flowPlayBtn.addEventListener('click', () => {
+    if(flowTimer){ stopFlowPlay(); return; }
+    flowRemaining = 8;
+    flowPlayBtn.textContent = '■ 停止播放';
+    renderStep(currentStep);
+    flowTimer = setInterval(() => {
+      flowRemaining -= 1;
+      if(flowRemaining <= 0){ stopFlowPlay(); return; }
+      renderStep((currentStep + 1) % stepData.length);
+    }, 2600);
+  });
+  renderStep(0);
+
+  /* ---------- 检测 / 透视矫正小实验 ---------- */
+  const detectStage = $('#detectStage');
+  const detectStatus = $('#detectStatus');
+  const platePolygon = $('#demoPlatePolygon');
+  const plateTextGroup = $('#demoPlateText');
+  const startPts = [[198,164],[370,137],[389,212],[219,244]];
+  const endPts = [[188,142],[383,142],[383,199],[188,199]];
+  let morphRaf = null, isRectified = false;
+
+  function ptsString(pts){ return pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '); }
+  function resetDetectLab(){
+    if(morphRaf){ cancelAnimationFrame(morphRaf); morphRaf = null; }
+    detectStage.classList.remove('detected','rectifying','done');
+    platePolygon.setAttribute('points', ptsString(startPts));
+    plateTextGroup.setAttribute('transform', 'rotate(-9 286 190)');
+    isRectified = false;
+    detectStatus.innerHTML = '先点 <b>① 让 YOLO 检测</b>：会出现检测框和 TL / TR / BR / BL 四个角点。';
+  }
+  function runDetect(){
+    detectStage.classList.add('detected');
+    detectStage.classList.remove('done','rectifying');
+    detectStatus.innerHTML = '<b>检测完成：</b>YOLO 找到了 1 个车牌候选——橙色框是 bbox，四个彩点是按 TL → TR → BR → BL 排好序的角点。注意：此时车牌还是斜的。';
+  }
+  function runRectify(){
+    if(!detectStage.classList.contains('detected')) runDetect();
+    if(isRectified) return;
+    if(morphRaf) cancelAnimationFrame(morphRaf);
+    detectStage.classList.add('rectifying');
+    const t0 = performance.now(), dur = 760;
+    function tick(now){
+      const k = Math.min(1, (now - t0) / dur);
+      const e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2;
+      const pts = startPts.map((p, idx) => [p[0] + (endPts[idx][0]-p[0])*e, p[1] + (endPts[idx][1]-p[1])*e]);
+      platePolygon.setAttribute('points', ptsString(pts));
+      plateTextGroup.setAttribute('transform', 'rotate(' + (-9 * (1-e)).toFixed(2) + ' 286 190)');
+      if(k < 1){ morphRaf = requestAnimationFrame(tick); }
+      else {
+        morphRaf = null; isRectified = true;
+        detectStage.classList.add('done');
+        detectStatus.innerHTML = '<b>透视矫正完成：</b>四个角点被映射成标准矩形，输出统一为 <b>440×140</b> 的矫正车牌图。接下来才轮到“看画质、认字符”。';
+      }
+    }
+    morphRaf = requestAnimationFrame(tick);
+  }
+  $('#btnDetect').addEventListener('click', runDetect);
+  $('#btnRectify').addEventListener('click', runRectify);
+  $('#btnDetectReset').addEventListener('click', resetDetectLab);
+
+  /* ---------- 质量诊断小实验 ---------- */
+  const qInputs = {
+    bright: $('#qBright'), contrast: $('#qContrast'), sharp: $('#qSharp'), noise: $('#qNoise')
+  };
+  const qTimeout = {bright:$('#qBrightOut'), contrast:$('#qContrastOut'), sharp:$('#qSharpOut'), noise:$('#qNoiseOut')};
+  const qPresets = {
+    normal:{bright:110, contrast:46, sharp:140, noise:5},
+    dark:{bright:42, contrast:44, sharp:128, noise:8},
+    lowc:{bright:125, contrast:22, sharp:138, noise:6},
+    blur:{bright:118, contrast:45, sharp:38, noise:5},
+    noisy:{bright:105, contrast:44, sharp:125, noise:21}
+  };
+  function updateQuality(){
+    const b = Number(qInputs.bright.value), c = Number(qInputs.contrast.value), s = Number(qInputs.sharp.value), n = Number(qInputs.noise.value);
+    qTimeout.bright.textContent = b; qTimeout.contrast.textContent = c; qTimeout.sharp.textContent = s; qTimeout.noise.textContent = n;
+    const bad = {dark:b < 70, lowc:c < 40, blur:s < 100, noisy:n > 12};
+    const count = Object.values(bad).filter(Boolean).length;
+
+    // 视觉模拟
+    const face = $('#plateFace');
+    const brightK = 0.48 + (b / 255) * 1.02;
+    const contrastK = 0.5 + (c / 85) * 0.95;
+    const blurPx = s < 100 ? Math.min(2.3, (100 - s) / 40) : 0;
+    face.style.filter = 'brightness(' + brightK.toFixed(2) + ') contrast(' + contrastK.toFixed(2) + ') blur(' + blurPx.toFixed(2) + 'px)';
+    $('#plateNoise').style.opacity = Math.min(.65, n / 26 * .72).toFixed(2);
+    $('#plateFilterInfo').textContent = count === 0 ? '画质正常 · 不处理' : '检测到 ' + count + ' 项异常';
+
+    // 标签
+    const tags = [];
+    tags.push(bad.dark ? '<span class="tag bad">暗光 · brightness &lt; 70</span>' : '<span class="tag ok">亮度达标</span>');
+    tags.push(bad.lowc ? '<span class="tag bad">低对比 · contrast &lt; 40</span>' : '<span class="tag ok">对比度达标</span>');
+    tags.push(bad.blur ? '<span class="tag bad">模糊 · sharpness &lt; 100</span>' : '<span class="tag ok">锐度达标</span>');
+    tags.push(bad.noisy ? '<span class="tag bad">噪声明显 · sigma &gt; 12</span>' : '<span class="tag ok">噪声达标</span>');
+    tags.push('<span class="tag info">演示达标：' + (4 - count) + '/4</span>');
+    $('#qualityTags').innerHTML = tags.join('');
+
+    // 策略
+    const steps = [];
+    if(bad.noisy) steps.push('轻去噪');
+    if(bad.dark) steps.push('Gamma 校正');
+    if(bad.lowc) steps.push('CLAHE 提对比');
+    if(bad.blur) steps.push('非锐化锐化');
+    const chainEl = $('#enhanceChain');
+    if(steps.length === 0){
+      chainEl.innerHTML = '<b>自适应策略：</b>画质合格 → <b>不增强</b>，原样送进 LPRNet（正常图零改动）。';
+    } else {
+      const level = count === 1 ? ({dark:'暗光',lowc:'低对比',blur:'模糊',noisy:'噪声'})[Object.keys(bad).find(k => bad[k])] : '混合问题';
+      chainEl.innerHTML = '<b>诊断：</b>' + level + '<br><b>增强链：</b>' + steps.map(x => '「' + x + '」').join('<span class="chain-arrow">→</span>') + '<br><span class="small">顺序固定：去噪 → Gamma → CLAHE → 锐化（只执行被诊断出的那几步）。</span>';
+    }
+
+    // 指标卡
+    const metricEls = $$('#qualityMetrics .metric-tile');
+    const flags = [b < 70, c < 40, s < 100, n > 12];
+    metricEls.forEach((el, i) => el.classList.toggle('bad', flags[i]));
+    $('#mBright').textContent = b; $('#mContrast').textContent = c; $('#mSharp').textContent = s; $('#mNoise').textContent = n;
+  }
+  Object.values(qInputs).forEach(inp => inp.addEventListener('input', updateQuality));
+  $$('[data-quality-preset]').forEach(btn => btn.addEventListener('click', () => {
+    const p = qPresets[btn.getAttribute('data-quality-preset')];
+    if(!p) return;
+    Object.keys(p).forEach(k => qInputs[k].value = p[k]);
+    updateQuality();
+  }));
+  updateQuality();
+
+  /* ---------- CTC 解码小实验 ---------- */
+  const ctcFramesData = ['皖','皖','∅','A','A','∅','M','M','∅','1','∅','9','9','∅','5','5','∅','A','A','∅','∅','∅','∅'];
+  const ctcFramesEl = $('#ctcFrames');
+  const ctcOutput = $('#ctcOutput');
+  const ctcStepBtn = $('#ctcStepBtn');
+  const ctcAutoBtn = $('#ctcAutoBtn');
+  let ctcIndex = 0, ctcPrev = null, ctcText = '', ctcTimer = null;
+
+  ctcFramesEl.innerHTML = ctcFramesData.map((ch, i) =>
+    '<div class="ctc-frame" data-i="' + i + '"><span class="idx">' + i + '</span><span class="ch">' + (ch === '∅' ? '·' : ch) + '</span></div>'
+  ).join('');
+  const ctcFrameEls = $$('.ctc-frame', ctcFramesEl);
+
+  function renderCtcOutput(){
+    ctcOutput.innerHTML = ctcText ? ctcText + '<span class="cursor"></span>' : '<span class="cursor"></span>';
+  }
+  function resetCtc(){
+    if(ctcTimer){ clearInterval(ctcTimer); ctcTimer = null; }
+    ctcIndex = 0; ctcPrev = null; ctcText = '';
+    ctcFrameEls.forEach(el => el.className = 'ctc-frame');
+    renderCtcOutput();
+    ctcStepBtn.disabled = false;
+    ctcAutoBtn.textContent = '自动播放';
+    ctcAutoBtn.disabled = false;
+  }
+  function stepCtc(){
+    if(ctcIndex >= ctcFramesData.length){
+      ctcStepBtn.disabled = true;
+      if(ctcTimer){ clearInterval(ctcTimer); ctcTimer = null; ctcAutoBtn.textContent = '自动播放'; }
+      return;
+    }
+    const idx = ctcIndex;
+    const ch = ctcFramesData[idx];
+    const el = ctcFrameEls[idx];
+    ctcFrameEls.forEach((f, i) => f.classList.toggle('processing', i === idx));
+    el.classList.remove('processing');
+    el.classList.add('active');
+    let cls;
+    if(ch === ctcPrev){
+      cls = 'repeated';
+      el.classList.add('repeated');
+    } else if(ch === '∅'){
+      cls = 'blank';
+      el.classList.add('blank');
+      ctcPrev = '∅';
+    } else {
+      cls = 'keep';
+      el.classList.add('keep');
+      ctcText += ch;
+      ctcPrev = ch;
+    }
+    renderCtcOutput();
+    ctcIndex += 1;
+    if(ctcIndex >= ctcFramesData.length){
+      ctcStepBtn.disabled = true;
+      ctcAutoBtn.disabled = true;
+      ctcAutoBtn.textContent = '已完成';
+      if(ctcTimer){ clearInterval(ctcTimer); ctcTimer = null; }
+    }
+  }
+  ctcStepBtn.addEventListener('click', stepCtc);
+  ctcAutoBtn.addEventListener('click', () => {
+    if(ctcTimer){ clearInterval(ctcTimer); ctcTimer = null; ctcAutoBtn.textContent = '继续播放'; return; }
+    if(ctcIndex >= ctcFramesData.length) resetCtc();
+    ctcAutoBtn.textContent = '暂停';
+    ctcTimer = setInterval(stepCtc, 420);
+  });
+  $('#ctcResetBtn').addEventListener('click', resetCtc);
+  resetCtc();
+
+  // 通道切换：柱状图始终展示真实 A/B 结果，切换只强调“当前采用 / 错误写法”
+  const chRgbFill = $('#chRgbFill'), chBgrFill = $('#chBgrFill');
+  const chVerdict = $('#channelVerdict');
+  function setChannelMode(mode){
+    $$('#channelSeg button').forEach(b => b.classList.toggle('active', b.getAttribute('data-ch') === mode));
+    $('#chRowRgb').classList.toggle('focus', mode === 'rgb');
+    $('#chRowBgr').classList.toggle('focus', mode === 'bgr');
+    if(mode === 'rgb'){
+      chVerdict.innerHTML = '同一批 dev 175 张：项目默认按 <b>RGB</b> 读取，整牌正确 <b>125/175（71.4%）</b>，这是正确口径。原因是 LPRNet 训练时按 RGB 读图；<code>src/config.py</code> 因此固定 <code>RECOGNIZER_CHANNEL_ORDER = "rgb"</code>，且 BGR→RGB 只转一次。';
+    } else {
+      chVerdict.innerHTML = '<b>BGR 是原 demo 的错误写法，仅用于消融对照：</b>同一批 175 张只剩 <b>30/175（17.1%）</b>。如果把默认通道改成 BGR，识别率会断崖式下降——所以这个开关只让你看清“坑在哪”，项目正式配置不要改。';
+    }
+  }
+  $$('#channelSeg button').forEach(btn => btn.addEventListener('click', () => setChannelMode(btn.getAttribute('data-ch'))));
+  setChannelMode('rgb');
+  chRgbFill.style.width = '71.4%'; chBgrFill.style.width = '17.1%';
+
+  /* ---------- 可信度小实验 ---------- */
+  const trustEls = {
+    plate: $('#trustPlate'), region: $('#trustRegion'), fmt: $('#trustFmt'),
+    rec: $('#trustRec'), det: $('#trustDet'), q: $('#trustQ'),
+    recOut: $('#trustRecOut'), detOut: $('#trustDetOut'), qOut: $('#trustQOut')
+  };
+  let trustMode = 'vehicle';
+  let trustDetDisabled = false;
+  const regionNames = {mainland:'中国大陆', hongkong:'香港', macau:'澳门', foreign:'外国 / 未知'};
+  const trustPresets = {
+    normal:{mode:'vehicle', plate:'皖AM195A', region:'mainland', fmt:'1', rec:.98, det:.94, q:.92},
+    foreign:{mode:'vehicle', plate:'MH01AY8866', region:'foreign', fmt:'0.4', rec:.78, det:.91, q:.80},
+    crop:{mode:'crop', plate:'皖A8J058', region:'mainland', fmt:'1', rec:.93, det:.90, q:.90},
+    low:{mode:'vehicle', plate:'皖AMl95A', region:'mainland', fmt:'1', rec:.50, det:.40, q:.70}
+  };
+  function setTrustMode(mode){
+    trustMode = mode;
+    $$('#trustModeSeg button').forEach(b => b.classList.toggle('active', b.getAttribute('data-mode') === mode));
+    trustEls.det.disabled = (mode === 'crop');
+    $('#tbDetRow').style.opacity = mode === 'crop' ? '.35' : '1';
+    updateTrust();
+  }
+  function updateTrust(){
+    const text = trustEls.plate.value.trim();
+    const region = trustEls.region.value;
+    const fmt = Number(trustEls.fmt.value);
+    const rec = Number(trustEls.rec.value);
+    const det = Number(trustEls.det.value);
+    const q = Number(trustEls.q.value);
+    trustEls.recOut.textContent = rec.toFixed(2);
+    trustEls.detOut.textContent = det.toFixed(2);
+    trustEls.qOut.textContent = q.toFixed(2);
+
+    const supported = region === 'mainland';
+    const w = trustMode === 'crop' ? {rec:.75, det:0, fmt:.125, q:.125} : {rec:.6, det:.2, fmt:.1, q:.1};
+    const trust = w.rec*rec + w.det*det + w.fmt*fmt + w.q*q;
+    const warnings = [], issues = [];
+    const routeText = trustMode === 'crop'
+      ? {rec:'0.75', det:'0.00', fmt:'0.125', q:'0.125'}
+      : {rec:'0.60', det:'0.20', fmt:'0.10', q:'0.10'};
+
+    if(text === '') issues.push('没有识别到车牌文本，结果判为 failed');
+    if(!supported) warnings.push('当前地区不在 LPRNet 训练域内：' + regionNames[region] + '，标记为待扩展');
+    if(fmt === 0) warnings.push('格式校验不通过（长度、字符或省份规则不合法）');
+    if(trust < 0.80) warnings.push('可信度 ' + trust.toFixed(3) + ' 低于 0.80');
+    if(rec < 0.65) warnings.push('识别置信度 ' + rec.toFixed(2) + ' 低于 0.65');
+    if(trustMode === 'vehicle' && det < 0.30) warnings.push('检测置信度 ' + det.toFixed(2) + ' 低于 0.30');
+    const shouldWarn = !supported || fmt === 0 || trust < .80 || rec < .65 || (trustMode === 'vehicle' && det < .30);
+
+    let status, label, color, headline, subline;
+    if(text === ''){
+      status = 'failed'; label = 'failed · 识别失败'; color = '#f16b6b';
+      headline = '流程无法给出有效号码'; subline = '没有识别文本或未检测到车牌，需要人工补录或重拍。';
+    } else if(shouldWarn){
+      status = 'warning'; label = 'warning · 待人工复核'; color = '#f4b740';
+      headline = '先别直接信，交给人工看一眼'; subline = '有触发预警的条件；这不等于号码一定错，而是值得复核。';
+    } else {
+      status = 'success'; label = 'success · 识别成功'; color = '#38c894';
+      headline = '可以直接通过，无需强制复核'; subline = trustMode === 'crop' ? '裁剪直通结果达标；直通说明只是流程提示，不阻止 success。' : '支持地区、格式、评分都在阈值内。';
+    }
+
+    // 环形分数
+    const ring = $('#trustRing');
+    ring.style.setProperty('--pct', Math.round(trust * 100));
+    ring.style.setProperty('--ring', color);
+    $('#trustScoreNum').textContent = trust.toFixed(3);
+    $('#trustStatusPill').textContent = '● ' + label;
+    $('#trustStatusPill').style.color = '#fff';
+    $('#trustStatusPill').style.background = color + '33';
+    $('#trustStatusPill').style.border = '1px solid ' + color + '88';
+    $('#trustHeadline').textContent = headline;
+    $('#trustSubline').textContent = subline;
+
+    // 分项贡献：标签上的权重随模式切换；条形长度反映该项得分，右侧数字是“权重×得分”
+    $('#tbRecWeight').textContent = '识别 × ' + routeText.rec;
+    $('#tbDetWeight').textContent = '检测 × ' + routeText.det;
+    $('#tbFmtWeight').textContent = '格式 × ' + routeText.fmt;
+    $('#tbQWeight').textContent = '画质 × ' + routeText.q;
+    const rows = [
+      ['#tbRec','#tbRecVal', w.rec*rec, rec],
+      ['#tbDet','#tbDetVal', w.det*det, trustMode === 'crop' ? 0 : det],
+      ['#tbFmt','#tbFmtVal', w.fmt*fmt, fmt],
+      ['#tbQ','#tbQVal', w.q*q, q]
+    ];
+    rows.forEach(r => {
+      const fill = $(r[0]), val = $(r[1]), contribution = r[2], metric = r[3];
+      fill.style.width = Math.max(0, Math.min(100, metric * 100)) + '%';
+      fill.style.background = (trustMode === 'crop' && r[0] === '#tbDet') ? '#55697c' : 'linear-gradient(90deg,#2f7dff,#7cdcff)';
+      val.textContent = contribution.toFixed(3);
+    });
+
+    // 提示内容
+    let msg = '';
+    if(status === 'failed'){
+      msg = '<b>硬问题：</b><ul>' + issues.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+    } else {
+      const relevant = warnings.filter(w => !(trustMode === 'crop' && w.indexOf('裁剪图直通模式') === 0));
+      if(relevant.length){
+        msg = '<b>触发预警（' + relevant.length + ' 条）：</b><ul>' + relevant.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+      } else {
+        msg = '<b>没有触发任何硬条件：</b>地区受支持、格式合法、trust ≥ 0.80、识别 ≥ 0.65、检测 ≥ 0.30。';
+      }
+      if(trustMode === 'crop'){
+        msg += '<div style="margin-top:6px;color:#9fc0db">裁剪图直通：权重已重归一，检测置信度不参与，但仍会固定附带一条提示。</div>';
+      }
+    }
+    $('#trustMsg').innerHTML = msg;
+  }
+  $$('#trustModeSeg button').forEach(btn => btn.addEventListener('click', () => setTrustMode(btn.getAttribute('data-mode'))));
+  [trustEls.plate, trustEls.region, trustEls.fmt, trustEls.rec, trustEls.det, trustEls.q].forEach(el => {
+    el.addEventListener('input', updateTrust);
+    el.addEventListener('change', () => {
+      if(el === trustEls.region){
+        trustEls.fmt.value = trustEls.region.value === 'mainland' ? '1' : '0.4';
+      }
+      updateTrust();
+    });
+  });
+  $$('[data-trust-preset]').forEach(btn => btn.addEventListener('click', () => {
+    const p = trustPresets[btn.getAttribute('data-trust-preset')];
+    if(!p) return;
+    trustMode = p.mode;
+    $$('#trustModeSeg button').forEach(b => b.classList.toggle('active', b.getAttribute('data-mode') === p.mode));
+    trustEls.det.disabled = (p.mode === 'crop');
+    $('#tbDetRow').style.opacity = p.mode === 'crop' ? '.35' : '1';
+    trustEls.plate.value = p.plate;
+    trustEls.region.value = p.region;
+    trustEls.fmt.value = p.fmt;
+    trustEls.rec.value = p.rec;
+    trustEls.det.value = p.det;
+    trustEls.q.value = p.q;
+    updateTrust();
+  }));
+  updateTrust();
+
+  /* ---------- 状态机演示 ---------- */
+  const stateTexts = {
+    running:'<b>识别中：</b>后台线程正在跑流水线。此时主线程只显示进度，不允许重复提交任务。',
+    success:'<b>success（绿灯）：</b>地区和格式都通过、各项评分达标。自动流程直接结束，不需要人工复核。',
+    warning:'<b>warning（黄灯）：</b>流程跑完了，但有预警（低分 / 格式 / 不支持地区 / 画质等）。界面显示“待人工复核”，等人工确认。',
+    failed:'<b>failed（红灯）：</b>未检测到车牌、矫正失败或结果为空。界面可人工补录号码，再进入复核；失败记录在指标里计错，不剔除。',
+    reviewed:'<b>reviewed（蓝灯）：</b>人工已修改并确认修正。自动号码与最终号码分列保存，历史表和计数更新为“已复核”。'
+  };
+  const stateColorClass = {running:'', success:'green', warning:'amber', failed:'red', reviewed:'blue'};
+  function setState(state){
+    const nodes = $$('.state-node');
+    nodes.forEach(n => {
+      const active = n.getAttribute('data-state') === state;
+      n.classList.remove('active','green','amber','red','blue');
+      if(active && stateColorClass[state]) n.classList.add('active', stateColorClass[state]);
+      else if(active) n.classList.add('active');
+    });
+    $('#stateExplain').innerHTML = stateTexts[state] || stateTexts.running;
+  }
+  $$('[data-state-action]').forEach(btn => btn.addEventListener('click', () => {
+    const act = btn.getAttribute('data-state-action');
+    setState(act === 'reset' ? 'running' : act);
+  }));
+  setState('running');
+
+  /* ---------- 文件地图 ---------- */
+  const fileData = {
+    readme:{path:'README.md', title:'先读这一份，不要跳过', role:'项目总说明书：项目定位、亮点、结果速览、环境要求、运行方式、目录结构、交付清单、已知限制都在这。',
+      when:'第一天拿到项目时，先花 10 分钟扫一遍 §1–§7，知道它能做什么、怎么跑、边界在哪。',
+      points:['三套准确率口径必须分开：原仓库自述 / 权重内嵌 / 本项目实测 72.4%','§6 的运行命令最全：GUI、CLI、实验、测试、报告','§11 已知限制非常适合答辩时主动说明：倾斜、港澳/外国、绿牌、增强不显著']},
+    run:{path:'run.py', title:'统一启动入口，只做转发', role:'164 行的薄入口：解析 --image、--offscreen-smoke、--dev-batch 等参数，然后交给 gui.main.main() 或冒烟脚本。',
+      when:'你想知道“双击/终端运行 run.py 后到底发生什么”的时候读它。',
+      points:['把项目根目录加入 sys.path，所以不要求先 pip install -e .','--image 可以重复写，启动时把图片解析成绝对路径并预载','--offscreen-smoke 在无显示器环境跑真实 Qt 窗口，做 300+ 断言、截图和 CSV','真正推理不在这里，统一走 src.pipeline']},
+    config:{path:'src/config.py', title:'全项目的“控制面板”', role:'所有路径、字符集、阈值、文件命名、开关都在这里。改行为之前先来这里找对应常量，不要在每个文件里散着改。',
+      when:'第一次读核心代码时，先读它，再读 pipeline。这样看到数字不会一头雾水。',
+      points:['CHARS：65 个字符 + blank = 66 类；省简称 31 个','DET_CONF=0.25，DET_FALLBACK_CONF=0.10，DET_FAST_HW=(480, 288)','TRUST_SUCCESS_MIN=0.80，TRUST_REVIEW_MIN=0.55，RECOG_WARN_MIN=0.65','RECTIFY_W,H=(440,140)，LPR_INPUT_SIZE=(94,24)','RECOGNIZER_CHANNEL_ORDER="rgb"，不能随意改成 bgr']},
+    pipeline:{path:'src/pipeline.py', title:'总导演：把所有模块接成一条线', role:'核心类 PlateRecognitionPipeline 在这里。它按顺序调度读图 / 检测 / 矫正 / 质量 / 增强 / 识别 / 校验 / 保存，并返回统一的大字典。',
+      when:'当你已经知道 8 步流程后，打开它配合注释读 _recognize_vehicle_impl()；也可以从文件末尾的 main() 看 CLI 参数如何映射。',
+      points:['入口方法：recognize_vehicle()；真正实现：_recognize_vehicle_impl()','统一结果字段很多，重点先看 plate_text、status、trust_score、timings、rectification、quality、enhancement','原图质量分析放到后台 threading.Thread，与检测重叠','get_pipeline() 用字典缓存单例，避免重复加载模型；recognize_vehicle() 是便捷函数','裁剪图直通、C2 双几何、异常转 failed，都在这里分支']},
+    detector:{path:'src/detector.py', title:'YOLOv11-Pose：框 + 四角点', role:'封装检测模型：加载权重、预处理、前向、NMS 解码、把结果整理成统一列表。',
+      when:'想知道“检测结果里的 bbox、keypoints、confidence 从哪来”的时候读。',
+      points:['PlateDetector.load() 加载一次；detect() 返回 detections + elapsed_ms + fallback','常规置信度 0.25；没检出时复用同一预测张量，以 0.10 重跑 NMS','GPU 快路径：trace + freeze + CUDA Graph；失败自动回退 ultralytics predict','快速路径固定输入 480×288，解码用 topk + NMS；h2 和 w2 必须是 32 的倍数','检测框按置信度降序；Pipeline 默认取第 0 个']},
+    perspective:{path:'src/perspective.py', title:'把四边形拉成 440×140 矩形', role:'负责四角点排序、合法性校验、透视变换，以及失败时用检测框回退。',
+      when:'当你想弄明白“为什么倾斜车牌容易失败”“双几何候选是什么”时读。',
+      points:['sort_corners()：按质心极角排序，再取 x+y 最小的当左上，旋转鲁棒','validate_corners()：检查共线、面积过小、比例异常、超界','rectify_plate()：先放大 3 倍做高分辨率 warp，再缩回 440×140','rectify_with_fallback()：关键点失败就用 bbox 四角','tilt_rect_trigger() / rectprior_quad()：倾斜塌缩时重建四边形，参与双几何候选']},
+    quality:{path:'src/image_quality.py', title:'质量诊断：先量四项指标', role:'用 OpenCV 计算亮度、对比度、锐度、噪声，给出 level、issues 和 quality_score。',
+      when:'想知道自适应增强到底根据什么触发时，先读它。',
+      points:['brightness = 灰度均值；contrast = 灰度标准差','sharpness = Laplacian 方差；noise = 估计 sigma','阈值：亮度<70、对比度<40、锐度<100、噪声>12','输出 quality_score（0–1）供可信度评分使用','原图分析前会先降采样到不超过约 90 万像素，避免大图拖慢']},
+    enhance:{path:'src/image_enhancement.py', title:'增强工具箱：按诊断结果开药', role:'提供 Gamma、CLAHE、非锐化、轻去噪等算子，以及 adaptive_enhance（按需）和 legacy_fixed_enhance（固定）。',
+      when:'想理解“为什么正常图耗时 0 ms、为什么固定增强慢”时读。',
+      points:['adaptive 的处理顺序：去噪 → Gamma → CLAHE → 非锐化','正常图直接原样返回，applied=False','legacy_fixed 复现旧 demo：重去噪 + CLAHE + 锐化，耗时明显更高','返回 info 里记录 mode / applied / methods / elapsed_ms，方便 GUI 展示和实验统计']},
+    recognizer:{path:'src/recognizer.py', title:'LPRNet：前向 + CTC 解码', role:'定义 LPRNet 网络结构（含 SmallBasicBlock），封装加载、预处理、前向、贪心解码、置信度计算和可选 TTA。',
+      when:'想弄懂“23×66 变成皖AM195A”这一步时读它。',
+      points:['输入 94×24、/255 归一化、通道顺序默认 RGB','LPRNet 输出 (23,66) logits；greedy_decode 做去重 + 去 blank','confidence = 解码字符在对应帧上 softmax 最大概率的均值，不是整牌正确概率','recognize() 支持 raw_bgr：增强前后不同时启用 gamma=1.5 的 TTA 第二候选','CUDA Graph 只用于 batch=1/2；失败自动回退 eager']},
+    region:{path:'src/plate_region.py', title:'地区、牌型与颜色规则', role:'判断文本属于大陆 / 香港 / 澳门 / 外国 / 未知，校验格式，结合颜色估计蓝牌、黄牌、绿牌、新能源等类型。',
+      when:'当你想知道“为什么港澳牌会被标 warning、8 位绿牌有什么特殊”时读。',
+      points:['大陆：7 位普通牌 / 8 位新能源，首字符必须是省简称','香港、澳门、外国都有各自的参考格式，但 supported=False（训练域不覆盖）','classify_plate_color() 用 HSV 启发式判断牌色，不可靠时返回 unknown','规则集中放在 RegionSpec 和正则表达式里，便于未来扩展独立字符集']},
+    validator:{path:'src/plate_validator.py', title:'评分、三态与复核建议', role:'把检测、识别、格式、画质和地区信息汇总，算出 trust_score，给出 status、issues、warnings、needs_review、suggestion；还负责 compare_correction 比较人工修改。',
+      when:'当你想知道“为什么会显示待人工复核”“trust_score 怎么算”时读它。',
+      points:['trust 权重：识别 0.60 + 检测 0.20 + 格式 0.10 + 画质 0.10','裁剪直通：识别 0.75 + 格式 0.125 + 画质 0.125','success 需要所有硬条件都过；港澳/外国/特殊牌一律 warning','failed：未检测、矫正失败、增强后为空或 plate_text 为空','compare_correction 用编辑距离描述人工改了几个字符，但不判断对错']},
+    visualize:{path:'src/visualize.py', title:'读写中文路径 + 画检测叠加图', role:'封装图片读取/保存（兼容中文路径），并画检测框、四角点、中文标签、增强前后对比图。',
+      when:'想自己写脚本处理项目图片时，先看这里的 imread_bgr / imwrite_bgr，不要直接 cv2.imread。',
+      points:['imread_bgr：np.fromfile + cv2.imdecode，支持中文路径','imwrite_bgr：cv2.imencode + tofile，保存中文文件名也安全','draw_overlay：在原图上画 bbox、四个角点、中文标签','make_enhancement_compare：拼出增强前后对比图']},
+    gui:{path:'gui/main.py', title:'桌面主窗口：界面和交互总控', role:'约 2200 行的 MainWindow：搭四区布局、管理忙碌状态、接 worker 信号、刷新结果卡、处理人工修正和导出 CSV。',
+      when:'不要一开始通读。先看 _build_ui() 了解布局，再看 _start_single / _start_batch / _confirm_correction / _export_csv 这几个关键动作。',
+      points:['顶部工具栏、左侧原图画布、右侧结果区、底部历史表','按钮动作：开始识别、批量识别、保存结果、导出 CSV、清空','界面更新都在主线程；worker 通过 Signal 回传 dict','人工修正后状态变 reviewed，自动号码与最终号码分开','历史记录只在当前会话内存中，CSV 才是持久化载体']},
+    worker:{path:'gui/worker.py', title:'四个后台 QThread，防止界面卡死', role:'WarmupWorker 加载预热；RecognitionWorker 单张；BatchWorker 逐张批量；SaveWorker 落盘保存。',
+      when:'当你想知道“为什么识别时界面还能动、批量失败为何不中断”时读它。',
+      points:['后台线程不 import 任何 Qt 控件，只做计算与写盘','结果通过 result_ready / item_done / progress 等信号发回主线程','BatchWorker 每张开始前检查中断请求，单张异常会转成 failed 记录继续下一张','同一时刻只跑一个识别任务，避免模型并发访问']},
+    records:{path:'gui/records.py', title:'一条历史记录的完整生命周期', role:'定义 HistoryRecord 数据类，把 pipeline 结果字典转成记录对象，处理耗时推导、人工修正比较、计数和 CSV 24 列导出。',
+      when:'当你想知道“导出 CSV 有哪些列、复核时间存哪、人工修正怎么比较”时读它。',
+      points:['HistoryRecord 是纯数据对象，主窗口只维护 list[HistoryRecord]','record_from_result()：result dict → HistoryRecord','compare_texts() / apply_correction()：记录修改前后与 changed_chars','export_records_csv()：按固定列顺序导出，便于 Excel 分析','count_records()：统计成功 / 待复核 / 失败 / 已复核']},
+    experiments:{path:'scripts/run_experiments.py', title:'12 项实验的总控脚本', role:'按顺序调度 exp01–exp12、消融、汇总分析、画图和实验报告生成；也支持只跑指定编号或冒烟。',
+      when:'当你想复现某个实验，或者想知道 README 里那些表格怎么来时读它。',
+      points:['--list 看全部步骤与依赖；--smoke 快速验证环境','--exp 1,10 只跑指定实验','--all 是重操作：约 30–45 分钟，覆盖 results/experiments/ 与聚合 JSON','各实验的详细实现拆在 scripts/experiments/ 子目录']},
+    tests:{path:'tests/', title:'验收网：改代码后先跑这里', role:'pytest 测试集：test_core 覆盖配置/解码/矫正/校验/流水线；test_innovation 覆盖质量/增强/规则/TTA；test_experiments 覆盖指标与统计。',
+      when:'读懂 test_core.py 的端到端用例，就能用最小成本确认自己理解对了输入输出。',
+      points:['运行必须带 tests\\ 路径，避免收集 tools/ 临时脚本','测试会跳过依赖缺失的用例（例如没有数据集时）','项目 README 记录 417 项，后续模块摘要记录到 432 项，以本机实际输出为准','改阈值、增强策略、可信度公式后，先跑 test_innovation.py']}
+  };
+  const fileDetail = $('#fileDetail');
+  function renderFile(key){
+    const d = fileData[key];
+    if(!d) return;
+    $$('.file-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-file') === key));
+    fileDetail.innerHTML =
+      '<div class="fd-path">' + d.path + '</div>' +
+      '<h3>' + d.title + '</h3>' +
+      '<div class="fd-role">' + d.role + '</div>' +
+      '<h4>什么时候读它</h4>' +
+      '<p class="small" style="margin-bottom:15px;line-height:1.75">' + d.when + '</p>' +
+      '<h4>先抓这几个关键点</h4>' +
+      '<ul>' + d.points.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+      '<div class="callout tip" style="margin:14px 0 0;font-size:12.5px"><span class="ttl">阅读技巧</span>善用编辑器的 <b>Ctrl+F</b> 搜索函数名或字段名，不要从第一行硬啃到最后一行。先看模块顶部的说明 docstring。</div>';
+  }
+  $$('.file-btn').forEach(btn => btn.addEventListener('click', () => renderFile(btn.getAttribute('data-file'))));
+  renderFile('readme');
+
+  /* ---------- 命令行标签页 ---------- */
+  const cmdTabs = $$('.cmd-tab'), cmdPanels = $$('.cmd-panel');
+  cmdTabs.forEach(tab => tab.addEventListener('click', () => {
+    const key = tab.getAttribute('data-tab');
+    cmdTabs.forEach(t => t.classList.toggle('active', t === tab));
+    cmdPanels.forEach(p => p.classList.toggle('active', p.getAttribute('data-panel') === key));
+  }));
+
+  /* ---------- 截图放大 ---------- */
+  const lightbox = $('#lightbox'), lbImg = $('#lightboxImg'), lbCap = $('#lightboxCap');
+  $$('.zoomable').forEach(img => {
+    img.addEventListener('click', () => {
+      lbImg.src = img.getAttribute('src');
+      lbImg.alt = img.alt || '';
+      lbCap.textContent = img.alt || '';
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+  function closeLightbox(){
+    lightbox.classList.remove('open');
+    lbImg.src = '';
+    document.body.style.overflow = '';
+  }
+  lightbox.addEventListener('click', closeLightbox);
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeLightbox(); });
+
+  /* ---------- 小测验 ---------- */
+  const quizQuestions = [
+    {
+      q:'输入是一张已经裁好的车牌小图（例如 p001_p1_blue.jpg），流水线会走哪条路？',
+      options:['仍然完整走一遍 YOLO 检测','自动进入“裁剪直通”：跳过 YOLO，直接缩放后进入质量分析和识别','直接判定为 failed','先重新训练模型再识别'],
+      answer:1,
+      explain:'项目会自动判断：高 ≤ 240 且 宽/高 ≥ 1.8 时视为车牌裁剪图，走 crop_passthrough，跳过检测与透视变换，bbox 为空，可信度权重重新分配。'
+    },
+    {
+      q:'为什么要把四个角点做透视矫正？',
+      options:['为了让图片看起来更花哨','把斜拍的车牌拉正成 440×140 的标准矩形，方便 LPRNet 识别','为了把蓝牌改成绿牌','为了跳过 LPRNet，直接输出号码'],
+      answer:1,
+      explain:'原图里的车牌是任意四边形，斜拍会变形。透视变换把四角映射到标准矩形 440×140，后面识别才稳定。若关键点失败，会退回用检测框四角。'
+    },
+    {
+      q:'自适应增强遇到画质合格的车牌，会怎么处理？',
+      options:['固定跑一遍去噪 + CLAHE + 锐化','不处理，原样送入 LPRNet','直接判定为 failed','先转成黑白再识别'],
+      answer:1,
+      explain:'这是“质量感知”的核心：先诊断，再按需处理。正常图零改动；项目实测自适应只触发 43.6%，而固定增强会动 81.1%。'
+    },
+    {
+      q:'可信度 trust_score = 0.90，最准确的理解是？',
+      options:['识别正确的概率一定是 90%','已经过概率校准的置信度','用于人工复核分流的启发式评分，不是校准概率','YOLO 检测框的数量'],
+      answer:2,
+      explain:'trust_score 按“识别、检测、格式、画质”加权算出来，用来决定谁先复核。项目文档反复强调它不是校准概率，不能读成“90% 正确”。'
+    },
+    {
+      q:'项目默认通道顺序是 RGB 而不是 BGR，主要因为什么？',
+      options:['RGB 图片文件更小','LPRNet 训练口径是 RGB，实测 BGR 会明显掉点','PySide6 只支持 RGB','BGR 不能保存成 JPG'],
+      answer:1,
+      explain:'同一批 dev 175 张，RGB 整牌正确 125/175（71.4%），BGR 只有 30/175（17.1%）。所以 config 固定 RECOGNIZER_CHANNEL_ORDER="rgb"，且转换只能做一次。'
+    },
+    {
+      q:'界面显示“待人工复核 warning”，通常意味着什么？',
+      options:['程序崩溃了','自动流程跑完了，但有低分/格式/地区/画质等预警，需要人确认','车牌号码一定完全错误','可以直接忽略，等同 success'],
+      answer:1,
+      explain:'warning 是黄灯：不是崩溃，也不是一定错，而是“需要人确认”。人工改完并点“确认修正”后，状态会变为 reviewed（已复核）。'
+    },
+    {
+      q:'这门课叫“数据结构”，这个项目最核心的数据结构体现在哪？',
+      options:['手写了一棵红黑树','用数组存图像、列表存候选、字典存统一结果、dataclass 存记录，并用状态流和线程信号组织流程','只用了几个整数变量','完全没有数据组织，只有模型'],
+      answer:1,
+      explain:'项目没有为了炫技手写链表/树，而是根据信息形态选容器：ndarray 管像素、list 管候选、dict 管结果、HistoryRecord 管一行历史，状态机管下一步，线程信号管异步交接。'
+    }
+  ];
+  const quizCard = $('#quizCard');
+  let quizIdx = 0, quizScore = 0, quizAnswered = false, quizFinished = false;
+
+  function renderQuiz(){
+    if(quizFinished){
+      const pct = Math.round(quizScore / quizQuestions.length * 100);
+      let title = '已经挺懂了！';
+      if(pct === 100) title = '满分！你已经是项目讲解员了';
+      else if(pct < 60) title = '别急，回头再看一遍流水线';
+      quizCard.innerHTML =
+        '<div class="quiz-result">' +
+          '<div class="qs-big">' + quizScore + ' / ' + quizQuestions.length + '</div>' +
+          '<h3>' + title + '</h3>' +
+          '<p>你答对了 ' + pct + '%。如果还有不确定的地方，回到对应章节的交互实验再点一遍，比死记名词更有效。</p>' +
+          '<button class="btn btn-primary" id="quizRestart" type="button">再测一次</button>' +
+        '</div>';
+      $('#quizRestart').addEventListener('click', () => { quizIdx = 0; quizScore = 0; quizAnswered = false; quizFinished = false; renderQuiz(); });
+      return;
+    }
+    const q = quizQuestions[quizIdx];
+    quizAnswered = false;
+    quizCard.innerHTML =
+      '<div class="quiz-top"><span>问题 ' + (quizIdx + 1) + ' / ' + quizQuestions.length + '</span><span class="quiz-score">当前得分：' + quizScore + '</span></div>' +
+      '<div class="quiz-progress"><i style="width:' + (quizIdx / quizQuestions.length * 100) + '%"></i></div>' +
+      '<div class="quiz-q">' + q.q + '</div>' +
+      '<div class="quiz-options">' + q.options.map((opt, i) =>
+        '<button class="quiz-option" type="button" data-opt="' + i + '"><span class="letter">' + 'ABCD'[i] + '</span><span>' + opt + '</span></button>'
+      ).join('') + '</div>' +
+      '<div class="quiz-feedback" id="quizFeedback"></div>' +
+      '<div class="quiz-actions"><span class="quiz-score" id="quizHint">选一个答案</span><button class="btn btn-dark" id="quizNext" type="button" disabled>' + (quizIdx === quizQuestions.length - 1 ? '看结果' : '下一题') + '</button></div>';
+
+    const optionBtns = $$('.quiz-option', quizCard);
+    optionBtns.forEach(btn => btn.addEventListener('click', () => {
+      if(quizAnswered) return;
+      quizAnswered = true;
+      const picked = Number(btn.getAttribute('data-opt'));
+      const correct = picked === q.answer;
+      if(correct) quizScore += 1;
+      optionBtns.forEach((b, i) => {
+        const idx = Number(b.getAttribute('data-opt'));
+        if(idx === q.answer) b.classList.add('correct');
+        else if(idx === picked) b.classList.add('wrong');
+        else b.classList.add('dim');
+        b.disabled = true;
+      });
+      const fb = $('#quizFeedback');
+      fb.className = 'quiz-feedback show ' + (correct ? 'good' : 'bad');
+      fb.innerHTML = '<b>' + (correct ? '答对了。' : '不对，正确答案是 ' + 'ABCD'[q.answer] + '。') + '</b> ' + q.explain;
+      $('#quizHint').textContent = correct ? '漂亮，继续' : '看懂解析就不亏';
+      const nextBtn = $('#quizNext');
+      nextBtn.disabled = false;
+      nextBtn.addEventListener('click', () => {
+        if(quizIdx + 1 >= quizQuestions.length){ quizFinished = true; } else { quizIdx += 1; }
+        renderQuiz();
+      }, {once:true});
+    }));
+  }
+  renderQuiz();
+
+  /* ---------- 打印 ---------- */
+  const printBtn = $('#printBtn');
+  if(printBtn) printBtn.addEventListener('click', () => { stopFlowPlay(); window.print(); });
+})();
+</script>
+</body>
+</html>
