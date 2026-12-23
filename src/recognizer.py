@@ -33,6 +33,8 @@ import torch.nn.functional as F
 from src.config import (
     BLANK_IDX,
     CHARS,
+    INTL_CHARS,
+    INTL_NUM_CLASSES,
     LPR_INPUT_SIZE,
     LPR_USE_CUDA_GRAPH,
     LPR_WEIGHTS,
@@ -143,11 +145,13 @@ def preprocess_for_lprnet(plate_bgr: np.ndarray, input_size=LPR_INPUT_SIZE,
     return torch.from_numpy(np.ascontiguousarray(img.transpose(2, 0, 1))).unsqueeze(0)
 
 
-def greedy_decode(logits) -> dict:
+def greedy_decode(logits, chars=None, blank_idx=None) -> dict:
     """CTC 贪心解码（去重 + 去 blank），并给出字符级 softmax 评分。
 
     参数:
         logits: np.ndarray 或 torch.Tensor，形状 (T, C) 或 (1, T, C)
+        chars: 可选字符表；缺省为大陆 CHARS（65 类）
+        blank_idx: 可选 blank 索引；缺省为 NUM_CLASSES - 1
     返回:
         {"plate_text": str,
          "char_confidences": list[float],   # 每个字符在其输出帧上的最大 softmax 概率
@@ -162,8 +166,13 @@ def greedy_decode(logits) -> dict:
         arr = arr[0]
     if arr.ndim != 2:
         raise ValueError(f"logits 形状应为 (T, C)，实际 {arr.shape}")
-    if arr.shape[1] != NUM_CLASSES:
-        raise ValueError(f"logits 类别维应为 {NUM_CLASSES}，实际 {arr.shape[1]}")
+    chars_table = list(CHARS) if chars is None else list(chars)
+    expect_classes = len(chars_table) + 1
+    if arr.shape[1] != expect_classes:
+        raise ValueError(f"logits 类别维应为 {expect_classes}，实际 {arr.shape[1]}")
+    blank = expect_classes - 1 if blank_idx is None else int(blank_idx)
+    if not (0 <= blank < expect_classes):
+        raise ValueError(f"blank_idx 越界：{blank}（类别数 {expect_classes}）")
 
     # softmax（数值稳定）
     shifted = arr - arr.max(axis=1, keepdims=True)
@@ -177,8 +186,8 @@ def greedy_decode(logits) -> dict:
     last = -1
     for t, idx in enumerate(pred):
         idx = int(idx)
-        if idx != last and idx != BLANK_IDX:
-            chars.append(CHARS[idx])
+        if idx != last and idx != blank:
+            chars.append(chars_table[idx])
             char_confs.append(float(probs[t, idx]))
             frame_indices.append(t)
         last = idx
@@ -242,13 +251,16 @@ class LPRRecognizer:
     """LPRNet 识别器：加载一次、复用推理。"""
 
     def __init__(self, model_path=None, device: str = "auto",
-                 channel_order: str = RECOGNIZER_CHANNEL_ORDER):
+                 channel_order: str = RECOGNIZER_CHANNEL_ORDER, chars=None):
         self.model_path = Path(model_path) if model_path is not None else Path(LPR_WEIGHTS)
         self.device = _resolve_device(device)
         order = str(channel_order or RECOGNIZER_CHANNEL_ORDER).strip().lower()
         if order not in ("bgr", "rgb"):
             raise ValueError(f"channel_order 必须是 'bgr' 或 'rgb'，实际 {channel_order!r}")
         self.channel_order = order
+        self.chars = list(CHARS if chars is None else chars)
+        self.num_classes = len(self.chars) + 1
+        self.blank_idx = self.num_classes - 1
         self.model: LPRNet | None = None
         self.load_info: dict = {}
         # CUDA Graph 缓存：batch -> (graph, static_in, static_out)；仅 CUDA 且开启时构建
@@ -268,7 +280,7 @@ class LPRRecognizer:
         if not self.model_path.is_file():
             raise FileNotFoundError(f"LPRNet 权重不存在：{self.model_path}")
 
-        model = LPRNet(class_num=NUM_CLASSES).to(self.device).eval()
+        model = LPRNet(class_num=self.num_classes).to(self.device).eval()
         ckpt = torch.load(str(self.model_path), map_location=self.device, weights_only=False)
         if isinstance(ckpt, dict):
             state = ckpt.get("state_dict", ckpt.get("model", ckpt))
@@ -294,7 +306,8 @@ class LPRRecognizer:
         self.load_info = {
             "model_path": str(self.model_path),
             "device": str(self.device),
-            "num_classes": NUM_CLASSES,
+            "num_classes": self.num_classes,
+            "charset": "mainland" if self.chars == list(CHARS) else "custom",
             "matched_keys": len(matched),
             "missing_keys": missing,
             "unexpected_keys": unexpected,
@@ -380,7 +393,7 @@ class LPRRecognizer:
 
     def decode(self, logits) -> dict:
         """对 logits 做 CTC 贪心解码并给出字符级评分。"""
-        return greedy_decode(logits)
+        return greedy_decode(logits, chars=self.chars, blank_idx=self.blank_idx)
 
     @torch.inference_mode()
     def recognize(self, plate_bgr: np.ndarray, raw_bgr: np.ndarray | None = None) -> dict:
@@ -408,7 +421,7 @@ class LPRRecognizer:
         logits = self._forward_logits(tensor)
         _sync(self.device)
         arrs = logits.detach().float().cpu().numpy()
-        decoded = [greedy_decode(arr) for arr in arrs]
+        decoded = [greedy_decode(arr, chars=self.chars, blank_idx=self.blank_idx) for arr in arrs]
         cand = [
             {
                 "plate_text": d["plate_text"],

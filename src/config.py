@@ -41,6 +41,14 @@ NUM_CLASSES = len(CHARS) + 1      # 66
 BLANK_IDX = NUM_CLASSES - 1       # 65
 CHARSET = frozenset(CHARS)
 
+# ── 非中国大陆（港澳/外国）字符识别模型 ────────────────────
+# 独立 LPRNet 权重：字符集为 10 数字 + 26 大写字母（含大陆模型没有的 I/O），
+# 共 36 类 + blank=36；仅用于港澳/外国分支，大陆模型路径保持不变。
+INTL_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+INTL_NUM_CLASSES = len(INTL_CHARS) + 1
+INTL_BLANK_IDX = INTL_NUM_CLASSES - 1
+INTL_LPR_WEIGHTS = MODELS_DIR / "LPRnet_intl.pt"
+
 # 31 个省级行政区简称（字符集中 Chinese 字符部分）
 PROVINCES = [c for c in CHARS if "\u4e00" <= c <= "\u9fff"]
 PROVINCE_SET = frozenset(PROVINCES)

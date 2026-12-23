@@ -1,0 +1,225 @@
+{
+  "best_epoch": 8,
+  "best_score": 0.46701902748414376,
+  "val": {
+    "n": 22,
+    "exact_match": 0.22727272727272727,
+    "char_accuracy": 0.5697674418604651,
+    "details": [
+      {
+        "id": "p052",
+        "truth": "MH5738",
+        "pred": "MH5738",
+        "confidence": 0.9753,
+        "exact": true
+      },
+      {
+        "id": "p053",
+        "truth": "ME2298",
+        "pred": "ME229B8",
+        "confidence": 0.8393,
+        "exact": false
+      },
+      {
+        "id": "p055",
+        "truth": "MT2210",
+        "pred": "22MT",
+        "confidence": 0.8355,
+        "exact": false
+      },
+      {
+        "id": "p057",
+        "truth": "MQ7917",
+        "pred": "7917",
+        "confidence": 0.8341,
+        "exact": false
+      },
+      {
+        "id": "p058",
+        "truth": "MR7711",
+        "pred": "G4356",
+        "confidence": 0.6633,
+        "exact": false
+      },
+      {
+        "id": "p062",
+        "truth": "MP8657",
+        "pred": "950",
+        "confidence": 0.6625,
+        "exact": false
+      },
+      {
+        "id": "p074",
+        "truth": "15LK10988",
+        "pred": "15JK10883",
+        "confidence": 0.8535,
+        "exact": false
+      },
+      {
+        "id": "p078",
+        "truth": "JAG2UAR",
+        "pred": "JA62UAR",
+        "confidence": 0.9895,
+        "exact": false
+      },
+      {
+        "id": "p079",
+        "truth": "2180127",
+        "pred": "2180127",
+        "confidence": 0.9318,
+        "exact": true
+      },
+      {
+        "id": "p081",
+        "truth": "RX61GDU",
+        "pred": "RX6IGDU",
+        "confidence": 0.9379,
+        "exact": false
+      },
+      {
+        "id": "p086",
+        "truth": "OX65AMD",
+        "pred": "0X625NND",
+        "confidence": 0.719,
+        "exact": false
+      },
+      {
+        "id": "p089",
+        "truth": "KA03MG2784",
+        "pred": "KHHI61HB",
+        "confidence": 0.7069,
+        "exact": false
+      },
+      {
+        "id": "v252",
+        "truth": "MH20EE7598",
+        "pred": "MH20EE7598",
+        "confidence": 0.9798,
+        "exact": true
+      },
+      {
+        "id": "v259",
+        "truth": "GJ03JL0126",
+        "pred": "6J03JL0126",
+        "confidence": 0.9377,
+        "exact": false
+      },
+      {
+        "id": "v261",
+        "truth": "YD63LB",
+        "pred": "YD63LB",
+        "confidence": 0.9575,
+        "exact": true
+      },
+      {
+        "id": "v268",
+        "truth": "DL8CX4850",
+        "pred": "DL8CX4850",
+        "confidence": 0.9496,
+        "exact": true
+      },
+      {
+        "id": "v270",
+        "truth": "BSMART2",
+        "pred": "B8MAABT2",
+        "confidence": 0.6742,
+        "exact": false
+      },
+      {
+        "id": "v276",
+        "truth": "MH20EE7596",
+        "pred": "LH90E1359",
+        "confidence": 0.5483,
+        "exact": false
+      },
+      {
+        "id": "v277",
+        "truth": "01CC1A0001",
+        "pred": "MMAWU",
+        "confidence": 0.4901,
+        "exact": false
+      },
+      {
+        "id": "v278",
+        "truth": "CHIOOSE",
+        "pred": "CHI00SE",
+        "confidence": 0.9471,
+        "exact": false
+      },
+      {
+        "id": "v279",
+        "truth": "ORINNIE",
+        "pred": "0RINNIE",
+        "confidence": 0.8014,
+        "exact": false
+      },
+      {
+        "id": "v281",
+        "truth": "MH14DX9937",
+        "pred": "MHI4DX93",
+        "confidence": 0.8701,
+        "exact": false
+      }
+    ]
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.2822,
+      "val_exact": 0.2727,
+      "val_char": 0.5176,
+      "time_s": 36.2
+    },
+    {
+      "epoch": 2,
+      "loss": 0.2821,
+      "val_exact": 0.2727,
+      "val_char": 0.497,
+      "time_s": 20.5
+    },
+    {
+      "epoch": 3,
+      "loss": 0.2835,
+      "val_exact": 0.2727,
+      "val_char": 0.4793,
+      "time_s": 20.7
+    },
+    {
+      "epoch": 4,
+      "loss": 0.2806,
+      "val_exact": 0.2273,
+      "val_char": 0.5118,
+      "time_s": 20.4
+    },
+    {
+      "epoch": 5,
+      "loss": 0.2757,
+      "val_exact": 0.1818,
+      "val_char": 0.5263,
+      "time_s": 20.2
+    },
+    {
+      "epoch": 6,
+      "loss": 0.2706,
+      "val_exact": 0.2273,
+      "val_char": 0.5205,
+      "time_s": 20.2
+    },
+    {
+      "epoch": 7,
+      "loss": 0.2726,
+      "val_exact": 0.2273,
+      "val_char": 0.5118,
+      "time_s": 20.2
+    },
+    {
+      "epoch": 8,
+      "loss": 0.265,
+      "val_exact": 0.2273,
+      "val_char": 0.5698,
+      "time_s": 20.6
+    }
+  ],
+  "synthetic": 24000,
+  "train_real": 49
+}

@@ -32,8 +32,10 @@
 
 **重要：格式合法 ≠ 识别正确。** LPRNet 可能把一块外国车牌"硬识别"成合法的中国大陆格式；
 ``trust_score`` 是启发式可信度评分，不是校准概率；``success`` 仅表示"通过了格式与分数校验"，
-不构成"识别正确"的保证。港澳/外国/特殊车牌一律 ``warning + region_supported=False +
-needs_review=True``，不得声称识别成功。
+不构成"识别正确"的保证。多地区模型接入后，仅当调用方传入 ``intl_supported=True``
+（即 pipeline 本轮实际走了非大陆识别分支）时，港澳/外国车牌才按受支持地区校验
+（外国车牌按 A–Z/0–9、3–12 位通用字符规则）；特殊车牌与 ``intl_supported=False``
+的旧调用仍为 ``warning + region_supported=False + needs_review=True``。
 
 ``trust_score`` 公式（契约 §2）
 -------------------------------
@@ -448,6 +450,7 @@ def validate_plate(
     source_mode: str = "detected",
     plate_style: dict | None = None,
     region_decision_out: dict | None = None,
+    intl_supported: bool = False,
 ) -> dict:
     """整牌校验：地区/格式/分数 → 三态结论 + 可信度评分 + 中文建议。
 
@@ -534,7 +537,10 @@ def validate_plate(
     else:
         effective_hint = None  # 自动判定
 
-    cls = classify_region(norm if not is_empty else "", hint=effective_hint, plate_bgr=plate_bgr)
+    cls = classify_region(
+        norm if not is_empty else "", hint=effective_hint, plate_bgr=plate_bgr,
+        intl_supported=bool(intl_supported),
+    )
     # 地区判定来源追踪（M6，内部结构化记录，不新增返回键）：text_region 为未经视觉改判的
     # 文本规则地区；final_region 与实际返回的 region 同源，保证二者恒等。
     # 语义说明：classify_region 的 plate_bgr 仅用于中国大陆文本时推断 color/plate_type
@@ -617,6 +623,17 @@ def validate_plate(
     validation_region = "mainland" if region_override_rule else cls["region"]
     fmt = validate_region_format(norm, validation_region)
     format_valid = bool(fmt["format_valid"])
+    if intl_supported and cls["region"] == "foreign" and not is_empty:
+        # 外国车牌没有统一版式：启用非大陆识别模型后，按通用字符与长度规则校验
+        import re as _re
+        ok_foreign = bool(_re.fullmatch(r"[A-Z0-9]{3,12}", norm))
+        format_valid = ok_foreign
+        fmt = {
+            "format_valid": ok_foreign,
+            "reason": "符合境外车牌通用字符格式（A–Z / 0–9，3–12 位）" if ok_foreign
+            else "不符合境外车牌通用字符格式（应为 A–Z / 0–9，3–12 位）",
+            "expected": "境外车牌通用字符（A–Z / 0–9，3–12 位）",
+        }
     illegal_chars = find_illegal_chars(norm, validation_region)
     length_ok = _length_ok(norm, validation_region)
 

@@ -260,6 +260,21 @@ class TestRecognizer:
         assert logits.shape == (23, NUM_CLASSES)
         assert np.isfinite(logits).all()
 
+    def test_intl_ctc_decode_supports_letters_i_and_o(self):
+        """非大陆字符集包含 I/O，且 CTC 去重/去 blank 与大陆解码共用同一实现。"""
+        import numpy as np
+        from src.config import INTL_BLANK_IDX, INTL_CHARS
+        from src.recognizer import greedy_decode
+
+        logits = np.zeros((4, len(INTL_CHARS) + 1), dtype=np.float32)
+        logits[0, INTL_CHARS.index("I")] = 12.0
+        logits[1, INTL_CHARS.index("O")] = 12.0
+        logits[2, INTL_BLANK_IDX] = 12.0
+        logits[3, INTL_CHARS.index("5")] = 12.0
+        out = greedy_decode(logits, chars=INTL_CHARS)
+        assert out["plate_text"] == "IO5"
+        assert len(out["char_confidences"]) == 3
+
     def test_recognize_and_decode(self, recognizer):
         plate = np.full((140, 440, 3), 128, dtype=np.uint8)
         out = recognizer.recognize(plate)
@@ -444,6 +459,27 @@ class TestPipeline:
             assert 0 <= bbox[1] < bbox[3] <= im.shape[0]
             keypoints = res["detections"][0]["keypoints"]
             assert keypoints and len(keypoints) == 4
+
+    def test_intl_recognizer_handles_hk_and_foreign_examples(self, pipeline):
+        """港澳/外国分支：识别、边界扫描与自动分派回归（无模型权重时跳过）。"""
+        if getattr(pipeline, "intl_recognizer", None) is None:
+            pytest.skip("缺少非大陆识别模型权重")
+        expected = {
+            "v272": "TN21BC6225",
+            "v273": "B2228HM",
+            "v274": "AB44887",
+            "v275": "MH12MR0613",
+            "v280": "G526JHD",
+        }
+        for name, text in expected.items():
+            path = next((ROOT / "dataset" / "vehicles" / "dev").glob(f"{name}_*.jpg"), None)
+            if path is None:
+                continue
+            res = pipeline.recognize_vehicle(str(path), return_images=False, region_hint="auto")
+            assert res["plate_text"] == text, f"{name} 期望 {text}，实际 {res['plate_text']}"
+            assert res["recognizer_branch"] == "intl"
+            assert res["region_supported"] is True
+            assert res["region"] in ("foreign", "hongkong", "macau")
 
     def test_small_vehicle_image_not_misclassified_as_crop(self, pipeline):
         """低分辨率整车图 v280（500×232）不能因尺寸命中裁剪图规则而跳过检测。"""

@@ -1,0 +1,484 @@
+{
+  "c7": {
+    "dev": {
+      "n": 35,
+      "exact_auto": 16,
+      "exact_rate": 0.4571,
+      "exact_base": 0,
+      "details": [
+        {
+          "file": "v251_c7_hkmacao_foreign.jpg",
+          "truth": "MH01AY8866",
+          "auto": "MH01AY8866",
+          "base": "皖A001A886",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v253_c7_hkmacao_foreign.jpg",
+          "truth": "TN02BL9",
+          "auto": "皖A09119",
+          "base": "皖A09119",
+          "branch": "mainland",
+          "status": "warning"
+        },
+        {
+          "file": "v254_c7_hkmacao_foreign.jpg",
+          "truth": "DL49AK49",
+          "auto": "DL49AK49",
+          "base": "皖649A49",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v255_c7_hkmacao_foreign.jpg",
+          "truth": "LR33TEE",
+          "auto": "LR33TEE",
+          "base": "皖8R86914E2",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v256_c7_hkmacao_foreign.jpg",
+          "truth": "DL1N4266",
+          "auto": "DL1N4268",
+          "base": "皖A7N4268",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v257_c7_hkmacao_foreign.jpg",
+          "truth": "BRIT0001",
+          "auto": "BRIT0001",
+          "base": "豫A11E000Y",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v258_c7_hkmacao_foreign.jpg",
+          "truth": "KA03AB3380",
+          "auto": "KA03AB338",
+          "base": "皖AQAJ8",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v260_c7_hkmacao_foreign.jpg",
+          "truth": "BAD0000",
+          "auto": "皖AD0006",
+          "base": "皖AD0006",
+          "branch": "mainland",
+          "status": "warning"
+        },
+        {
+          "file": "v262_c7_hkmacao_foreign.jpg",
+          "truth": "MH02CB4545",
+          "auto": "MMH02CB4545",
+          "base": "",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v263_c7_hkmacao_foreign.jpg",
+          "truth": "DL7CN5617",
+          "auto": "DL7CN5617",
+          "base": "辽D7G1567",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v264_c7_hkmacao_foreign.jpg",
+          "truth": "S32H",
+          "auto": "皖AS3211",
+          "base": "皖AS3211",
+          "branch": "mainland",
+          "status": "warning"
+        },
+        {
+          "file": "v265_c7_hkmacao_foreign.jpg",
+          "truth": "KA02A6578",
+          "auto": "皖A2A8579",
+          "base": "皖A2A8579",
+          "branch": "mainland",
+          "status": "warning"
+        },
+        {
+          "file": "v266_c7_hkmacao_foreign.jpg",
+          "truth": "EAB0001",
+          "auto": "皖AB0001",
+          "base": "皖AB0001",
+          "branch": "mainland",
+          "status": "warning"
+        },
+        {
+          "file": "v267_c7_hkmacao_foreign.jpg",
+          "truth": "ACETOIL",
+          "auto": "皖AW807M",
+          "base": "皖AW807M",
+          "branch": "mainland",
+          "status": "warning"
+        },
+        {
+          "file": "v269_c7_hkmacao_foreign.jpg",
+          "truth": "PY56BXU",
+          "auto": "PY56BXU",
+          "base": "皖FAY6FXU",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v271_c7_hkmacao_foreign.jpg",
+          "truth": "WIW123",
+          "auto": "皖2125",
+          "base": "皖2125",
+          "branch": "mainland",
+          "status": "warning"
+        },
+        {
+          "file": "v272_c7_hkmacao_foreign.jpg",
+          "truth": "TN21BC6225",
+          "auto": "TN21BC6225",
+          "base": "",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v273_c7_hkmacao_foreign.jpg",
+          "truth": "B2228HM",
+          "auto": "B2228HM",
+          "base": "皖B228H",
+          "branch": "intl",
+          "status": "success"
+        },
+        {
+          "file": "v274_c7_hkmacao_foreign.jpg",
+          "truth": "AB44887",
+          "auto": "AB44887",
+          "base": "皖A644887",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v275_c7_hkmacao_foreign.jpg",
+          "truth": "MH12MR0613",
+          "auto": "MH12MR0613",
+          "base": "",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v280_c7_hkmacao_foreign.jpg",
+          "truth": "G526JHD",
+          "auto": "G526JHD",
+          "base": "鲁526J80",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v282_c7_hkmacao_foreign.jpg",
+          "truth": "AA5548",
+          "auto": "AA5548",
+          "base": "皖A5548",
+          "branch": "intl",
+          "status": "success"
+        },
+        {
+          "file": "v285_c7_hkmacao_foreign.jpg",
+          "truth": "",
+          "auto": "KA0625H105",
+          "base": "",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v286_c7_hkmacao_foreign.jpg",
+          "truth": "MY3631",
+          "auto": "MY3631",
+          "base": "皖MY53631",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v288_c7_hkmacao_foreign.jpg",
+          "truth": "MR1697",
+          "auto": "MR1697",
+          "base": "皖MR1G897",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v291_c7_hkmacao_foreign.jpg",
+          "truth": "MP5784",
+          "auto": "MP5784",
+          "base": "皖MP57B4",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v292_c7_hkmacao_foreign.jpg",
+          "truth": "MX3055",
+          "auto": "MX3055",
+          "base": "皖MX8055",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v293_c7_hkmacao_foreign.jpg",
+          "truth": "",
+          "auto": "TNB",
+          "base": "",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v294_c7_hkmacao_foreign.jpg",
+          "truth": "",
+          "auto": "皖A11A",
+          "base": "",
+          "branch": "mainland",
+          "status": "warning"
+        },
+        {
+          "file": "v295_c7_hkmacao_foreign.jpg",
+          "truth": "",
+          "auto": "K326",
+          "base": "",
+          "branch": "intl",
+          "status": "success"
+        },
+        {
+          "file": "v296_c7_hkmacao_foreign.jpg",
+          "truth": "",
+          "auto": "R1BG0",
+          "base": "",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v297_c7_hkmacao_foreign.jpg",
+          "truth": "",
+          "auto": "MNA6IJ0",
+          "base": "",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v298_c7_hkmacao_foreign.jpg",
+          "truth": "",
+          "auto": "G626",
+          "base": "",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v299_c7_hkmacao_foreign.jpg",
+          "truth": "",
+          "auto": "皖A74",
+          "base": "皖A74",
+          "branch": "mainland",
+          "status": "warning"
+        },
+        {
+          "file": "v300_c7_hkmacao_foreign.jpg",
+          "truth": "",
+          "auto": "865O",
+          "base": "皖A222867",
+          "branch": "intl",
+          "status": "warning"
+        }
+      ]
+    },
+    "test": {
+      "n": 15,
+      "exact_auto": 5,
+      "exact_rate": 0.3333,
+      "exact_base": 0,
+      "details": [
+        {
+          "file": "v252_c7_hkmacao_foreign.jpg",
+          "truth": "MH20EE7598",
+          "auto": "MH20EE7598",
+          "base": "皖A100EE7G90",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v259_c7_hkmacao_foreign.jpg",
+          "truth": "GJ03JL0126",
+          "auto": "6J03JL0126",
+          "base": "皖A60031012",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v261_c7_hkmacao_foreign.jpg",
+          "truth": "YD63LB",
+          "auto": "YD63LB",
+          "base": "",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v268_c7_hkmacao_foreign.jpg",
+          "truth": "DL8CX4850",
+          "auto": "3DL8CX4850",
+          "base": "粤9400",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v270_c7_hkmacao_foreign.jpg",
+          "truth": "BSMART2",
+          "auto": "BOMARIT2",
+          "base": "粤A1RT2",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v276_c7_hkmacao_foreign.jpg",
+          "truth": "MH20EE7596",
+          "auto": "HB20EE769B6",
+          "base": "皖A0EE27F96",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v277_c7_hkmacao_foreign.jpg",
+          "truth": "01CC1A0001",
+          "auto": "皖AMCC4A4MM",
+          "base": "皖AMCC4A4MM",
+          "branch": "mainland",
+          "status": "warning"
+        },
+        {
+          "file": "v278_c7_hkmacao_foreign.jpg",
+          "truth": "CHIOOSE",
+          "auto": "CHI00SE",
+          "base": "皖A6H006E",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v279_c7_hkmacao_foreign.jpg",
+          "truth": "ORINNIE",
+          "auto": "皖D11R14",
+          "base": "皖D11R14",
+          "branch": "mainland",
+          "status": "warning"
+        },
+        {
+          "file": "v281_c7_hkmacao_foreign.jpg",
+          "truth": "MH14DX9937",
+          "auto": "MH14DX9937",
+          "base": "皖K140X991",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v283_c7_hkmacao_foreign.jpg",
+          "truth": "MH5738",
+          "auto": "MH5738",
+          "base": "皖MH5738",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v284_c7_hkmacao_foreign.jpg",
+          "truth": "ME2298",
+          "auto": "ME2298",
+          "base": "川E228",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v287_c7_hkmacao_foreign.jpg",
+          "truth": "MT2210",
+          "auto": "3221",
+          "base": "",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v289_c7_hkmacao_foreign.jpg",
+          "truth": "MQ7917",
+          "auto": "7917",
+          "base": "",
+          "branch": "intl",
+          "status": "warning"
+        },
+        {
+          "file": "v290_c7_hkmacao_foreign.jpg",
+          "truth": "MR7711",
+          "auto": "皖RZ011",
+          "base": "皖RZ011",
+          "branch": "mainland",
+          "status": "warning"
+        }
+      ]
+    }
+  },
+  "domestic_preservation": {
+    "dev": {
+      "n": 119,
+      "exact_auto": 106,
+      "exact_base": 106,
+      "changed": 0,
+      "diffs": []
+    },
+    "test": {
+      "n": 51,
+      "exact_auto": 43,
+      "exact_base": 43,
+      "changed": 0,
+      "diffs": []
+    }
+  },
+  "examples": {
+    "v272": {
+      "plate_text": "TN21BC6225",
+      "branch": "intl",
+      "fallback": "recognition_scan",
+      "region": "foreign",
+      "region_supported": true,
+      "status": "warning",
+      "confidence": 0.9907
+    },
+    "v273": {
+      "plate_text": "B2228HM",
+      "branch": "intl",
+      "fallback": "high_res_960",
+      "region": "foreign",
+      "region_supported": true,
+      "status": "success",
+      "confidence": 0.9924
+    },
+    "v274": {
+      "plate_text": "AB44887",
+      "branch": "intl",
+      "fallback": null,
+      "region": "foreign",
+      "region_supported": true,
+      "status": "warning",
+      "confidence": 0.9403
+    },
+    "v275": {
+      "plate_text": "MH12MR0613",
+      "branch": "intl",
+      "fallback": "recognition_scan",
+      "region": "foreign",
+      "region_supported": true,
+      "status": "warning",
+      "confidence": 0.9361
+    },
+    "v280": {
+      "plate_text": "G526JHD",
+      "branch": "intl",
+      "fallback": null,
+      "region": "foreign",
+      "region_supported": true,
+      "status": "warning",
+      "confidence": 0.9588
+    }
+  },
+  "elapsed_s": 16.8
+}

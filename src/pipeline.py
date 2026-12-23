@@ -41,6 +41,8 @@ from src.config import (
     DET_CONF,
     DET_IMGSZ,
     DET_IOU,
+    INTL_CHARS,
+    INTL_LPR_WEIGHTS,
     LPR_WEIGHTS,
     QUALITY_IMAGE_MAX_PIXELS,
     RECTIFY_H,
@@ -65,9 +67,10 @@ from src.plate_region import (
     classify_region,
     normalize_text,
     repair_overlong_mainland_text,
+    validate_region_format,
 )
 from src.plate_validator import validate_detection, validate_plate
-from src.recognizer import LPRRecognizer
+from src.recognizer import LPRRecognizer, greedy_decode
 from src.visualize import draw_overlay, imread_bgr, imwrite_bgr, make_enhancement_compare
 
 ENHANCEMENT_MODES = ("none", "adaptive", "legacy_fixed")
@@ -227,11 +230,13 @@ class PlateRecognitionPipeline:
                  enable_enhancement: bool = True, enhancement_mode: str = "adaptive",
                  det_conf: float = DET_CONF, det_iou: float = DET_IOU,
                  imgsz: int = DET_IMGSZ, auto_warmup: bool = True,
-                 channel_order: str = RECOGNIZER_CHANNEL_ORDER):
+                 channel_order: str = RECOGNIZER_CHANNEL_ORDER,
+                 intl_lpr_path=None):
         if enhancement_mode not in ENHANCEMENT_MODES:
             raise ValueError(f"enhancement_mode 必须是 {ENHANCEMENT_MODES} 之一，实际 {enhancement_mode!r}")
         self.yolo_path = Path(yolo_path) if yolo_path is not None else Path(YOLO_WEIGHTS)
         self.lpr_path = Path(lpr_path) if lpr_path is not None else Path(LPR_WEIGHTS)
+        self.intl_lpr_path = Path(intl_lpr_path) if intl_lpr_path is not None else Path(INTL_LPR_WEIGHTS)
         self.device = device
         self.enable_enhancement = bool(enable_enhancement)
         self.enhancement_mode = enhancement_mode
@@ -239,6 +244,13 @@ class PlateRecognitionPipeline:
                                       conf=det_conf, iou=det_iou, imgsz=imgsz)
         self.recognizer = LPRRecognizer(model_path=self.lpr_path, device=device,
                                         channel_order=channel_order)
+        # 非大陆识别模型（港澳/外国）；权重不存在时自动停用，不影响大陆路径
+        self.intl_recognizer: LPRRecognizer | None = None
+        if self.intl_lpr_path.is_file():
+            self.intl_recognizer = LPRRecognizer(
+                model_path=self.intl_lpr_path, device=device,
+                channel_order=channel_order, chars=INTL_CHARS,
+            )
         self._loaded = False
         self._warmed = False
         self.load_info: dict = {}
@@ -256,10 +268,13 @@ class PlateRecognitionPipeline:
         self.detector.load()
         det_info = dict(self.detector.load_info)
         lpr_info = self.recognizer.load()
+        intl_info = self.intl_recognizer.load() if self.intl_recognizer is not None else None
         self.load_info = {
             "device": self.detector.device,
             "yolo": {k: v for k, v in det_info.items() if k != "names"} | {"names": det_info.get("names")},
             "lpr": {k: v for k, v in lpr_info.items() if k != "checkpoint_keys"},
+            "lpr_intl": ({k: v for k, v in intl_info.items() if k != "checkpoint_keys"}
+                         if intl_info is not None else None),
         }
         self._loaded = True
 
@@ -279,6 +294,8 @@ class PlateRecognitionPipeline:
             try:
                 self.detector.warmup(synthetic_vehicle, runs=runs)
                 self.recognizer.warmup(runs=runs)
+                if self.intl_recognizer is not None:
+                    self.intl_recognizer.warmup(runs=runs)
                 # 自适应增强预热：OpenCV 首次 cvtColor(BGR→Lab) 惰性初始化约 20ms（实测 v047
                 # 首张需增强图 enh=21ms），这里用偏暗合成车牌图把 adaptive 路径走通 2 次。
                 try:
@@ -313,6 +330,11 @@ class PlateRecognitionPipeline:
             self.recognizer.model = None
         except Exception:
             pass
+        try:
+            if self.intl_recognizer is not None:
+                self.intl_recognizer.model = None
+        except Exception:
+            pass
         self._loaded = False
         self._warmed = False
         gc.collect()
@@ -343,6 +365,211 @@ class PlateRecognitionPipeline:
         if mode not in ENHANCEMENT_MODES:
             mode = "adaptive"
         return mode
+
+    # ── 非大陆候选定位（YOLO 失败的兜底）──────────────────────
+    def _scan_plate_with_intl(self, image: np.ndarray):
+        """在 YOLO 无检出时，用非大陆识别模型做由识别置信度驱动的滑窗定位。
+
+        仅用于低分辨率/小目标漏检兜底，返回 (detection, elapsed_ms, windows) 或 None。
+        先粗扫，再围绕得分最高窗口细化，避免对整图做逐像素昂贵搜索。
+        """
+        intl_recognizer = getattr(self, "intl_recognizer", None)
+        if intl_recognizer is None or image is None or image.size == 0:
+            return None
+        t0 = time.perf_counter()
+        h0, w0 = image.shape[:2]
+        scale = min(1.0, 520.0 / max(h0, w0))
+        if scale < 1.0:
+            work = cv2.resize(image, (max(1, int(w0 * scale)), max(1, int(h0 * scale))),
+                              interpolation=cv2.INTER_AREA)
+        else:
+            work = image
+        h, w = work.shape[:2]
+
+        def score_windows(boxes: list[tuple[int, int, int, int]]) -> list[dict]:
+            if not boxes:
+                return []
+            scored = []
+            for start in range(0, len(boxes), 192):
+                chunk = boxes[start:start + 192]
+                patches = [work[y1:y2, x1:x2] for x1, y1, x2, y2 in chunk]
+                try:
+                    arrs = intl_recognizer.infer_batch(patches)
+                except Exception:
+                    return scored
+                for arr, box in zip(arrs, chunk):
+                    d = greedy_decode(arr, chars=INTL_CHARS)
+                    text = str(d.get("plate_text", ""))
+                    conf = float(d.get("confidence", 0.0))
+                    n = len(text)
+                    if n < 3 or n > 11 or conf < 0.35:
+                        continue
+                    score = conf * (0.70 + 0.03 * min(n, 11))
+                    scored.append({"score": score, "text": text, "conf": conf, "box": box})
+            return scored
+
+        coarse_boxes = []
+        for wf in (0.16, 0.21, 0.27, 0.34, 0.42):
+            for ar in (2.6, 3.4, 4.3, 5.2):
+                bw = int(w * wf)
+                bh = int(bw / ar)
+                if bw < 28 or bh < 8:
+                    continue
+                sx = max(6, int(bw * 0.60))
+                sy = max(4, int(bh * 0.65))
+                y_start = int(h * 0.22)
+                y_end = max(y_start, h - bh)
+                x_end = max(1, w - bw)
+                for y in range(y_start, y_end + 1, sy):
+                    for x in range(0, x_end + 1, sx):
+                        coarse_boxes.append((x, y, x + bw, y + bh))
+        coarse = score_windows(coarse_boxes)
+        if not coarse:
+            return None
+        coarse.sort(key=lambda d: d["score"], reverse=True)
+        # 围绕粗扫 top3 窗口做尺度/位置细化
+        fine_boxes = []
+        seen = set()
+        for item in coarse[:3]:
+            x1, y1, x2, y2 = item["box"]
+            cx, cy = (x1 + x2) / 2.0, (y1 + y2) / 2.0
+            bw, bh = x2 - x1, y2 - y1
+            for wf in (1.0, 1.22, 1.5):
+                for af in (0.85, 1.0, 1.2):
+                    nbw = int(bw * wf)
+                    nbh = int(nbw / max(1.0, (bw / max(1.0, bh)) * af))
+                    for dx in (-0.28, -0.14, 0.0, 0.14, 0.28):
+                        for dy in (-0.20, 0.0, 0.20):
+                            nx = int(round(cx + dx * bw - nbw / 2.0))
+                            ny = int(round(cy + dy * bh - nbh / 2.0))
+                            nx = max(0, min(w - nbw, nx))
+                            ny = max(0, min(h - nbh, ny))
+                            if nbw < 24 or nbh < 7:
+                                continue
+                            key = (nx, ny, nx + nbw, ny + nbh)
+                            if key not in seen:
+                                seen.add(key)
+                                fine_boxes.append(key)
+        fine = score_windows(fine_boxes)
+        candidates = coarse[:2] + fine
+        if not candidates:
+            return None
+        candidates.sort(key=lambda d: d["score"], reverse=True)
+        best = candidates[0]
+        if best["score"] < 0.55:
+            return None
+        # 边界细化：横/纵向边距对首尾字符识别影响很大，对 top 框的若干外扩候选
+        # 再跑一次识别，按“置信度 × 文本完整度”选最优（避免固定边距裁掉尾字符）。
+        bx1, by1, bx2, by2 = best["box"]
+        bw_scan = bx2 - bx1
+        bh_scan = by2 - by1
+        margin_sets = (
+            (0.0, 0.0, 0.0, 0.0),
+            (0.0, 0.04, 0.0, 0.0),
+            (0.01, 0.06, 0.02, 0.02),
+            (0.02, 0.10, 0.06, 0.06),
+            (0.05, 0.05, 0.08, 0.08),
+        )
+        variant_boxes = []
+        for ml, mr, mt, mb in margin_sets:
+            vx1 = max(0, int(bx1 - bw_scan * ml))
+            vy1 = max(0, int(by1 - bh_scan * mt))
+            vx2 = min(w, int(bx2 + bw_scan * mr))
+            vy2 = min(h, int(by2 + bh_scan * mb))
+            if vx2 - vx1 >= 12 and vy2 - vy1 >= 5:
+                variant_boxes.append((vx1, vy1, vx2, vy2))
+        variant_scored = score_windows(variant_boxes)
+        if variant_scored:
+            variant_scored.sort(key=lambda d: d["score"], reverse=True)
+            if variant_scored[0]["score"] >= best["score"] - 0.02:
+                best = variant_scored[0]
+        bx1, by1, bx2, by2 = best["box"]
+        x1 = max(0, min(w0, int(round(bx1 / scale))))
+        y1 = max(0, min(h0, int(round(by1 / scale))))
+        x2 = max(0, min(w0, int(round(bx2 / scale))))
+        y2 = max(0, min(h0, int(round(by2 / scale))))
+        if x2 - x1 < 12 or y2 - y1 < 5:
+            return None
+        kps = [[x1, y1], [x2, y1], [x2, y2], [x1, y2]]
+        det = {
+            "bbox": [float(x1), float(y1), float(x2), float(y2)],
+            "keypoints": kps,
+            "raw_keypoints": kps,
+            "keypoint_confidences": [0.55, 0.55, 0.55, 0.55],
+            "confidence": 0.60,
+            "scan_text": best["text"],
+            "scan_confidence": round(float(best["conf"]), 4),
+        }
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        return det, elapsed_ms, len(coarse_boxes) + len(fine_boxes)
+
+    # ── 多地区识别分派 ─────────────────────────────────────
+    def _recognize_best(self, cropped: np.ndarray, raw_bgr: np.ndarray, hint_used):
+        """在自动/显式地区提示下选择大陆或非大陆识别分支。
+
+        大陆路径完全复用原 ``LPRRecognizer``；非大陆权重缺失时严格退回大陆单模型。
+        返回 ``(rec, branch)``，branch 为 ``"mainland"`` 或 ``"intl"``。
+        """
+        mainland = self.recognizer.recognize(cropped, raw_bgr=raw_bgr)
+        m_branch = "mainland"
+        intl_recognizer = getattr(self, "intl_recognizer", None)
+        if intl_recognizer is None:
+            return mainland, m_branch
+        hint = hint_used or "auto"
+        if hint in ("hongkong", "macau", "foreign"):
+            intl = intl_recognizer.recognize(cropped, raw_bgr=raw_bgr)
+            intl["recognition_time_ms"] = float(mainland.get("recognition_time_ms", 0.0)) + float(
+                intl.get("recognition_time_ms", 0.0))
+            return intl, "intl"
+        if hint == "mainland":
+            return mainland, m_branch
+
+        # auto：先保证大陆结果，再与境外模型比较；仅在证据明显偏向境外时切换
+        intl = intl_recognizer.recognize(cropped, raw_bgr=raw_bgr)
+        total_ms = float(mainland.get("recognition_time_ms", 0.0)) + float(
+            intl.get("recognition_time_ms", 0.0))
+        mainland["recognition_time_ms"] = total_ms
+        intl["recognition_time_ms"] = total_ms
+        m_text = str(mainland.get("plate_text", ""))
+        i_text = str(intl.get("plate_text", ""))
+        m_conf = float(mainland.get("confidence", 0.0))
+        i_conf = float(intl.get("confidence", 0.0))
+        try:
+            m_region = classify_region(m_text, hint="auto", plate_bgr=raw_bgr)
+            m_fmt = validate_region_format(m_text, "mainland")
+            m_ok = bool(m_text) and m_region.get("region") == "mainland" and bool(m_fmt.get("format_valid"))
+        except Exception:
+            m_ok = False
+        try:
+            style = assess_plate_style(raw_bgr)
+        except Exception:
+            style = {}
+        mainland_style = style.get("reliable") is True and style.get("mainland_style") is True
+        non_mainland_style = style.get("reliable") is True and style.get("mainland_style") is False
+        style_name = str(style.get("style") or "")
+
+        if not i_text or len(i_text) < 3 or i_conf < 0.40:
+            return mainland, m_branch
+        # 大陆蓝/绿底版且大陆文本以省简称开头：强保护（含 8 位多识 1 位待修复的情况），
+        # 避免境外模型抢走大陆车主结果
+        if mainland_style and m_text and m_region.get("region") == "mainland":
+            return mainland, m_branch
+        # 白/黑底版基本可确认非大陆民用牌，境外候选略占优即可切换；黄牌大陆也有，
+        # 因此黄底仍要求境外候选有明显优势（避免误伤大陆大型车黄牌）。
+        if non_mainland_style and style_name in ("white", "black") and i_conf >= max(0.55, m_conf - 0.01):
+            return intl, "intl"
+        if non_mainland_style and style_name == "yellow" and i_conf >= max(0.60, m_conf + 0.05):
+            return intl, "intl"
+        # 大陆结果本身格式不合法（常见于把境外牌硬读成 7/8 位大陆文本），
+        # 境外候选只要置信度接近且足够高，就切换到境外分支
+        if not m_ok and i_conf >= max(0.55, m_conf - 0.02):
+            return intl, "intl"
+        # 大陆结果很确信且格式合法时，境外结果需有显著优势
+        if m_ok and m_conf >= 0.82 and i_conf < m_conf + 0.025:
+            return mainland, m_branch
+        if i_conf >= m_conf + 0.025 and i_conf >= 0.70:
+            return intl, "intl"
+        return mainland, m_branch
 
     @staticmethod
     def _load_input(image) -> tuple[np.ndarray, str | None]:
@@ -570,6 +797,7 @@ class PlateRecognitionPipeline:
             self.load()
 
         result = _fail_result()
+        result["recognizer_branch"] = "mainland"
         result["region_hint"] = region_hint if region_hint not in (None, "", "auto") else None
         hint_used = result["region_hint"]
 
@@ -704,6 +932,19 @@ class PlateRecognitionPipeline:
             result["detection_fallback_conf"] = det_res.get("fallback_conf")
             result["detection_fallback_mode"] = det_res.get("fallback_mode")
 
+            if not detections and getattr(self, "intl_recognizer", None) is not None:
+                # YOLO 对低对比度/小尺寸港澳外国车牌可能漏检：用非大陆识别模型
+                # 做识别置信度驱动的滑窗定位兜底，只在此失败路径付出开销。
+                scan = self._scan_plate_with_intl(img)
+                if scan is not None:
+                    scan_det, scan_ms, _ = scan
+                    detections = [scan_det]
+                    result["detections"] = detections
+                    result["detection_time_ms"] = float(result["detection_time_ms"]) + float(scan_ms)
+                    result["detection_fallback"] = True
+                    result["detection_fallback_conf"] = None
+                    result["detection_fallback_mode"] = "recognition_scan"
+
             if not detections:
                 _join_quality()
                 result["total_inference_time_ms"] = _core_stage_sum(result)
@@ -783,9 +1024,10 @@ class PlateRecognitionPipeline:
         if enh_warning:
             result["warnings"].append(enh_warning)
 
-        # 7) LPRNet 字符识别（增强与未增强内容不同时，recognizer 内部启用可选 gamma TTA 候选）
+        # 7) 多地区字符识别（自动/显式地区提示；权重缺失时严格退回大陆单模型）
         try:
-            rec = self.recognizer.recognize(cropped, raw_bgr=rectified)
+            rec, rec_branch = self._recognize_best(cropped, rectified, hint_used)
+            result["recognizer_branch"] = rec_branch
         except Exception as exc:
             result["recognition_time_ms"] = 0.0
             _join_quality()
@@ -841,8 +1083,9 @@ class PlateRecognitionPipeline:
                     alt_cropped, alt_enhanced, alt_enh_info, alt_enh_ms, alt_enh_warning = self._enhance(
                         alt_rect, alt_pq, mode)
                     alt_rec = None
+                    alt_branch = "mainland"
                     try:
-                        alt_rec = self.recognizer.recognize(alt_cropped, raw_bgr=alt_rect)
+                        alt_rec, alt_branch = self._recognize_best(alt_cropped, alt_rect, hint_used)
                     except Exception:
                         alt_rec = None
                     if alt_rec is not None:
@@ -861,6 +1104,8 @@ class PlateRecognitionPipeline:
                             plate_quality = alt_pq
                             cropped, enhanced, enh_info = alt_cropped, alt_enhanced, alt_enh_info
                             rec = alt_rec
+                            rec_branch = alt_branch
+                            result["recognizer_branch"] = rec_branch
                             plate_text = str(alt_rec.get("plate_text", ""))
                             confidence = alt_conf
                             char_confs = [float(v) for v in (alt_rec.get("char_confidences") or [])]
@@ -971,6 +1216,7 @@ class PlateRecognitionPipeline:
                 source_mode=result["source_mode"],
                 plate_style=plate_style,
                 region_decision_out=region_decision_out,
+                intl_supported=(str(result.get("recognizer_branch", "mainland")) == "intl"),
             )
         except Exception as exc:
             val = None

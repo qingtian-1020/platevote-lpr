@@ -8,6 +8,11 @@ LPRNet 的 65 字符集只覆盖中国大陆车牌（31 省简称 + 24 字母 + 
 ``plate_validator.validate_plate`` 把「地区不支持 / 格式非法」转为预警与人工复核，
 避免把模型输出误当作识别成功。
 
+自多地区识别模型接入后，``pipeline`` 对非大陆分支会传入 ``intl_supported=True``：
+港澳/外国车牌由独立 36 字符（数字 + A–Z，含 I/O）+ blank 的 LPRNet 识别，
+``classify_region(..., intl_supported=True)`` 将这些地区的 ``supported`` 置为 True；
+直接调用本模块且不传该参数时仍保持原规则语义（``supported=False``），便于兼容旧调用。
+
 地区判定规则
 ------------
 - **中国大陆**（``mainland``）
@@ -910,6 +915,7 @@ def classify_region(
     text: str | None,
     hint: str | None = None,
     plate_bgr: np.ndarray | None = None,
+    intl_supported: bool = False,
 ) -> dict:
     """判定车牌地区、是否受支持与展示类别。
 
@@ -935,6 +941,14 @@ def classify_region(
         raise TypeError(f"text 必须为 str 或 None，实际为 {type(text).__name__}")
     hint_key = _resolve_hint(hint)
     norm = normalize_text(text)
+
+    def _finalize(result: dict) -> dict:
+        if intl_supported and result.get("region") in ("hongkong", "macau", "foreign"):
+            result = dict(result)
+            result["supported"] = True
+            if result.get("reason"):
+                result["reason"] = str(result["reason"]).replace("待扩展", "已由非大陆识别模型支持")
+        return result
 
     # 1) 空文本：统一 unknown（无论 hint）
     if not norm:
@@ -977,14 +991,14 @@ def classify_region(
             )
         else:
             reason = "提示为外国车牌；当前仅支持中国大陆车牌，外国车牌待扩展"
-        return _region_result(
+        return _finalize(_region_result(
             region=hint_key,
             norm=norm,
             matched_rule=f"hint:{hint_key}",
             special=False,
             reason=reason,
             color=color,
-        )
+        ))
 
     # 3) 自动判定 / hk_macau / 自定义地区
     if norm[0] in MAINLAND_PROVINCES:
@@ -996,7 +1010,7 @@ def classify_region(
         return _finish_mainland("mainland_special", True, _SPECIAL_REASON)
 
     if _MACAU_RE.fullmatch(norm):
-        return _region_result(
+        return _finalize(_region_result(
             region="macau",
             norm=norm,
             matched_rule="macau_m_prefix",
@@ -1006,10 +1020,10 @@ def classify_region(
                 "澳门车牌格式未在训练域内，待扩展"
             ),
             color=None,
-        )
+        ))
 
     if _HK_RE.fullmatch(norm):
-        return _region_result(
+        return _finalize(_region_result(
             region="hongkong",
             norm=norm,
             matched_rule="hongkong",
@@ -1019,36 +1033,36 @@ def classify_region(
                 "香港车牌格式未在训练域内，待扩展"
             ),
             color=None,
-        )
+        ))
 
     if hint_key is not None:
         # hk_macau 或自定义地区 hint：未命中已内置规则 → 自定义地区 / 外国
         if hint_key == "hk_macau":
-            return _region_result(
+            return _finalize(_region_result(
                 region="foreign",
                 norm=norm,
                 matched_rule="foreign_unsupported_format",
                 special=False,
                 reason="提示为港澳车牌，但文本不符合香港/澳门/中国大陆号牌格式，按外国车牌处理；待扩展",
                 color=None,
-            )
-        return _region_result(
+            ))
+        return _finalize(_region_result(
             region=hint_key,
             norm=norm,
             matched_rule=f"hint:{hint_key}",
             special=False,
             reason=f"按提示归为{get_region_spec(hint_key).name_cn}；该地区规则由注册的 RegionSpec 定义",
             color=None,
-        )
+        ))
 
-    return _region_result(
+    return _finalize(_region_result(
         region="foreign",
         norm=norm,
         matched_rule="foreign_unsupported_format",
         special=False,
         reason="不符合中国大陆/香港/澳门号牌格式，按外国车牌处理；当前仅支持中国大陆车牌，待扩展",
         color=None,
-    )
+    ))
 
 
 def hint_from_category(cat_code: str | None, sub_name: str | None = None) -> str | None:
