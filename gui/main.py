@@ -56,9 +56,11 @@ from .records import (  # noqa: E402
     REGION_HINT_ITEMS,
     STATUS_FULL_LABELS,
     HistoryRecord,
+    compare_record_result,
     count_records,
     derive_timings,
     export_records_csv as write_records_csv,
+    format_trace_summary,
     now_iso,
     record_from_result,
     summarize_timings,
@@ -104,7 +106,7 @@ IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 IMAGE_FILTER = "图片文件 (*.jpg *.jpeg *.png *.bmp *.webp);;所有文件 (*)"
 
 # 历史表列：推理耗时（检测+透视+增强+识别）与端到端耗时（wall，含读图/原图质量/保存）分列展示
-TABLE_HEADERS = ["序号", "文件名", "车牌号码", "原始识别", "状态", "类别", "评分", "推理耗时", "端到端耗时", "时间"]
+TABLE_HEADERS = ["序号", "文件名", "车牌号码", "原始OCR", "状态", "类别", "评分", "推理耗时", "端到端耗时", "时间"]
 TABLE_COL_WIDTHS = {0: 52, 2: 118, 3: 118, 4: 86, 5: 104, 6: 76, 7: 92, 8: 104, 9: 136}
 
 STATUS_COLORS = {
@@ -556,6 +558,14 @@ class MainWindow(QMainWindow):
         note.setObjectName("noteLabel")
         card.add_widget(note)
 
+        # 追踪信息：原始 OCR / 规则修复前后 / 地区决策 / 字符置信度（只读消费 pipeline 结果）
+        self.trace_label = QLabel("追踪信息：—")
+        self.trace_label.setObjectName("traceLabel")
+        self.trace_label.setWordWrap(True)
+        self.trace_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.trace_label.setStyleSheet("color: #94a3b8; font-size: 11px; background: transparent;")
+        card.add_widget(self.trace_label)
+
         # 状态提示 / 问题列表
         self.alert_label = QLabel("")
         self.alert_label.setObjectName("alertLabel")
@@ -642,8 +652,8 @@ class MainWindow(QMainWindow):
         for col, tip in {
             0: "记录序号（按识别完成顺序递增）",
             1: "图片文件名（悬停查看完整路径）",
-            2: "最终号码（人工修正后）；修正前号码见「原始识别」",
-            3: "自动识别号码（未修正）",
+            2: "最终号码（人工修正后）；规则修复后的自动号码见「原始OCR」列 tooltip",
+            3: "LPRNet 原始 OCR 文本（规则修复前）；算法修复后的自动号码见「车牌号码」或追踪信息",
             4: "成功 / 待复核 / 失败 / 已复核",
             5: "车牌类别（蓝牌 / 新能源绿牌 / 黄牌 / 香港车牌 / 澳门车牌 / 外国车牌 / 未知）",
             6: "可信度评分（启发式评分，非校准概率）",
@@ -1089,6 +1099,8 @@ class MainWindow(QMainWindow):
         self.plate_edit.setText("")
         self._set_plate_modified(False)
         self.meta_label.setText("类别：—  ·  地区：—  ·  格式校验：—")
+        self.trace_label.setText("追踪信息：—")
+        self.trace_label.setToolTip("")
         self.trust_bar.set_value(None)
         self.conf_bar.set_value(None)
         self.det_conf_bar.set_value(None)
@@ -1156,13 +1168,20 @@ class MainWindow(QMainWindow):
         self.plate_edit.setText(record.final_plate)
         self._set_plate_modified(False)
 
-        # 5) 类别 / 地区 / 格式
-        if record.is_failed and not record.is_reviewed:
-            self.meta_label.setText("类别：—  ·  地区：—  ·  格式校验：—")
-        else:
-            plate_type = record.plate_type or "未知"
-            format_text = "合法" if record.format_valid else "不合法"
-            self.meta_label.setText(f"类别：{plate_type}  ·  地区：{record.region_label}  ·  格式校验：{format_text}")
+        # 5) 类别 / 地区 / 格式（失败记录也展示兜底值 unknown/未知/不合法，不再用「—」隐藏）
+        plate_type = record.plate_type or "未知"
+        format_text = "合法" if record.format_valid else "不合法"
+        self.meta_label.setText(f"类别：{plate_type}  ·  地区：{record.region_label}  ·  格式校验：{format_text}")
+
+        # 5.1) 决策追踪信息（raw OCR / 修复前后 / 地区决策 / 字符置信度 / 保存一致性）
+        trace_text, trace_tip = format_trace_summary(record)
+        consistency = record.save_consistency if isinstance(record.save_consistency, dict) else None
+        if consistency and not consistency.get("consistent", True):
+            fields = "、".join(str(item.get("field") or "") for item in consistency.get("mismatches", []))
+            trace_text += f"\n保存核对：界面记录与落盘结果存在差异（{fields or '未知字段'}）"
+            trace_tip += f"\n保存核对：{consistency}"
+        self.trace_label.setText(trace_text)
+        self.trace_label.setToolTip(trace_tip)
 
         # 6) 评分与耗时
         self.trust_bar.set_value(record.trust_score)
@@ -1378,6 +1397,7 @@ class MainWindow(QMainWindow):
                 is_failed = status == "failed"
                 final_text = record.final_plate or "—"
                 auto_text = record.auto_plate or "—"
+                raw_text = record.raw_plate_text or "—"
                 time_text = record.recognized_at[11:] if len(record.recognized_at) >= 19 else record.recognized_at
                 tip_lines = [
                     f"图片路径：{record.image_path}",
@@ -1411,13 +1431,20 @@ class MainWindow(QMainWindow):
                         color=COLORS["muted"] if is_failed and not record.is_reviewed else COLORS["text"],
                         bold=not (is_failed and not record.is_reviewed),
                         align=left,
-                        tooltip=(f"最终号码（人工修正后）：{final_text}" + (f"\n原识别：{auto_text}" if record.corrected else "")),
+                        tooltip=(
+                            f"最终号码（人工修正后）：{final_text}"
+                            + (f"\n规则处理后自动号码：{auto_text}" if record.auto_plate != record.final_plate else "")
+                            + (f"\n原始 OCR：{raw_text}" if record.raw_plate_text and record.raw_plate_text != record.auto_plate else "")
+                        ),
                     ),
                     self._make_item(
-                        auto_text,
+                        raw_text,
                         color=COLORS["muted"] if record.corrected or is_failed else COLORS["text_dim"],
                         align=left,
-                        tooltip="自动识别号码" + ("（已被人工修正）" if record.corrected else ""),
+                        tooltip=(
+                            f"LPRNet 原始 OCR 文本：{raw_text}\n规则处理后自动号码：{auto_text}"
+                            + ("（与原始 OCR 不同，已触发修复）" if record.raw_plate_text and record.raw_plate_text != record.auto_plate else "")
+                        ),
                     ),
                     self._make_item(
                         record.status_table_label,
@@ -1964,7 +1991,16 @@ class MainWindow(QMainWindow):
                 "saved_at": now_iso(),
                 "csv_row": record.to_csv_row(),
                 "auto_plate": record.auto_plate,
+                "raw_plate_text": record.raw_plate_text,
                 "final_plate": record.final_plate,
+                "raw_char_confidences": record.raw_char_confidences,
+                "char_confidences": record.char_confidences,
+                "postprocess": record.postprocess,
+                "region_decision": record.region_decision,
+                "plate_style": record.plate_style,
+                "confidence_source": record.confidence_source,
+                "suggestion": record.suggestion,
+                "save_consistency": record.save_consistency,
                 "corrected": record.corrected,
                 "changed_chars": record.changed_chars,
                 "correction_note": record.correction_note,
@@ -2063,10 +2099,16 @@ class MainWindow(QMainWindow):
         self.progress_bar.setFormat("%v%")
 
         if target is not None:
+            # 第五阶段：核对界面记录与重跑落盘结果的核心字段，避免静默不一致
+            consistency = compare_record_result(target, result)
+            target.save_consistency = consistency
+            if isinstance(result, dict):
+                result["save_consistency"] = consistency
             if paths:
                 target.saved_paths = paths
                 if isinstance(target.result, dict):
                     target.result["saved_paths"] = paths
+                    target.result["save_consistency"] = consistency
                 elif result:
                     target.result = result
                 if result.get("image_path"):
@@ -2083,9 +2125,16 @@ class MainWindow(QMainWindow):
             if paths:
                 # saved_paths 含 metadata（result_meta.json），文案只统计图像文件数
                 image_count = len([k for k in paths if k != "metadata"])
-                if ok:
+                if not consistency.get("consistent", True):
+                    fields = "、".join(str(item.get("field") or "") for item in consistency.get("mismatches", []))
                     self._set_status(
-                        f"结果已保存：{eff_dir}（{image_count} 个图像文件 + record.json）", level="success"
+                        f"结果已保存：{eff_dir}，但界面记录与落盘结果不一致（{fields or '未知字段'}）；"
+                        "请以落盘结果为准并人工复核。",
+                        level="warning",
+                    )
+                elif ok:
+                    self._set_status(
+                        f"结果已保存：{eff_dir}（{image_count} 个图像文件 + record.json；界面与落盘一致）", level="success"
                     )
                 else:
                     self._set_status(

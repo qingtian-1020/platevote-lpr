@@ -1,0 +1,2 @@
+image_id,image_path,split,group_id,source_name,source_license,source_image_id,sha256,phash,region_truth,plate_type,special_subtype,plate_text_truth,truth_level,province,condition_tags,bbox_json,has_plate,notes
+r3_000001,images/dev/r3_000001.jpg,dev,g_000001,source_a,待填写,source_a_0001,,,mainland,普通蓝牌,,皖A12345,strong,皖,,,,1,示例行：正式清单需填写真实路径/哈希/来源

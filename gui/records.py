@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import csv
+import json
 import math
 import statistics
 import time
@@ -54,6 +55,26 @@ CSV_FIELDS: list[str] = [
     "增强模式",
     "预警信息",
     "问题信息",
+    # 第五阶段：识别决策追踪字段（追加在末尾，保持既有 26 列顺序兼容）
+    "原始OCR文本",
+    "修复前文本",
+    "修复后文本",
+    "修复操作",
+    "修复原因",
+    "删除字符位置",
+    "删除字符置信度",
+    "原始字符置信度",
+    "最终字符置信度",
+    "地区判定来源",
+    "文本预判地区",
+    "最终判定地区",
+    "地区匹配规则",
+    "地区判定原因",
+    "置信度来源",
+    "车牌样式证据",
+    "检测框信息",
+    "处理建议",
+    "增强信息",
 ]
 
 REGION_LABELS: dict[str, str] = {
@@ -216,6 +237,138 @@ def _image_hw(image: Any) -> tuple[int, int]:
     except Exception:
         pass
     return 0, 0
+
+
+def _safe_float_list(value: Any) -> list[float]:
+    """把字符置信度序列规范为 ``list[float]``；坏值跳过，不抛异常。"""
+    if not isinstance(value, (list, tuple)):
+        return []
+    out: list[float] = []
+    for item in value:
+        parsed = _safe_float(item)
+        if parsed is not None:
+            out.append(float(parsed))
+    return out
+
+
+def _safe_dict(value: Any) -> dict[str, Any] | None:
+    return dict(value) if isinstance(value, dict) else None
+
+
+def _json_compact(value: Any) -> str:
+    """CSV 里的嵌套证据字段：紧凑 JSON；空值输出空串。"""
+    if value is None or value == "" or value == [] or value == {}:
+        return ""
+    try:
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"), default=str)
+    except (TypeError, ValueError):
+        return str(value)
+
+
+def _format_conf_list(values: Sequence[float]) -> str:
+    return " ".join(f"{float(v):.4f}" for v in values)
+
+
+def format_repair_action(postprocess: Any) -> str:
+    """把 ``postprocess`` 中的删除动作格式化为 ``删除 'U' @4``（未修复返回空串）。"""
+    if not isinstance(postprocess, dict) or not postprocess.get("repair_applied"):
+        return ""
+    removed = postprocess.get("removed_char")
+    index = postprocess.get("removed_index")
+    if removed is None or index is None:
+        return "修复已应用"
+    return f"删除 '{removed}' @{index}"
+
+
+def format_trace_summary(record: "HistoryRecord") -> tuple[str, str]:
+    """返回 (界面简短追踪文本, 完整 tooltip)。
+
+    只读取 ``HistoryRecord`` 中已经保留的 pipeline 字段，不重新计算规则。
+    """
+    raw = record.raw_plate_text or ""
+    auto = record.auto_plate or ""
+    pp = record.postprocess if isinstance(record.postprocess, dict) else {}
+    rd = record.region_decision if isinstance(record.region_decision, dict) else {}
+
+    line1 = f"原始 OCR：{raw or '—'}  ·  自动识别（规则处理后）：{auto or '—'}"
+    if pp.get("repair_applied"):
+        removed_conf = _safe_float(pp.get("removed_confidence"))
+        conf_text = f"{removed_conf:.4f}" if removed_conf is not None else "—"
+        line1 += (
+            f"  ·  修复：{pp.get('original_text') or raw or '—'} → "
+            f"{pp.get('corrected_text') or auto or '—'}"
+            f"（{format_repair_action(pp) or '已修复'}，删除位置信度 {conf_text}）"
+        )
+    else:
+        line1 += "  ·  修复：未触发"
+
+    if rd:
+        line2 = (
+            f"地区决策：{rd.get('source') or '—'} · "
+            f"{rd.get('text_region') or '—'} → {rd.get('final_region') or '—'} · "
+            f"{rd.get('matched_rule') or '—'}"
+        )
+    else:
+        line2 = "地区决策：—"
+
+    if record.char_confidences:
+        pairs = " ".join(
+            f"{ch}:{conf:.2f}"
+            for ch, conf in zip(record.auto_plate or "", record.char_confidences)
+        )
+        if pairs:
+            line2 += f"  ·  字符置信度：{pairs}"
+
+    tooltip_lines = [
+        f"原始 OCR 文本：{raw or '（空）'}",
+        f"自动识别号码（规则处理后）：{auto or '（空）'}",
+        f"最终号码（人工修正后）：{record.final_plate or '（空）'}",
+        f"修复动作：{format_repair_action(pp) or '未触发'}",
+        f"修复原因：{pp.get('repair_reason') or '—'}",
+        f"原始字符置信度：{_format_conf_list(record.raw_char_confidences) or '—'}",
+        f"最终字符置信度：{_format_conf_list(record.char_confidences) or '—'}",
+        f"地区决策来源：{rd.get('source') or '—'}",
+        f"文本预判地区：{rd.get('text_region') or '—'}",
+        f"最终判定地区：{rd.get('final_region') or '—'}",
+        f"地区匹配规则：{rd.get('matched_rule') or '—'}",
+        f"地区判定原因：{rd.get('reason') or '—'}",
+        f"置信度来源：{record.confidence_source or '—'}",
+        f"车牌样式证据：{_json_compact(record.plate_style) or '—'}",
+        f"处理建议：{record.suggestion or '—'}",
+    ]
+    return f"{line1}\n{line2}", "\n".join(tooltip_lines)
+
+
+def compare_record_result(record: "HistoryRecord", result: dict[str, Any] | None) -> dict[str, Any]:
+    """核对 GUI 记录与保存时重跑 pipeline 的核心结果是否一致。
+
+    比较“自动识别号码”而不是人工最终号码，避免把人工修正误报为不一致。
+    """
+    res = result if isinstance(result, dict) else {}
+    mismatches: list[dict[str, Any]] = []
+
+    def text_pair(field: str, left: Any, right: Any) -> None:
+        a = str(left or "").strip()
+        b = str(right or "").strip()
+        if a != b:
+            mismatches.append({"field": field, "ui": a, "saved": b})
+
+    text_pair("auto_plate", record.auto_plate, res.get("plate_text"))
+    saved_raw = res.get("raw_plate_text")
+    if saved_raw is None:
+        saved_raw = res.get("plate_text")
+    text_pair("raw_plate_text", record.raw_plate_text or record.auto_plate, saved_raw)
+    text_pair("plate_type", record.plate_type or "未知", res.get("plate_type") or "未知")
+    text_pair("region", record.region or "unknown", res.get("region") or "unknown")
+    if bool(record.format_valid) != bool(res.get("format_valid", False)):
+        mismatches.append(
+            {"field": "format_valid", "ui": bool(record.format_valid), "saved": bool(res.get("format_valid", False))}
+        )
+    saved_trust = _safe_float(res.get("trust_score"))
+    if record.trust_score is not None and saved_trust is not None:
+        if abs(float(record.trust_score) - float(saved_trust)) > 1e-6:
+            mismatches.append({"field": "trust_score", "ui": float(record.trust_score), "saved": float(saved_trust)})
+    return {"consistent": not mismatches, "mismatches": mismatches}
 
 
 # ---------------------------------------------------------------------------
@@ -390,6 +543,18 @@ class HistoryRecord:
     enhance_enabled: bool = True
     enhancement_applied: bool | None = None
     region_hint: str = "auto"
+    # 第五阶段：识别决策追踪字段（与 pipeline 返回契约对齐，只读消费，不在 GUI 重算规则）
+    raw_plate_text: str = ""
+    raw_char_confidences: list[float] = field(default_factory=list)
+    char_confidences: list[float] = field(default_factory=list)
+    postprocess: dict[str, Any] | None = None
+    region_decision: dict[str, Any] | None = None
+    plate_style: dict[str, Any] | None = None
+    detections: list[dict[str, Any]] = field(default_factory=list)
+    suggestion: str = ""
+    confidence_source: str = ""
+    enhancement: dict[str, Any] | None = None
+    save_consistency: dict[str, Any] | None = None
     warnings: list[str] = field(default_factory=list)
     issues: list[str] = field(default_factory=list)
     error: str = ""
@@ -497,6 +662,8 @@ class HistoryRecord:
         def ms(value: float | None) -> str:
             return "" if value is None else f"{value:.1f}"
 
+        pp = self.postprocess if isinstance(self.postprocess, dict) else {}
+        rd = self.region_decision if isinstance(self.region_decision, dict) else {}
         return {
             "序号": str(self.index),
             "文件名": self.filename,
@@ -525,12 +692,67 @@ class HistoryRecord:
             "增强模式": self.enhancement_mode or "",
             "预警信息": "；".join(self.warnings),
             "问题信息": "；".join(self.issues),
+            # 第五阶段：追踪字段；嵌套证据用紧凑 JSON，避免 CSV 丢失信息
+            "原始OCR文本": self.raw_plate_text,
+            "修复前文本": str(pp.get("original_text") or ""),
+            "修复后文本": str(pp.get("corrected_text") or ""),
+            "修复操作": format_repair_action(pp),
+            "修复原因": str(pp.get("repair_reason") or ""),
+            "删除字符位置": "" if pp.get("removed_index") is None else str(pp.get("removed_index")),
+            "删除字符置信度": (
+                ""
+                if _safe_float(pp.get("removed_confidence")) is None
+                else f"{float(_safe_float(pp.get('removed_confidence'))):.4f}"
+            ),
+            "原始字符置信度": _format_conf_list(self.raw_char_confidences),
+            "最终字符置信度": _format_conf_list(self.char_confidences),
+            "地区判定来源": str(rd.get("source") or ""),
+            "文本预判地区": str(rd.get("text_region") or ""),
+            "最终判定地区": str(rd.get("final_region") or ""),
+            "地区匹配规则": str(rd.get("matched_rule") or ""),
+            "地区判定原因": str(rd.get("reason") or ""),
+            "置信度来源": self.confidence_source,
+            "车牌样式证据": _json_compact(self.plate_style),
+            "检测框信息": _json_compact(self.detections),
+            "处理建议": self.suggestion,
+            "增强信息": _json_compact(self.enhancement),
         }
 
     def to_csv_row(self) -> dict[str, str]:
         """按 ``CSV_FIELDS`` 顺序输出一行。"""
         row = self.to_row()
         return {key: row.get(key, "") for key in CSV_FIELDS}
+
+
+def _tracking_from_mapping(data: dict[str, Any], plate_text: str) -> dict[str, Any]:
+    """从 pipeline/失败模板/旧记录字典中提取追踪字段（不修改原字典）。"""
+    raw_value = data.get("raw_plate_text")
+    raw_text = plate_text if raw_value is None else str(raw_value or "").strip()
+    final_chars = _safe_float_list(data.get("char_confidences"))
+    raw_chars = _safe_float_list(data.get("raw_char_confidences"))
+    # 兼容旧记录：没有 raw 字段时回退当前自动号码与字符置信度
+    if not raw_chars and raw_value is None and raw_text == plate_text:
+        raw_chars = list(final_chars)
+
+    detections: list[dict[str, Any]] = []
+    raw_detections = data.get("detections")
+    if isinstance(raw_detections, (list, tuple)):
+        for item in raw_detections:
+            if isinstance(item, dict):
+                detections.append(dict(item))
+
+    return {
+        "raw_plate_text": raw_text,
+        "raw_char_confidences": raw_chars,
+        "char_confidences": final_chars,
+        "postprocess": _safe_dict(data.get("postprocess")),
+        "region_decision": _safe_dict(data.get("region_decision")),
+        "plate_style": _safe_dict(data.get("plate_style")),
+        "detections": detections,
+        "suggestion": str(data.get("suggestion") or ""),
+        "confidence_source": str(data.get("confidence_source") or ""),
+        "enhancement": _safe_dict(data.get("enhancement")),
+    }
 
 
 def record_from_result(
@@ -569,6 +791,7 @@ def record_from_result(
     enhancement_applied = bool(applied_raw) if applied_raw is not None else None
 
     timings = derive_timings(res)
+    tracking = _tracking_from_mapping(res, plate_text)
     record = HistoryRecord(
         index=int(index),
         filename=filename,
@@ -581,6 +804,7 @@ def record_from_result(
         trust_score=_safe_float(res.get("trust_score")),
         confidence=_safe_float(res.get("confidence")),
         detection_confidence=_safe_float(res.get("detection_confidence")),
+        **tracking,
         detect_ms=timings["detect_ms"],
         perspective_ms=timings["perspective_ms"],
         enhancement_ms=timings["enhancement_ms"],
@@ -617,6 +841,8 @@ def record_from_dict(data: dict[str, Any], index: int, *, result: dict[str, Any]
     if raw_status not in ("success", "warning", "failed"):
         raw_status = "failed"
     timings = derive_timings(data)
+    plate_text = str(data.get("plate_text") or "").strip()
+    tracking = _tracking_from_mapping(data, plate_text)
     record = HistoryRecord(
         index=int(index),
         filename=str(data.get("filename") or Path(str(data.get("image_path") or "")).name or "（未知图片）"),
@@ -629,6 +855,7 @@ def record_from_dict(data: dict[str, Any], index: int, *, result: dict[str, Any]
         trust_score=_safe_float(data.get("trust_score")),
         confidence=_safe_float(data.get("confidence")),
         detection_confidence=_safe_float(data.get("detection_confidence")),
+        **tracking,
         detect_ms=timings["detect_ms"],
         perspective_ms=timings["perspective_ms"],
         enhancement_ms=timings["enhancement_ms"],

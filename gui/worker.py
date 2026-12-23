@@ -31,7 +31,11 @@ if str(_ROOT) not in sys.path:
 # 失败结果模板（字段与契约 §2 对齐）
 # ---------------------------------------------------------------------------
 def failed_result(image_path: str, message: str, *, region_hint: str | None = None) -> dict[str, Any]:
-    """构造一个 failed 状态的结果字典（用于读图失败 / 推理异常）。"""
+    """构造一个 failed 状态的结果字典（用于读图失败 / 推理异常）。
+
+    第五阶段起与 ``src.pipeline._fail_result`` / ``_finalize_failed`` 契约对齐：
+    保留 raw 字段与完整五字段 ``region_decision``，便于 GUI/CSV 统一展示和导出。
+    """
     return {
         "image_path": str(image_path or ""),
         "original_image": None,
@@ -41,28 +45,51 @@ def failed_result(image_path: str, message: str, *, region_hint: str | None = No
         "cropped_plate": None,
         "enhanced_image": None,
         "plate_text": "",
-        "confidence": None,
+        "raw_plate_text": "",
+        "confidence": 0.0,
+        "confidence_source": "none",
         "char_confidences": [],
+        "raw_char_confidences": [],
         "detection_confidence": None,
-        "trust_score": None,
+        "trust_score": 0.0,
         "status": "failed",
         "region": "unknown",
         "region_supported": False,
         "plate_type": "未知",
+        "plate_type_cn": "未知",
         "format_valid": False,
         "issues": [message],
         "warnings": [],
         "needs_review": True,
+        "suggestion": "请确认图片可读且包含清晰车牌后重试。",
         "quality": None,
         "plate_quality": None,
-        "enhancement": None,
+        "plate_style": None,
+        "postprocess": None,
+        "region_decision": {
+            "source": "unknown",
+            "text_region": None,
+            "final_region": "unknown",
+            "matched_rule": None,
+            "reason": f"未执行识别或校验：{message}",
+        },
+        "enhancement": {
+            "mode": "none",
+            "applied": False,
+            "methods": [],
+            "params": {},
+            "elapsed_ms": 0.0,
+            "before_quality": None,
+            "after_quality": None,
+            "note": "未执行增强",
+        },
         "enhancement_mode": "none",
-        "detection_time_ms": None,
-        "perspective_time_ms": None,
-        "enhancement_time_ms": None,
-        "recognition_time_ms": None,
-        "quality_time_ms": None,
-        "total_inference_time_ms": None,
+        "detection_time_ms": 0.0,
+        "perspective_time_ms": 0.0,
+        "enhancement_time_ms": 0.0,
+        "recognition_time_ms": 0.0,
+        "quality_time_ms": 0.0,
+        "total_inference_time_ms": 0.0,
         "detections": [],
         "region_hint": region_hint or "auto",
         "error": message,

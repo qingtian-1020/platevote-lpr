@@ -1,0 +1,261 @@
+{
+  "image_path": null,
+  "input_mode": "vehicle",
+  "plate_crop": false,
+  "source_mode": "detected",
+  "bbox": [
+    265.43975830078125,
+    474.0243225097656,
+    493.9488830566406,
+    557.4862060546875
+  ],
+  "keypoints": [
+    [
+      269.3433837890625,
+      472.64984130859375
+    ],
+    [
+      497.18328857421875,
+      483.953857421875
+    ],
+    [
+      494.1420593261719,
+      559.4306640625
+    ],
+    [
+      266.06005859375,
+      548.1475219726562
+    ]
+  ],
+  "plate_text": "浙JNC535",
+  "confidence": 0.9906917810440063,
+  "confidence_source": "repaired_char_mean",
+  "char_confidences": [
+    0.9998574256896973,
+    0.9849244952201843,
+    0.9500607848167419,
+    1.0,
+    1.0,
+    0.9999997615814209,
+    1.0
+  ],
+  "raw_plate_text": "浙J1NC535",
+  "raw_char_confidences": [
+    0.9998574256896973,
+    0.9849244952201843,
+    0.8389695286750793,
+    0.9500607848167419,
+    1.0,
+    1.0,
+    0.9999997615814209,
+    1.0
+  ],
+  "region_decision": {
+    "source": "auto_text",
+    "text_region": "mainland",
+    "final_region": "mainland",
+    "matched_rule": "mainland_normal_7",
+    "reason": "符合中国大陆 7 位普通号牌格式（省简称+字母+5 位字母数字）"
+  },
+  "detection_confidence": 0.8640788793563843,
+  "trust_score": 0.9642876100162514,
+  "status": "warning",
+  "region": "mainland",
+  "region_supported": true,
+  "plate_type": "蓝牌",
+  "plate_type_cn": "蓝牌",
+  "format_valid": true,
+  "issues": [],
+  "warnings": [
+    "矫正车牌画质：图像偏模糊（Laplacian 方差 95.3 < 100）"
+  ],
+  "needs_review": true,
+  "suggestion": "存在画质或检测异常预警，建议人工核对或更换更清晰的图片",
+  "quality": {
+    "brightness": 119.37033644636014,
+    "contrast": 58.66625081575138,
+    "sharpness": 516.4239662833186,
+    "noise": 0.0,
+    "is_dark": false,
+    "is_low_contrast": false,
+    "is_blurry": false,
+    "is_noisy": false,
+    "level": "normal",
+    "issues": [],
+    "quality_score": 0.9705676551857079,
+    "elapsed_ms": 2.659799996763468
+  },
+  "plate_quality": {
+    "brightness": 109.27613636363637,
+    "contrast": 48.38665845293663,
+    "sharpness": 95.30429329751011,
+    "noise": 0.9945446897701066,
+    "is_dark": false,
+    "is_low_contrast": false,
+    "is_blurry": true,
+    "is_noisy": false,
+    "level": "blurry",
+    "issues": [
+      "图像偏模糊（Laplacian 方差 95.3 < 100）"
+    ],
+    "quality_score": 0.8225599146221307,
+    "elapsed_ms": 0.22139999782666564
+  },
+  "plate_style": {
+    "brightness": 195.0,
+    "saturation": 133.0,
+    "highlight_ratio": 0.0,
+    "ratios": {
+      "blue": 0.8485,
+      "green": 0.0378,
+      "yellow": 0.0037,
+      "white": 0.0932,
+      "black": 0.0023
+    },
+    "method": "hsv_ratio_v2",
+    "style": "blue",
+    "confidence": 0.8485,
+    "reliable": true,
+    "mainland_style": true,
+    "conflict": false,
+    "reason": "蓝底占比 85%，符合中国大陆民用号牌样式（弱正向证据）"
+  },
+  "postprocess": {
+    "repair_applied": true,
+    "repair_reason": "overlong_mainland_8_to_7",
+    "original_text": "浙J1NC535",
+    "corrected_text": "浙JNC535",
+    "removed_char": "1",
+    "removed_index": 2,
+    "removed_confidence": 0.839
+  },
+  "enhancement": {
+    "mode": "adaptive",
+    "applied": true,
+    "methods": [
+      "unsharp"
+    ],
+    "params": {
+      "unsharp": {
+        "amount": 0.6,
+        "sigma": 1.2
+      }
+    },
+    "elapsed_ms": 0.35289999505039304,
+    "before_quality": {
+      "brightness": 109.27613636363637,
+      "contrast": 48.38665845293663,
+      "sharpness": 95.30429329751011,
+      "noise": 0.9945446897701066,
+      "is_dark": false,
+      "is_low_contrast": false,
+      "is_blurry": true,
+      "is_noisy": false,
+      "level": "blurry",
+      "issues": [
+        "图像偏模糊（Laplacian 方差 95.3 < 100）"
+      ],
+      "quality_score": 0.8225599146221307,
+      "elapsed_ms": 0.22139999782666564
+    },
+    "after_quality": {
+      "brightness": 109.27337662337662,
+      "contrast": 49.65436123742925,
+      "sharpness": 177.57357994181146,
+      "noise": 1.326059586360142,
+      "is_dark": false,
+      "is_low_contrast": false,
+      "is_blurry": false,
+      "is_noisy": false,
+      "level": "normal",
+      "issues": [],
+      "quality_score": 0.8545776180571836,
+      "elapsed_ms": 0.20880000374745578
+    },
+    "note": "按质量标签执行：非锐化掩模（amount=0.6，σ=1.2）；增强后亮度 109.3、对比度 49.7、拉普拉斯方差 177.6、噪声 σ 1.3"
+  },
+  "enhancement_mode": "adaptive",
+  "detection_time_ms": 15.887700006715022,
+  "detection_fallback": false,
+  "detection_fallback_conf": null,
+  "perspective_time_ms": 1.4623999886680394,
+  "enhancement_time_ms": 0.35289999505039304,
+  "recognition_time_ms": 2.15869999374263,
+  "quality_time_ms": 3.0057999974815175,
+  "total_inference_time_ms": 19.861699984176084,
+  "wall_time_ms": 0.0,
+  "detections": [
+    {
+      "bbox": [
+        265.43975830078125,
+        474.0243225097656,
+        493.9488830566406,
+        557.4862060546875
+      ],
+      "keypoints": [
+        [
+          269.3433837890625,
+          472.64984130859375
+        ],
+        [
+          497.18328857421875,
+          483.953857421875
+        ],
+        [
+          494.1420593261719,
+          559.4306640625
+        ],
+        [
+          266.06005859375,
+          548.1475219726562
+        ]
+      ],
+      "raw_keypoints": [
+        [
+          269.3433837890625,
+          472.64984130859375
+        ],
+        [
+          497.18328857421875,
+          483.953857421875
+        ],
+        [
+          494.1420593261719,
+          559.4306640625
+        ],
+        [
+          266.06005859375,
+          548.1475219726562
+        ]
+      ],
+      "keypoint_confidences": [
+        0.9999163150787354,
+        0.9999359846115112,
+        0.9999010562896729,
+        0.9998472929000854
+      ],
+      "confidence": 0.8640788793563843
+    }
+  ],
+  "region_hint": null,
+  "error": null,
+  "saved_paths": {},
+  "detection_validation": {
+    "ok": true,
+    "issues": [],
+    "warnings": []
+  },
+  "rectification": {
+    "method": "keypoints",
+    "warnings": [],
+    "error": null
+  },
+  "dual_geometry": {
+    "triggered": false,
+    "trigger": null,
+    "chosen": "base",
+    "base_confidence": 0.9717,
+    "alt_confidence": null
+  },
+  "timestamp": "2026-12-23T14:19:47"
+}

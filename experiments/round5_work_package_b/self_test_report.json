@@ -1,0 +1,235 @@
+{
+  "passed": true,
+  "tier": 360,
+  "total": 360,
+  "splits": {
+    "dev": 144,
+    "val": 72,
+    "test_final": 144
+  },
+  "regions": {
+    "hongkong": 18,
+    "macau": 18,
+    "taiwan": 18,
+    "foreign": 72,
+    "unknown": 18,
+    "mainland": 216
+  },
+  "types": {
+    "多车牌": 12,
+    "大陆普通7位": 120,
+    "新能源大型": 30,
+    "新能源小型": 30,
+    "特殊车牌": 36
+  },
+  "tags": {
+    "blur": 27,
+    "tilt": 27,
+    "occlusion": 27,
+    "low_light": 27,
+    "foreign_lookalike": 24,
+    "overexposed": 12,
+    "multi_plate": 12
+  },
+  "truth_levels": {
+    "weak": 126,
+    "none": 18,
+    "strong": 216
+  },
+  "no_plate_or_none_truth": 18,
+  "sources": {
+    "self-test-source": 360
+  },
+  "provinces": {
+    "distinct": 25,
+    "mainland_samples": 216,
+    "counts": {
+      "京": 9,
+      "冀": 9,
+      "吉": 9,
+      "晋": 9,
+      "沪": 9,
+      "津": 9,
+      "浙": 9,
+      "皖": 9,
+      "苏": 9,
+      "蒙": 9,
+      "豫": 9,
+      "赣": 9,
+      "辽": 9,
+      "闽": 9,
+      "鲁": 9,
+      "黑": 9,
+      "云": 8,
+      "川": 8,
+      "桂": 8,
+      "渝": 8,
+      "湘": 8,
+      "琼": 8,
+      "粤": 8,
+      "贵": 8,
+      "鄂": 8
+    },
+    "top": [
+      "京",
+      9
+    ]
+  },
+  "test_final_coverage": {
+    "regions": {
+      "foreign": 29,
+      "unknown": 8,
+      "mainland": 92,
+      "hongkong": 5,
+      "macau": 5,
+      "taiwan": 5
+    },
+    "types": {
+      "多车牌": 5,
+      "大陆普通7位": 49,
+      "特殊车牌": 16,
+      "新能源大型": 14,
+      "新能源小型": 13
+    },
+    "tags": {
+      "foreign_lookalike": 10,
+      "blur": 11,
+      "tilt": 11,
+      "occlusion": 11,
+      "low_light": 11,
+      "overexposed": 5,
+      "multi_plate": 5
+    },
+    "provinces": {
+      "云": 4,
+      "京": 4,
+      "津": 4,
+      "冀": 4,
+      "晋": 4,
+      "蒙": 4,
+      "辽": 4,
+      "吉": 4,
+      "黑": 4,
+      "沪": 4,
+      "苏": 4,
+      "浙": 4,
+      "皖": 4,
+      "闽": 4,
+      "赣": 4,
+      "鲁": 4,
+      "豫": 4,
+      "鄂": 3,
+      "湘": 3,
+      "粤": 3,
+      "桂": 3,
+      "琼": 3,
+      "渝": 3,
+      "川": 3,
+      "贵": 3
+    }
+  },
+  "quotas": {
+    "tier": 360,
+    "regions": {
+      "mainland": {
+        "need": 108,
+        "actual": 216,
+        "test_final": 92
+      },
+      "hongkong": {
+        "need": 18,
+        "actual": 18,
+        "test_final": 5
+      },
+      "macau": {
+        "need": 18,
+        "actual": 18,
+        "test_final": 5
+      },
+      "taiwan": {
+        "need": 18,
+        "actual": 18,
+        "test_final": 5
+      },
+      "foreign": {
+        "need": 72,
+        "actual": 72,
+        "test_final": 29
+      },
+      "unknown": {
+        "need": 18,
+        "actual": 18,
+        "test_final": 8
+      }
+    },
+    "types": {
+      "大陆普通7位": {
+        "need": 60,
+        "actual": 120,
+        "test_final": 49
+      },
+      "新能源小型": {
+        "need": 21,
+        "actual": 30,
+        "test_final": 13
+      },
+      "新能源大型": {
+        "need": 21,
+        "actual": 30,
+        "test_final": 14
+      },
+      "特殊车牌": {
+        "need": 36,
+        "actual": 36,
+        "test_final": 16
+      },
+      "多车牌": {
+        "need": 12,
+        "actual": 12,
+        "test_final": 5
+      }
+    },
+    "tags": {
+      "low_light": {
+        "need": 27,
+        "actual": 27,
+        "test_final": 11
+      },
+      "overexposed": {
+        "need": 12,
+        "actual": 12,
+        "test_final": 5
+      },
+      "blur": {
+        "need": 27,
+        "actual": 27,
+        "test_final": 11
+      },
+      "tilt": {
+        "need": 27,
+        "actual": 27,
+        "test_final": 11
+      },
+      "occlusion": {
+        "need": 27,
+        "actual": 27,
+        "test_final": 11
+      },
+      "foreign_lookalike": {
+        "need": 24,
+        "actual": 24,
+        "test_final": 10
+      }
+    }
+  },
+  "duplicates": {
+    "sha256_groups": 0,
+    "phash_near_pairs": 0
+  },
+  "group_leaks": 0,
+  "errors": [],
+  "warnings": [
+    "未覆盖省级简称：宁新甘藏陕青"
+  ],
+  "self_test": true
+}

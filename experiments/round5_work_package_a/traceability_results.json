@@ -1,0 +1,714 @@
+{
+  "platform": "offscreen",
+  "window_size": [
+    1480,
+    920
+  ],
+  "table_headers": [
+    "序号",
+    "文件名",
+    "车牌号码",
+    "原始OCR",
+    "状态",
+    "类别",
+    "评分",
+    "推理耗时",
+    "端到端耗时",
+    "时间"
+  ],
+  "csv_columns": [
+    "序号",
+    "文件名",
+    "图片路径",
+    "自动识别号码",
+    "最终号码（人工修正后）",
+    "是否人工修正",
+    "车牌类别",
+    "地区",
+    "状态",
+    "可信度评分",
+    "识别置信度评分",
+    "检测置信度",
+    "检测耗时ms",
+    "透视耗时ms",
+    "增强耗时ms",
+    "识别耗时ms",
+    "总耗时ms",
+    "端到端耗时ms",
+    "原图质量耗时ms",
+    "复核状态",
+    "复核时间",
+    "识别时间",
+    "错误信息",
+    "增强模式",
+    "预警信息",
+    "问题信息",
+    "原始OCR文本",
+    "修复前文本",
+    "修复后文本",
+    "修复操作",
+    "修复原因",
+    "删除字符位置",
+    "删除字符置信度",
+    "原始字符置信度",
+    "最终字符置信度",
+    "地区判定来源",
+    "文本预判地区",
+    "最终判定地区",
+    "地区匹配规则",
+    "地区判定原因",
+    "置信度来源",
+    "车牌样式证据",
+    "检测框信息",
+    "处理建议",
+    "增强信息"
+  ],
+  "checks": [
+    {
+      "name": "gui_warmup_finished",
+      "ok": true,
+      "detail": "state=ready, error="
+    },
+    {
+      "name": "v240_show_image",
+      "ok": true,
+      "detail": "idx=0, path=D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v240_c6_challenge.jpg"
+    },
+    {
+      "name": "v240_single_finished",
+      "ok": true,
+      "detail": "started=True, records=1"
+    },
+    {
+      "name": "v240_tracking_fields_present",
+      "ok": true,
+      "detail": "keys=['raw_plate_text', 'postprocess', 'region_decision', 'plate_style']"
+    },
+    {
+      "name": "v240_record_has_tracking",
+      "ok": true,
+      "detail": "raw='浙J1NC535', region_decision={'source': 'auto_text', 'text_region': 'mainland', 'final_region': 'mainland', 'matched_rule': 'mainland_normal_7', 'reason': '符合中国大陆 7 位普通号牌格式（省简称+字母+5 位字母数字）'}"
+    },
+    {
+      "name": "v240_history_raw_column",
+      "ok": true,
+      "detail": "table原始OCR='浙J1NC535', raw='浙J1NC535'"
+    },
+    {
+      "name": "v240_repair_applied",
+      "ok": true,
+      "detail": "raw='浙J1NC535' -> auto='浙JNC535', postprocess={'repair_applied': True, 'repair_reason': 'overlong_mainland_8_to_7', 'original_text': '浙J1NC535', 'corrected_text': '浙JNC535', 'removed_char': '1', 'removed_index': 2, 'removed_confidence': 0.839}"
+    },
+    {
+      "name": "v240_trace_shows_raw_and_final",
+      "ok": true,
+      "detail": "原始 OCR：浙J1NC535  ·  自动识别（规则处理后）：浙JNC535  ·  修复：浙J1NC535 → 浙JNC535（删除 '1' @2，删除位置信度 0.8390） | 地区决策：auto_text · mainland → mainland · mainland_normal_7  ·  字符置信度：浙:1.00 J:0.98 N:0.95 C:1.00 5:1.00 3:1.00 5:1.00"
+    },
+    {
+      "name": "v240_trace_tooltip_has_confidences",
+      "ok": true,
+      "detail": "tooltip_len=707"
+    },
+    {
+      "name": "v240_save_rerun_finished",
+      "ok": true,
+      "detail": "started=True, done=True"
+    },
+    {
+      "name": "v240_save_consistency_true",
+      "ok": true,
+      "detail": "{'consistent': True, 'mismatches': []}"
+    },
+    {
+      "name": "v240_record_json_has_tracking",
+      "ok": true,
+      "detail": "sidecar=D:\\项目\\数据结构-车牌识别\\experiments\\round5_work_package_a\\gui_save\\single_20261223_142026_01_v240_c6_challenge\\record.json"
+    },
+    {
+      "name": "v279_show_image",
+      "ok": true,
+      "detail": "idx=1, path=D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\test\\v279_c7_hkmacao_foreign.jpg"
+    },
+    {
+      "name": "v279_single_finished",
+      "ok": true,
+      "detail": "started=True, records=2"
+    },
+    {
+      "name": "v279_tracking_fields_present",
+      "ok": true,
+      "detail": "keys=['raw_plate_text', 'postprocess', 'region_decision', 'plate_style']"
+    },
+    {
+      "name": "v279_record_has_tracking",
+      "ok": true,
+      "detail": "raw='皖D11UR14', region_decision={'source': 'auto_text', 'text_region': 'mainland', 'final_region': 'mainland', 'matched_rule': 'mainland_normal_7', 'reason': '符合中国大陆 7 位普通号牌格式（省简称+字母+5 位字母数字）'}"
+    },
+    {
+      "name": "v279_history_raw_column",
+      "ok": true,
+      "detail": "table原始OCR='皖D11UR14', raw='皖D11UR14'"
+    },
+    {
+      "name": "v279_repair_applied",
+      "ok": true,
+      "detail": "raw='皖D11UR14' -> auto='皖D11R14', postprocess={'repair_applied': True, 'repair_reason': 'overlong_mainland_8_to_7', 'original_text': '皖D11UR14', 'corrected_text': '皖D11R14', 'removed_char': 'U', 'removed_index': 4, 'removed_confidence': 0.4514}"
+    },
+    {
+      "name": "v279_trace_shows_raw_and_final",
+      "ok": true,
+      "detail": "原始 OCR：皖D11UR14  ·  自动识别（规则处理后）：皖D11R14  ·  修复：皖D11UR14 → 皖D11R14（删除 'U' @4，删除位置信度 0.4514） | 地区决策：auto_text · mainland → mainland · mainland_normal_7  ·  字符置信度：皖:0.98 D:0.33 1:0.55 1:0.99 R:0.97 1:0.94 4:0.71"
+    },
+    {
+      "name": "v279_trace_tooltip_has_confidences",
+      "ok": true,
+      "detail": "tooltip_len=699"
+    },
+    {
+      "name": "v279_region_upgrade_visible",
+      "ok": true,
+      "detail": "raw='皖D11UR14', auto='皖D11R14', pp={'repair_applied': True, 'repair_reason': 'overlong_mainland_8_to_7', 'original_text': '皖D11UR14', 'corrected_text': '皖D11R14', 'removed_char': 'U', 'removed_index': 4, 'removed_confidence': 0.4514}, region=mainland"
+    },
+    {
+      "name": "v051_show_image",
+      "ok": true,
+      "detail": "idx=2, path=D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v051_c2_tilt.jpg"
+    },
+    {
+      "name": "v051_single_finished",
+      "ok": true,
+      "detail": "started=True, records=3"
+    },
+    {
+      "name": "v051_tracking_fields_present",
+      "ok": true,
+      "detail": "keys=['raw_plate_text', 'postprocess', 'region_decision', 'plate_style']"
+    },
+    {
+      "name": "v051_record_has_tracking",
+      "ok": true,
+      "detail": "raw='皖ABP090W', region_decision={'source': 'auto_text', 'text_region': 'mainland', 'final_region': 'mainland', 'matched_rule': 'mainland_normal_7', 'reason': '符合中国大陆 7 位普通号牌格式（省简称+字母+5 位字母数字）'}"
+    },
+    {
+      "name": "v051_history_raw_column",
+      "ok": true,
+      "detail": "table原始OCR='皖ABP090W', raw='皖ABP090W'"
+    },
+    {
+      "name": "v051_repair_applied",
+      "ok": true,
+      "detail": "raw='皖ABP090W' -> auto='皖ABP090', postprocess={'repair_applied': True, 'repair_reason': 'overlong_mainland_8_to_7', 'original_text': '皖ABP090W', 'corrected_text': '皖ABP090', 'removed_char': 'W', 'removed_index': 7, 'removed_confidence': 0.6468}"
+    },
+    {
+      "name": "v051_trace_shows_raw_and_final",
+      "ok": true,
+      "detail": "原始 OCR：皖ABP090W  ·  自动识别（规则处理后）：皖ABP090  ·  修复：皖ABP090W → 皖ABP090（删除 'W' @7，删除位置信度 0.6468） | 地区决策：auto_text · mainland → mainland · mainland_normal_7  ·  字符置信度：皖:1.00 A:1.00 B:1.00 P:1.00 0:1.00 9:1.00 0:0.86"
+    },
+    {
+      "name": "v051_trace_tooltip_has_confidences",
+      "ok": true,
+      "detail": "tooltip_len=701"
+    },
+    {
+      "name": "v196_show_image",
+      "ok": true,
+      "detail": "idx=3, path=D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v196_c5_blurfar.jpg"
+    },
+    {
+      "name": "v196_single_finished",
+      "ok": true,
+      "detail": "started=True, records=4"
+    },
+    {
+      "name": "v196_tracking_fields_present",
+      "ok": true,
+      "detail": "keys=['raw_plate_text', 'postprocess', 'region_decision', 'plate_style']"
+    },
+    {
+      "name": "v196_record_has_tracking",
+      "ok": true,
+      "detail": "raw='皖A3TY756', region_decision={'source': 'auto_text', 'text_region': 'mainland', 'final_region': 'mainland', 'matched_rule': 'mainland_normal_7', 'reason': '符合中国大陆 7 位普通号牌格式（省简称+字母+5 位字母数字）'}"
+    },
+    {
+      "name": "v196_history_raw_column",
+      "ok": true,
+      "detail": "table原始OCR='皖A3TY756', raw='皖A3TY756'"
+    },
+    {
+      "name": "v196_repair_applied",
+      "ok": true,
+      "detail": "raw='皖A3TY756' -> auto='皖ATY756', postprocess={'repair_applied': True, 'repair_reason': 'overlong_mainland_8_to_7', 'original_text': '皖A3TY756', 'corrected_text': '皖ATY756', 'removed_char': '3', 'removed_index': 2, 'removed_confidence': 0.6194}"
+    },
+    {
+      "name": "v196_trace_shows_raw_and_final",
+      "ok": true,
+      "detail": "原始 OCR：皖A3TY756  ·  自动识别（规则处理后）：皖ATY756  ·  修复：皖A3TY756 → 皖ATY756（删除 '3' @2，删除位置信度 0.6194） | 地区决策：auto_text · mainland → mainland · mainland_normal_7  ·  字符置信度：皖:1.00 A:1.00 T:0.75 Y:1.00 7:1.00 5:1.00 6:1.00"
+    },
+    {
+      "name": "v196_trace_tooltip_has_confidences",
+      "ok": true,
+      "detail": "tooltip_len=700"
+    },
+    {
+      "name": "v141_show_image",
+      "ok": true,
+      "detail": "idx=4, path=D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v141_c4_rainfog.jpg"
+    },
+    {
+      "name": "v141_single_finished",
+      "ok": true,
+      "detail": "started=True, records=5"
+    },
+    {
+      "name": "v141_tracking_fields_present",
+      "ok": true,
+      "detail": "keys=['raw_plate_text', 'postprocess', 'region_decision', 'plate_style']"
+    },
+    {
+      "name": "v141_record_has_tracking",
+      "ok": true,
+      "detail": "raw='', region_decision={'source': 'auto_text', 'text_region': 'unknown', 'final_region': 'unknown', 'matched_rule': 'unknown_empty', 'reason': '识别文本为空，无法判定地区'}"
+    },
+    {
+      "name": "v141_history_raw_column",
+      "ok": true,
+      "detail": "table原始OCR='—', raw=''"
+    },
+    {
+      "name": "v141_failure_meta_not_dashes",
+      "ok": true,
+      "detail": "类别：未知  ·  地区：未知  ·  格式校验：不合法"
+    },
+    {
+      "name": "v141_failure_trace_unknown",
+      "ok": true,
+      "detail": "原始 OCR：—  ·  自动识别（规则处理后）：—  ·  修复：未触发 | 地区决策：auto_text · unknown → unknown · unknown_empty"
+    },
+    {
+      "name": "csv_exported",
+      "ok": true,
+      "detail": "D:\\项目\\数据结构-车牌识别\\experiments\\round5_work_package_a\\gui_records_traceability.csv"
+    },
+    {
+      "name": "csv_header_matches_fields",
+      "ok": true,
+      "detail": "cols=45"
+    },
+    {
+      "name": "csv_has_tracking_columns",
+      "ok": true,
+      "detail": "cols=45"
+    },
+    {
+      "name": "csv_rows_match_records",
+      "ok": true,
+      "detail": "rows=5, records=5"
+    },
+    {
+      "name": "csv_raw_column_matches_records",
+      "ok": true,
+      "detail": "n=5"
+    }
+  ],
+  "samples": [
+    {
+      "label": "v240",
+      "description": "8→7 修复与原始OCR追踪",
+      "image": "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v240_c6_challenge.jpg",
+      "status": "warning",
+      "raw_plate_text": "浙J1NC535",
+      "auto_plate": "浙JNC535",
+      "final_plate": "浙JNC535",
+      "plate_type": "蓝牌",
+      "region": "mainland",
+      "format_valid": true,
+      "trust_score": 0.9642876100162514,
+      "postprocess": {
+        "repair_applied": true,
+        "repair_reason": "overlong_mainland_8_to_7",
+        "original_text": "浙J1NC535",
+        "corrected_text": "浙JNC535",
+        "removed_char": "1",
+        "removed_index": 2,
+        "removed_confidence": 0.839
+      },
+      "region_decision": {
+        "source": "auto_text",
+        "text_region": "mainland",
+        "final_region": "mainland",
+        "matched_rule": "mainland_normal_7",
+        "reason": "符合中国大陆 7 位普通号牌格式（省简称+字母+5 位字母数字）"
+      },
+      "plate_style": {
+        "brightness": 195.0,
+        "saturation": 133.0,
+        "highlight_ratio": 0.0,
+        "ratios": {
+          "blue": 0.8485,
+          "green": 0.0378,
+          "yellow": 0.0037,
+          "white": 0.0932,
+          "black": 0.0023
+        },
+        "method": "hsv_ratio_v2",
+        "style": "blue",
+        "confidence": 0.8485,
+        "reliable": true,
+        "mainland_style": true,
+        "conflict": false,
+        "reason": "蓝底占比 85%，符合中国大陆民用号牌样式（弱正向证据）"
+      },
+      "confidence_source": "repaired_char_mean",
+      "char_confidences": [
+        0.9998574256896973,
+        0.9849244952201843,
+        0.9500607848167419,
+        1.0,
+        1.0,
+        0.9999997615814209,
+        1.0
+      ],
+      "raw_char_confidences": [
+        0.9998574256896973,
+        0.9849244952201843,
+        0.8389695286750793,
+        0.9500607848167419,
+        1.0,
+        1.0,
+        0.9999997615814209,
+        1.0
+      ],
+      "table_final": "浙JNC535",
+      "table_raw": "浙J1NC535",
+      "trace_text": "原始 OCR：浙J1NC535  ·  自动识别（规则处理后）：浙JNC535  ·  修复：浙J1NC535 → 浙JNC535（删除 '1' @2，删除位置信度 0.8390）\n地区决策：auto_text · mainland → mainland · mainland_normal_7  ·  字符置信度：浙:1.00 J:0.98 N:0.95 C:1.00 5:1.00 3:1.00 5:1.00",
+      "trace_tooltip": "原始 OCR 文本：浙J1NC535\n自动识别号码（规则处理后）：浙JNC535\n最终号码（人工修正后）：浙JNC535\n修复动作：删除 '1' @2\n修复原因：overlong_mainland_8_to_7\n原始字符置信度：0.9999 0.9849 0.8390 0.9501 1.0000 1.0000 1.0000 1.0000\n最终字符置信度：0.9999 0.9849 0.9501 1.0000 1.0000 1.0000 1.0000\n地区决策来源：auto_text\n文本预判地区：mainland\n最终判定地区：mainland\n地区匹配规则：mainland_normal_7\n地区判定原因：符合中国大陆 7 位普通号牌格式（省简称+字母+5 位字母数字）\n置信度来源：repaired_char_mean\n车牌样式证据：{\"brightness\":195.0,\"saturation\":133.0,\"highlight_ratio\":0.0,\"ratios\":{\"blue\":0.8485,\"green\":0.0378,\"yellow\":0.0037,\"white\":0.0932,\"black\":0.0023},\"method\":\"hsv_ratio_v2\",\"style\":\"blue\",\"confidence\":0.8485,\"reliable\":true,\"mainland_style\":true,\"conflict\":false,\"reason\":\"蓝底占比 85%，符合中国大陆民用号牌样式（弱正向证据）\"}\n处理建议：存在画质或检测异常预警，建议人工核对或更换更清晰的图片",
+      "meta_label": "类别：蓝牌  ·  地区：中国大陆  ·  格式校验：合法"
+    },
+    {
+      "label": "v279",
+      "description": "地区升级风险样本追踪",
+      "image": "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\test\\v279_c7_hkmacao_foreign.jpg",
+      "status": "warning",
+      "raw_plate_text": "皖D11UR14",
+      "auto_plate": "皖D11R14",
+      "final_plate": "皖D11R14",
+      "plate_type": "蓝牌",
+      "region": "mainland",
+      "format_valid": true,
+      "trust_score": 0.8276191260257533,
+      "postprocess": {
+        "repair_applied": true,
+        "repair_reason": "overlong_mainland_8_to_7",
+        "original_text": "皖D11UR14",
+        "corrected_text": "皖D11R14",
+        "removed_char": "U",
+        "removed_index": 4,
+        "removed_confidence": 0.4514
+      },
+      "region_decision": {
+        "source": "auto_text",
+        "text_region": "mainland",
+        "final_region": "mainland",
+        "matched_rule": "mainland_normal_7",
+        "reason": "符合中国大陆 7 位普通号牌格式（省简称+字母+5 位字母数字）"
+      },
+      "plate_style": {
+        "brightness": 110.0,
+        "saturation": 59.0,
+        "highlight_ratio": 0.0,
+        "ratios": {
+          "blue": 0.5594,
+          "green": 0.0005,
+          "yellow": 0.0919,
+          "white": 0.0793,
+          "black": 0.0201
+        },
+        "method": "hsv_ratio_v2",
+        "style": "blue",
+        "confidence": 0.5594,
+        "reliable": true,
+        "mainland_style": true,
+        "conflict": false,
+        "reason": "蓝底占比 56%，符合中国大陆民用号牌样式（弱正向证据）"
+      },
+      "confidence_source": "repaired_char_mean",
+      "char_confidences": [
+        0.9803369641304016,
+        0.3319837749004364,
+        0.554127037525177,
+        0.9944994449615479,
+        0.9659696817398071,
+        0.9424734115600586,
+        0.7142815589904785
+      ],
+      "raw_char_confidences": [
+        0.9803369641304016,
+        0.3319837749004364,
+        0.554127037525177,
+        0.9944994449615479,
+        0.4514140188694,
+        0.9659696817398071,
+        0.9424734115600586,
+        0.7142815589904785
+      ],
+      "table_final": "皖D11R14",
+      "table_raw": "皖D11UR14",
+      "trace_text": "原始 OCR：皖D11UR14  ·  自动识别（规则处理后）：皖D11R14  ·  修复：皖D11UR14 → 皖D11R14（删除 'U' @4，删除位置信度 0.4514）\n地区决策：auto_text · mainland → mainland · mainland_normal_7  ·  字符置信度：皖:0.98 D:0.33 1:0.55 1:0.99 R:0.97 1:0.94 4:0.71",
+      "trace_tooltip": "原始 OCR 文本：皖D11UR14\n自动识别号码（规则处理后）：皖D11R14\n最终号码（人工修正后）：皖D11R14\n修复动作：删除 'U' @4\n修复原因：overlong_mainland_8_to_7\n原始字符置信度：0.9803 0.3320 0.5541 0.9945 0.4514 0.9660 0.9425 0.7143\n最终字符置信度：0.9803 0.3320 0.5541 0.9945 0.9660 0.9425 0.7143\n地区决策来源：auto_text\n文本预判地区：mainland\n最终判定地区：mainland\n地区匹配规则：mainland_normal_7\n地区判定原因：符合中国大陆 7 位普通号牌格式（省简称+字母+5 位字母数字）\n置信度来源：repaired_char_mean\n车牌样式证据：{\"brightness\":110.0,\"saturation\":59.0,\"highlight_ratio\":0.0,\"ratios\":{\"blue\":0.5594,\"green\":0.0005,\"yellow\":0.0919,\"white\":0.0793,\"black\":0.0201},\"method\":\"hsv_ratio_v2\",\"style\":\"blue\",\"confidence\":0.5594,\"reliable\":true,\"mainland_style\":true,\"conflict\":false,\"reason\":\"蓝底占比 56%，符合中国大陆民用号牌样式（弱正向证据）\"}\n处理建议：部分字符置信度偏低，建议重点核对这些字符",
+      "meta_label": "类别：蓝牌  ·  地区：中国大陆  ·  格式校验：合法"
+    },
+    {
+      "label": "v051",
+      "description": "倾斜场景历史修复样本",
+      "image": "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v051_c2_tilt.jpg",
+      "status": "warning",
+      "raw_plate_text": "皖ABP090W",
+      "auto_plate": "皖ABP090",
+      "final_plate": "皖ABP090",
+      "plate_type": "蓝牌",
+      "region": "mainland",
+      "format_valid": true,
+      "trust_score": 0.9564994532559208,
+      "postprocess": {
+        "repair_applied": true,
+        "repair_reason": "overlong_mainland_8_to_7",
+        "original_text": "皖ABP090W",
+        "corrected_text": "皖ABP090",
+        "removed_char": "W",
+        "removed_index": 7,
+        "removed_confidence": 0.6468
+      },
+      "region_decision": {
+        "source": "auto_text",
+        "text_region": "mainland",
+        "final_region": "mainland",
+        "matched_rule": "mainland_normal_7",
+        "reason": "符合中国大陆 7 位普通号牌格式（省简称+字母+5 位字母数字）"
+      },
+      "plate_style": {
+        "brightness": 202.0,
+        "saturation": 177.0,
+        "highlight_ratio": 0.0,
+        "ratios": {
+          "blue": 0.8883,
+          "green": 0.0086,
+          "yellow": 0.0,
+          "white": 0.1036,
+          "black": 0.0
+        },
+        "method": "hsv_ratio_v2",
+        "style": "blue",
+        "confidence": 0.8883,
+        "reliable": true,
+        "mainland_style": true,
+        "conflict": false,
+        "reason": "蓝底占比 89%，符合中国大陆民用号牌样式（弱正向证据）"
+      },
+      "confidence_source": "repaired_char_mean",
+      "char_confidences": [
+        0.9999681711196899,
+        0.9999752044677734,
+        0.9999860525131226,
+        0.9996838569641113,
+        0.999733030796051,
+        0.9999997615814209,
+        0.8569797277450562
+      ],
+      "raw_char_confidences": [
+        0.9999681711196899,
+        0.9999752044677734,
+        0.9999860525131226,
+        0.9996838569641113,
+        0.999733030796051,
+        0.9999997615814209,
+        0.8569797277450562,
+        0.64683598279953
+      ],
+      "table_final": "皖ABP090",
+      "table_raw": "皖ABP090W",
+      "trace_text": "原始 OCR：皖ABP090W  ·  自动识别（规则处理后）：皖ABP090  ·  修复：皖ABP090W → 皖ABP090（删除 'W' @7，删除位置信度 0.6468）\n地区决策：auto_text · mainland → mainland · mainland_normal_7  ·  字符置信度：皖:1.00 A:1.00 B:1.00 P:1.00 0:1.00 9:1.00 0:0.86",
+      "trace_tooltip": "原始 OCR 文本：皖ABP090W\n自动识别号码（规则处理后）：皖ABP090\n最终号码（人工修正后）：皖ABP090\n修复动作：删除 'W' @7\n修复原因：overlong_mainland_8_to_7\n原始字符置信度：1.0000 1.0000 1.0000 0.9997 0.9997 1.0000 0.8570 0.6468\n最终字符置信度：1.0000 1.0000 1.0000 0.9997 0.9997 1.0000 0.8570\n地区决策来源：auto_text\n文本预判地区：mainland\n最终判定地区：mainland\n地区匹配规则：mainland_normal_7\n地区判定原因：符合中国大陆 7 位普通号牌格式（省简称+字母+5 位字母数字）\n置信度来源：repaired_char_mean\n车牌样式证据：{\"brightness\":202.0,\"saturation\":177.0,\"highlight_ratio\":0.0,\"ratios\":{\"blue\":0.8883,\"green\":0.0086,\"yellow\":0.0,\"white\":0.1036,\"black\":0.0},\"method\":\"hsv_ratio_v2\",\"style\":\"blue\",\"confidence\":0.8883,\"reliable\":true,\"mainland_style\":true,\"conflict\":false,\"reason\":\"蓝底占比 89%，符合中国大陆民用号牌样式（弱正向证据）\"}\n处理建议：存在画质或检测异常预警，建议人工核对或更换更清晰的图片",
+      "meta_label": "类别：蓝牌  ·  地区：中国大陆  ·  格式校验：合法"
+    },
+    {
+      "label": "v196",
+      "description": "模糊远距历史修复样本",
+      "image": "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v196_c5_blurfar.jpg",
+      "status": "warning",
+      "raw_plate_text": "皖A3TY756",
+      "auto_plate": "皖ATY756",
+      "final_plate": "皖ATY756",
+      "plate_type": "蓝牌",
+      "region": "mainland",
+      "format_valid": true,
+      "trust_score": 0.934381375146611,
+      "postprocess": {
+        "repair_applied": true,
+        "repair_reason": "overlong_mainland_8_to_7",
+        "original_text": "皖A3TY756",
+        "corrected_text": "皖ATY756",
+        "removed_char": "3",
+        "removed_index": 2,
+        "removed_confidence": 0.6194
+      },
+      "region_decision": {
+        "source": "auto_text",
+        "text_region": "mainland",
+        "final_region": "mainland",
+        "matched_rule": "mainland_normal_7",
+        "reason": "符合中国大陆 7 位普通号牌格式（省简称+字母+5 位字母数字）"
+      },
+      "plate_style": {
+        "brightness": 95.0,
+        "saturation": 152.0,
+        "highlight_ratio": 0.0,
+        "ratios": {
+          "blue": 0.9368,
+          "green": 0.0331,
+          "yellow": 0.0,
+          "white": 0.0,
+          "black": 0.0346
+        },
+        "method": "hsv_ratio_v2",
+        "style": "blue",
+        "confidence": 0.9368,
+        "reliable": true,
+        "mainland_style": true,
+        "conflict": false,
+        "reason": "蓝底占比 94%，符合中国大陆民用号牌样式（弱正向证据）"
+      },
+      "confidence_source": "repaired_char_mean",
+      "char_confidences": [
+        0.9999372959136963,
+        0.9999752044677734,
+        0.7526841759681702,
+        0.9987996816635132,
+        0.999984860420227,
+        0.9999229907989502,
+        0.9980321526527405
+      ],
+      "raw_char_confidences": [
+        0.9999372959136963,
+        0.9999752044677734,
+        0.6193749904632568,
+        0.7526841759681702,
+        0.9987996816635132,
+        0.999984860420227,
+        0.9999229907989502,
+        0.9980321526527405
+      ],
+      "table_final": "皖ATY756",
+      "table_raw": "皖A3TY756",
+      "trace_text": "原始 OCR：皖A3TY756  ·  自动识别（规则处理后）：皖ATY756  ·  修复：皖A3TY756 → 皖ATY756（删除 '3' @2，删除位置信度 0.6194）\n地区决策：auto_text · mainland → mainland · mainland_normal_7  ·  字符置信度：皖:1.00 A:1.00 T:0.75 Y:1.00 7:1.00 5:1.00 6:1.00",
+      "trace_tooltip": "原始 OCR 文本：皖A3TY756\n自动识别号码（规则处理后）：皖ATY756\n最终号码（人工修正后）：皖ATY756\n修复动作：删除 '3' @2\n修复原因：overlong_mainland_8_to_7\n原始字符置信度：0.9999 1.0000 0.6194 0.7527 0.9988 1.0000 0.9999 0.9980\n最终字符置信度：0.9999 1.0000 0.7527 0.9988 1.0000 0.9999 0.9980\n地区决策来源：auto_text\n文本预判地区：mainland\n最终判定地区：mainland\n地区匹配规则：mainland_normal_7\n地区判定原因：符合中国大陆 7 位普通号牌格式（省简称+字母+5 位字母数字）\n置信度来源：repaired_char_mean\n车牌样式证据：{\"brightness\":95.0,\"saturation\":152.0,\"highlight_ratio\":0.0,\"ratios\":{\"blue\":0.9368,\"green\":0.0331,\"yellow\":0.0,\"white\":0.0,\"black\":0.0346},\"method\":\"hsv_ratio_v2\",\"style\":\"blue\",\"confidence\":0.9368,\"reliable\":true,\"mainland_style\":true,\"conflict\":false,\"reason\":\"蓝底占比 94%，符合中国大陆民用号牌样式（弱正向证据）\"}\n处理建议：存在画质或检测异常预警，建议人工核对或更换更清晰的图片",
+      "meta_label": "类别：蓝牌  ·  地区：中国大陆  ·  格式校验：合法"
+    },
+    {
+      "label": "v141",
+      "description": "无检测失败契约",
+      "image": "D:\\项目\\数据结构-车牌识别\\dataset\\vehicles\\dev\\v141_c4_rainfog.jpg",
+      "status": "failed",
+      "raw_plate_text": "",
+      "auto_plate": "",
+      "final_plate": "",
+      "plate_type": "未知",
+      "region": "unknown",
+      "format_valid": false,
+      "trust_score": 0.123947472242004,
+      "postprocess": null,
+      "region_decision": {
+        "source": "auto_text",
+        "text_region": "unknown",
+        "final_region": "unknown",
+        "matched_rule": "unknown_empty",
+        "reason": "识别文本为空，无法判定地区"
+      },
+      "plate_style": null,
+      "confidence_source": "none",
+      "char_confidences": [],
+      "raw_char_confidences": [],
+      "table_final": "—",
+      "table_raw": "—",
+      "trace_text": "原始 OCR：—  ·  自动识别（规则处理后）：—  ·  修复：未触发\n地区决策：auto_text · unknown → unknown · unknown_empty",
+      "trace_tooltip": "原始 OCR 文本：（空）\n自动识别号码（规则处理后）：（空）\n最终号码（人工修正后）：（空）\n修复动作：未触发\n修复原因：—\n原始字符置信度：—\n最终字符置信度：—\n地区决策来源：auto_text\n文本预判地区：unknown\n最终判定地区：unknown\n地区匹配规则：unknown_empty\n地区判定原因：识别文本为空，无法判定地区\n置信度来源：none\n车牌样式证据：—\n处理建议：未检测到车牌，请更换图片重试或人工录入车牌号码",
+      "meta_label": "类别：未知  ·  地区：未知  ·  格式校验：不合法"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "gui_v240_trace.png",
+      "ok": true,
+      "size": [
+        1480,
+        920
+      ],
+      "path": "D:\\项目\\数据结构-车牌识别\\experiments\\round5_work_package_a\\gui_screens\\gui_v240_trace.png"
+    },
+    {
+      "name": "gui_v279_risk.png",
+      "ok": true,
+      "size": [
+        1480,
+        920
+      ],
+      "path": "D:\\项目\\数据结构-车牌识别\\experiments\\round5_work_package_a\\gui_screens\\gui_v279_risk.png"
+    },
+    {
+      "name": "gui_v051_trace.png",
+      "ok": true,
+      "size": [
+        1480,
+        920
+      ],
+      "path": "D:\\项目\\数据结构-车牌识别\\experiments\\round5_work_package_a\\gui_screens\\gui_v051_trace.png"
+    },
+    {
+      "name": "gui_v196_trace.png",
+      "ok": true,
+      "size": [
+        1480,
+        920
+      ],
+      "path": "D:\\项目\\数据结构-车牌识别\\experiments\\round5_work_package_a\\gui_screens\\gui_v196_trace.png"
+    },
+    {
+      "name": "gui_v141_failed_meta.png",
+      "ok": true,
+      "size": [
+        1480,
+        920
+      ],
+      "path": "D:\\项目\\数据结构-车牌识别\\experiments\\round5_work_package_a\\gui_screens\\gui_v141_failed_meta.png"
+    }
+  ],
+  "save_consistency": {
+    "result": {
+      "consistent": true,
+      "mismatches": []
+    },
+    "sidecar_path": "D:\\项目\\数据结构-车牌识别\\experiments\\round5_work_package_a\\gui_save\\single_20261223_142026_01_v240_c6_challenge\\record.json",
+    "sidecar_raw_plate_text": "浙J1NC535",
+    "sidecar_postprocess": {
+      "repair_applied": true,
+      "repair_reason": "overlong_mainland_8_to_7",
+      "original_text": "浙J1NC535",
+      "corrected_text": "浙JNC535",
+      "removed_char": "1",
+      "removed_index": 2,
+      "removed_confidence": 0.839
+    },
+    "sidecar_region_decision": {
+      "source": "auto_text",
+      "text_region": "mainland",
+      "final_region": "mainland",
+      "matched_rule": "mainland_normal_7",
+      "reason": "符合中国大陆 7 位普通号牌格式（省简称+字母+5 位字母数字）"
+    }
+  },
+  "csv": {
+    "path": "D:\\项目\\数据结构-车牌识别\\experiments\\round5_work_package_a\\gui_records_traceability.csv",
+    "columns": 45,
+    "rows": 5
+  },
+  "all_passed": true
+}
