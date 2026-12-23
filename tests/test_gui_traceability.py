@@ -29,6 +29,7 @@ from gui.records import (  # noqa: E402
     compare_record_result,
     export_records_csv,
     format_trace_summary,
+    group_records_by_batch,
     read_records_csv,
     record_from_result,
 )
@@ -344,6 +345,90 @@ def test_gui_offscreen_raw_column_failure_meta_and_save_consistency(tmp_path):
         assert sidecar["postprocess"]["removed_char"] == "1"
         assert sidecar["region_decision"]["matched_rule"] == "mainland_normal_7"
         assert sidecar["save_consistency"]["consistent"] is False
+    finally:
+        window.close()
+        window.deleteLater()
+        app.processEvents()
+
+
+def test_group_records_by_batch_preserves_order_and_counts():
+    r1 = record_from_result(_v240_result(), 1, batch_id="batch_20261223_153910_01")
+    r2 = record_from_result(_v240_result(), 2, batch_id="batch_20261223_153910_01")
+    r3 = record_from_result(_failed_result_dict(), 3, batch_id="single_20261223_154102_01")
+    r4 = record_from_result(_v279_result(), 4, batch_id="batch_20261223_154500_02")
+    groups = group_records_by_batch([r1, r2, r3, r4])
+    assert [g.batch_id for g in groups] == [
+        "batch_20261223_153910_01",
+        "single_20261223_154102_01",
+        "batch_20261223_154500_02",
+    ]
+    assert [len(g.records) for g in groups] == [2, 1, 1]
+    assert groups[0].counts["warning"] == 2
+    assert groups[1].counts["failed"] == 1
+    assert "批量识别" in groups[0].summary_text() and "2 张" in groups[0].summary_text()
+    assert "单张识别" in groups[1].summary_text()
+
+
+def test_gui_history_grouped_by_batch_and_child_selection():
+    PySide6 = pytest.importorskip("PySide6")
+    from PySide6.QtWidgets import QApplication
+
+    from gui.main import MainWindow
+
+    app = QApplication.instance() or QApplication([])
+    window = MainWindow(auto_warmup=False)
+    try:
+        window._records.extend([
+            record_from_result(_v240_result(), 1, batch_id="batch_20261223_153910_01"),
+            record_from_result(_v240_result(), 2, batch_id="batch_20261223_153910_01"),
+            record_from_result(_v240_result(), 3, batch_id="batch_20261223_153910_02"),
+            record_from_result(_v240_result(), 4, batch_id="single_20261223_154102_01"),
+        ])
+        window._refresh_history()
+        table = window.history_table
+        # 3 个批次标题 + 4 条记录
+        assert table.rowCount() == 7
+        assert "批量识别" in table.item(0, 0).text() and "batch_20261223_153910_01" in table.item(0, 0).text()
+        assert "批量识别" in table.item(3, 0).text() and "batch_20261223_153910_02" in table.item(3, 0).text()
+        assert "单张识别" in table.item(5, 0).text() and "single_20261223_154102_01" in table.item(5, 0).text()
+        assert window._history_row_to_record == {1: 0, 2: 1, 4: 2, 6: 3}
+        table.selectRow(4)
+        assert window.current_record is window._records[2]
+        assert window.selected_index == 2
+    finally:
+        window.close()
+        window.deleteLater()
+        app.processEvents()
+
+
+def test_confirm_pending_jumps_to_next_pending_and_skips_success():
+    PySide6 = pytest.importorskip("PySide6")
+    from PySide6.QtWidgets import QApplication
+
+    from gui.main import MainWindow
+
+    app = QApplication.instance() or QApplication([])
+    window = MainWindow(auto_warmup=False)
+    try:
+        warn0 = record_from_result(_v240_result(), 1)
+        success1 = dict(_v240_result(), status="success", warnings=[])
+        rec_success = record_from_result(success1, 2)
+        warn2 = record_from_result(_v279_result(), 3)
+        window._records.extend([warn0, rec_success, warn2])
+
+        window._present_record(warn0)
+        info = window.confirm_correction()
+        assert info is not None
+        assert warn0.effective_status == "reviewed"
+        assert window.current_record is warn2
+        assert window.selected_index == 2
+        assert "已跳转到下一条待复核" in window.status_text
+
+        # 最后一条待复核确认后，没有其他待复核则停留在当前记录
+        window.confirm_correction()
+        assert warn2.effective_status == "reviewed"
+        assert window.current_record is warn2
+        assert "当前没有其他待复核记录" in window.status_text
     finally:
         window.close()
         window.deleteLater()

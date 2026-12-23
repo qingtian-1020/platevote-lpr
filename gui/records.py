@@ -505,6 +505,63 @@ def summarize_timings(records: Sequence["HistoryRecord"]) -> dict[str, Any]:
     return summary
 
 
+@dataclass
+class BatchGroup:
+    """历史记录的识别批次分组（按首次出现顺序）。"""
+
+    batch_id: str
+    label: str
+    records: list["HistoryRecord"] = field(default_factory=list)
+    counts: dict[str, int] = field(default_factory=dict)
+
+    def summary_text(self) -> str:
+        count = len(self.records)
+        parts = [
+            self.label,
+            self.batch_id or "未标记批次",
+            f"{count} 张",
+            f"成功 {self.counts.get('success', 0)}",
+            f"待复核 {self.counts.get('warning', 0)}",
+            f"失败 {self.counts.get('failed', 0)}",
+        ]
+        if self.counts.get("reviewed", 0):
+            parts.append(f"已复核 {self.counts.get('reviewed', 0)}")
+        return " · ".join(parts)
+
+
+def batch_display_label(batch_id: str) -> str:
+    """把批次 ID 转成界面可读名称（不改写原始 ID）。"""
+    value = str(batch_id or "").strip()
+    if not value:
+        return "未标记批次"
+    if value.startswith("single_"):
+        return "单张识别"
+    if value.startswith("batch_") or value.startswith("batch_dev"):
+        return "批量识别"
+    return "识别批次"
+
+
+def group_records_by_batch(records: Sequence["HistoryRecord"]) -> list[BatchGroup]:
+    """按 ``batch_id`` 将记录分组，保持批次与组内记录的原始顺序。
+
+    同一批次在界面上连续显示；空 ``batch_id``（旧记录/测试夹具）归入同一个
+    “未标记批次”组，不丢弃任何记录。
+    """
+    groups: list[BatchGroup] = []
+    by_key: dict[str, BatchGroup] = {}
+    for record in records:
+        key = str(record.batch_id or "").strip()
+        group = by_key.get(key)
+        if group is None:
+            group = BatchGroup(batch_id=key, label=batch_display_label(key))
+            by_key[key] = group
+            groups.append(group)
+        group.records.append(record)
+    for group in groups:
+        group.counts = count_records(group.records)
+    return groups
+
+
 @dataclass(eq=False)
 class HistoryRecord:
     """一条识别记录（同时对应历史表中的一行与 CSV 中的一行）。

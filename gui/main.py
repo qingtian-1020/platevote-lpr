@@ -61,6 +61,7 @@ from .records import (  # noqa: E402
     derive_timings,
     export_records_csv as write_records_csv,
     format_trace_summary,
+    group_records_by_batch,
     now_iso,
     record_from_result,
     summarize_timings,
@@ -158,6 +159,10 @@ class MainWindow(QMainWindow):
 
         self._request_id: int = 0
         self._batch_serial: int = 0
+        self._single_serial: int = 0
+        self._single_batch_id: str = ""
+        self._history_row_to_record: dict[int, int] = {}
+        self._history_record_to_row: dict[int, int] = {}
         self._save_serial: int = 0
         self._batch_id: str = ""
         self._batch_summary: dict[str, Any] | None = None
@@ -1383,15 +1388,54 @@ class MainWindow(QMainWindow):
         return item
 
     def _refresh_history(self) -> None:
-        """根据 ``self._records`` 重建历史表并保持选中行。"""
+        """根据 ``self._records`` 重建历史表并保持选中行。
+
+        当存在多个识别批次时，在批次首行插入跨列批次标题（批量识别 / 单张识别）；
+        仅有一个批次时保持平铺，兼容旧测试与单批场景。记录行仍可点击回看。
+        """
         table = self.history_table
         self._history_refreshing = True
         table.blockSignals(True)
+        self._history_row_to_record = {}
+        self._history_record_to_row = {}
         try:
-            table.setRowCount(len(self._records))
+            groups = group_records_by_batch(self._records)
+            display: list[tuple[int | None, Any]] = []
+            if len(groups) <= 1:
+                display = [(i, None) for i in range(len(self._records))]
+            else:
+                for group in groups:
+                    display.append((None, group))
+                    for record in group.records:
+                        display.append((self._records.index(record), None))
+
+            table.clearSpans()
+            table.clearContents()
+            table.setRowCount(len(display))
             left = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
             center = Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter
-            for row, record in enumerate(self._records):
+            for row, (record_idx, group) in enumerate(display):
+                if record_idx is None:
+                    header_item = self._make_item(
+                        group.summary_text(),
+                        color=COLORS["accent"],
+                        bold=True,
+                        align=left,
+                        tooltip=(
+                            f"识别批次：{group.batch_id or '未标记批次'}\n"
+                            f"记录数：{len(group.records)} · 该批次标题不可点击选择\n"
+                            "点击下方记录行可回看结果"
+                        ),
+                    )
+                    header_item.setFlags(Qt.ItemFlag.ItemIsEnabled)
+                    header_item.setBackground(QColor("#10233d"))
+                    table.setItem(row, 0, header_item)
+                    table.setSpan(row, 0, 1, table.columnCount())
+                    table.setRowHeight(row, 30)
+                    continue
+                self._history_row_to_record[row] = record_idx
+                self._history_record_to_row[record_idx] = row
+                record = self._records[record_idx]
                 status = record.effective_status
                 status_color = STATUS_COLORS.get(status, COLORS["text_dim"])
                 is_failed = status == "failed"
@@ -1403,6 +1447,8 @@ class MainWindow(QMainWindow):
                     f"图片路径：{record.image_path}",
                     f"识别时间：{record.recognized_at}",
                 ]
+                if record.batch_id:
+                    tip_lines.append(f"识别批次：{record.batch_id}")
                 if record.is_reviewed:
                     tip_lines.append(f"复核时间：{record.review_time}")
                 if record.correction_note:
@@ -1507,14 +1553,16 @@ class MainWindow(QMainWindow):
 
         index = self._selected_record_index
         if index is not None and 0 <= index < len(self._records):
-            table.blockSignals(True)
-            try:
-                table.selectRow(index)
-                item = table.item(index, 0)
-                if item is not None:
-                    table.scrollToItem(item, QAbstractItemView.ScrollHint.EnsureVisible)
-            finally:
-                table.blockSignals(False)
+            row = self._history_record_to_row.get(index)
+            if row is not None:
+                table.blockSignals(True)
+                try:
+                    table.selectRow(row)
+                    item = table.item(row, 0)
+                    if item is not None:
+                        table.scrollToItem(item, QAbstractItemView.ScrollHint.EnsureVisible)
+                finally:
+                    table.blockSignals(False)
 
     def _update_counters(self) -> None:
         counts = count_records(self._records)
@@ -1532,8 +1580,8 @@ class MainWindow(QMainWindow):
             rows = []
         if not rows:
             return
-        index = rows[0].row()
-        if not (0 <= index < len(self._records)):
+        index = self._history_row_to_record.get(rows[0].row())
+        if index is None or not (0 <= index < len(self._records)):
             return
         if self._selected_record_index == index and self._current_record is self._records[index]:
             return
@@ -1542,12 +1590,12 @@ class MainWindow(QMainWindow):
     # =====================================================================
     # 单张识别
     # =====================================================================
-    def _append_record(self, result: dict[str, Any]) -> HistoryRecord:
+    def _append_record(self, result: dict[str, Any], *, batch_id: str | None = None) -> HistoryRecord:
         res = dict(result) if isinstance(result, dict) else {}
         path = str(res.get("image_path") or self._display_path or "")
         enhance_used = bool(res.get("enhance_enabled", self.enhance_check.isChecked()))
         hint_used = str(res.get("region_hint_used") or self._region_hint())
-        batch_id = str(res.get("batch_id") or "")
+        batch_id = str(batch_id or res.get("batch_id") or "")
         record = record_from_result(
             res,
             self._next_index,
@@ -1600,6 +1648,8 @@ class MainWindow(QMainWindow):
         path = self._display_path
         self._request_id += 1
         request_id = self._request_id
+        self._single_serial += 1
+        self._single_batch_id = f"single_{timestamp_tag()}_{self._single_serial:02d}"
         self._busy = True
         self._busy_kind = "recognize"
         self._current_record = None
@@ -1637,7 +1687,7 @@ class MainWindow(QMainWindow):
         request_id = result.get("request_id")
         if request_id is not None and request_id != self._request_id:
             return
-        record = self._append_record(result)
+        record = self._append_record(result, batch_id=self._single_batch_id or None)
         self._busy = False
         self._busy_kind = ""
         self.progress_bar.setRange(0, 100)
@@ -1929,8 +1979,20 @@ class MainWindow(QMainWindow):
         # 号码框非空/为空会改变「确认修正」可用性（失败记录补录号码的场景）。
         self._sync_controls()
 
+    def _next_pending_index_after(self, current_index: int) -> int | None:
+        """返回当前记录之后（必要时回绕）的下一条待复核记录索引；没有则 None。"""
+        total = len(self._records)
+        if total <= 0 or not (0 <= current_index < total):
+            return None
+        for offset in range(1, total + 1):
+            idx = (current_index + offset) % total
+            record = self._records[idx]
+            if record.effective_status == "warning":
+                return idx
+        return None
+
     def confirm_correction(self) -> dict[str, Any] | None:
-        """确认人工修正：更新最终号码、复核状态、历史表与提示。"""
+        """确认人工修正：更新最终号码、复核状态、历史表，并跳转到下一条待复核。"""
         if self._busy:
             self._set_status("正在处理中，请稍候再确认修正。", level="warning")
             return None
@@ -1942,17 +2004,32 @@ class MainWindow(QMainWindow):
         if not new_text:
             self._set_status("请输入车牌号码后再确认修正（空号码无法复核）。", level="warning")
             return None
+        was_warning = record.effective_status == "warning"
+        current_idx = self._records.index(record) if record in self._records else None
         info = record.apply_correction(new_text)
         self._present_record(record)
         self._tried_correction = True
         if record.is_reviewed:
             if record.corrected:
-                self._set_status(
-                    f"已确认修正：{record.auto_plate or '（空）'} → {record.final_plate} · 状态：已复核",
-                    level="success",
+                confirmed_text = (
+                    f"已确认修正：{record.auto_plate or '（空）'} → {record.final_plate} · 状态：已复核"
                 )
             else:
-                self._set_status(f"已复核确认无误：{record.final_plate}（未修改号码）", level="success")
+                confirmed_text = f"已复核确认无误：{record.final_plate}（未修改号码）"
+            # 从待复核确认后自动跳到下一条待复核（按当前历史顺序，末尾回绕到最早的待复核）
+            next_idx = self._next_pending_index_after(current_idx) if (was_warning and current_idx is not None) else None
+            if next_idx is not None:
+                next_rec = self._records[next_idx]
+                self._select_record(next_idx)
+                self._set_status(
+                    f"{confirmed_text} · 已跳转到下一条待复核：{next_rec.final_plate or next_rec.filename}"
+                    f"（待复核还剩 {sum(1 for r in self._records if r.effective_status == 'warning')} 条）",
+                    level="success",
+                )
+            elif was_warning:
+                self._set_status(f"{confirmed_text} · 当前没有其他待复核记录", level="success")
+            else:
+                self._set_status(confirmed_text, level="success")
         else:
             self._set_status("号码未发生变化，未标记为人工修正。", level="info")
         return info
@@ -2222,6 +2299,8 @@ class MainWindow(QMainWindow):
         self._batch_summary = None
         self._batch_save_dir = ""
         self._batch_id = ""
+        self._single_serial = 0
+        self._single_batch_id = ""
         self._image_paths = []
         self._queue_index = -1
         self._display_path = ""
