@@ -26,10 +26,14 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from gui.records import (  # noqa: E402
     CSV_FIELDS,
+    HistoryRecord,
     compare_record_result,
+    compute_accuracy,
     export_records_csv,
     format_trace_summary,
     group_records_by_batch,
+    load_ground_truth,
+    normalize_plate_for_compare,
     read_records_csv,
     record_from_result,
 )
@@ -430,6 +434,142 @@ def test_confirm_pending_jumps_to_next_pending_and_skips_success():
         assert window.current_record is warn2
         assert "当前没有其他待复核记录" in window.status_text
     finally:
+        window.close()
+        window.deleteLater()
+        app.processEvents()
+
+
+def test_load_ground_truth_and_compute_accuracy():
+    gt = load_ground_truth()
+    assert len(gt) == 282
+    assert gt["v001_c1_normal.jpg"] == "皖AM195A"
+    # 香港/澳门可靠真值也纳入（去掉分隔符）
+    assert gt["v138_c3_night.jpg"] == "MP2622"
+    assert all(gt.values())
+    assert normalize_plate_for_compare(" 皖A·123-45 ") == "皖A12345"
+
+    r_ok = HistoryRecord(1, "ok.jpg", "ok.jpg", auto_plate="皖A11111", final_plate="皖A11111")
+    r_wrong = HistoryRecord(2, "wrong.jpg", "wrong.jpg", auto_plate="皖A22222", final_plate="皖A22222")
+    r_fail = HistoryRecord(3, "fail.jpg", "fail.jpg", raw_status="failed")
+    r_fixed = HistoryRecord(
+        4, "fixed.jpg", "fixed.jpg", auto_plate="皖A33333", final_plate="皖A44444",
+        review_state="reviewed",
+    )
+    r_foreign = HistoryRecord(5, "not_in_gt.jpg", "not_in_gt.jpg", auto_plate="X99999", final_plate="X99999")
+    stats = compute_accuracy(
+        [r_ok, r_wrong, r_fail, r_fixed, r_foreign],
+        {
+            "ok.jpg": "皖A11111",
+            "wrong.jpg": "皖A99999",
+            "fail.jpg": "皖A88888",
+            "fixed.jpg": "皖A44444",
+        },
+    )
+    assert stats.known == 4
+    assert stats.auto_correct == 1
+    assert stats.final_correct == 2
+    assert stats.reviewed == 1
+    assert stats.auto_accuracy == pytest.approx(0.25)
+    assert stats.final_accuracy == pytest.approx(0.5)
+
+
+def test_gui_status_filter_buttons_and_accuracy_label():
+    PySide6 = pytest.importorskip("PySide6")
+    from PySide6.QtWidgets import QApplication
+
+    from gui.main import MainWindow
+
+    app = QApplication.instance() or QApplication([])
+    window = MainWindow(auto_warmup=False)
+    try:
+        success = record_from_result(dict(_v240_result(), status="success", warnings=[]), 1, batch_id="batch_x")
+        success.filename = "ok.jpg"
+        warning = record_from_result(_v240_result(), 2, batch_id="batch_x")
+        warning.filename = "wrong.jpg"
+        failed = record_from_result(_failed_result_dict(), 3, batch_id="batch_x")
+        failed.filename = "fail.jpg"
+        reviewed = record_from_result(_v240_result(), 4, batch_id="batch_x")
+        reviewed.filename = "fixed.jpg"
+        reviewed.apply_correction("皖A12345", record_time=False)
+        window._records.extend([success, warning, failed, reviewed])
+        window._ground_truth = {
+            "ok.jpg": "浙JNC535",
+            "wrong.jpg": "皖A00001",
+            "fail.jpg": "皖A00002",
+            "fixed.jpg": "皖A12345",
+        }
+        window._refresh_history()
+
+        assert window.history_table.rowCount() == 4
+        assert window.count_labels["all"].text() == "全部 4"
+        assert window.count_labels["success"].text() == "成功 1"
+        assert window.count_labels["warning"].text() == "待复核 1"
+        assert window.count_labels["failed"].text() == "失败 1"
+        assert window.count_labels["reviewed"].text() == "已复核 1"
+        assert "正确率 25.0%（1/4）" in window.accuracy_label.text()
+
+        # 点击「待复核」→ 只显示对应集合，并选中该集合第一条
+        window.count_labels["warning"].click()
+        assert window._history_filter == "warning"
+        assert window.history_table.rowCount() == 1
+        assert window.current_record is warning
+        assert window.count_labels["warning"].isChecked()
+        assert "正确率 0.0%（0/1）" in window.accuracy_label.text()
+
+        # 再次点击当前状态 → 取消筛选回到全部
+        window.count_labels["warning"].click()
+        assert window._history_filter == "all"
+        assert window.history_table.rowCount() == 4
+        assert window.count_labels["all"].isChecked()
+        assert "正确率 25.0%（1/4）" in window.accuracy_label.text()
+
+        # 点击「失败」→ 跳到失败集合
+        window.count_labels["failed"].click()
+        assert window._history_filter == "failed"
+        assert window.history_table.rowCount() == 1
+        assert window.current_record is failed
+        assert window.history_table.item(0, 4).text() == "失败"
+
+        # 点击「已复核」→ 复核后的记录（自动错、人工改对）
+        window.count_labels["reviewed"].click()
+        assert window.history_table.rowCount() == 1
+        assert window.current_record is reviewed
+        assert "正确率 0.0%（0/1）" in window.accuracy_label.text()
+        assert "人工复核后正确率：100.0%（1/1" in window.accuracy_label.toolTip()
+
+        # 点「全部」按钮恢复完整列表
+        window.count_labels["all"].click()
+        assert window._history_filter == "all"
+        assert window.history_table.rowCount() == 4
+    finally:
+        window.close()
+        window.deleteLater()
+        app.processEvents()
+
+
+def test_sigint_handler_gracefully_closes_window():
+    import signal
+
+    PySide6 = pytest.importorskip("PySide6")
+    from PySide6.QtWidgets import QApplication
+
+    from gui.main import MainWindow, _install_sigint_handler
+
+    app = QApplication.instance() or QApplication([])
+    old_handler = signal.getsignal(signal.SIGINT)
+    window = MainWindow(auto_warmup=False)
+    try:
+        window.show()
+        timer = _install_sigint_handler(app, window)
+        assert timer is not None and timer.isActive()
+        handler = signal.getsignal(signal.SIGINT)
+        assert callable(handler)
+        handler(signal.SIGINT, None)
+        app.processEvents()
+        assert window._closing is True
+        assert not window.isVisible()
+    finally:
+        signal.signal(signal.SIGINT, old_handler)
         window.close()
         window.deleteLater()
         app.processEvents()

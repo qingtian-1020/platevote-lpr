@@ -979,6 +979,98 @@ def count_records(records: Iterable[HistoryRecord]) -> dict[str, int]:
     return counts
 
 
+# ---------------------------------------------------------------------------
+# 已知真值正确率
+# ---------------------------------------------------------------------------
+DEFAULT_GROUND_TRUTH_PATH = (
+    Path(__file__).resolve().parents[1] / "dataset" / "annotations" / "ground_truth.csv"
+)
+
+
+def normalize_plate_for_compare(text: Any) -> str:
+    """比较号码时忽略大小写、空格与分隔符（保留汉字和字母数字）。"""
+    value = str(text or "").strip().upper()
+    return "".join(
+        ch for ch in value if ch.isalnum() or ("\u4e00" <= ch <= "\u9fff")
+    )
+
+
+def load_ground_truth(path: str | Path | None = None) -> dict[str, str]:
+    """读取有可靠号码真值的样本，返回 ``filename -> 归一化真值``。
+
+    只纳入 ``label_level == reliable`` 且号码非空的记录；``none``（无号码）
+    与 ``weak``（外国车牌参考文本）不参与正确率计算，避免把参考值当标准答案。
+    真值文件缺失时返回空字典，界面显示“无已知真值”而不是报错。
+    """
+    target = Path(path) if path is not None else DEFAULT_GROUND_TRUTH_PATH
+    if not target.is_file():
+        return {}
+    mapping: dict[str, str] = {}
+    try:
+        with open(target, "r", encoding="utf-8-sig", newline="") as handle:
+            for row in csv.DictReader(handle):
+                if str(row.get("label_level") or "").strip().lower() != "reliable":
+                    continue
+                filename = str(row.get("filename") or "").strip()
+                gt = normalize_plate_for_compare(
+                    row.get("plate_text_norm") or row.get("plate_text")
+                )
+                if filename and gt:
+                    mapping[filename] = gt
+    except OSError:
+        return {}
+    return mapping
+
+
+@dataclass(frozen=True)
+class AccuracyStats:
+    """基于已知真值的识别正确率（自动结果主口径，另附人工复核后结果）。"""
+
+    known: int = 0
+    auto_correct: int = 0
+    final_correct: int = 0
+    reviewed: int = 0
+
+    @property
+    def auto_accuracy(self) -> float | None:
+        return (self.auto_correct / self.known) if self.known else None
+
+    @property
+    def final_accuracy(self) -> float | None:
+        return (self.final_correct / self.known) if self.known else None
+
+
+def compute_accuracy(
+    records: Iterable[HistoryRecord],
+    ground_truth: dict[str, str] | None = None,
+) -> AccuracyStats:
+    """用已知真值核对记录，统计自动识别与人工复核后的整牌正确率。
+
+    * 只统计在真值表里有可靠号码的记录；不在真值表里的图片不计入分母。
+    * 自动结果取规则处理后的 ``auto_plate``，失败（空号码）按错误计。
+    * 人工复核后结果取 ``final_plate``，仅用于附加口径，不覆盖自动结果。
+    """
+    gt_map = ground_truth if ground_truth is not None else load_ground_truth()
+    known = auto_correct = final_correct = reviewed = 0
+    for record in records:
+        gt = gt_map.get(Path(str(record.filename or "")).name)
+        if not gt:
+            continue
+        known += 1
+        if normalize_plate_for_compare(record.auto_plate) == gt:
+            auto_correct += 1
+        if normalize_plate_for_compare(record.final_plate) == gt:
+            final_correct += 1
+        if record.is_reviewed:
+            reviewed += 1
+    return AccuracyStats(
+        known=known,
+        auto_correct=auto_correct,
+        final_correct=final_correct,
+        reviewed=reviewed,
+    )
+
+
 def timestamp_tag() -> str:
     """目录/批次命名用的时间戳。"""
     return time.strftime("%Y%m%d_%H%M%S")

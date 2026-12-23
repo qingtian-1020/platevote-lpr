@@ -436,7 +436,7 @@ class ScoreBar(QWidget):
 
         # 阈值刻度
         for t in (t0, t1):
-            painter.setPen(QPen(rgba("#e9f1ff", 0.32), 1.0))
+            painter.setPen(QPen(rgba("#9ca3af", 0.9), 1.0))
             painter.drawLine(QPointF(w * t, 21.5), QPointF(w * t, 31.5))
 
         # 填充条
@@ -466,17 +466,19 @@ class MetricChip(QFrame):
         self.setMinimumHeight(40)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.setStyleSheet(
-            "QFrame#metricChip { background-color: #0b1628; border: 1px solid #1b3050; border-radius: 8px; }"
+            f"QFrame#metricChip {{ background-color: {COLORS['card_alt']}; border: 1px solid {COLORS['card_border']}; border-radius: 4px; }}"
         )
         layout = QVBoxLayout(self)
         layout.setContentsMargins(8, 4, 8, 4)
         layout.setSpacing(0)
         self.name_label = QLabel(name)
-        self.name_label.setStyleSheet("color: #7f97b8; font-size: 10px; background: transparent; border: none;")
+        self.name_label.setStyleSheet(
+            f"color: {COLORS['muted']}; font-size: 10px; background: transparent; border: none;"
+        )
         self.value_label = QLabel("—")
         self.value_label.setFont(mono_font(13, bold=True))
         self.value_label.setStyleSheet(
-            f"color: #7de9ff; font-size: 13px; font-weight: 700; background: transparent; border: none;"
+            f"color: {COLORS['text']}; font-size: 13px; font-weight: 700; background: transparent; border: none;"
         )
         self.value_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(self.name_label)
@@ -738,13 +740,10 @@ class ImageCanvas(QWidget):
         clip_path.addRoundedRect(outer, 10.0, 10.0)
         painter.setClipPath(clip_path)
 
-        # 背景渐变 + 细网格
-        gradient = QLinearGradient(0.0, 0.0, 0.0, float(self.height()))
-        gradient.setColorAt(0.0, QColor("#0a1424"))
-        gradient.setColorAt(1.0, QColor("#070f1c"))
-        painter.fillRect(rect, gradient)
-        painter.setPen(QPen(rgba("#1c3352", 0.34), 1.0))
-        step = 36
+        # 背景（浅灰画布 + 细网格）
+        painter.fillRect(rect, QColor("#f8fafc"))
+        painter.setPen(QPen(rgba("#e5e7eb", 0.9), 1.0))
+        step = 40
         for x in range(0, int(self.width()) + step, step):
             painter.drawLine(x, 0, x, int(self.height()))
         for y in range(0, int(self.height()) + step, step):
@@ -760,11 +759,11 @@ class ImageCanvas(QWidget):
                 self._image.height() * self._scale,
             )
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor("#04070d"))
+            painter.setBrush(QColor("#e5e7eb"))
             painter.drawRect(target.adjusted(-2, -2, 2, 2))
             painter.drawImage(target, self._image)
             painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.setPen(QPen(rgba("#22d3ee", 0.42), 1.0))
+            painter.setPen(QPen(QColor(COLORS["card_border"]), 1.0))
             painter.drawRect(target)
             if self._overlay:
                 overlay = self._overlay
@@ -794,49 +793,17 @@ class ImageCanvas(QWidget):
         pw, ph = 200.0, 64.0
         plate_rect = QRectF(cx - pw / 2.0, cy - 98.0, pw, ph)
 
-        # 柔光
-        glow = QLinearGradient(plate_rect.left(), plate_rect.top(), plate_rect.right(), plate_rect.bottom())
-        glow.setColorAt(0.0, rgba("#22d3ee", 0.16))
-        glow.setColorAt(0.5, rgba("#3b82f6", 0.10))
-        glow.setColorAt(1.0, rgba("#8b5cf6", 0.12))
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QBrush(glow))
-        painter.drawRoundedRect(plate_rect, 14.0, 14.0)
-
-        # 车牌轮廓
-        painter.setPen(QPen(rgba("#22d3ee", 0.72), 1.6))
-        painter.setBrush(rgba("#0b2036", 0.94))
-        painter.drawRoundedRect(plate_rect, 10.0, 10.0)
-        painter.setPen(QPen(rgba("#22d3ee", 0.30), 1.0))
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawRoundedRect(plate_rect.adjusted(5.0, 5.0, -5.0, -5.0), 7.0, 7.0)
-        painter.setFont(ui_font(21, bold=True, letter_spacing=2.0))
-        painter.setPen(rgba("#7de9ff", 0.94))
+        # 车牌轮廓（简洁灰白占位，不使用发光装饰）
+        painter.setPen(QPen(QColor(COLORS["card_border_hi"]), 1.4))
+        painter.setBrush(QColor("#ffffff"))
+        painter.drawRoundedRect(plate_rect, 8.0, 8.0)
+        painter.setFont(ui_font(20, bold=True, letter_spacing=2.0))
+        painter.setPen(QColor(COLORS["text_dim"]))
         painter.drawText(plate_rect, Qt.AlignmentFlag.AlignCenter, "车牌识别")
-
-        # 螺丝装饰
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(rgba("#22d3ee", 0.62))
-        for sx in (plate_rect.left() + 10.0, plate_rect.right() - 10.0):
-            painter.drawEllipse(QPointF(sx, plate_rect.center().y()), 2.2, 2.2)
-
-        # 四角取景框
-        bracket = 22.0
-        br = plate_rect.adjusted(-20.0, -18.0, 20.0, 18.0)
-        painter.setPen(QPen(rgba("#22d3ee", 0.55), 2.0))
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        for bx, by, sx, sy in (
-            (br.left(), br.top(), 1.0, 1.0),
-            (br.right(), br.top(), -1.0, 1.0),
-            (br.right(), br.bottom(), -1.0, -1.0),
-            (br.left(), br.bottom(), 1.0, -1.0),
-        ):
-            painter.drawLine(QPointF(bx, by), QPointF(bx + sx * bracket, by))
-            painter.drawLine(QPointF(bx, by), QPointF(bx, by + sy * bracket))
 
         # 标题与提示
         painter.setFont(ui_font(15, bold=True))
-        painter.setPen(QColor("#dbe8ff"))
+        painter.setPen(QColor(COLORS["text"]))
         painter.drawText(
             QRectF(cx - 280.0, plate_rect.bottom() + 28.0, 560.0, 26.0),
             Qt.AlignmentFlag.AlignCenter,
@@ -946,7 +913,7 @@ class DetectionView(QWidget):
         path = QPainterPath()
         path.addRoundedRect(rect, 9.0, 9.0)
         painter.setClipPath(path)
-        painter.fillRect(rect, QColor("#081120"))
+        painter.fillRect(rect, QColor(COLORS["card_alt"]))
 
         if self._state == "empty":
             self._paint_placeholder(painter, rect, "◈", self._message, QColor(COLORS["muted"]))
@@ -1029,7 +996,7 @@ class DetectionView(QWidget):
         )
         painter.setClipping(False)
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(QPen(rgba("#22d3ee", 0.30), 1.0))
+        painter.setPen(QPen(QColor(COLORS["card_border"]), 1.0))
         painter.drawRoundedRect(rect, 9.0, 9.0)
         painter.end()
 
@@ -1110,7 +1077,7 @@ class FitImageView(QWidget):
         path = QPainterPath()
         path.addRoundedRect(rect, 9.0, 9.0)
         painter.setClipPath(path)
-        painter.fillRect(rect, QColor("#081120"))
+        painter.fillRect(rect, QColor(COLORS["card_alt"]))
 
         if self._state != "image" or self._image.isNull():
             color = QColor(COLORS["muted"] if self._state == "empty" else COLORS["warning"])
@@ -1133,7 +1100,7 @@ class FitImageView(QWidget):
         painter.setClipPath(img_path)
         painter.drawImage(target, self._image)
         painter.restore()
-        painter.setPen(QPen(rgba("#22d3ee", 0.55), 1.2))
+        painter.setPen(QPen(QColor(COLORS["card_border"]), 1.2))
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawRoundedRect(target, 5.0, 5.0)
         if self._badge:
@@ -1235,7 +1202,7 @@ class CompareView(QWidget):
         path = QPainterPath()
         path.addRoundedRect(rect, 9.0, 9.0)
         painter.setClipPath(path)
-        painter.fillRect(rect, QColor("#081120"))
+        painter.fillRect(rect, QColor(COLORS["card_alt"]))
 
         if self._state == "empty" or self._before.isNull():
             text = getattr(self, "_placeholder_message", "识别后显示增强前后对比")
@@ -1276,12 +1243,12 @@ class CompareView(QWidget):
             painter.setClipPath(img_path)
             painter.drawImage(target, image)
             painter.restore()
-            border = rgba("#22d3ee" if accent else "#4b6488", 0.72 if accent else 0.55)
+            border = rgba(COLORS["accent"] if accent else COLORS["card_border_hi"], 0.9 if accent else 0.8)
             painter.setPen(QPen(border, 1.2))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(target, 5.0, 5.0)
             painter.setFont(ui_font(10))
-            painter.setPen(QColor("#9fb6d6" if not accent else "#9ff3ff"))
+            painter.setPen(QColor(COLORS["text_dim"] if not accent else COLORS["accent"]))
             painter.drawText(
                 QRectF(panel.left(), panel.bottom() + 3.0, panel.width(), caption_h),
                 Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop,
@@ -1299,7 +1266,7 @@ class CompareView(QWidget):
                 QColor(COLORS["muted"]),
             )
             painter.setFont(ui_font(10))
-            painter.setPen(QColor("#7f97b8"))
+            painter.setPen(QColor(COLORS["muted"]))
             painter.drawText(
                 QRectF(after_panel.left(), after_panel.bottom() + 3.0, after_panel.width(), caption_h),
                 Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop,
@@ -1309,7 +1276,7 @@ class CompareView(QWidget):
         # 中间箭头
         arrow_center = QPointF(content.center().x(), content.top() + img_h / 2.0)
         painter.setFont(ui_font(18, bold=True))
-        painter.setPen(rgba("#22d3ee", 0.92))
+        painter.setPen(rgba(COLORS["accent"], 0.95))
         painter.drawText(
             QRectF(arrow_center.x() - gap / 2.0, arrow_center.y() - 14.0, gap, 28.0),
             Qt.AlignmentFlag.AlignCenter,
@@ -1337,7 +1304,7 @@ class ToggleCheckBox(QCheckBox):
         h = float(self.height())
         x0 = 0.0
         y0 = (h - 18.0) / 2.0
-        pen = QPen(QColor("#06222e"))
+        pen = QPen(QColor("#ffffff"))
         pen.setWidthF(2.4)
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)
         pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)

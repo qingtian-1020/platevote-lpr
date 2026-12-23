@@ -1,4 +1,4 @@
-"""主窗口：智能车牌识别系统（PySide6 桌面端）。
+"""主窗口：车牌识别工具（PySide6 桌面端）。
 
 界面结构（自上而下）
 --------------------
@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import signal
 import sys
 import traceback
 from pathlib import Path
@@ -57,11 +58,13 @@ from .records import (  # noqa: E402
     STATUS_FULL_LABELS,
     HistoryRecord,
     compare_record_result,
+    compute_accuracy,
     count_records,
     derive_timings,
     export_records_csv as write_records_csv,
     format_trace_summary,
     group_records_by_batch,
+    load_ground_truth,
     now_iso,
     record_from_result,
     summarize_timings,
@@ -99,8 +102,8 @@ from .worker import (  # noqa: E402
     read_image_bgr,
 )
 
-APP_TITLE = "智能车牌识别系统"
-APP_SUBTITLE = "YOLOv11-Pose 检测 · 透视矫正 · LPRNet 识别 · 质量感知增强"
+APP_TITLE = "车牌识别工具"
+APP_SUBTITLE = "本地运行 · 检测 / 透视矫正 / 识别 / 人工复核"
 PREDICTIONS_DIR = _ROOT / "results" / "predictions"
 DEFAULT_CSV_PATH = _ROOT / "results" / "gui_records.csv"
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
@@ -111,15 +114,15 @@ TABLE_HEADERS = ["序号", "文件名", "车牌号码", "原始OCR", "状态", "
 TABLE_COL_WIDTHS = {0: 52, 2: 118, 3: 118, 4: 86, 5: 104, 6: 76, 7: 92, 8: 104, 9: 136}
 
 STATUS_COLORS = {
-    "success": "#6ee7b7",
-    "warning": "#fcd34d",
-    "failed": "#fca5a5",
-    "reviewed": "#93c5fd",
+    "success": "#15803d",
+    "warning": "#b45309",
+    "failed": "#b91c1c",
+    "reviewed": "#1d4ed8",
 }
 
 
 class MainWindow(QMainWindow):
-    """智能车牌识别系统主窗口。"""
+    """车牌识别工具主窗口。"""
 
     def __init__(
         self,
@@ -136,6 +139,10 @@ class MainWindow(QMainWindow):
 
         # ---- 运行状态（先于界面初始化） ---------------------------------
         self._records: list[HistoryRecord] = []
+        self._ground_truth = load_ground_truth()
+        self._history_filter: str = "all"
+        self._filter_buttons: dict[str, QPushButton] = {}
+        self._accuracy_stats: dict[str, Any] = {}
         self._next_index: int = 1
         self._image_paths: list[str] = []
         self._queue_index: int = -1
@@ -304,7 +311,7 @@ class MainWindow(QMainWindow):
         title_row = QHBoxLayout()
         title_row.setContentsMargins(0, 0, 0, 0)
         title_row.setSpacing(5)
-        mark = QLabel("◈")
+        mark = QLabel("▍")
         mark.setObjectName("appTitleMark")
         title = QLabel(APP_TITLE)
         title.setObjectName("appTitle")
@@ -361,10 +368,10 @@ class MainWindow(QMainWindow):
 
         layout.addStretch(1)
 
-        self.enhance_check = ToggleCheckBox("质量感知增强")
+        self.enhance_check = ToggleCheckBox("图像增强")
         self.enhance_check.setChecked(True)
         self.enhance_check.setToolTip(
-            "开启：按图像质量自适应增强（Gamma / CLAHE / 亮度）后再送 LPRNet；关闭：直接使用透视矫正结果送识别"
+            "开启：按图像质量自适应选择 Gamma / CLAHE / 亮度增强后再识别；关闭：直接使用透视矫正结果"
         )
         layout.addWidget(self.enhance_check)
 
@@ -536,7 +543,7 @@ class MainWindow(QMainWindow):
         self.trust_bar = ScoreBar(
             "可信度评分 trust",
             thresholds=(0.55, 0.80),
-            palette=("#f87171", "#fbbf24", "#34d399"),
+            palette=("#dc2626", "#d97706", "#16a34a"),
             tooltip=(
                 "启发式可信度评分（非校准概率）：综合检测置信度、识别置信度、格式/地区规则与图像质量。\n"
                 "≥ 0.80 自动通过；0.55–0.80 待人工复核；< 0.55 或规则不通过视为失败/低可信。"
@@ -545,13 +552,13 @@ class MainWindow(QMainWindow):
         self.conf_bar = ScoreBar(
             "识别置信度 confidence",
             thresholds=(0.45, 0.65),
-            palette=("#f87171", "#fbbf24", "#22d3ee"),
+            palette=("#dc2626", "#d97706", "#2563eb"),
             tooltip="LPRNet 字符概率均值（0–1）；低于 0.65 触发待复核预警。",
         )
         self.det_conf_bar = ScoreBar(
             "检测置信度 detection",
             thresholds=(0.30, 0.60),
-            palette=("#f87171", "#fbbf24", "#22d3ee"),
+            palette=("#dc2626", "#d97706", "#2563eb"),
             tooltip="YOLOv11-Pose 车牌检测框置信度；低于 0.30 触发待复核预警。",
         )
         score_row.addWidget(self.trust_bar, 1)
@@ -568,7 +575,7 @@ class MainWindow(QMainWindow):
         self.trace_label.setObjectName("traceLabel")
         self.trace_label.setWordWrap(True)
         self.trace_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self.trace_label.setStyleSheet("color: #94a3b8; font-size: 11px; background: transparent;")
+        self.trace_label.setStyleSheet("color: #6b7280; font-size: 11px; background: transparent;")
         card.add_widget(self.trace_label)
 
         # 状态提示 / 问题列表
@@ -582,7 +589,7 @@ class MainWindow(QMainWindow):
         self.issues_label.setObjectName("issuesLabel")
         self.issues_label.setWordWrap(True)
         self.issues_label.setVisible(False)
-        self.issues_label.setStyleSheet("color: #fcd34d; font-size: 12px; background: transparent;")
+        self.issues_label.setStyleSheet("color: #b45309; font-size: 12px; background: transparent;")
         card.add_widget(self.issues_label)
 
         # 各阶段耗时（分项）：检测 / 透视 / 质量分析 / 增强 / 识别
@@ -615,18 +622,45 @@ class MainWindow(QMainWindow):
     def _build_history_card(self) -> Card:
         card = Card("识别历史", margins=(12, 8, 12, 8), spacing=6)
         card.setFixedHeight(220)
-        self.count_labels: dict[str, QLabel] = {}
+        self.count_labels: dict[str, QPushButton] = {}
+        self._filter_buttons = {}
+
+        all_btn = QPushButton("全部 0")
+        all_btn.setObjectName("filterChipAll")
+        all_btn.setCheckable(True)
+        all_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        all_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        all_btn.setToolTip("显示全部识别记录")
+        all_btn.clicked.connect(lambda _checked=False: self._set_history_filter("all"))
+        self.count_labels["all"] = all_btn
+        self._filter_buttons["all"] = all_btn
+        card.add_header_widget(all_btn)
+
         for key, name, obj in (
             ("success", "成功", "countChipOk"),
             ("warning", "待复核", "countChipWarn"),
             ("failed", "失败", "countChipBad"),
             ("reviewed", "已复核", "countChipDone"),
         ):
-            label = QLabel(f"{name} 0")
-            label.setObjectName(obj)
-            self.count_labels[key] = label
-            card.add_header_widget(label)
-        hint = QLabel("点击任意行回看结果")
+            btn = QPushButton(f"{name} 0")
+            btn.setObjectName(obj)
+            btn.setCheckable(True)
+            btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            btn.setToolTip(f"只显示「{name}」集合；再次点击取消筛选")
+            btn.clicked.connect(
+                lambda _checked=False, filter_key=key: self._on_history_filter_clicked(filter_key)
+            )
+            self.count_labels[key] = btn
+            self._filter_buttons[key] = btn
+            card.add_header_widget(btn)
+
+        self.accuracy_label = QLabel("正确率 —")
+        self.accuracy_label.setObjectName("accuracyLabel")
+        self.accuracy_label.setToolTip("仅统计有可靠已知真值的记录")
+        card.add_header_widget(self.accuracy_label)
+
+        hint = QLabel("点击状态筛选 · 点击任意行回看结果")
         hint.setObjectName("hint")
         card.add_header_widget(hint)
 
@@ -747,11 +781,11 @@ class MainWindow(QMainWindow):
 
     def _set_status(self, text: str, *, level: str = "info") -> None:
         colors = {
-            "info": "#cfe0f7",
-            "accent": "#7de9ff",
-            "success": "#86efac",
-            "warning": "#fde68a",
-            "error": "#fca5a5",
+            "info": "#374151",
+            "accent": "#1d4ed8",
+            "success": "#15803d",
+            "warning": "#b45309",
+            "error": "#b91c1c",
         }
         self.status_label.setStyleSheet(f"color: {colors.get(level, colors['info'])}; font-size: 12px;")
         self.status_label.setText(str(text))
@@ -1387,11 +1421,65 @@ class MainWindow(QMainWindow):
         item.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled)
         return item
 
-    def _refresh_history(self) -> None:
-        """根据 ``self._records`` 重建历史表并保持选中行。
+    def _on_history_filter_clicked(self, filter_key: str) -> None:
+        """点击状态按钮：切换到对应集合；再次点击当前筛选则回到全部。"""
+        if filter_key != "all" and self._history_filter == filter_key:
+            self._set_history_filter("all")
+        else:
+            self._set_history_filter(filter_key)
 
-        当存在多个识别批次时，在批次首行插入跨列批次标题（批量识别 / 单张识别）；
-        仅有一个批次时保持平铺，兼容旧测试与单批场景。记录行仍可点击回看。
+    def _set_history_filter(self, filter_key: str) -> None:
+        names = {
+            "all": "全部",
+            "success": "成功",
+            "warning": "待复核",
+            "failed": "失败",
+            "reviewed": "已复核",
+        }
+        if filter_key not in names:
+            filter_key = "all"
+        previous = self._history_filter
+        self._history_filter = filter_key
+        matching = [
+            i
+            for i, record in enumerate(self._records)
+            if filter_key == "all" or record.effective_status == filter_key
+        ]
+        self._refresh_history()
+        label = names[filter_key]
+        if matching:
+            current_idx = (
+                self._records.index(self._current_record)
+                if self._current_record is not None and self._current_record in self._records
+                else None
+            )
+            target_idx = current_idx if current_idx in matching else matching[0]
+            if target_idx != current_idx or previous != filter_key:
+                self._select_record(target_idx)
+            row = self._history_record_to_row.get(target_idx)
+            if row is not None:
+                item = self.history_table.item(row, 0)
+                if item is not None:
+                    self.history_table.scrollToItem(item, QAbstractItemView.ScrollHint.EnsureVisible)
+            current = self._records[target_idx]
+            self._set_status(
+                f"已切换到「{label}」集合：共 {len(matching)} 条 · 当前 {current.final_plate or current.filename}",
+                level={
+                    "success": "success",
+                    "warning": "warning",
+                    "failed": "error",
+                    "reviewed": "info",
+                    "all": "info",
+                }.get(filter_key, "info"),
+            )
+        else:
+            self._set_status(f"「{label}」集合中暂无记录。", level="info")
+
+    def _refresh_history(self) -> None:
+        """根据当前筛选与 ``self._records`` 重建历史表并保持选中行。
+
+        状态筛选按钮选中后只显示对应集合；存在多个识别批次时在批次首行插入
+        跨列批次标题（批量识别 / 单张识别）；仅有一个批次时保持平铺。
         """
         table = self.history_table
         self._history_refreshing = True
@@ -1399,15 +1487,23 @@ class MainWindow(QMainWindow):
         self._history_row_to_record = {}
         self._history_record_to_row = {}
         try:
-            groups = group_records_by_batch(self._records)
+            filtered_indices = [
+                i
+                for i, record in enumerate(self._records)
+                if self._history_filter == "all"
+                or record.effective_status == self._history_filter
+            ]
+            filtered_records = [self._records[i] for i in filtered_indices]
+            record_idx_by_identity = {id(record): i for i, record in zip(filtered_indices, filtered_records)}
+            groups = group_records_by_batch(filtered_records)
             display: list[tuple[int | None, Any]] = []
             if len(groups) <= 1:
-                display = [(i, None) for i in range(len(self._records))]
+                display = [(i, None) for i in filtered_indices]
             else:
                 for group in groups:
                     display.append((None, group))
                     for record in group.records:
-                        display.append((self._records.index(record), None))
+                        display.append((record_idx_by_identity[id(record)], None))
 
             table.clearSpans()
             table.clearContents()
@@ -1428,7 +1524,7 @@ class MainWindow(QMainWindow):
                         ),
                     )
                     header_item.setFlags(Qt.ItemFlag.ItemIsEnabled)
-                    header_item.setBackground(QColor("#10233d"))
+                    header_item.setBackground(QColor(COLORS["card_soft"]))
                     table.setItem(row, 0, header_item)
                     table.setSpan(row, 0, 1, table.columnCount())
                     table.setRowHeight(row, 30)
@@ -1549,7 +1645,7 @@ class MainWindow(QMainWindow):
             table.blockSignals(False)
             self._history_refreshing = False
 
-        self._update_counters()
+        self._update_counters(filtered_records)
 
         index = self._selected_record_index
         if index is not None and 0 <= index < len(self._records):
@@ -1564,12 +1660,48 @@ class MainWindow(QMainWindow):
                 finally:
                     table.blockSignals(False)
 
-    def _update_counters(self) -> None:
+    def _update_counters(self, display_records: Sequence[HistoryRecord] | None = None) -> None:
         counts = count_records(self._records)
         names = {"success": "成功", "warning": "待复核", "failed": "失败", "reviewed": "已复核"}
         for key, label in self.count_labels.items():
-            label.setText(f"{names.get(key, key)} {counts.get(key, 0)}")
-            label.setToolTip(f"{names.get(key, key)}：{counts.get(key, 0)} 条（共 {counts['total']} 条）")
+            if key == "all":
+                label.setText(f"全部 {counts['total']}")
+                label.setToolTip(f"显示全部识别记录（共 {counts['total']} 条）")
+            else:
+                label.setText(f"{names.get(key, key)} {counts.get(key, 0)}")
+                label.setToolTip(
+                    f"点击只显示「{names.get(key, key)}」集合（{counts.get(key, 0)} 条，共 {counts['total']} 条）；再次点击取消筛选"
+                )
+            label.setChecked(self._history_filter == key)
+
+        scope = list(display_records) if display_records is not None else list(self._records)
+        stats = compute_accuracy(scope, self._ground_truth)
+        self._accuracy_stats = stats
+        filter_name = {
+            "all": "全部记录",
+            "success": "成功",
+            "warning": "待复核",
+            "failed": "失败",
+            "reviewed": "已复核",
+        }.get(self._history_filter, "全部记录")
+        if stats.known:
+            auto_pct = (stats.auto_accuracy or 0.0) * 100.0
+            final_pct = (stats.final_accuracy or 0.0) * 100.0
+            self.accuracy_label.setText(
+                f"正确率 {auto_pct:.1f}%（{stats.auto_correct}/{stats.known}）"
+            )
+            self.accuracy_label.setToolTip(
+                f"{filter_name}中匹配到可靠已知真值的记录 {stats.known} 条。\n"
+                "正确率口径：自动识别号码（规则处理后）与真值整牌一致记为正确；失败/空号码计错；\n"
+                "不在真值表中的图片不计入分母；真值只取 ground_truth.csv 中 label_level=reliable 的样本。\n"
+                f"人工复核后正确率：{final_pct:.1f}%（{stats.final_correct}/{stats.known}，已复核 {stats.reviewed} 条）。"
+            )
+        else:
+            self.accuracy_label.setText("正确率 —（无已知真值）")
+            self.accuracy_label.setToolTip(
+                f"{filter_name}中没有匹配到 ground_truth.csv 的可靠真值；\n"
+                "导入 dataset 中的标注图片并完成识别后即可计算正确率。"
+            )
 
     def _on_table_selection_changed(self) -> None:
         if self._history_refreshing:
@@ -1606,6 +1738,9 @@ class MainWindow(QMainWindow):
         )
         self._records.append(record)
         self._next_index += 1
+        # 新记录不属于当前筛选集合时自动回到「全部」，避免刚识别结果在历史表中被隐藏
+        if self._history_filter != "all" and record.effective_status != self._history_filter:
+            self._history_filter = "all"
         return record
 
     def _status_for_record(self, record: HistoryRecord) -> tuple[str, str]:
@@ -1887,8 +2022,13 @@ class MainWindow(QMainWindow):
                 rep = _rec
                 break
         if rep is None:
-            for _rec in batch_records:
-                if _rec.effective_status in ("warning", "failed"):
+            for _rec in reversed(batch_records):
+                if _rec.effective_status == "warning":
+                    rep = _rec
+                    break
+        if rep is None:
+            for _rec in reversed(batch_records):
+                if _rec.effective_status == "failed":
                     rep = _rec
                     break
         if rep is None and batch_records:
@@ -2293,6 +2433,7 @@ class MainWindow(QMainWindow):
             return
         self._records.clear()
         self._next_index = 1
+        self._history_filter = "all"
         self._selected_record_index = None
         self._current_record = None
         self._tried_correction = False
@@ -2376,11 +2517,32 @@ def _resolve_preload(raw_paths: Iterable[str]) -> list[str]:
     return resolved
 
 
+def _install_sigint_handler(app: QApplication, window: MainWindow) -> QTimer | None:
+    """让终端 Ctrl+C 优雅关闭桌面窗口，而不是在 Qt paintEvent 中反复抛 KeyboardInterrupt。"""
+    def _on_sigint(signum, frame) -> None:  # noqa: ARG001
+        if getattr(window, "_closing", False):
+            app.quit()
+            return
+        print("\n[run] 收到 Ctrl+C，正在关闭桌面端…", flush=True)
+        QTimer.singleShot(0, window.close)
+
+    try:
+        signal.signal(signal.SIGINT, _on_sigint)
+    except (ValueError, OSError):
+        return None
+    # Qt 事件循环阻塞在 C++ 时 Python 信号处理器不会立即执行；周期性空定时器让解释器获得唤醒机会
+    timer = QTimer(app)
+    timer.setInterval(200)
+    timer.timeout.connect(lambda: None)
+    timer.start()
+    return timer
+
+
 def main(argv: Sequence[str] | None = None, *, images: Sequence[str] | None = None) -> int:
     """桌面端入口：解析参数 → 创建 QApplication → 应用主题 → 显示主窗口。"""
     parser = argparse.ArgumentParser(
         prog="run.py",
-        description="智能车牌识别系统（PySide6 桌面端）：YOLOv11-Pose 检测 + 透视矫正 + 质量感知增强 + LPRNet 识别",
+        description="车牌识别工具（PySide6 桌面端）：本地检测 + 透视矫正 + 质量增强 + 识别 + 人工复核",
     )
     parser.add_argument(
         "--image",
@@ -2410,7 +2572,16 @@ def main(argv: Sequence[str] | None = None, *, images: Sequence[str] | None = No
 
     window = MainWindow(preload_images=preload)
     window.show()
-    return int(app.exec())
+    sigint_timer = _install_sigint_handler(app, window)
+    try:
+        return int(app.exec())
+    finally:
+        if sigint_timer is not None:
+            sigint_timer.stop()
+        try:
+            signal.signal(signal.SIGINT, signal.default_int_handler)
+        except (ValueError, OSError):
+            pass
 
 
 if __name__ == "__main__":  # pragma: no cover

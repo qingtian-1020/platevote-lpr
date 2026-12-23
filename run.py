@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""智能车牌识别系统 —— 统一启动入口。
+"""车牌识别工具 —— 统一启动入口。
 
 用法（在任意工作目录下均可执行）::
 
@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
             pass
     parser = argparse.ArgumentParser(
         prog="run.py",
-        description="智能车牌识别系统：PySide6 桌面端 + YOLOv11-Pose 检测 + 透视矫正 + 质量感知增强 + LPRNet 识别",
+        description="车牌识别工具：PySide6 桌面端 + 检测 / 透视矫正 / 质量增强 / LPRNet 识别",
     )
     parser.add_argument(
         "--image",

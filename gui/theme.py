@@ -1,7 +1,7 @@
-"""深色科技风主题：配色表、全局 QSS 与字体选择。
+"""清爽浅色主题：配色表、全局 QSS 与字体选择。
 
-所有界面颜色集中在 ``COLORS``，QSS 通过 ``_qss()`` 在导入后生成一次。
-字体优先使用「Microsoft YaHei UI / 微软雅黑」，等宽数字优先 Cascadia Mono / Consolas。
+以中性灰白底、低饱和蓝色强调和清晰的边框层级为主，避免深色霓虹/渐变等
+模板化视觉效果，接近常见的本地桌面工具。所有界面颜色集中在 ``COLORS``。
 """
 
 from __future__ import annotations
@@ -13,46 +13,46 @@ from PySide6.QtGui import QColor, QFont, QFontDatabase
 from PySide6.QtWidgets import QApplication
 
 # ---------------------------------------------------------------------------
-# 配色（深色科技风：深蓝底 + 青色主强调 + 蓝紫辅助 + 语义色）
+# 配色（浅色桌面工具：灰白底 + 白卡片 + 蓝色主操作 + 语义色）
 # ---------------------------------------------------------------------------
 COLORS: dict[str, str] = {
-    "bg": "#070d18",
-    "bg_deep": "#050a13",
-    "bg_grad_end": "#0a1526",
-    "panel": "#0b1424",
-    "card": "#101c31",
-    "card_alt": "#0c1628",
-    "card_soft": "#0b1628",
-    "card_border": "#1d3352",
-    "card_border_hi": "#2b4c78",
-    "input_bg": "#081120",
-    "text": "#e9f1ff",
-    "text_dim": "#a9bdd9",
-    "muted": "#7f97b8",
-    "muted_soft": "#6f86a6",
-    "accent": "#22d3ee",
-    "accent_soft": "#0ea5e9",
-    "blue": "#3b82f6",
-    "violet": "#8b5cf6",
-    "success": "#34d399",
-    "warning": "#fbbf24",
-    "danger": "#f87171",
-    "reviewed": "#60a5fa",
-    "track": "#0a1424",
+    "bg": "#f3f4f6",
+    "bg_deep": "#e5e7eb",
+    "bg_grad_end": "#eef1f5",
+    "panel": "#ffffff",
+    "card": "#ffffff",
+    "card_alt": "#f9fafb",
+    "card_soft": "#f3f4f6",
+    "card_border": "#d1d5db",
+    "card_border_hi": "#9ca3af",
+    "input_bg": "#ffffff",
+    "text": "#111827",
+    "text_dim": "#374151",
+    "muted": "#6b7280",
+    "muted_soft": "#8a94a3",
+    "accent": "#2563eb",
+    "accent_soft": "#3b82f6",
+    "blue": "#1d4ed8",
+    "violet": "#6d28d9",
+    "success": "#15803d",
+    "warning": "#b45309",
+    "danger": "#b91c1c",
+    "reviewed": "#1d4ed8",
+    "track": "#e5e7eb",
     "white": "#ffffff",
 }
 
 # 状态徽章配色：(文字色, 背景色, 边框色)
 BADGE_STYLES: dict[str, tuple[str, str, str]] = {
-    "idle": ("#9fb2cc", "#101c31", "#223a5c"),
-    "loading": ("#fde68a", "#2a2413", "#6b5518"),
-    "ready": ("#86efac", "#0f2b24", "#1c5a47"),
-    "error": ("#fca5a5", "#2e1519", "#6b2a33"),
-    "running": ("#7de9ff", "#0c2637", "#1d5b78"),
-    "success": ("#6ee7b7", "#0e2a24", "#1e6b56"),
-    "warning": ("#fcd34d", "#2b2412", "#6f5a1b"),
-    "failed": ("#fca5a5", "#2e1519", "#6b2a33"),
-    "reviewed": ("#93c5fd", "#12233f", "#2b4f8a"),
+    "idle": ("#4b5563", "#f3f4f6", "#d1d5db"),
+    "loading": ("#92400e", "#fef3c7", "#fcd34d"),
+    "ready": ("#166534", "#dcfce7", "#86efac"),
+    "error": ("#991b1b", "#fee2e2", "#fca5a5"),
+    "running": ("#1e40af", "#dbeafe", "#93c5fd"),
+    "success": ("#166534", "#dcfce7", "#86efac"),
+    "warning": ("#92400e", "#fef3c7", "#fcd34d"),
+    "failed": ("#991b1b", "#fee2e2", "#fca5a5"),
+    "reviewed": ("#1e40af", "#dbeafe", "#93c5fd"),
 }
 
 # 徽章默认文案
@@ -239,16 +239,16 @@ def rgba(color: str, alpha: float = 1.0) -> QColor:
 def style_alert(label, level: str) -> None:
     """根据提示级别（warning / failed / reviewed / info）设置提示条内联样式。"""
     palette = {
-        "warning": ("#fde68a", "rgba(251, 191, 36, 22)", "#7a601c"),
-        "failed": ("#fecaca", "rgba(248, 113, 113, 30)", "#7f2d36"),
-        "reviewed": ("#bfdbfe", "rgba(96, 165, 250, 26)", "#2f5a94"),
-        "info": ("#bae6fd", "rgba(34, 211, 238, 18)", "#1d5b78"),
+        "warning": ("#92400e", "#fffbeb", "#fcd34d"),
+        "failed": ("#991b1b", "#fef2f2", "#fca5a5"),
+        "reviewed": ("#1e40af", "#eff6ff", "#93c5fd"),
+        "info": ("#1e40af", "#f0f7ff", "#bfdbfe"),
     }
     fg, bg, border = palette.get(level, palette["info"])
     label.setStyleSheet(
         "QLabel#alertLabel {"
         f" color: {fg}; background-color: {bg}; border: 1px solid {border};"
-        " border-radius: 8px; padding: 5px 10px; font-size: 12px;"
+        " border-radius: 6px; padding: 5px 9px; font-size: 12px;"
         "}"
     )
 
@@ -257,9 +257,9 @@ def style_alert(label, level: str) -> None:
 # 全局 QSS
 # ---------------------------------------------------------------------------
 def _qss() -> str:
+    """浅色桌面工具样式：白卡片、细灰边框、纯色按钮、无霓虹渐变。"""
     c = COLORS
     return f"""
-/* ---------- 基础 ---------- */
 QMainWindow, QDialog {{
     background-color: {c['bg']};
 }}
@@ -269,34 +269,32 @@ QWidget {{
     font-size: 13px;
 }}
 QWidget#root {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-        stop:0 {c['bg']}, stop:0.55 #081120, stop:1 {c['bg_grad_end']});
+    background-color: {c['bg']};
 }}
 QToolTip {{
-    background-color: #0d1a2e;
+    background-color: #ffffff;
     color: {c['text']};
     border: 1px solid {c['card_border_hi']};
-    border-radius: 6px;
+    border-radius: 4px;
     padding: 5px 8px;
     font-size: 12px;
 }}
 
 /* ---------- 顶部栏 ---------- */
 QFrame#topBar {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-        stop:0 #0c1729, stop:0.5 #0d1a30, stop:1 #0b1628);
+    background-color: {c['panel']};
     border: 1px solid {c['card_border']};
-    border-radius: 14px;
+    border-radius: 8px;
 }}
 QLabel#appTitle {{
-    color: #f4f9ff;
-    font-size: 20px;
-    font-weight: 800;
+    color: {c['text']};
+    font-size: 19px;
+    font-weight: 700;
 }}
 QLabel#appTitleMark {{
     color: {c['accent']};
-    font-size: 20px;
-    font-weight: 800;
+    font-size: 17px;
+    font-weight: 700;
 }}
 QLabel#appSubtitle {{
     color: {c['muted']};
@@ -312,11 +310,10 @@ QFrame#topDivider {{
 QFrame#card {{
     background-color: {c['card']};
     border: 1px solid {c['card_border']};
-    border-radius: 12px;
+    border-radius: 8px;
 }}
 QFrame#accentBar {{
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 {c['accent']}, stop:1 {c['blue']});
+    background-color: {c['accent']};
     border-radius: 1px;
 }}
 QLabel#sectionTitle {{
@@ -324,11 +321,7 @@ QLabel#sectionTitle {{
     font-size: 13px;
     font-weight: 700;
 }}
-QLabel#caption {{
-    color: {c['muted']};
-    font-size: 11px;
-}}
-QLabel#monoCaption {{
+QLabel#caption, QLabel#monoCaption {{
     color: {c['muted']};
     font-size: 11px;
 }}
@@ -336,11 +329,7 @@ QLabel#hint {{
     color: {c['muted_soft']};
     font-size: 11px;
 }}
-QLabel#muted {{
-    color: {c['muted']};
-    font-size: 12px;
-}}
-QLabel#metaKey {{
+QLabel#muted, QLabel#metaKey {{
     color: {c['muted']};
     font-size: 12px;
 }}
@@ -349,12 +338,8 @@ QLabel#metaVal {{
     font-size: 12px;
     font-weight: 600;
 }}
-QLabel#footerInfo {{
-    color: #8aa0bd;
-    font-size: 12px;
-}}
-QLabel#statusLabel {{
-    color: #cfe0f7;
+QLabel#footerInfo, QLabel#statusLabel {{
+    color: {c['text_dim']};
     font-size: 12px;
 }}
 QLabel#errorLabel {{
@@ -362,224 +347,247 @@ QLabel#errorLabel {{
     font-size: 12px;
 }}
 QLabel#noteLabel {{
-    color: {c['muted_soft']};
+    color: {c['muted']};
     font-size: 11px;
 }}
-/* 耗时口径汇总行：推理耗时（检测+透视+增强+识别） vs 端到端耗时（读图+原图质量+保存） */
 QLabel#timingSummary {{
-    color: #a9c7e8;
-    background-color: #0b1628;
-    border: 1px solid #1b3050;
-    border-radius: 6px;
+    color: {c['text_dim']};
+    background-color: {c['card_alt']};
+    border: 1px solid {c['card_border']};
+    border-radius: 4px;
     padding: 4px 8px;
     font-size: 12px;
 }}
 QLabel#alertLabel {{
     color: {c['text_dim']};
     font-size: 12px;
-    border-radius: 8px;
-    padding: 5px 10px;
+    border-radius: 6px;
+    padding: 5px 9px;
 }}
 QLabel#errorBox {{
-    color: #fecaca;
-    background-color: rgba(248, 113, 113, 22);
-    border: 1px solid #5a2630;
-    border-radius: 8px;
+    color: {c['danger']};
+    background-color: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: 6px;
     padding: 6px 10px;
     font-size: 12px;
 }}
-QLabel#countChip {{
+QLabel#accuracyLabel {{
     color: {c['text_dim']};
-    background-color: #0c1628;
+    background-color: {c['card_alt']};
     border: 1px solid {c['card_border']};
-    border-radius: 10px;
-    padding: 3px 10px;
+    border-radius: 4px;
+    padding: 3px 9px;
     font-size: 11px;
+    font-weight: 600;
 }}
-QLabel#countChipOk {{
-    color: #6ee7b7;
-    background-color: #0e2a24;
-    border: 1px solid #1e6b56;
-    border-radius: 10px;
-    padding: 3px 10px;
+
+/* ---------- 状态筛选按钮（原计数徽章） ---------- */
+QPushButton#filterChipAll,
+QPushButton#countChipOk,
+QPushButton#countChipWarn,
+QPushButton#countChipBad,
+QPushButton#countChipDone {{
+    border-radius: 5px;
+    padding: 3px 9px;
     font-size: 11px;
+    font-weight: 600;
+    min-height: 16px;
 }}
-QLabel#countChipWarn {{
-    color: #fcd34d;
-    background-color: #2b2412;
-    border: 1px solid #6f5a1b;
-    border-radius: 10px;
-    padding: 3px 10px;
-    font-size: 11px;
+QPushButton#filterChipAll {{
+    color: {c['text_dim']};
+    background-color: #ffffff;
+    border: 1px solid {c['card_border']};
 }}
-QLabel#countChipBad {{
-    color: #fca5a5;
-    background-color: #2e1519;
-    border: 1px solid #6b2a33;
-    border-radius: 10px;
-    padding: 3px 10px;
-    font-size: 11px;
+QPushButton#filterChipAll:hover {{ background-color: #f9fafb; }}
+QPushButton#filterChipAll:checked {{
+    color: #ffffff;
+    background-color: #374151;
+    border: 1px solid #374151;
 }}
-QLabel#countChipDone {{
-    color: #93c5fd;
-    background-color: #12233f;
-    border: 1px solid #2b4f8a;
-    border-radius: 10px;
-    padding: 3px 10px;
-    font-size: 11px;
+QPushButton#countChipOk {{
+    color: #166534;
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+}}
+QPushButton#countChipOk:hover {{ background-color: #dcfce7; }}
+QPushButton#countChipOk:checked {{
+    color: #ffffff;
+    background-color: #15803d;
+    border: 1px solid #15803d;
+}}
+QPushButton#countChipWarn {{
+    color: #92400e;
+    background-color: #fffbeb;
+    border: 1px solid #fde68a;
+}}
+QPushButton#countChipWarn:hover {{ background-color: #fef3c7; }}
+QPushButton#countChipWarn:checked {{
+    color: #ffffff;
+    background-color: #b45309;
+    border: 1px solid #b45309;
+}}
+QPushButton#countChipBad {{
+    color: #991b1b;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+}}
+QPushButton#countChipBad:hover {{ background-color: #fee2e2; }}
+QPushButton#countChipBad:checked {{
+    color: #ffffff;
+    background-color: #b91c1c;
+    border: 1px solid #b91c1c;
+}}
+QPushButton#countChipDone {{
+    color: #1e40af;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+}}
+QPushButton#countChipDone:hover {{ background-color: #dbeafe; }}
+QPushButton#countChipDone:checked {{
+    color: #ffffff;
+    background-color: #1d4ed8;
+    border: 1px solid #1d4ed8;
 }}
 
 /* ---------- 按钮 ---------- */
 QPushButton {{
-    background-color: #14233c;
-    color: #dbe8ff;
-    border: 1px solid #284468;
-    border-radius: 8px;
+    background-color: #ffffff;
+    color: {c['text']};
+    border: 1px solid {c['card_border_hi']};
+    border-radius: 5px;
     padding: 6px 12px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     min-height: 18px;
 }}
 QPushButton:hover {{
-    background-color: #1a2d4c;
-    border-color: #3a6194;
-    color: #ffffff;
+    background-color: #f3f4f6;
+    border-color: #6b7280;
 }}
-QPushButton:pressed {{
-    background-color: #10203a;
-}}
+QPushButton:pressed {{ background-color: #e5e7eb; }}
 QPushButton:disabled {{
-    color: #566b88;
-    background-color: #0d1729;
-    border-color: #1a2c45;
+    color: #9ca3af;
+    background-color: #f3f4f6;
+    border-color: #e5e7eb;
 }}
 QPushButton[variant="primary"] {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-        stop:0 #0ea5e9, stop:1 #2563eb);
+    background-color: {c['accent']};
     color: #ffffff;
-    border: 1px solid #38bdf8;
+    border: 1px solid {c['accent']};
 }}
 QPushButton[variant="primary"]:hover {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-        stop:0 #22d3ee, stop:1 #3b82f6);
-    border-color: #7dd3fc;
+    background-color: #1d4ed8;
+    border-color: #1d4ed8;
 }}
-QPushButton[variant="primary"]:pressed {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-        stop:0 #0284c7, stop:1 #1d4ed8);
-}}
+QPushButton[variant="primary"]:pressed {{ background-color: #1e40af; }}
 QPushButton[variant="primary"]:disabled {{
-    background: #14283f;
-    color: #5b7a9e;
-    border: 1px solid #1e3a5a;
+    background-color: #bfdbfe;
+    color: #eff6ff;
+    border-color: #bfdbfe;
 }}
 QPushButton[variant="accent"] {{
-    background-color: #0e2a3d;
-    color: #7de9ff;
-    border: 1px solid #1d5b78;
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
 }}
 QPushButton[variant="accent"]:hover {{
-    background-color: #123a52;
-    border-color: #22d3ee;
-    color: #c9f7ff;
+    background-color: #dbeafe;
+    border-color: #93c5fd;
 }}
 QPushButton[variant="accent"]:disabled {{
-    color: #4c6a80;
-    background-color: #0c1a26;
-    border-color: #162e3d;
+    color: #93c5fd;
+    background-color: #f8fafc;
+    border-color: #e5e7eb;
 }}
 QPushButton[variant="danger"] {{
-    background-color: #2a1620;
-    color: #ffb4b4;
-    border: 1px solid #5a2a33;
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
 }}
 QPushButton[variant="danger"]:hover {{
-    background-color: #3a1b27;
-    border-color: #f87171;
-    color: #ffe0e0;
+    background-color: #fee2e2;
+    border-color: #fca5a5;
 }}
 QPushButton[variant="danger"]:disabled {{
-    color: #6b4a52;
-    background-color: #150e14;
-    border-color: #2a1e24;
+    color: #d1a3a3;
+    background-color: #faf5f5;
+    border-color: #f3e1e1;
 }}
 QPushButton[variant="ghost"] {{
     background-color: transparent;
-    color: #9fb6d6;
-    border: 1px solid #1f3657;
+    color: {c['text_dim']};
+    border: 1px solid {c['card_border']};
     padding: 4px 9px;
     font-size: 12px;
 }}
 QPushButton[variant="ghost"]:hover {{
-    background-color: #10203a;
-    border-color: #35577f;
-    color: #e9f1ff;
+    background-color: #f3f4f6;
+    border-color: {c['card_border_hi']};
+    color: {c['text']};
 }}
 QPushButton[variant="ghost"]:disabled {{
-    color: #4c6280;
-    border-color: #16263c;
+    color: #9ca3af;
+    border-color: #e5e7eb;
 }}
 QPushButton[variant="confirm"] {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-        stop:0 #0d9488, stop:1 #059669);
+    background-color: #15803d;
     color: #ffffff;
-    border: 1px solid #2dd4bf;
+    border: 1px solid #15803d;
     padding: 8px 16px;
     font-size: 13px;
 }}
 QPushButton[variant="confirm"]:hover {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-        stop:0 #14b8a6, stop:1 #10b981);
-    border-color: #99f6e4;
+    background-color: #166534;
+    border-color: #166534;
 }}
 QPushButton[variant="confirm"]:disabled {{
-    background: #122a2a;
-    color: #5b7f7c;
-    border: 1px solid #1d3d3c;
+    background-color: #bbf7d0;
+    color: #f0fdf4;
+    border: 1px solid #bbf7d0;
 }}
 
 /* ---------- 输入框 ---------- */
 QLineEdit#plateEdit {{
     background-color: {c['input_bg']};
-    border: 1px solid #24436b;
-    border-radius: 9px;
+    border: 1px solid {c['card_border_hi']};
+    border-radius: 5px;
     padding: 6px 12px;
-    color: #7de9ff;
+    color: {c['text']};
     font-size: 24px;
-    font-weight: 800;
-    selection-background-color: #1d4ed8;
+    font-weight: 700;
+    selection-background-color: #2563eb;
     selection-color: #ffffff;
 }}
 QLineEdit#plateEdit:focus {{
     border: 1px solid {c['accent']};
-    background-color: #0a1628;
 }}
 QLineEdit#plateEdit:disabled {{
-    color: #5b7393;
-    border-color: #1a2c45;
+    color: #9ca3af;
+    background-color: #f3f4f6;
+    border-color: #e5e7eb;
 }}
 QLineEdit#plateEdit[modified="true"] {{
-    border: 1px solid {c['warning']};
-    color: #fde68a;
+    border: 1px solid #d97706;
+    color: #92400e;
 }}
 
 /* ---------- 下拉框 ---------- */
 QComboBox {{
-    background-color: #0c1729;
+    background-color: #ffffff;
     color: {c['text']};
-    border: 1px solid #284468;
-    border-radius: 7px;
+    border: 1px solid {c['card_border_hi']};
+    border-radius: 5px;
     padding: 4px 10px;
     padding-right: 22px;
     font-size: 12px;
     min-height: 22px;
 }}
-QComboBox:hover {{
-    border-color: #3a6194;
-}}
+QComboBox:hover {{ border-color: #6b7280; }}
 QComboBox:disabled {{
-    color: #566b88;
-    border-color: #1a2c45;
+    color: #9ca3af;
+    background-color: #f3f4f6;
+    border-color: #e5e7eb;
 }}
 QComboBox::drop-down {{
     border: none;
@@ -587,53 +595,48 @@ QComboBox::drop-down {{
     background: transparent;
 }}
 QComboBox QAbstractItemView {{
-    background-color: #0e1a2e;
+    background-color: #ffffff;
     color: {c['text']};
     border: 1px solid {c['card_border_hi']};
-    border-radius: 8px;
-    selection-background-color: #173a5e;
-    selection-color: #ffffff;
+    border-radius: 4px;
+    selection-background-color: #dbeafe;
+    selection-color: {c['text']};
     outline: 0;
     padding: 4px;
 }}
 
 /* ---------- 复选框 ---------- */
 QCheckBox {{
-    color: #cfe0f7;
+    color: {c['text_dim']};
     font-size: 12px;
     spacing: 7px;
     background: transparent;
 }}
 QCheckBox::indicator {{
-    width: 18px;
-    height: 18px;
-    border-radius: 5px;
-    border: 1px solid #35537c;
-    background-color: #0a1424;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    border: 1px solid {c['card_border_hi']};
+    background-color: #ffffff;
 }}
-QCheckBox::indicator:hover {{
-    border-color: {c['accent']};
-}}
+QCheckBox::indicator:hover {{ border-color: {c['accent']}; }}
 QCheckBox::indicator:checked {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-        stop:0 #22d3ee, stop:1 #0ea5e9);
-    border: 1px solid #67e8f9;
+    background-color: {c['accent']};
+    border: 1px solid {c['accent']};
 }}
-QCheckBox:disabled {{
-    color: #566b88;
-}}
+QCheckBox:disabled {{ color: #9ca3af; }}
 
 /* ---------- 表格 ---------- */
 QTableWidget {{
-    background-color: #0c1628;
-    alternate-background-color: #0e1a2e;
+    background-color: #ffffff;
+    alternate-background-color: #f9fafb;
     border: 1px solid {c['card_border']};
-    border-radius: 9px;
-    gridline-color: transparent;
-    color: #dbe8ff;
+    border-radius: 5px;
+    gridline-color: #e5e7eb;
+    color: {c['text']};
     font-size: 12px;
-    selection-background-color: #173a5e;
-    selection-color: #ffffff;
+    selection-background-color: #dbeafe;
+    selection-color: {c['text']};
     outline: 0;
 }}
 QTableWidget::item {{
@@ -641,15 +644,15 @@ QTableWidget::item {{
     border: none;
 }}
 QTableWidget::item:selected {{
-    background-color: #173a5e;
-    color: #ffffff;
+    background-color: #dbeafe;
+    color: {c['text']};
 }}
 QTableWidget::item:hover {{
-    background-color: #12233c;
+    background-color: #f3f4f6;
 }}
 QHeaderView::section {{
-    background-color: #0b1526;
-    color: #8fa7c6;
+    background-color: #f3f4f6;
+    color: {c['text_dim']};
     border: none;
     border-bottom: 1px solid {c['card_border']};
     padding: 5px 8px;
@@ -657,7 +660,7 @@ QHeaderView::section {{
     font-weight: 600;
 }}
 QTableCornerButton::section {{
-    background-color: #0b1526;
+    background-color: #f3f4f6;
     border: none;
 }}
 
@@ -671,17 +674,15 @@ QScrollArea > QWidget > QWidget {{
 }}
 QScrollBar:vertical {{
     background: transparent;
-    width: 9px;
+    width: 10px;
     margin: 2px 1px 2px 1px;
 }}
 QScrollBar::handle:vertical {{
-    background: #243a5c;
+    background: #cbd5e1;
     border-radius: 3px;
     min-height: 28px;
 }}
-QScrollBar::handle:vertical:hover {{
-    background: #34527f;
-}}
+QScrollBar::handle:vertical:hover {{ background: #94a3b8; }}
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
     height: 0px;
     width: 0px;
@@ -692,17 +693,15 @@ QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{
 }}
 QScrollBar:horizontal {{
     background: transparent;
-    height: 8px;
+    height: 9px;
     margin: 1px 2px 1px 2px;
 }}
 QScrollBar::handle:horizontal {{
-    background: #243a5c;
+    background: #cbd5e1;
     border-radius: 3px;
     min-width: 28px;
 }}
-QScrollBar::handle:horizontal:hover {{
-    background: #34527f;
-}}
+QScrollBar::handle:horizontal:hover {{ background: #94a3b8; }}
 QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{
     height: 0px;
     width: 0px;
@@ -714,19 +713,18 @@ QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {{
 
 /* ---------- 进度条 ---------- */
 QProgressBar {{
-    background-color: #0a1424;
-    border: 1px solid #223a5c;
-    border-radius: 6px;
+    background-color: #e5e7eb;
+    border: 1px solid {c['card_border']};
+    border-radius: 4px;
     min-height: 13px;
     text-align: center;
-    color: #cfe3ff;
+    color: {c['text_dim']};
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 600;
 }}
 QProgressBar::chunk {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-        stop:0 #0ea5e9, stop:1 #22d3ee);
-    border-radius: 5px;
+    background-color: {c['accent']};
+    border-radius: 3px;
 }}
 
 /* ---------- 分隔 ---------- */
