@@ -59,6 +59,12 @@ from src.perspective import (
     tilt_rect_trigger,
     validate_corners,
 )
+from src.plate_region import (
+    assess_plate_style,
+    classify_region,
+    normalize_text,
+    repair_overlong_mainland_text,
+)
 from src.plate_validator import validate_detection, validate_plate
 from src.recognizer import LPRRecognizer
 from src.visualize import draw_overlay, imread_bgr, imwrite_bgr, make_enhancement_compare
@@ -116,7 +122,11 @@ def _fail_result(plate_text: str = "") -> dict:
         "enhanced_image": None,
         "plate_text": plate_text,
         "confidence": 0.0,
+        "confidence_source": "none",
         "char_confidences": [],
+        "raw_plate_text": plate_text,
+        "raw_char_confidences": [],
+        "region_decision": None,
         "detection_confidence": None,
         "trust_score": 0.0,
         "status": "failed",
@@ -131,6 +141,8 @@ def _fail_result(plate_text: str = "") -> dict:
         "suggestion": "",
         "quality": None,
         "plate_quality": None,
+        "plate_style": None,
+        "postprocess": None,
         "enhancement": {
             "mode": "none", "applied": False, "methods": [], "params": {},
             "elapsed_ms": 0.0, "before_quality": None, "after_quality": None,
@@ -155,6 +167,42 @@ def _fail_result(plate_text: str = "") -> dict:
         "rectification": None,
         "dual_geometry": None,
         "timestamp": datetime.now().isoformat(timespec="seconds"),
+    }
+
+
+def _unknown_region_decision(final_region: str | None) -> dict:
+    """校验模块异常/未返回追踪信息时的统一兜底地区追踪记录（不猜测规则 ID）。"""
+    return {
+        "source": "unknown",
+        "text_region": None,
+        "final_region": final_region or "unknown",
+        "matched_rule": None,
+        "reason": "校验模块未返回判定追踪信息",
+    }
+
+
+_REGION_DECISION_REQUIRED_KEYS = ("source", "text_region", "final_region", "matched_rule", "reason")
+
+
+def _region_decision_from_trace(trace: object, final_region: str | None) -> dict:
+    """采用校验模块的完整追踪记录；缺失或字段不完整时统一 unknown 兜底。
+
+    完整的真实追踪记录原样保留，仅把 ``final_region`` 对齐 pipeline 的最终 region，
+    不会无故替换为 unknown。
+    """
+    if (
+        not isinstance(trace, dict)
+        or any(key not in trace for key in _REGION_DECISION_REQUIRED_KEYS)
+        or not isinstance(trace.get("source"), str)
+        or not trace["source"].strip()
+    ):
+        return _unknown_region_decision(final_region)
+    return {
+        "source": trace["source"],
+        "text_region": trace["text_region"],
+        "final_region": final_region or "unknown",
+        "matched_rule": trace["matched_rule"],
+        "reason": trace["reason"],
     }
 
 
@@ -329,6 +377,7 @@ class PlateRecognitionPipeline:
         result["error"] = message
         if source_mode is None:
             source_mode = result.get("source_mode") or "detected"
+        region_decision_out: dict = {}
         try:
             val = validate_plate(
                 "",
@@ -341,9 +390,13 @@ class PlateRecognitionPipeline:
                 plate_bgr=plate_bgr,
                 plate_quality=plate_quality,
                 source_mode=source_mode,
+                region_decision_out=region_decision_out,
             )
             result["status"] = "failed"
             result["region"] = val.get("region", "unknown")
+            result["region_decision"] = _region_decision_from_trace(
+                region_decision_out, result.get("region")
+            )
             result["region_supported"] = bool(val.get("region_supported", False))
             result["plate_type"] = val.get("plate_type", "未知")
             result["plate_type_cn"] = val.get("plate_type_cn", val.get("plate_type", "未知"))
@@ -360,9 +413,17 @@ class PlateRecognitionPipeline:
         except Exception as exc:  # 校验模块异常不应吞掉原始错误
             result["issues"] = [message, f"校验模块异常：{exc}"]
             result["warnings"] = []
+        # 兜底：无论校验正常返回但未写追踪/字段不完整、还是校验模块抛异常，失败路径
+        # 都必须有完整 region_decision，且 final_region 与 result["region"] 一致。
+        result["region_decision"] = _region_decision_from_trace(
+            result.get("region_decision"), result.get("region")
+        )
         result["plate_text"] = ""
+        result["raw_plate_text"] = ""
         result["confidence"] = 0.0
+        result["confidence_source"] = "none"
         result["char_confidences"] = []
+        result["raw_char_confidences"] = []
         return result
 
     def _enhance(self, rectified: np.ndarray, plate_quality, mode: str):
@@ -794,9 +855,82 @@ class PlateRecognitionPipeline:
                         result["total_inference_time_ms"] = _core_stage_sum(result)
         result["dual_geometry"] = dual_info
 
+        # 7.6) 识别后处理：8 位非法文本的「多识 1 位」修复（仅大陆蓝/绿样式、非特殊车牌）
+        #    第二轮（H1/M4/M5）：
+        #    - 修复前先留存原始文本与逐字符置信度（raw_plate_text / raw_char_confidences）；
+        #    - 同一张矫正车牌只计算一次 plate_style（M4），并透传给 validate_plate；
+        #    - 仅当地区提示为自动/mainland、底版样式可靠且为大陆蓝/绿、文本经 classify_region
+        #      判为大陆非特殊车牌时才尝试修复；repair_overlong_mainland_text 内部再做
+        #      特殊车牌排除、置信度缺失/长度不匹配拒绝、最低字符级启发式置信度（非校准概率）
+        #      <=0.85 且与次低候选相差>=0.10、修复后复验等严格约束；
+        #    - 修复结果与拒绝原因写入 result["postprocess"]（repair_applied 标识是否应用）。
+        result["raw_plate_text"] = plate_text
+        result["raw_char_confidences"] = list(char_confs)
+        result["confidence_source"] = "recognizer_char_mean"
+        result["postprocess"] = None
+        plate_style = None
+        try:
+            plate_style = assess_plate_style(rectified)
+        except Exception:
+            plate_style = None
+        result["plate_style"] = plate_style
+        hint_auto_or_mainland = hint_used in (None, "mainland")
+        # 注意：此处 norm_text / text_cls 是「修复前」文本，仅用于 7.6 修复准入判断；
+        # 地区判定与 region_decision 一律由 validate_plate 对最终 plate_text（修复后）
+        # 执行，pipeline 不再自行用修复前文本重算地区决策（避免 v240/v279 类不一致）。
+        norm_text = normalize_text(plate_text)
+        text_cls = classify_region(norm_text, hint=None) if norm_text else None
+        text_is_mainland_regular = bool(
+            text_cls is not None
+            and text_cls.get("region") == "mainland"
+            and text_cls.get("plate_type") != "特殊车牌"
+        )
+        if (
+            hint_auto_or_mainland
+            and plate_style
+            and plate_style.get("mainland_style") is True
+            and plate_style.get("reliable") is True
+            and text_is_mainland_regular
+            and len(norm_text) == 8
+        ):
+            repaired = repair_overlong_mainland_text(norm_text, char_confs)
+            if repaired is not None:
+                removed_idx = int(repaired["removed_index"])
+                new_char_confs = [c for i, c in enumerate(char_confs) if i != removed_idx]
+                new_conf = (
+                    sum(new_char_confs) / len(new_char_confs) if new_char_confs else confidence
+                )
+                result["postprocess"] = {
+                    "repair_applied": True,
+                    "repair_reason": repaired["reason"],
+                    "original_text": plate_text,
+                    "corrected_text": repaired["text"],
+                    "removed_char": repaired["removed_char"],
+                    "removed_index": removed_idx,
+                    "removed_confidence": repaired["removed_confidence"],
+                }
+                plate_text = repaired["text"]
+                char_confs = new_char_confs
+                confidence = float(new_conf)
+                result["plate_text"] = plate_text
+                result["char_confidences"] = char_confs
+                result["confidence"] = confidence
+                result["confidence_source"] = "repaired_char_mean"
+            else:
+                result["postprocess"] = {
+                    "repair_applied": False,
+                    "repair_reason": "conditions_not_met_keep_original",
+                    "original_text": plate_text,
+                    "corrected_text": plate_text,
+                    "removed_char": None,
+                    "removed_index": None,
+                    "removed_confidence": None,
+                }
+
         # 8) 车牌校验 + 可信度评分（创新二/三：地区/格式/空/低置信/框异常）
         #    先汇合后台原图质量分析线程（正常路径下此时早已完成，join 几乎零等待）。
         _join_quality()
+        region_decision_out: dict = {}
         try:
             val = validate_plate(
                 plate_text,
@@ -809,6 +943,8 @@ class PlateRecognitionPipeline:
                 plate_bgr=rectified,
                 plate_quality=plate_quality,
                 source_mode=result["source_mode"],
+                plate_style=plate_style,
+                region_decision_out=region_decision_out,
             )
         except Exception as exc:
             val = None
@@ -830,8 +966,17 @@ class PlateRecognitionPipeline:
             # 校验模块若给出更精确的识别评分，以它为准（默认等于 confidence）
             if val.get("recognition_score") is not None:
                 result["confidence"] = float(val["recognition_score"])
+            # 地区判定来源追踪（M6）：直接采用 validate_plate 对最终 plate_text（修复后）
+            # 实际执行的判定路径（经 region_decision_out 带出），pipeline 不再独立推算，
+            # 保证 source/matched_rule/reason 与真实路径一致且 final_region == result["region"]；
+            # 追踪为空或字段不完整时使用统一 unknown 兜底。
+            result["region_decision"] = _region_decision_from_trace(
+                region_decision_out, result.get("region")
+            )
         else:
-            # 校验模块不可用时的保守兜底：非空且长度合理给 warning，避免误报成功
+            # 校验模块不可用（异常或返回非 dict）：保守兜底，同时保证地区追踪完整：
+            # region_decision 为 source=unknown 且 final_region == result["region"]。
+            result["region_decision"] = _unknown_region_decision(result.get("region"))
             if plate_text:
                 result["status"] = "warning"
                 result["needs_review"] = True
@@ -931,8 +1076,10 @@ def recognize_plate_crop(image, *, pipeline: PlateRecognitionPipeline | None = N
 def _summary(result: dict) -> dict:
     keys = [
         "image_path", "input_mode", "plate_crop", "source_mode",
-        "plate_text", "confidence", "trust_score", "status", "region",
-        "region_supported", "plate_type", "format_valid", "needs_review",
+        "plate_text", "confidence", "confidence_source", "raw_plate_text", "raw_char_confidences",
+        "trust_score", "status", "region",
+        "region_supported", "region_decision", "plate_type", "format_valid", "needs_review",
+        "plate_style", "postprocess",
         "bbox", "keypoints", "detection_confidence", "detection_fallback",
         "detection_fallback_conf", "dual_geometry", "issues", "warnings",
         "detection_time_ms", "perspective_time_ms", "enhancement_time_ms",

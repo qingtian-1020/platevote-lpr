@@ -420,3 +420,30 @@ class TestPipeline:
         res = pipeline.recognize_vehicle(str(samples[0]), return_images=False)
         assert res["original_image"] is None and res["cropped_plate"] is None
         assert res["plate_text"] is not None
+
+    def test_v240_v279_region_decision_consistency(self, pipeline):
+        """第二轮复核修正集成回归：v240/v279 修复后文本、地区与 region_decision 一致。"""
+        import csv
+        gt_path = ROOT / "dataset" / "annotations" / "ground_truth.csv"
+        if not gt_path.is_file():
+            pytest.skip("未找到 ground_truth.csv")
+        with open(gt_path, encoding="utf-8-sig") as f:
+            rows = {r["id"]: r for r in csv.DictReader(f)}
+        cases = (
+            ("v240", "浙J1NC535", "浙JNC535"),
+            ("v279", "皖D11UR14", "皖D11R14"),
+        )
+        for vid, raw_text, final_text in cases:
+            img_path = ROOT / "dataset" / rows[vid]["rel_path"]
+            if not img_path.is_file():
+                pytest.skip(f"缺少样本 {img_path}")
+            res = pipeline.recognize_vehicle(str(img_path), return_images=False)
+            assert res["raw_plate_text"] == raw_text
+            assert res["plate_text"] == final_text
+            assert res["postprocess"]["repair_applied"] is True
+            assert res["postprocess"]["corrected_text"] == final_text
+            assert len(res["raw_char_confidences"]) == len(raw_text)
+            assert len(res["char_confidences"]) == len(final_text)
+            rd = res["region_decision"]
+            assert rd["final_region"] == res["region"] == "mainland"
+            assert rd["source"] == "auto_text" and rd["matched_rule"] == "mainland_normal_7"

@@ -499,6 +499,307 @@ def classify_plate_color(plate_bgr: np.ndarray | None) -> dict:
 
 
 # ──────────────────────────────────────────────────────────────
+# 自动地区判定的底版样式证据（识别「疑似非中国大陆车牌」）
+# ──────────────────────────────────────────────────────────────
+# 背景：LPRNet 字符集只含中国大陆字符，遇到港澳/外国车牌也会「硬识别」出省简称开头的
+# 文本；仅靠 classify_region 的文本规则会把它们判成 mainland（2026-12-23 dev210 复盘）。
+# 第二轮修订（H2/H3/M1/M2/M3）：
+#   - assess_plate_style 返回 style/confidence/reliable/brightness/saturation/ratios/
+#     conflict/reason/method（+ mainland_style 兼容字段），显式区分「不可靠」；
+#   - 蓝/绿仅作为弱正向证据（reliable=True 但 mainland_style 只表示「像大陆民用样式」，
+#     不足以单独证明大陆地区，须结合文本格式，见 evaluate_auto_region）；
+#   - 白/黑底不再单独作为「外国」的充分条件（与合法大陆文本冲突时输出 unknown）；
+#   - 过曝优先利用高光溢出占比（V>=250 且 S<=20）判断，饱和色度占比突出时仍判蓝/绿；
+#   - 低照度（中位 V<40）仅当高饱和色度占比 >=0.60 才采信底色，且 reliable=False；
+#     40<=V<60 仍按正常分支判定但属低亮度区间（本轮 dev210 校准）。
+# 阈值由 dev210（batch_20261223_081301_01）标定；test90 不参与任何阈值调整。
+_STYLE_ROI_MARGIN_Y = 0.10
+_STYLE_ROI_MARGIN_X = 0.04
+_STYLE_GREEN_MIN = 0.30
+_STYLE_BLUE_MIN = 0.30
+_STYLE_YELLOW_MIN = 0.35
+_STYLE_WHITE_MIN = 0.35
+_STYLE_BLACK_MIN = 0.35
+_STYLE_MIN_CONFIDENCE = 0.45      # 主色占比低于此值不作为可靠证据
+_STYLE_CONFLICT_GAP = 0.15        # 前两大色占比差 < 0.15 且次大 >=0.30 → 颜色冲突
+_STYLE_HIGHLIGHT_RATIO = 0.55     # 高光溢出像素占比 >= 此值 → 过曝
+_STYLE_OVEREXPOSED_V = 245.0      # 中位亮度 >= 245：过曝，底色不可靠
+_STYLE_LOW_LIGHT_V = 40.0         # 中位亮度 < 40：低照度保护（极暗；40–60 间按正常色度占比判定）
+_STYLE_LOW_LIGHT_CHROMA_MIN = 0.60
+_STYLE_UNKNOWN_MIN_V = 40.0       # 「样式未知」需非极暗时才可用于配合文本证据
+_STYLE_METHOD = "hsv_ratio_v2"
+
+
+def assess_plate_style(plate_bgr: np.ndarray | None) -> dict:
+    """基于矫正车牌的底版样式（底色占比 + 亮度 + 高光溢出）给出分级证据。
+
+    与 ``classify_plate_color`` 的区别：本函数面向「自动地区判定」提供证据，允许
+    返回「不可靠」；并针对夜间低照度、过曝反光与多色冲突给出保护。
+
+    返回 ``{"style", "confidence", "reliable", "mainland_style", "brightness",
+    "saturation", "highlight_ratio", "ratios", "conflict", "reason", "method"}``：
+
+    - ``style``：blue / green / yellow / white / black / conflict / overexposed /
+      low_light / unknown；
+    - ``confidence``：主色占比（0~1），无有效图或过曝/低照度时为 0.0 或色度占比；
+    - ``reliable``：颜色证据是否可用于推断地区。过曝、低照度、颜色冲突、主色占比
+      低于 ``_STYLE_MIN_CONFIDENCE``、样式未知均为 False；
+    - ``mainland_style``：True=像大陆民用蓝/绿样式；False=像非大陆黄/白/黑样式；
+      None=无可靠证据（注意：蓝/绿只是弱正向证据，不能单独证明大陆）；
+    - ``ratios``：各色占比字典；``conflict``：是否存在多色冲突；
+    - ``reason``：中文说明；``method``：算法标识（hsv_ratio_v2）。
+    """
+    meta = {"confidence": 0.0, "reliable": False, "conflict": False, "method": _STYLE_METHOD}
+    base_invalid = {
+        "style": "unknown",
+        "mainland_style": None,
+        "brightness": None,
+        "saturation": None,
+        "highlight_ratio": 0.0,
+        "ratios": {},
+        **meta,
+    }
+    if not isinstance(plate_bgr, np.ndarray) or plate_bgr.size == 0:
+        return {**base_invalid, "reason": "未提供车牌图，无底版样式证据"}
+    if plate_bgr.dtype != np.uint8 or plate_bgr.ndim != 3 or plate_bgr.shape[2] != 3:
+        return {**base_invalid, "reason": "车牌图格式无效，无底版样式证据"}
+    h, w = plate_bgr.shape[:2]
+    if h < 8 or w < 8:
+        return {**base_invalid, "reason": "车牌图尺寸过小，无底版样式证据"}
+
+    my, mx = int(h * _STYLE_ROI_MARGIN_Y), int(w * _STYLE_ROI_MARGIN_X)
+    roi = plate_bgr[my : h - my, mx : w - mx] if (my or mx) else plate_bgr
+    if roi.size == 0:
+        roi = plate_bgr
+    hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
+    hh = hsv[:, :, 0].astype(np.int16)
+    ss = hsv[:, :, 1].astype(np.int16)
+    vv = hsv[:, :, 2].astype(np.int16)
+    total = float(hh.size)
+
+    green = float(np.count_nonzero((hh >= 35) & (hh < 90) & (ss >= 50) & (vv >= 25))) / total
+    blue = float(np.count_nonzero((hh >= 90) & (hh <= 135) & (ss >= 50) & (vv >= 25))) / total
+    yellow = float(np.count_nonzero((hh >= 12) & (hh < 38) & (ss >= 55) & (vv >= 40))) / total
+    white = float(np.count_nonzero((ss <= 50) & (vv >= 150))) / total
+    black = float(np.count_nonzero((vv <= 70) & (ss <= 70))) / total
+    highlight = float(np.count_nonzero((vv >= 250) & (ss <= 20))) / total
+    brightness = float(np.median(vv))
+    saturation = float(np.median(ss))
+    ratios = {"blue": blue, "green": green, "yellow": yellow, "white": white, "black": black}
+    common = {
+        "brightness": round(brightness, 1),
+        "saturation": round(saturation, 1),
+        "highlight_ratio": round(highlight, 4),
+        "ratios": {k: round(v, 4) for k, v in ratios.items()},
+        "method": _STYLE_METHOD,
+    }
+    ranked = sorted((("green", green), ("blue", blue), ("yellow", yellow), ("white", white), ("black", black)),
+                    key=lambda kv: kv[1], reverse=True)
+    top_name, top_val = ranked[0]
+    second_val = ranked[1][1]
+    chroma_top = max(green, blue, yellow)
+    conflict = second_val >= 0.30 and (top_val - second_val) < _STYLE_CONFLICT_GAP
+
+    def _ret(style: str, confidence: float, reliable: bool, mainland_style: bool | None,
+             reason: str, conflict_flag: bool = conflict) -> dict:
+        return {
+            **common,
+            "style": style,
+            "confidence": round(float(confidence), 4),
+            "reliable": bool(reliable),
+            "mainland_style": mainland_style,
+            "conflict": bool(conflict_flag),
+            "reason": reason,
+        }
+
+    # 1) 低照度保护（M3）：中位 V<40，仅高饱和色度占比突出（>=0.60）才采信底色，且不可靠
+    if brightness < _STYLE_LOW_LIGHT_V:
+        if chroma_top >= _STYLE_LOW_LIGHT_CHROMA_MIN and (top_val - second_val) >= _STYLE_CONFLICT_GAP:
+            cname = max((("green", green), ("blue", blue), ("yellow", yellow)), key=lambda kv: kv[1])[0]
+            return _ret(cname, chroma_top, False, None,
+                        f"低照度（中位亮度 {brightness:.0f}）下车牌呈{_STYLE_CN.get(cname, cname)}调（占比 {chroma_top:.0%}），"
+                        "颜色证据可信度低，不作地区判定依据", conflict_flag=False)
+        return _ret("low_light", 0.0, False, None,
+                    f"低照度（中位亮度 {brightness:.0f}），底色不可靠，不作地区判定依据", conflict_flag=False)
+
+    # 2) 过曝/反光保护（M2）：优先看饱和色度占比，色度占比突出时仍保留蓝/绿判定
+    overexposed = highlight >= _STYLE_HIGHLIGHT_RATIO or brightness >= _STYLE_OVEREXPOSED_V
+    if overexposed and not (chroma_top >= 0.60 and (top_val - second_val) >= _STYLE_CONFLICT_GAP):
+        return _ret("overexposed", 0.0, False, None,
+                    f"底版过曝/高光溢出（中位亮度 {brightness:.0f}，高光占比 {highlight:.0%}），底色不可靠，不作证据",
+                    conflict_flag=False)
+
+    # 3) 多色冲突（如半黄半蓝）：颜色证据不可靠（H3）
+    if conflict:
+        return _ret("conflict", top_val, False, None,
+                    f"底版颜色冲突（{_STYLE_CN[top_name]} {top_val:.0%} / {_STYLE_CN[ranked[1][0]]} {second_val:.0%}），"
+                    "底色不可靠，不作地区判定依据")
+
+    # 4) 单色判定（主色占比低于阈值或置信度偏低 → 不可靠）
+    if green >= _STYLE_GREEN_MIN and green >= _STYLE_MIN_CONFIDENCE:
+        return _ret("green", green, True, True,
+                    f"绿底占比 {green:.0%}，符合中国大陆新能源号牌样式（弱正向证据）")
+    if blue >= _STYLE_BLUE_MIN and blue >= _STYLE_MIN_CONFIDENCE:
+        return _ret("blue", blue, True, True,
+                    f"蓝底占比 {blue:.0%}，符合中国大陆民用号牌样式（弱正向证据）")
+    if yellow >= _STYLE_YELLOW_MIN and yellow >= _STYLE_MIN_CONFIDENCE:
+        return _ret("yellow", yellow, True, False,
+                    f"黄底占比 {yellow:.0%}，非中国大陆蓝/绿民用号牌样式（多见于大型车后牌/港澳后牌/境外牌）")
+    if white >= _STYLE_WHITE_MIN and white >= _STYLE_MIN_CONFIDENCE:
+        return _ret("white", white, True, False,
+                    f"白底占比 {white:.0%}，非中国大陆蓝/绿民用号牌样式（多见于军警/港澳/境外牌）")
+    if black >= _STYLE_BLACK_MIN and black >= _STYLE_MIN_CONFIDENCE:
+        return _ret("black", black, True, False,
+                    f"黑底占比 {black:.0%} 且亮度正常，非中国大陆蓝/绿民用号牌样式（多见于港澳/境外牌）")
+    return _ret("unknown", top_val, False, None,
+                f"底色占比不突出（最高为{_STYLE_CN[top_name]} {top_val:.0%}，低于可靠阈值），底版样式不作可靠证据",
+                conflict_flag=False)
+
+
+_STYLE_CN = {"green": "绿", "blue": "蓝", "yellow": "黄", "white": "白", "black": "黑", "unknown": "未知"}
+
+
+def repair_overlong_mainland_text(
+    norm: str,
+    char_scores: list[float] | None = None,
+    *,
+    max_drop_conf: float = 0.85,
+    min_margin: float = 0.10,
+) -> dict | None:
+    """修复「8 位但不符合新能源规则」的大陆号牌多识 1 位问题（H1 严格约束版）。
+
+    仅当同时满足以下条件才执行删除（否则返回 ``None``，保留原始文本）：
+      1. 规范化文本为 8 位、以省级简称开头、非特殊车牌（粤Z…港/警/使/领/WJ 等一律排除）；
+      2. 当前文本不符合任何合法大陆 8 位新能源规则；
+      3. ``char_scores`` 必须提供且为 8 个 [0,1] 数值（缺失/长度不匹配/非法直接返回 None，
+         不再回退为「删最右字符」）；
+      4. 删去第 3–8 位中的某一位后能得到合法 7 位普通号牌；
+      5. 候选删除位中逐字符置信度（字符级启发式置信度，非校准概率）最低者必须
+         <= ``max_drop_conf``（默认 0.85：dev210 的 v240/浙J1NC535 删除位置信度 0.839，
+         若按建议取 0.75 会使大陆整牌正确数从 118 退回 117；≥0.86 仍拒绝），且与次低
+         候选至少相差 ``min_margin``（默认 0.10）；
+      6. 修复结果再次通过大陆格式校验。
+
+    返回 ``{"original_text", "text", "removed_index", "removed_char",
+    "removed_confidence", "reason"}``；不满足条件返回 ``None``。
+    """
+    if not isinstance(norm, str) or len(norm) != 8:
+        return None
+    if norm[0] not in MAINLAND_PROVINCES or _is_special_text(norm):
+        return None  # 特殊车牌（含 粤Z…港/澳、警/使/领/WJ 等）与境外文本一律不修
+    if validate_region_format(norm, "mainland")["format_valid"]:
+        return None  # 已是合法的 8 位新能源号牌，不修
+    if not isinstance(char_scores, (list, tuple)) or len(char_scores) != 8:
+        return None  # 置信度缺失/长度不匹配 → 不修（不回退）
+    try:
+        scores = [float(v) for v in char_scores]
+    except (TypeError, ValueError):
+        return None
+    if not all(0.0 <= v <= 1.0 for v in scores):
+        return None
+
+    candidates: list[tuple[int, str, float]] = []
+    for i in range(2, 8):
+        cand = norm[:i] + norm[i + 1 :]
+        if validate_region_format(cand, "mainland")["format_valid"]:
+            candidates.append((i, norm[i], scores[i]))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda c: (c[2], -c[0]))
+    idx, ch, conf = candidates[0]
+    if conf > max_drop_conf:
+        return None
+    if len(candidates) > 1 and (candidates[1][2] - conf) < min_margin - 1e-9:
+        return None  # 最低与次低候选差距不足，无法确认删除位
+    repaired = norm[:idx] + norm[idx + 1 :]
+    if not validate_region_format(repaired, "mainland")["format_valid"]:
+        return None
+    return {
+        "original_text": norm,
+        "text": repaired,
+        "removed_index": idx,
+        "removed_char": ch,
+        "removed_confidence": round(conf, 4),
+        "reason": "overlong_mainland_8_to_7",
+    }
+
+
+def evaluate_auto_region(norm: str, style: dict | None) -> dict:
+    """自动模式（无显式地区 hint）下，结合底版样式证据与文本证据给出地区修正建议。
+
+    优先级：文本格式/特殊车牌（已在 classify_region 中确定）> 可靠视觉证据辅助 >
+    冲突或证据不足时 unknown。本函数只在 ``classify_region`` 已判 mainland 且非特殊
+    车牌时被调用，用于回答「是否应改判 foreign / unknown 或保留 mainland」。
+
+    返回 ``{"action": "keep"|"foreign"|"unknown", "matched_rule": str,
+    "reason": str, "user_reason": str}``：
+      - ``matched_rule`` 为内部规则 ID（仅日志/调试/结构化字段）；``user_reason`` 为
+        面向用户的中文说明（不含规则 ID）；
+      - 蓝/绿仅弱正向：格式合法 → keep；格式非法 → unknown（不凭底色强行判大陆）；
+      - 黄底 + 格式合法 → keep（保护大陆大型车黄牌）；黄底 + 格式非法 → foreign；
+      - 白/黑底 + 格式合法 → unknown（证据冲突）；+ 格式非法 → foreign；
+      - 多色冲突：格式合法 → keep；格式非法 → unknown；
+      - 样式未知：仅正常亮度（40<=V<245）且格式非法 → foreign；
+      - 低照度/过曝/不可靠：keep（不作证据，避免误伤夜间蓝牌等）。
+    """
+    keep = {"action": "keep", "matched_rule": "auto_keep", "reason": "无需修正", "user_reason": ""}
+    if not isinstance(style, dict) or not isinstance(norm, str) or not norm:
+        return keep
+    st = style.get("style")
+    reliable = bool(style.get("reliable"))
+    fmt_valid = bool(validate_region_format(norm, "mainland")["format_valid"])
+    brightness = style.get("brightness")
+    cn = _STYLE_CN.get(st if isinstance(st, str) else "unknown", "未知")
+
+    def _mk(action: str, rule: str, reason: str, user_reason: str) -> dict:
+        return {"action": action, "matched_rule": rule, "reason": reason, "user_reason": user_reason}
+
+    if reliable and st in ("white", "yellow", "black"):
+        if st == "yellow":
+            if fmt_valid:
+                return keep  # 大陆大型车黄牌合法，文本亦合法，保留
+            return _mk("foreign", "auto_style_non_mainland:yellow",
+                       f"{style.get('reason', '')}；且文本不符合大陆号牌格式",
+                       f"底版为黄底（非大陆蓝/绿民用样式）且文本不符合大陆号牌格式，按非中国大陆车牌处理")
+        if fmt_valid:
+            return _mk("unknown", f"auto_style_conflict:{st}+valid_text",
+                       f"{style.get('reason', '')}；但文本为合法大陆号牌格式，视觉与文本证据冲突",
+                       f"底版为{cn}底（非大陆蓝/绿民用样式）但文本符合大陆号牌格式，视觉与文本证据冲突，地区无法确定")
+        return _mk("foreign", f"auto_style_non_mainland:{st}",
+                   f"{style.get('reason', '')}；且文本不符合大陆号牌格式",
+                   f"底版为{cn}底（非大陆蓝/绿民用样式）且文本不符合大陆号牌格式，按非中国大陆车牌处理")
+
+    if reliable and st in ("blue", "green"):
+        if fmt_valid:
+            return keep
+        return _mk("unknown", f"auto_style_weak_positive:{st}+invalid_text",
+                   f"{style.get('reason', '')}；但文本不符合大陆号牌格式，弱颜色证据不足以判定大陆",
+                   f"底版为{cn}底仅为弱证据，且文本不符合大陆号牌格式，地区无法确定")
+
+    if st == "conflict":
+        if fmt_valid:
+            return keep
+        return _mk("unknown", "auto_style_conflict+invalid_text",
+                   f"{style.get('reason', '')}；且文本不符合大陆号牌格式",
+                   "底版颜色冲突且文本不符合大陆号牌格式，地区无法确定")
+
+    if st == "unknown" and brightness is not None and _STYLE_UNKNOWN_MIN_V <= brightness < _STYLE_OVEREXPOSED_V and not fmt_valid:
+        return _mk("foreign", "auto_style_unknown+format_invalid",
+                   "底版底色不突出（非蓝/绿且非明显黄/白/黑），亮度正常，且文本不符合大陆号牌格式",
+                   "底版底色不突出且文本不符合大陆号牌格式，按非中国大陆车牌处理")
+
+    return keep
+
+
+def build_auto_region_result(norm: str, action: str, matched_rule: str, reason: str) -> dict:
+    """为自动地区覆写构造与 ``classify_region`` 同契约的返回 dict（region=foreign/unknown）。"""
+    region = "unknown" if action == "unknown" else "foreign"
+    return _region_result(region=region, norm=norm, matched_rule=matched_rule,
+                          special=False, reason=reason, color=None)
+
+
+
+# ──────────────────────────────────────────────────────────────
 # 地区判定与类别提示
 # ──────────────────────────────────────────────────────────────
 def _resolve_hint(hint: str | None) -> str | None:

@@ -103,8 +103,11 @@ from src.config import (
     TRUST_SUCCESS_MIN,
 )
 from src.plate_region import (
+    assess_plate_style,
+    build_auto_region_result,
     classify_plate_color,
     classify_region,
+    evaluate_auto_region,
     find_illegal_chars,
     normalize_text,
     validate_region_format,
@@ -417,6 +420,18 @@ def _edit_distance(a: str, b: str) -> int:
     return prev[-1]
 
 
+def _auto_region_override_rule(norm: str, style: dict | None) -> dict | None:
+    """兼容旧调用点：自动模式下用底版样式 + 文本证据给出地区修正建议。
+
+    第二轮起具体规则收敛到 ``plate_region.evaluate_auto_region``（H2/M1/M6）：
+    白/黑底不再单独判 foreign（与合法大陆文本冲突时改为 unknown），蓝/绿仅弱正向
+    证据（文本格式非法时 unknown，不强行判大陆）。仅在建议动作为 foreign / unknown
+    时返回该建议 dict（含 action/matched_rule/reason/user_reason），否则返回 None。
+    """
+    ev = evaluate_auto_region(norm, style)
+    return ev if ev.get("action") in ("foreign", "unknown") else None
+
+
 def validate_plate(
     plate_text: str | None,
     *,
@@ -431,6 +446,8 @@ def validate_plate(
     plate_quality: dict | None = None,
     image_shape: tuple[int, int] | None = None,
     source_mode: str = "detected",
+    plate_style: dict | None = None,
+    region_decision_out: dict | None = None,
 ) -> dict:
     """整牌校验：地区/格式/分数 → 三态结论 + 可信度评分 + 中文建议。
 
@@ -465,6 +482,14 @@ def validate_plate(
         ``"crop_passthrough"``（车牌裁剪图直通，跳过检测）。直通模式不要求/不校验
         检测信息，不报"缺少检测置信度"预警，可信度权重按比例重归一为
         recognition 0.75 + format 0.125 + quality 0.125（见 ``config.CROP_PASSTHROUGH_TRUST_WEIGHTS``）。
+    plate_style : dict | None
+        可选的 ``assess_plate_style`` 结果（M4：由 pipeline 对同一张矫正车牌只计算一次后
+        透传，避免重复计算）。未传时（旧调用兼容）在需要时由 ``plate_bgr`` 现算。
+    region_decision_out : dict | None
+        可选的输出字典：若传入，本函数会把「实际执行的地区判定路径」写入其中
+        （``source / text_region / final_region / matched_rule / reason``），供 pipeline
+        生成 ``result["region_decision"]``，避免调用方用不同的文本重复推算。不改变
+        返回 dict 的固定键契约；旧调用不传时行为完全不变。
 
     返回键（固定，契约 §3.7）
     ------------------------
@@ -510,16 +535,90 @@ def validate_plate(
         effective_hint = None  # 自动判定
 
     cls = classify_region(norm if not is_empty else "", hint=effective_hint, plate_bgr=plate_bgr)
+    # 地区判定来源追踪（M6，内部结构化记录，不新增返回键）：text_region 为未经视觉改判的
+    # 文本规则地区；final_region 与实际返回的 region 同源，保证二者恒等。
+    # 语义说明：classify_region 的 plate_bgr 仅用于中国大陆文本时推断 color/plate_type
+    # （见 plate_region.classify_region docstring 的 _finish_mainland），不会改变 region 或
+    # matched_rule；因此自动模式下 cls["region"] 本身就是纯文本规则判定结果。视觉样式改判
+    # 在本函数下方 1.1 节单独执行，届时追踪改记 source="auto_style" 并更新 final_region。
+    decision_text_region = (
+        cls["region"]
+        if effective_hint is None
+        else (classify_region(norm, hint=None)["region"] if not is_empty else "unknown")
+    )
+    if effective_hint is None:
+        region_decision = {
+            "source": "auto_text",
+            "text_region": decision_text_region if not is_empty else "unknown",
+            "final_region": cls["region"],
+            "matched_rule": cls.get("matched_rule"),
+            "reason": cls.get("reason"),
+        }
+    else:
+        region_decision = {
+            "source": "hint",
+            "text_region": decision_text_region,
+            "final_region": cls["region"],
+            "matched_rule": cls.get("matched_rule"),
+            "reason": "显式地区提示优先，不做自动样式改判",
+        }
+    region_override_warning: str | None = None
+    region_override_issue: str | None = None
+    region_override_rule: str | None = None
+    # ── 1.1) 自动地区判定的底版样式复核（仅自动模式；显式 hint 不覆盖）────────
+    # 文本含省简称只会判成 mainland，而港澳/境外牌被 LPRNet「硬识别」后也以省简称开头
+    # （如 DL49 AK49 → 皖649A49）。第二轮（H2/M1/M6）：具体判定收敛到
+    # plate_region.evaluate_auto_region——白/黑底不再单独判 foreign（与合法大陆文本
+    # 冲突 → unknown），蓝/绿仅弱正向证据（文本格式非法 → unknown）；改判后文本校验
+    # 仍按大陆规则进行（不把原合法省简称报成非法字符）；告警为自然中文，规则 ID 仅
+    # 保留在内部变量/结构化字段（由 pipeline 写入 region_decision）。
+    if (
+        effective_hint is None
+        and cls["region"] == "mainland"
+        and cls["plate_type"] != "特殊车牌"
+        and not is_empty
+        and (plate_bgr is not None or isinstance(plate_style, dict))
+    ):
+        style_ev = plate_style if isinstance(plate_style, dict) else assess_plate_style(plate_bgr)
+        ev = evaluate_auto_region(norm, style_ev)
+        action = ev.get("action")
+        if action in ("foreign", "unknown"):
+            cls = build_auto_region_result(
+                norm, action, str(ev.get("matched_rule", "")), str(ev.get("reason", ""))
+            )
+            region_override_rule = ev.get("matched_rule")
+            region_decision = {
+                "source": "auto_style",
+                "text_region": decision_text_region,
+                "final_region": cls["region"],
+                "matched_rule": ev.get("matched_rule"),
+                "reason": ev.get("reason"),
+            }
+            user_reason = ev.get("user_reason") or ev.get("reason", "")
+            if action == "foreign":
+                region_override_warning = (
+                    f"自动地区判定：{user_reason}，已按非中国大陆车牌（待扩展）处理，请人工核对"
+                )
+            else:
+                region_override_warning = (
+                    f"自动地区判定：{user_reason}，已标记为未知地区，请人工复核"
+                )
+                region_override_issue = (
+                    f"地区未能确定：{user_reason}，请人工核对并录入车牌号码"
+                )
     region_name = cls["region_name"]
     region_supported = bool(cls["supported"])
     plate_type = cls["plate_type"]
     plate_type_cn = cls["plate_type_cn"]
 
     # ── 2) 格式校验 / 非法字符 / 长度 ───────────────────────
-    fmt = validate_region_format(norm, cls["region"])
+    # 地区因视觉证据被改判 foreign/unknown 时，文本校验仍按大陆规则（H2：不得把原本
+    # 合法的大陆省份简称误报为非法字符；地区未知也不等于字符识别失败）。
+    validation_region = "mainland" if region_override_rule else cls["region"]
+    fmt = validate_region_format(norm, validation_region)
     format_valid = bool(fmt["format_valid"])
-    illegal_chars = find_illegal_chars(norm, cls["region"])
-    length_ok = _length_ok(norm, cls["region"])
+    illegal_chars = find_illegal_chars(norm, validation_region)
+    length_ok = _length_ok(norm, validation_region)
 
     # ── 2.1) 8 位新能源号牌的颜色证据（仅绿色新能源牌接受 8 位字符）──
     # 中国大陆 8 位文本仅在车牌底色判为绿色时才视为格式合法；非绿牌 8 位
@@ -748,6 +847,11 @@ def validate_plate(
     if not is_empty and not region_supported and cls["region"] != "unknown":
         issues.append(_unsupported_issue(cls["region"], region_name))
         triggered = True
+    if region_override_warning:
+        warnings.append(region_override_warning)
+    if region_override_issue:
+        issues.append(region_override_issue)
+        triggered = True
 
     # 格式非法（仅受支持地区；不支持地区由"地区不支持"覆盖）
     if not is_empty and region_supported and not format_valid:
@@ -808,6 +912,11 @@ def validate_plate(
             suggestion = "存在画质或检测异常预警，建议人工核对或更换更清晰的图片"
     else:
         suggestion = "识别结果通过格式与可信度校验，可直接使用；可信度为启发式评分（非校准概率），重要场景建议抽检"
+
+    if isinstance(region_decision_out, dict):
+        region_decision_out.clear()
+        region_decision_out.update(region_decision)
+        region_decision_out["final_region"] = cls["region"]
 
     return {
         "status": status,

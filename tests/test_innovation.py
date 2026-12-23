@@ -2322,10 +2322,13 @@ class TestValidatePlate:
         assert r["status"] == "warning" and r["plate_type"] == "8 位新能源车牌"
         assert r["format_valid"] is False
         assert r["trust_score"] == pytest.approx(0.79, abs=1e-9)  # .54+.16+0+.09
-        # 绿牌但 8 位 D/F 规则非法仍 warning（格式非法优先，颜色不救）
+        # 绿底 + 8 位 D/F 规则非法：第二轮（M1）蓝/绿仅弱正向证据，文本格式非法时
+        # 不再仅凭底色强行判大陆 → 地区 unknown（待人工复核），文本/格式仍按大陆规则校验
         r = _run("粤B123456", plate_bgr=green, detection_confidence=0.9, detection=_det(conf=0.9))
-        assert r["status"] == "warning" and r["plate_type"] == "新能源绿牌"
-        assert r["trust_score"] == pytest.approx(0.81, abs=1e-9)
+        assert r["status"] == "warning" and r["region"] == "unknown"
+        assert r["plate_type"] == "未知" and r["format_valid"] is False
+        assert any("地区未能确定" in i for i in r["issues"])
+        assert r["trust_score"] == pytest.approx(0.85, abs=1e-9)
 
     def test_unsupported_region_hint_blocks_even_green_8_char(self):
         """港澳/外国 hint 下即使文本本身合法（含绿牌 8 位）也必须 warning（C7 假通过防线）。"""
