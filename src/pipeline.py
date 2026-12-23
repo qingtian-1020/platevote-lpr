@@ -53,6 +53,7 @@ from src.config import (
     YOLO_WEIGHTS,
 )
 from src.detector import PlateDetector
+from src.detection_quality import evaluate_detection_candidates, summarize_detection_quality
 from src.image_enhancement import adaptive_enhance, legacy_fixed_enhance
 from src.image_quality import analyze_quality
 from src.perspective import (
@@ -169,6 +170,8 @@ def _fail_result(plate_text: str = "") -> dict:
         "saved_paths": {},
         "logits": None,
         "detection_validation": None,
+        "detection_quality": None,
+        "detection_candidates": [],
         "rectification": None,
         "dual_geometry": None,
         "timestamp": datetime.now().isoformat(timespec="seconds"),
@@ -499,6 +502,7 @@ class PlateRecognitionPipeline:
             "confidence": 0.60,
             "scan_text": best["text"],
             "scan_confidence": round(float(best["conf"]), 4),
+            "source": "recognition_scan",
         }
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         return det, elapsed_ms, len(coarse_boxes) + len(fine_boxes)
@@ -876,6 +880,7 @@ class PlateRecognitionPipeline:
         result["source_mode"] = "crop_passthrough" if passthrough else "detected"
         det_for_validation = None
         detection_confidence = None
+        detection_quality_review = False
 
         if passthrough:
             # 裁剪图直通：整图即车牌，跳过 YOLO 检测 / 角点校验 / 透视变换，直接缩放到矫正图尺寸
@@ -926,31 +931,53 @@ class PlateRecognitionPipeline:
                 return self._finalize_failed(result, f"车牌检测失败：{exc}", quality=quality,
                                              region_hint=hint_used)
             detections = det_res.get("detections") or []
-            result["detections"] = detections
+            raw_candidates = list(det_res.get("candidates") or detections)
             result["detection_time_ms"] = float(det_res.get("elapsed_ms", 0.0))
             result["detection_fallback"] = bool(det_res.get("fallback", False))
             result["detection_fallback_conf"] = det_res.get("fallback_conf")
             result["detection_fallback_mode"] = det_res.get("fallback_mode")
 
-            if not detections and getattr(self, "intl_recognizer", None) is not None:
+            if not raw_candidates and getattr(self, "intl_recognizer", None) is not None:
                 # YOLO 对低对比度/小尺寸港澳外国车牌可能漏检：用非大陆识别模型
                 # 做识别置信度驱动的滑窗定位兜底，只在此失败路径付出开销。
                 scan = self._scan_plate_with_intl(img)
                 if scan is not None:
                     scan_det, scan_ms, _ = scan
-                    detections = [scan_det]
-                    result["detections"] = detections
+                    raw_candidates = [scan_det]
                     result["detection_time_ms"] = float(result["detection_time_ms"]) + float(scan_ms)
                     result["detection_fallback"] = True
                     result["detection_fallback_conf"] = None
                     result["detection_fallback_mode"] = "recognition_scan"
 
+            # E1：检测候选几何质量校验（不降低检测阈值；保留全部候选与来源追溯）
+            quality_traces, accepted_candidates = evaluate_detection_candidates(
+                raw_candidates, img.shape[:2]
+            )
+            result["detection_candidates"] = quality_traces
+            result["detection_quality"] = summarize_detection_quality(quality_traces)
+            detections = accepted_candidates
+            result["detections"] = detections
+
             if not detections:
                 _join_quality()
                 result["total_inference_time_ms"] = _core_stage_sum(result)
                 result["saved_paths"] = self._maybe_save(result, save_dir, save_prediction, stem)
+                if raw_candidates:
+                    hard_msgs = []
+                    for tr in quality_traces:
+                        if tr.get("decision") != "reject":
+                            continue
+                        for reason in tr.get("reasons") or []:
+                            if reason.get("severity") == "hard" and reason.get("message"):
+                                msg = str(reason["message"])
+                                if msg not in hard_msgs:
+                                    hard_msgs.append(msg)
+                    detail = "；".join(hard_msgs[:3]) if hard_msgs else "候选框未通过几何质量校验"
+                    fail_msg = f"未检测到可靠车牌（候选框几何质量不合格：{detail}）"
+                else:
+                    fail_msg = "未检测到车牌（请确认图片包含清晰车牌或目标较小）"
                 return self._finalize_failed(
-                    result, "未检测到车牌（请确认图片包含清晰车牌或目标较小）",
+                    result, fail_msg,
                     detection={"bbox": None, "keypoints": None, "confidence": None,
                                "image_shape": tuple(img.shape[:2])},
                     quality=quality, region_hint=hint_used)
@@ -962,6 +989,19 @@ class PlateRecognitionPipeline:
             result["bbox"] = bbox
             result["keypoints"] = keypoints
             result["detection_confidence"] = detection_confidence
+            best_quality = best.get("quality") or {}
+            selected_trace = next(
+                (tr for tr in quality_traces if tr.get("index") == best_quality.get("index")),
+                best_quality,
+            )
+            if selected_trace.get("decision") == "review":
+                detection_quality_review = True
+                for reason in selected_trace.get("reasons") or []:
+                    if reason.get("severity") != "soft":
+                        continue
+                    q_warning = f"检测框质量提醒：{reason.get('message')}"
+                    if q_warning not in result["warnings"]:
+                        result["warnings"].append(q_warning)
 
             # 3.1) 检测结果校验（框/角点/置信度）
             try:
@@ -1230,6 +1270,8 @@ class PlateRecognitionPipeline:
             result["format_valid"] = bool(val.get("format_valid", False))
             result["trust_score"] = float(val.get("trust_score", 0.0) or 0.0)
             result["needs_review"] = bool(val.get("needs_review", result["status"] != "success"))
+            if detection_quality_review:
+                result["needs_review"] = True
             result["suggestion"] = val.get("suggestion", "")
             result["issues"] = list(val.get("issues") or [])
             result["warnings"] = list(result["warnings"]) + [

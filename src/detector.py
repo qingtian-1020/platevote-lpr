@@ -479,8 +479,10 @@ class PlateDetector:
         candidates: list[tuple[dict, float, str]] = []
         # 1) 高分辨率原图：找回在快速路径 480×288 下过小的车牌/低对比目标
         high_conf = float(DET_RETRY_CONF)
+        high_mode = f"high_res_{int(DET_RETRY_IMGSZ)}"
         for det in self._predict_detections(image, DET_RETRY_IMGSZ, high_conf):
-            candidates.append((det, high_conf, f"high_res_{int(DET_RETRY_IMGSZ)}"))
+            det["source"] = high_mode
+            candidates.append((det, high_conf, high_mode))
         # 2) 小幅旋转：把大倾角车牌转回模型更熟悉的近水平方向
         h, w = image.shape[:2]
         rot_conf = float(DET_RETRY_ROTATE_CONF)
@@ -491,15 +493,17 @@ class PlateDetector:
                 flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE,
             )
             inv_matrix = cv2.invertAffineTransform(matrix)
+            rot_mode = f"rotate_{angle:+.0f}"
             for det in self._predict_detections(rotated, DET_RETRY_ROTATE_IMGSZ, rot_conf):
                 mapped = self._map_detection_from_rotated(det, inv_matrix, w, h)
                 if mapped is not None:
-                    candidates.append((mapped, rot_conf, f"rotate_{angle:+.0f}"))
+                    mapped["source"] = rot_mode
+                    candidates.append((mapped, rot_conf, rot_mode))
         if not candidates:
             return [], None, None
         candidates.sort(key=lambda item: item[0]["confidence"], reverse=True)
-        best, used_conf, mode = candidates[0]
-        return [best], used_conf, mode
+        # 保留所有重试候选供 E1 质量校验/追溯；detections 仍由调用方只取最佳以兼容旧接口
+        return [c[0] for c in candidates], candidates[0][1], candidates[0][2]
 
     def _detect_fast(self, image: np.ndarray, *, allow_retry: bool = True) -> dict:
         """快速路径：letterbox + trace/graph 前向 + ultralytics NMS/坐标还原。
@@ -517,6 +521,9 @@ class PlateDetector:
             with torch.inference_mode():
                 pred = self._traced(x.unsqueeze(0))
         detections, elapsed_ms = self._fast_decode(pred, image, self.conf, t0)
+        for det in detections:
+            det["source"] = "yolo_fast"
+        candidates = list(detections)
         fallback = False
         fallback_conf = None
         fallback_mode = None
@@ -529,13 +536,17 @@ class PlateDetector:
         ):
             detections, elapsed_ms = self._fast_decode(pred, image, self.fallback_conf, t0)
             if detections:
+                for det in detections:
+                    det["source"] = "low_conf"
+                candidates = list(detections)
                 fallback = True
                 fallback_conf = float(self.fallback_conf)
                 fallback_mode = "low_conf"
         if allow_retry and not detections:
             retry_dets, retry_conf, retry_mode = self._retry_for_missing_detection(image)
             if retry_dets:
-                detections = retry_dets
+                candidates = list(retry_dets)
+                detections = retry_dets[:1]
                 fallback = True
                 fallback_conf = retry_conf
                 fallback_mode = retry_mode
@@ -543,6 +554,7 @@ class PlateDetector:
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         return {
             "detections": detections,
+            "candidates": candidates,
             "elapsed_ms": elapsed_ms,
             "image_shape": [int(image.shape[0]), int(image.shape[1])],
             "fallback": fallback,
@@ -618,6 +630,9 @@ class PlateDetector:
                         kpt_confs = None
                 detections = build_detections(xyxy, confs, kpts_xy, kpt_confs)
         detections.sort(key=lambda d: d["confidence"], reverse=True)
+        for det in detections:
+            det["source"] = "yolo_fast"
+        candidates = list(detections)
         fallback = False
         fallback_conf = None
         fallback_mode = None
@@ -657,13 +672,17 @@ class PlateDetector:
                     detections = build_detections(xyxy, confs, kpts_xy, kpt_confs)
                     detections.sort(key=lambda d: d["confidence"], reverse=True)
                     if detections:
+                        for det in detections:
+                            det["source"] = "low_conf"
+                        candidates = list(detections)
                         fallback = True
                         fallback_conf = float(self.fallback_conf)
                         fallback_mode = "low_conf"
         if allow_retry and not detections:
             retry_dets, retry_conf, retry_mode = self._retry_for_missing_detection(image)
             if retry_dets:
-                detections = retry_dets
+                candidates = list(retry_dets)
+                detections = retry_dets[:1]
                 fallback = True
                 fallback_conf = retry_conf
                 fallback_mode = retry_mode
@@ -671,6 +690,7 @@ class PlateDetector:
                 elapsed_ms = (time.perf_counter() - t0) * 1000.0
         return {
             "detections": detections,
+            "candidates": candidates,
             "elapsed_ms": elapsed_ms,
             "image_shape": [int(image.shape[0]), int(image.shape[1])],
             "fallback": fallback,
