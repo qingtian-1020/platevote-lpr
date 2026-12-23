@@ -462,19 +462,24 @@ def classify_plate_color(plate_bgr: np.ndarray | None) -> dict:
     if roi.size == 0:
         roi = plate_bgr
     hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
-    hh, ss, vv = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
-    total = float(hh.size)
+    total = float(hsv.shape[0] * hsv.shape[1])
 
+    # 用 OpenCV inRange（SIMD 单遍阈値判断）替代多份 NumPy 布尔掩码，阈值语义保持一致：
+    # 色度色 h∈[lo,hi] & s>=s_min & v>=v_min；白 s<=s_max & v>=v_min；黑 v<=v_max。
     ratios: dict[str, float] = {}
     for color, rng in _COLOR_HSV_RANGES.items():
         if color == "black":
-            mask = vv <= rng["v_max"]
+            mask = cv2.inRange(hsv, (0, 0, 0), (255, 255, int(rng["v_max"])))
         elif color == "white":
-            mask = (ss <= rng["s_max"]) & (vv >= rng["v_min"])
+            mask = cv2.inRange(hsv, (0, 0, int(rng["v_min"])), (255, int(rng["s_max"]), 255))
         else:
             lo, hi = rng["h"]
-            mask = (hh >= lo) & (hh <= hi) & (ss >= rng["s_min"]) & (vv >= rng["v_min"])
-        ratios[color] = float(np.count_nonzero(mask)) / total
+            mask = cv2.inRange(
+                hsv,
+                (int(lo), int(rng["s_min"]), int(rng["v_min"])),
+                (int(hi), 255, 255),
+            )
+        ratios[color] = float(cv2.countNonZero(mask)) / total
 
     chromatic = {c: ratios[c] for c in ("blue", "green", "yellow")}
     best_chroma = max(chromatic, key=lambda c: chromatic[c])
@@ -535,6 +540,21 @@ _STYLE_UNKNOWN_MIN_V = 40.0       # 「样式未知」需非极暗时才可用�
 _STYLE_METHOD = "hsv_ratio_v2"
 
 
+def _uint8_median(values: np.ndarray) -> float:
+    """uint8 数组的精确中位数（与 ``float(np.median(values))`` 数值一致）。
+
+    用 256 桶直方图 + 前缀和定位中位下标，避免对 ~5 万像素做分区排序。
+    """
+    flat = np.ascontiguousarray(values).ravel()
+    n = int(flat.size)
+    if n == 0:
+        return float("nan")
+    cs = np.cumsum(np.bincount(flat, minlength=256))
+    lo = int(np.searchsorted(cs, (n - 1) // 2, side="right"))
+    hi = int(np.searchsorted(cs, n // 2, side="right"))
+    return (lo + hi) * 0.5
+
+
 def assess_plate_style(plate_bgr: np.ndarray | None) -> dict:
     """基于矫正车牌的底版样式（底色占比 + 亮度 + 高光溢出）给出分级证据。
 
@@ -577,19 +597,17 @@ def assess_plate_style(plate_bgr: np.ndarray | None) -> dict:
     if roi.size == 0:
         roi = plate_bgr
     hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
-    hh = hsv[:, :, 0].astype(np.int16)
-    ss = hsv[:, :, 1].astype(np.int16)
-    vv = hsv[:, :, 2].astype(np.int16)
-    total = float(hh.size)
+    total = float(hsv.shape[0] * hsv.shape[1])
 
-    green = float(np.count_nonzero((hh >= 35) & (hh < 90) & (ss >= 50) & (vv >= 25))) / total
-    blue = float(np.count_nonzero((hh >= 90) & (hh <= 135) & (ss >= 50) & (vv >= 25))) / total
-    yellow = float(np.count_nonzero((hh >= 12) & (hh < 38) & (ss >= 55) & (vv >= 40))) / total
-    white = float(np.count_nonzero((ss <= 50) & (vv >= 150))) / total
-    black = float(np.count_nonzero((vv <= 70) & (ss <= 70))) / total
-    highlight = float(np.count_nonzero((vv >= 250) & (ss <= 20))) / total
-    brightness = float(np.median(vv))
-    saturation = float(np.median(ss))
+    # inRange 单遍 SIMD 阈值统计（与原布尔掩码逐像素等价；阈值边界保持闭区间语义）。
+    green = float(cv2.countNonZero(cv2.inRange(hsv, (35, 50, 25), (89, 255, 255)))) / total
+    blue = float(cv2.countNonZero(cv2.inRange(hsv, (90, 50, 25), (135, 255, 255)))) / total
+    yellow = float(cv2.countNonZero(cv2.inRange(hsv, (12, 55, 40), (37, 255, 255)))) / total
+    white = float(cv2.countNonZero(cv2.inRange(hsv, (0, 0, 150), (255, 50, 255)))) / total
+    black = float(cv2.countNonZero(cv2.inRange(hsv, (0, 0, 0), (255, 70, 70)))) / total
+    highlight = float(cv2.countNonZero(cv2.inRange(hsv, (0, 0, 250), (255, 20, 255)))) / total
+    brightness = _uint8_median(hsv[:, :, 2])
+    saturation = _uint8_median(hsv[:, :, 1])
     ratios = {"blue": blue, "green": green, "yellow": yellow, "white": white, "black": black}
     common = {
         "brightness": round(brightness, 1),
@@ -916,6 +934,8 @@ def classify_region(
     hint: str | None = None,
     plate_bgr: np.ndarray | None = None,
     intl_supported: bool = False,
+    *,
+    plate_color_info: dict | None = None,
 ) -> dict:
     """判定车牌地区、是否受支持与展示类别。
 
@@ -963,8 +983,11 @@ def classify_region(
 
     def _finish_mainland(matched_rule: str, special: bool, reason: str) -> dict:
         color = None
-        if plate_bgr is not None and not special:
-            color = classify_plate_color(plate_bgr).get("color")
+        if not special:
+            if isinstance(plate_color_info, dict):
+                color = plate_color_info.get("color")
+            elif plate_bgr is not None:
+                color = classify_plate_color(plate_bgr).get("color")
         return _region_result(
             region="mainland",
             norm=norm,

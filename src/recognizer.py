@@ -140,8 +140,14 @@ def preprocess_for_lprnet(plate_bgr: np.ndarray, input_size=LPR_INPUT_SIZE,
     order = str(channel_order or RECOGNIZER_CHANNEL_ORDER).strip().lower()
     if order not in ("bgr", "rgb"):
         raise ValueError(f"channel_order 必须是 'bgr' 或 'rgb'，实际 {channel_order!r}")
-    src = cv2.cvtColor(plate_bgr, cv2.COLOR_BGR2RGB) if order == "rgb" else plate_bgr
-    img = cv2.resize(src, input_size).astype(np.float32) / 255.0
+    # 先缩放到 94×24 再做 RGB 通道置换：BGR→RGB 是逐像素通道重排，与 resize 线性可交换，
+# 结果逐像素等价，但只需对极小图做颜色转换（省去 440×140 全尺寸转换）。
+    if order == "rgb":
+        img = cv2.resize(plate_bgr, input_size)
+        img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB).astype(np.float32)
+    else:
+        img = cv2.resize(plate_bgr, input_size).astype(np.float32)
+    img /= 255.0
     return torch.from_numpy(np.ascontiguousarray(img.transpose(2, 0, 1))).unsqueeze(0)
 
 
@@ -380,11 +386,15 @@ class LPRRecognizer:
             self.load()
         if not plate_images:
             raise ValueError("输入列表为空")
-        tensor = torch.cat([preprocess_for_lprnet(p, channel_order=self.channel_order)
-                            for p in plate_images], dim=0).to(self.device)
-        _sync(self.device)
+        tensor = preprocess_for_lprnet(plate_images[0], channel_order=self.channel_order)
+        if len(plate_images) > 1:
+            tensor = torch.cat(
+                [tensor] + [preprocess_for_lprnet(p, channel_order=self.channel_order)
+                            for p in plate_images[1:]],
+                dim=0,
+            )
+        tensor = tensor.to(self.device)
         logits = self._forward_logits(tensor)
-        _sync(self.device)
         return logits.detach().float().cpu().numpy()
 
     def infer(self, plate_bgr: np.ndarray) -> np.ndarray:
@@ -415,11 +425,15 @@ class LPRRecognizer:
         candidates = [plate_bgr]
         if _tta_usable(raw_bgr, plate_bgr):
             candidates.append(gamma_correct(raw_bgr, TTA_GAMMA))
-        tensor = torch.cat([preprocess_for_lprnet(p, channel_order=self.channel_order)
-                            for p in candidates], dim=0).to(self.device)
-        _sync(self.device)
+        tensor = preprocess_for_lprnet(candidates[0], channel_order=self.channel_order)
+        if len(candidates) > 1:
+            tensor = torch.cat(
+                [tensor] + [preprocess_for_lprnet(p, channel_order=self.channel_order)
+                            for p in candidates[1:]],
+                dim=0,
+            )
+        tensor = tensor.to(self.device)
         logits = self._forward_logits(tensor)
-        _sync(self.device)
         arrs = logits.detach().float().cpu().numpy()
         decoded = [greedy_decode(arr, chars=self.chars, blank_idx=self.blank_idx) for arr in arrs]
         cand = [

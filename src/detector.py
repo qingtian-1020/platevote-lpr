@@ -108,12 +108,87 @@ def cv2_resize(image: np.ndarray, size: tuple[int, int]) -> np.ndarray:
     return cv2.resize(image, size, interpolation=cv2.INTER_LINEAR)
 
 
+class _LetterboxBuffer:
+    """复用预分配画布的 ``_letterbox`` 快速路径（数值与逐像素结果完全一致）。
+
+    仅当缩放后宽度恰好铺满目标宽度（无左右灰边，竖图/竖屏比例）时走缓存画布；
+    其它比例回退通用 ``_letterbox``。画布每次几何变化时整体重置为 114 灰。
+    """
+
+    __slots__ = ("shape", "buf", "key")
+
+    def __init__(self, shape: tuple[int, int]):
+        self.shape = (int(shape[0]), int(shape[1]))
+        self.buf = np.full((self.shape[0], self.shape[1], 3), 114, dtype=np.uint8)
+        self.key: tuple[int, int] | None = None
+
+    def __call__(self, image: np.ndarray) -> np.ndarray:
+        import cv2
+
+        new_h, new_w = self.shape
+        h, w = image.shape[:2]
+        r = min(new_h / h, new_w / w)
+        unpad_w, unpad_h = max(round(w * r), 1), max(round(h * r), 1)
+        dw = (new_w - unpad_w) / 2.0
+        dh = (new_h - unpad_h) / 2.0
+        top, bottom = round(dh - 0.1), round(dh + 0.1)
+        left, right = round(dw - 0.1), round(dw + 0.1)
+        if (
+            (unpad_w, unpad_h) != (w, h)
+            and left == 0 and right == 0
+            and unpad_w == new_w
+            and top >= 0 and top + unpad_h <= new_h
+            and top + unpad_h + bottom == new_h
+        ):
+            key = (h, w)
+            if key != self.key:
+                self.buf.fill(114)
+                self.key = key
+            cv2.resize(
+                image, (new_w, unpad_h), dst=self.buf[top:top + unpad_h],
+                interpolation=cv2.INTER_LINEAR,
+            )
+            return self.buf
+        return _letterbox(image, self.shape)
+
+
 def cv2_copy_make_border(image: np.ndarray, top: int, bottom: int, left: int, right: int) -> np.ndarray:
     import cv2
 
     return cv2.copyMakeBorder(
         image, top, bottom, left, right, cv2.BORDER_CONSTANT, value=(114, 114, 114)
     )
+
+
+def _nms_boxes_numpy(boxes: np.ndarray, scores: np.ndarray,
+                     iou_threshold: float, max_det: int) -> np.ndarray:
+    """与 ultralytics ``TorchNMS.nms``（GPU float32 框）等价的 NumPy 贪心 NMS。
+
+    返回按置信度降序排列、最多 ``max_det`` 个保留框下标（NCCL 平局按 stable 排序保序）。
+    """
+    n = len(boxes)
+    if n == 0:
+        return np.empty((0,), dtype=np.int64)
+    x = np.concatenate(
+        (np.asarray(boxes, dtype=np.float32), np.asarray(scores, dtype=np.float32)[:, None]),
+        axis=1,
+    )
+    order = np.argsort(-x[:, 4], kind="stable")
+    x1, y1, x2, y2 = x[order, :4].T
+    thr = np.float32(iou_threshold)
+    keep = np.ones(len(order), dtype=bool)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        area = (x2 - x1) * (y2 - y1)
+        for s in range(0, len(order), 256):
+            r = np.arange(s, min(s + 256, len(order)))[:, None]
+            c = np.flatnonzero(keep[s:]) + s
+            w = (np.minimum(x2[r], x2[c]) - np.maximum(x1[r], x1[c])).clip(0)
+            inter = w * (np.minimum(y2[r], y2[c]) - np.maximum(y1[r], y1[c])).clip(0)
+            over = (inter / (area[r] + area[c] - inter) > thr) & (c > r)
+            for i, row in zip(r[:, 0].tolist(), over):
+                if keep[i]:
+                    keep[c[row]] = False
+    return order[keep][:int(max_det)]
 
 
 class PlateDetector:
@@ -294,8 +369,12 @@ class PlateDetector:
     # ── 快速路径 ─────────────────────────────────────
     def _prepare_input(self, image: np.ndarray) -> torch.Tensor:
         """letterbox → 上传 GPU（uint8）→ BGR→RGB → /255，写入复用的 (3,H,W) fp32 缓冲。"""
-        lb = _letterbox(image, self._fast_hw)
-        u8 = torch.from_numpy(np.ascontiguousarray(lb)).to(self.device, non_blocking=True)
+        lb_buf = getattr(self, "_letterbox_buf", None)
+        if lb_buf is None or lb_buf.shape != self._fast_hw:
+            lb_buf = _LetterboxBuffer(self._fast_hw)
+            self._letterbox_buf = lb_buf
+        lb = lb_buf(image)
+        u8 = torch.from_numpy(lb).to(self.device, non_blocking=True)
         dst = self._graph_in[0] if self._fast_mode == "graph" else self._input_buf
         dst.copy_(u8.permute(2, 0, 1).flip(0))
         dst.div_(255.0)
@@ -323,38 +402,50 @@ class PlateDetector:
         pad_x = round((W - new_w) / 2 - 0.1)
         pad_y = round((H - new_h) / 2 - 0.1)
         with torch.inference_mode():
-            p = pred[0]
-            scores = p[4]
-            # 候选筛选：全量 torch.nonzero 在 CUDA 上约 2.2ms（数据相关形状 + 设备同步）；
-            # 改为固定形状 topk(K) 后只把 K 个分数/索引拷回 CPU 过滤，再按小索引 gather，
-            # 语义等价（仅当 top-K 全部超阈值时才退回完整筛选，极端罕见）。
-            n_total = int(scores.numel())
-            k = min(_FAST_TOPK, n_total)
-            top_scores, top_idx = torch.topk(scores, k)
-            ts = top_scores.detach().cpu().numpy()
-            ti = top_idx.detach().cpu().numpy()
-            pick = np.nonzero(ts > conf)[0]
-            if pick.size == 0:
+            # 单次 D2H：把整张 (17,N) 预测拷回 CPU 后用 NumPy 完成筛选/框变换/NMS。
+            # 旧路径在 GPU 上 topk→两次 .cpu()→torch 索引→nms_boxes（内部又 D2H 一次并回传 GPU）
+            # →再 .cpu()，多次设备同步使纯后处理耗时约 2.5–3 ms；预测张量仅 ~0.2 MB，
+            # 一次整体拷贝后 CPU 处理可降到 ~0.2 ms，且数值语义保持不变。
+            p_np = pred[0].detach().cpu().numpy()
+            scores = p_np[4]
+            idx_np = np.flatnonzero(scores > conf)
+            if idx_np.size == 0:
                 return [], (time.perf_counter() - t0) * 1000.0
-            if pick.size == k and k < n_total:
-                idx = torch.nonzero(scores > conf, as_tuple=True)[0]
-                n = int(idx.numel())
-                if n > 30000:
-                    idx = idx[torch.topk(scores[idx], 30000).indices]
+            if idx_np.size > 30000:
+                idx_np = idx_np[np.argsort(-scores[idx_np], kind="stable")[:30000]]
+            # 候选数 >1024 时保持原 torchvision GPU NMS 路径（极罕见），避免 CPU 平方复杂度；
+            # 正常情况（通常 1–10 个候选）走与 TorchNMS 完全一致的 float32 贪心 NMS。
+            if idx_np.size > 1024:
+                p = pred[0]
+                idx = torch.from_numpy(idx_np.astype(np.int64)).to(self.device)
+                box = p[:4].index_select(1, idx)
+                sc = p[4].index_select(0, idx)
+                kp = p[5:].index_select(1, idx)
+                xyxy_t = torch.stack(
+                    (box[0] - box[2] * 0.5, box[1] - box[3] * 0.5,
+                     box[0] + box[2] * 0.5, box[1] + box[3] * 0.5),
+                    dim=1,
+                )
+                keep = self._nms_boxes_fn(xyxy_t, sc, self.iou, rotated=False, max_det=self.max_det)
+                sel = torch.cat((xyxy_t.index_select(0, keep), sc.index_select(0, keep)[:, None],
+                                 kp.index_select(1, keep).t()), dim=1)
+                arr = sel.float().cpu().numpy()
             else:
-                idx = torch.from_numpy(ti[pick].astype(np.int64)).to(self.device)
-            box = p[:4].index_select(1, idx)  # (4, n) xywh
-            sc = scores.index_select(0, idx)  # (n,)
-            kp = p[5:].index_select(1, idx)   # (12, n) 4×[x,y,conf]
-            xyxy = torch.stack(
-                (box[0] - box[2] * 0.5, box[1] - box[3] * 0.5,
-                 box[0] + box[2] * 0.5, box[1] + box[3] * 0.5),
-                dim=1,
-            )
-            keep = self._nms_boxes_fn(xyxy, sc, self.iou, rotated=False, max_det=self.max_det)
-            sel = torch.cat((xyxy.index_select(0, keep), sc.index_select(0, keep)[:, None],
-                             kp.index_select(1, keep).t()), dim=1)
-            arr = sel.float().cpu().numpy()
+                box = p_np[:4, idx_np]  # (4, n) xywh
+                sc = scores[idx_np]  # (n,)
+                kp = p_np[5:, idx_np]  # (12, n) 4×[x,y,conf]
+                xyxy = np.empty((idx_np.size, 4), dtype=np.float32)
+                xyxy[:, 0] = box[0] - box[2] * 0.5
+                xyxy[:, 1] = box[1] - box[3] * 0.5
+                xyxy[:, 2] = box[0] + box[2] * 0.5
+                xyxy[:, 3] = box[1] + box[3] * 0.5
+                keep = _nms_boxes_numpy(xyxy, sc, float(self.iou), int(self.max_det))
+                if keep.size:
+                    arr = np.concatenate(
+                        (xyxy[keep], sc[keep, None], kp[:, keep].T), axis=1
+                    ).astype(np.float32, copy=False)
+                else:
+                    arr = np.empty((0, 17), dtype=np.float32)
         detections: list[dict] = []
         if len(arr):
             boxes = arr[:, :4].copy()
@@ -512,7 +603,6 @@ class PlateDetector:
         几乎不增加耗时），用于找回 C3/C4/C7 的弱检测；仍无检出再走高分辨率/旋转失败重试。
         """
         t0 = time.perf_counter()
-        _sync(self.device)
         x = self._prepare_input(image)
         if self._fast_mode == "graph":
             self._graph.replay()
@@ -550,7 +640,6 @@ class PlateDetector:
                 fallback = True
                 fallback_conf = retry_conf
                 fallback_mode = retry_mode
-        _sync(self.device)
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         return {
             "detections": detections,

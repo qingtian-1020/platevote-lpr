@@ -41,9 +41,10 @@ def imread_bgr(path) -> np.ndarray:
     p = Path(path)
     if not p.is_file():
         raise FileNotFoundError(f"图片文件不存在：{p}")
-    data = np.fromfile(str(p), dtype=np.uint8)
-    if data.size == 0:
+    raw = p.read_bytes()
+    if not raw:
         raise ValueError(f"图片文件为空：{p}")
+    data = np.frombuffer(raw, dtype=np.uint8)
     img = cv2.imdecode(data, cv2.IMREAD_COLOR)
     if img is None:
         raise ValueError(f"无法解码图片（格式损坏或不受支持）：{p}")

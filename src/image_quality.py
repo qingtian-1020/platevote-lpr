@@ -141,7 +141,10 @@ def _median_abs_laplacian(lap16: np.ndarray) -> float:
     （720×1160 整图约 1.4 ms vs 2.5 ms；避免排序/分区与 int→float 转换）。
     """
     n = lap16.size
-    abs_u16 = np.abs(lap16).astype(np.uint16)
+    # |lap| ≤ 1020 且 laplace 响应此后不再使用：原地取绝对值并零拷贝视图为 uint16，
+    # 与 np.abs(lap).astype(np.uint16) 数值完全一致，省去一次 1.6MB 分配+转换。
+    np.abs(lap16, out=lap16)
+    abs_u16 = lap16.view(np.uint16)
     hist = cv2.calcHist(
         [abs_u16], [0], None, [_LAPLACIAN_MAX_ABS + 1], [0, _LAPLACIAN_MAX_ABS + 1]
     ).ravel()

@@ -300,7 +300,7 @@ def _is_blank(img: np.ndarray) -> bool:
 
 def rectify_plate(image: np.ndarray, keypoints,
                   target_w: int = RECTIFY_W, target_h: int = RECTIFY_H,
-                  upscale: int = UPSCALE) -> np.ndarray:
+                  upscale: int = UPSCALE, *, corner_check: dict | None = None) -> np.ndarray:
     """按四角点对车牌做透视矫正，返回 BGR uint8、尺寸 target_w×target_h。
 
     流程：角点排序/校验 → 裁剪车牌 ROI → ROI 上高分辨率透视变换 → 缩回目标尺寸；
@@ -323,7 +323,8 @@ def rectify_plate(image: np.ndarray, keypoints,
     h, w = image.shape[:2]
     if image.dtype != np.uint8:
         raise ValueError(f"输入图像应为 uint8，实际 dtype={image.dtype}")
-    check = validate_corners(keypoints, image.shape)
+    # corner_check 可由调用方复用（pipeline 已在矫正前做过同一校验），避免重复计算。
+    check = corner_check if isinstance(corner_check, dict) and "ok" in corner_check else validate_corners(keypoints, image.shape)
     if not check["ok"]:
         raise ValueError("角点无效：" + "；".join(check["reasons"]))
     src_pts = check["sorted"].copy()
@@ -368,7 +369,7 @@ def rectify_plate(image: np.ndarray, keypoints,
 
 def rectify_with_fallback(image: np.ndarray, keypoints, bbox=None,
                           target_w: int = RECTIFY_W, target_h: int = RECTIFY_H,
-                          upscale: int = UPSCALE) -> tuple[np.ndarray, dict]:
+                          upscale: int = UPSCALE, *, corner_check: dict | None = None) -> tuple[np.ndarray, dict]:
     """先按关键点矫正；失败时用检测框四角回退。
 
     返回:
@@ -379,7 +380,8 @@ def rectify_with_fallback(image: np.ndarray, keypoints, bbox=None,
     info = {"method": "keypoints", "warnings": [], "error": None}
     if keypoints is not None:
         try:
-            return rectify_plate(image, keypoints, target_w, target_h, upscale), info
+            return rectify_plate(image, keypoints, target_w, target_h, upscale,
+                                 corner_check=corner_check), info
         except ValueError as exc:
             info["error"] = str(exc)
             info["warnings"].append(f"关键点矫正失败，尝试检测框回退：{exc}")

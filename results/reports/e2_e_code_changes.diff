@@ -1,0 +1,672 @@
+diff --git a/src/detector.py b/src/detector.py
+index 73e365a..71d7e08 100644
+--- a/src/detector.py
++++ b/src/detector.py
+@@ -108,6 +108,50 @@ def cv2_resize(image: np.ndarray, size: tuple[int, int]) -> np.ndarray:
+     return cv2.resize(image, size, interpolation=cv2.INTER_LINEAR)
+ 
+ 
++class _LetterboxBuffer:
++    """复用预分配画布的 ``_letterbox`` 快速路径（数值与逐像素结果完全一致）。
++
++    仅当缩放后宽度恰好铺满目标宽度（无左右灰边，竖图/竖屏比例）时走缓存画布；
++    其它比例回退通用 ``_letterbox``。画布每次几何变化时整体重置为 114 灰。
++    """
++
++    __slots__ = ("shape", "buf", "key")
++
++    def __init__(self, shape: tuple[int, int]):
++        self.shape = (int(shape[0]), int(shape[1]))
++        self.buf = np.full((self.shape[0], self.shape[1], 3), 114, dtype=np.uint8)
++        self.key: tuple[int, int] | None = None
++
++    def __call__(self, image: np.ndarray) -> np.ndarray:
++        import cv2
++
++        new_h, new_w = self.shape
++        h, w = image.shape[:2]
++        r = min(new_h / h, new_w / w)
++        unpad_w, unpad_h = max(round(w * r), 1), max(round(h * r), 1)
++        dw = (new_w - unpad_w) / 2.0
++        dh = (new_h - unpad_h) / 2.0
++        top, bottom = round(dh - 0.1), round(dh + 0.1)
++        left, right = round(dw - 0.1), round(dw + 0.1)
++        if (
++            (unpad_w, unpad_h) != (w, h)
++            and left == 0 and right == 0
++            and unpad_w == new_w
++            and top >= 0 and top + unpad_h <= new_h
++            and top + unpad_h + bottom == new_h
++        ):
++            key = (h, w)
++            if key != self.key:
++                self.buf.fill(114)
++                self.key = key
++            cv2.resize(
++                image, (new_w, unpad_h), dst=self.buf[top:top + unpad_h],
++                interpolation=cv2.INTER_LINEAR,
++            )
++            return self.buf
++        return _letterbox(image, self.shape)
++
++
+ def cv2_copy_make_border(image: np.ndarray, top: int, bottom: int, left: int, right: int) -> np.ndarray:
+     import cv2
+ 
+@@ -116,6 +160,37 @@ def cv2_copy_make_border(image: np.ndarray, top: int, bottom: int, left: int, ri
+     )
+ 
+ 
++def _nms_boxes_numpy(boxes: np.ndarray, scores: np.ndarray,
++                     iou_threshold: float, max_det: int) -> np.ndarray:
++    """与 ultralytics ``TorchNMS.nms``（GPU float32 框）等价的 NumPy 贪心 NMS。
++
++    返回按置信度降序排列、最多 ``max_det`` 个保留框下标（NCCL 平局按 stable 排序保序）。
++    """
++    n = len(boxes)
++    if n == 0:
++        return np.empty((0,), dtype=np.int64)
++    x = np.concatenate(
++        (np.asarray(boxes, dtype=np.float32), np.asarray(scores, dtype=np.float32)[:, None]),
++        axis=1,
++    )
++    order = np.argsort(-x[:, 4], kind="stable")
++    x1, y1, x2, y2 = x[order, :4].T
++    thr = np.float32(iou_threshold)
++    keep = np.ones(len(order), dtype=bool)
++    with np.errstate(invalid="ignore", divide="ignore"):
++        area = (x2 - x1) * (y2 - y1)
++        for s in range(0, len(order), 256):
++            r = np.arange(s, min(s + 256, len(order)))[:, None]
++            c = np.flatnonzero(keep[s:]) + s
++            w = (np.minimum(x2[r], x2[c]) - np.maximum(x1[r], x1[c])).clip(0)
++            inter = w * (np.minimum(y2[r], y2[c]) - np.maximum(y1[r], y1[c])).clip(0)
++            over = (inter / (area[r] + area[c] - inter) > thr) & (c > r)
++            for i, row in zip(r[:, 0].tolist(), over):
++                if keep[i]:
++                    keep[c[row]] = False
++    return order[keep][:int(max_det)]
++
++
+ class PlateDetector:
+     """YOLOv11-Pose 车牌检测器。"""
+ 
+@@ -294,8 +369,12 @@ class PlateDetector:
+     # ── 快速路径 ─────────────────────────────────────
+     def _prepare_input(self, image: np.ndarray) -> torch.Tensor:
+         """letterbox → 上传 GPU（uint8）→ BGR→RGB → /255，写入复用的 (3,H,W) fp32 缓冲。"""
+-        lb = _letterbox(image, self._fast_hw)
+-        u8 = torch.from_numpy(np.ascontiguousarray(lb)).to(self.device, non_blocking=True)
++        lb_buf = getattr(self, "_letterbox_buf", None)
++        if lb_buf is None or lb_buf.shape != self._fast_hw:
++            lb_buf = _LetterboxBuffer(self._fast_hw)
++            self._letterbox_buf = lb_buf
++        lb = lb_buf(image)
++        u8 = torch.from_numpy(lb).to(self.device, non_blocking=True)
+         dst = self._graph_in[0] if self._fast_mode == "graph" else self._input_buf
+         dst.copy_(u8.permute(2, 0, 1).flip(0))
+         dst.div_(255.0)
+@@ -323,38 +402,50 @@ class PlateDetector:
+         pad_x = round((W - new_w) / 2 - 0.1)
+         pad_y = round((H - new_h) / 2 - 0.1)
+         with torch.inference_mode():
+-            p = pred[0]
+-            scores = p[4]
+-            # 候选筛选：全量 torch.nonzero 在 CUDA 上约 2.2ms（数据相关形状 + 设备同步）；
+-            # 改为固定形状 topk(K) 后只把 K 个分数/索引拷回 CPU 过滤，再按小索引 gather，
+-            # 语义等价（仅当 top-K 全部超阈值时才退回完整筛选，极端罕见）。
+-            n_total = int(scores.numel())
+-            k = min(_FAST_TOPK, n_total)
+-            top_scores, top_idx = torch.topk(scores, k)
+-            ts = top_scores.detach().cpu().numpy()
+-            ti = top_idx.detach().cpu().numpy()
+-            pick = np.nonzero(ts > conf)[0]
+-            if pick.size == 0:
++            # 单次 D2H：把整张 (17,N) 预测拷回 CPU 后用 NumPy 完成筛选/框变换/NMS。
++            # 旧路径在 GPU 上 topk→两次 .cpu()→torch 索引→nms_boxes（内部又 D2H 一次并回传 GPU）
++            # →再 .cpu()，多次设备同步使纯后处理耗时约 2.5–3 ms；预测张量仅 ~0.2 MB，
++            # 一次整体拷贝后 CPU 处理可降到 ~0.2 ms，且数值语义保持不变。
++            p_np = pred[0].detach().cpu().numpy()
++            scores = p_np[4]
++            idx_np = np.flatnonzero(scores > conf)
++            if idx_np.size == 0:
+                 return [], (time.perf_counter() - t0) * 1000.0
+-            if pick.size == k and k < n_total:
+-                idx = torch.nonzero(scores > conf, as_tuple=True)[0]
+-                n = int(idx.numel())
+-                if n > 30000:
+-                    idx = idx[torch.topk(scores[idx], 30000).indices]
++            if idx_np.size > 30000:
++                idx_np = idx_np[np.argsort(-scores[idx_np], kind="stable")[:30000]]
++            # 候选数 >1024 时保持原 torchvision GPU NMS 路径（极罕见），避免 CPU 平方复杂度；
++            # 正常情况（通常 1–10 个候选）走与 TorchNMS 完全一致的 float32 贪心 NMS。
++            if idx_np.size > 1024:
++                p = pred[0]
++                idx = torch.from_numpy(idx_np.astype(np.int64)).to(self.device)
++                box = p[:4].index_select(1, idx)
++                sc = p[4].index_select(0, idx)
++                kp = p[5:].index_select(1, idx)
++                xyxy_t = torch.stack(
++                    (box[0] - box[2] * 0.5, box[1] - box[3] * 0.5,
++                     box[0] + box[2] * 0.5, box[1] + box[3] * 0.5),
++                    dim=1,
++                )
++                keep = self._nms_boxes_fn(xyxy_t, sc, self.iou, rotated=False, max_det=self.max_det)
++                sel = torch.cat((xyxy_t.index_select(0, keep), sc.index_select(0, keep)[:, None],
++                                 kp.index_select(1, keep).t()), dim=1)
++                arr = sel.float().cpu().numpy()
+             else:
+-                idx = torch.from_numpy(ti[pick].astype(np.int64)).to(self.device)
+-            box = p[:4].index_select(1, idx)  # (4, n) xywh
+-            sc = scores.index_select(0, idx)  # (n,)
+-            kp = p[5:].index_select(1, idx)   # (12, n) 4×[x,y,conf]
+-            xyxy = torch.stack(
+-                (box[0] - box[2] * 0.5, box[1] - box[3] * 0.5,
+-                 box[0] + box[2] * 0.5, box[1] + box[3] * 0.5),
+-                dim=1,
+-            )
+-            keep = self._nms_boxes_fn(xyxy, sc, self.iou, rotated=False, max_det=self.max_det)
+-            sel = torch.cat((xyxy.index_select(0, keep), sc.index_select(0, keep)[:, None],
+-                             kp.index_select(1, keep).t()), dim=1)
+-            arr = sel.float().cpu().numpy()
++                box = p_np[:4, idx_np]  # (4, n) xywh
++                sc = scores[idx_np]  # (n,)
++                kp = p_np[5:, idx_np]  # (12, n) 4×[x,y,conf]
++                xyxy = np.empty((idx_np.size, 4), dtype=np.float32)
++                xyxy[:, 0] = box[0] - box[2] * 0.5
++                xyxy[:, 1] = box[1] - box[3] * 0.5
++                xyxy[:, 2] = box[0] + box[2] * 0.5
++                xyxy[:, 3] = box[1] + box[3] * 0.5
++                keep = _nms_boxes_numpy(xyxy, sc, float(self.iou), int(self.max_det))
++                if keep.size:
++                    arr = np.concatenate(
++                        (xyxy[keep], sc[keep, None], kp[:, keep].T), axis=1
++                    ).astype(np.float32, copy=False)
++                else:
++                    arr = np.empty((0, 17), dtype=np.float32)
+         detections: list[dict] = []
+         if len(arr):
+             boxes = arr[:, :4].copy()
+@@ -512,7 +603,6 @@ class PlateDetector:
+         几乎不增加耗时），用于找回 C3/C4/C7 的弱检测；仍无检出再走高分辨率/旋转失败重试。
+         """
+         t0 = time.perf_counter()
+-        _sync(self.device)
+         x = self._prepare_input(image)
+         if self._fast_mode == "graph":
+             self._graph.replay()
+@@ -550,7 +640,6 @@ class PlateDetector:
+                 fallback = True
+                 fallback_conf = retry_conf
+                 fallback_mode = retry_mode
+-        _sync(self.device)
+         elapsed_ms = (time.perf_counter() - t0) * 1000.0
+         return {
+             "detections": detections,
+diff --git a/src/image_quality.py b/src/image_quality.py
+index 81ee6e6..a584894 100644
+--- a/src/image_quality.py
++++ b/src/image_quality.py
+@@ -141,7 +141,10 @@ def _median_abs_laplacian(lap16: np.ndarray) -> float:
+     （720×1160 整图约 1.4 ms vs 2.5 ms；避免排序/分区与 int→float 转换）。
+     """
+     n = lap16.size
+-    abs_u16 = np.abs(lap16).astype(np.uint16)
++    # |lap| ≤ 1020 且 laplace 响应此后不再使用：原地取绝对值并零拷贝视图为 uint16，
++    # 与 np.abs(lap).astype(np.uint16) 数值完全一致，省去一次 1.6MB 分配+转换。
++    np.abs(lap16, out=lap16)
++    abs_u16 = lap16.view(np.uint16)
+     hist = cv2.calcHist(
+         [abs_u16], [0], None, [_LAPLACIAN_MAX_ABS + 1], [0, _LAPLACIAN_MAX_ABS + 1]
+     ).ravel()
+diff --git a/src/perspective.py b/src/perspective.py
+index 971fe90..3b78f61 100644
+--- a/src/perspective.py
++++ b/src/perspective.py
+@@ -300,7 +300,7 @@ def _is_blank(img: np.ndarray) -> bool:
+ 
+ def rectify_plate(image: np.ndarray, keypoints,
+                   target_w: int = RECTIFY_W, target_h: int = RECTIFY_H,
+-                  upscale: int = UPSCALE) -> np.ndarray:
++                  upscale: int = UPSCALE, *, corner_check: dict | None = None) -> np.ndarray:
+     """按四角点对车牌做透视矫正，返回 BGR uint8、尺寸 target_w×target_h。
+ 
+     流程：角点排序/校验 → 裁剪车牌 ROI → ROI 上高分辨率透视变换 → 缩回目标尺寸；
+@@ -323,7 +323,8 @@ def rectify_plate(image: np.ndarray, keypoints,
+     h, w = image.shape[:2]
+     if image.dtype != np.uint8:
+         raise ValueError(f"输入图像应为 uint8，实际 dtype={image.dtype}")
+-    check = validate_corners(keypoints, image.shape)
++    # corner_check 可由调用方复用（pipeline 已在矫正前做过同一校验），避免重复计算。
++    check = corner_check if isinstance(corner_check, dict) and "ok" in corner_check else validate_corners(keypoints, image.shape)
+     if not check["ok"]:
+         raise ValueError("角点无效：" + "；".join(check["reasons"]))
+     src_pts = check["sorted"].copy()
+@@ -368,7 +369,7 @@ def rectify_plate(image: np.ndarray, keypoints,
+ 
+ def rectify_with_fallback(image: np.ndarray, keypoints, bbox=None,
+                           target_w: int = RECTIFY_W, target_h: int = RECTIFY_H,
+-                          upscale: int = UPSCALE) -> tuple[np.ndarray, dict]:
++                          upscale: int = UPSCALE, *, corner_check: dict | None = None) -> tuple[np.ndarray, dict]:
+     """先按关键点矫正；失败时用检测框四角回退。
+ 
+     返回:
+@@ -379,7 +380,8 @@ def rectify_with_fallback(image: np.ndarray, keypoints, bbox=None,
+     info = {"method": "keypoints", "warnings": [], "error": None}
+     if keypoints is not None:
+         try:
+-            return rectify_plate(image, keypoints, target_w, target_h, upscale), info
++            return rectify_plate(image, keypoints, target_w, target_h, upscale,
++                                 corner_check=corner_check), info
+         except ValueError as exc:
+             info["error"] = str(exc)
+             info["warnings"].append(f"关键点矫正失败，尝试检测框回退：{exc}")
+diff --git a/src/pipeline.py b/src/pipeline.py
+index 1c79c52..4cd408b 100644
+--- a/src/pipeline.py
++++ b/src/pipeline.py
+@@ -771,11 +771,15 @@ class PlateRecognitionPipeline:
+         return detections, stats["elapsed_ms"], stats
+ 
+     # ── 多地区识别分派 ─────────────────────────────────────
+-    def _recognize_best(self, cropped: np.ndarray, raw_bgr: np.ndarray, hint_used):
++    def _recognize_best(self, cropped: np.ndarray, raw_bgr: np.ndarray, hint_used,
++                        *, plate_style: dict | None = None):
+         """在自动/显式地区提示下选择大陆或非大陆识别分支。
+ 
+         大陆路径完全复用原 ``LPRRecognizer``；非大陆权重缺失时严格退回大陆单模型。
+         返回 ``(rec, branch)``，branch 为 ``"mainland"`` 或 ``"intl"``。
++
++        ``plate_style`` 可由调用方预先计算一次后透传（同一张矫正车牌的底版样式
++        在后续 7.6 后处理与 validate_plate 中还要使用，避免重复 HSV 统计）。
+         """
+         mainland = self.recognizer.recognize(cropped, raw_bgr=raw_bgr)
+         m_branch = "mainland"
+@@ -792,28 +796,39 @@ class PlateRecognitionPipeline:
+             return mainland, m_branch
+ 
+         # auto：先保证大陆结果，再与境外模型比较；仅在证据明显偏向境外时切换
++        # 提前计算底版样式（后续后处理也要用），并复用原「大陆可信蓝/绿样式」的
++        # 强保护结论：此时无需再跑境外模型，结果与原先跑后丢弃完全一致。
++        style = plate_style if isinstance(plate_style, dict) else None
++        if style is None:
++            try:
++                style = assess_plate_style(raw_bgr)
++            except Exception:
++                style = {}
++        mainland_style = style.get("reliable") is True and style.get("mainland_style") is True
++        non_mainland_style = style.get("reliable") is True and style.get("mainland_style") is False
++        style_name = str(style.get("style") or "")
++        m_text = str(mainland.get("plate_text", ""))
++        if mainland_style and m_text:
++            try:
++                m_region_early = classify_region(m_text, hint="auto")
++            except Exception:
++                m_region_early = None
++            if m_region_early is not None and m_region_early.get("region") == "mainland":
++                return mainland, m_branch
+         intl = intl_recognizer.recognize(cropped, raw_bgr=raw_bgr)
+         total_ms = float(mainland.get("recognition_time_ms", 0.0)) + float(
+             intl.get("recognition_time_ms", 0.0))
+         mainland["recognition_time_ms"] = total_ms
+         intl["recognition_time_ms"] = total_ms
+-        m_text = str(mainland.get("plate_text", ""))
+         i_text = str(intl.get("plate_text", ""))
+         m_conf = float(mainland.get("confidence", 0.0))
+         i_conf = float(intl.get("confidence", 0.0))
+         try:
+-            m_region = classify_region(m_text, hint="auto", plate_bgr=raw_bgr)
++            m_region = classify_region(m_text, hint="auto")
+             m_fmt = validate_region_format(m_text, "mainland")
+             m_ok = bool(m_text) and m_region.get("region") == "mainland" and bool(m_fmt.get("format_valid"))
+         except Exception:
+             m_ok = False
+-        try:
+-            style = assess_plate_style(raw_bgr)
+-        except Exception:
+-            style = {}
+-        mainland_style = style.get("reliable") is True and style.get("mainland_style") is True
+-        non_mainland_style = style.get("reliable") is True and style.get("mainland_style") is False
+-        style_name = str(style.get("style") or "")
+ 
+         if not i_text or len(i_text) < 3 or i_conf < 0.40:
+             return mainland, m_branch
+@@ -1293,7 +1308,7 @@ class PlateRecognitionPipeline:
+                 corner_check = validate_corners(keypoints, img.shape[:2])
+                 if not corner_check.get("ok", True):
+                     det_val.setdefault("warnings", []).extend(corner_check.get("warnings") or [])
+-                rectified, rect_info = rectify_with_fallback(img, keypoints, bbox)
++                rectified, rect_info = rectify_with_fallback(img, keypoints, bbox, corner_check=corner_check)
+             except Exception as exc:
+                 rect_info = {"method": "failed", "warnings": [], "error": str(exc)}
+             perspective_time = (time.perf_counter() - t0) * 1000.0
+@@ -1326,6 +1341,28 @@ class PlateRecognitionPipeline:
+         # 6) 质量感知自适应增强 / 固定增强 / 不增强
+         mode = self._resolve_mode(enable_enhancement, enhancement_mode)
+         result["enhancement_mode"] = mode
++        # 底版样式与增强互不依赖；仅在增强真正耗时（自适应触发算子或固定增强）时
++        # 放到后台线程与增强/增强后质量分析重叠，正常图（增强为空操作）同步计算，
++        # 避免线程调度开销反而拖慢轻量路径。
++        will_enhance = mode == "legacy_fixed" or (
++            mode == "adaptive" and isinstance(plate_quality, dict) and any(
++                plate_quality.get(k) for k in ("is_dark", "is_low_contrast", "is_blurry", "is_noisy")
++            )
++        )
++        style_state: dict = {"style": None, "error": None}
++
++        def _run_plate_style() -> None:
++            try:
++                style_state["style"] = assess_plate_style(rectified)
++            except Exception as exc:  # pragma: no cover - 防御
++                style_state["error"] = f"{type(exc).__name__}: {exc}"
++
++        style_thread = None
++        if will_enhance:
++            style_thread = threading.Thread(
++                target=_run_plate_style, name="plate-style-analysis", daemon=True
++            )
++            style_thread.start()
+         cropped, enhanced, enh_info, enh_ms, enh_warning = self._enhance(rectified, plate_quality, mode)
+         result["cropped_plate"] = cropped
+         result["enhanced_image"] = enhanced
+@@ -1335,8 +1372,18 @@ class PlateRecognitionPipeline:
+             result["warnings"].append(enh_warning)
+ 
+         # 7) 多地区字符识别（自动/显式地区提示；权重缺失时严格退回大陆单模型）
++        # 底版样式只对当前矫正车牌算一次，供识别分支挑选与后续后处理/校验复用。
++        if style_thread is not None:
++            style_thread.join()
++            plate_style = style_state["style"]
++        else:
++            try:
++                plate_style = assess_plate_style(rectified)
++            except Exception:
++                plate_style = None
++        result["plate_style"] = plate_style
+         try:
+-            rec, rec_branch = self._recognize_best(cropped, rectified, hint_used)
++            rec, rec_branch = self._recognize_best(cropped, rectified, hint_used, plate_style=plate_style)
+             result["recognizer_branch"] = rec_branch
+         except Exception as exc:
+             result["recognition_time_ms"] = 0.0
+@@ -1394,8 +1441,14 @@ class PlateRecognitionPipeline:
+                         alt_rect, alt_pq, mode)
+                     alt_rec = None
+                     alt_branch = "mainland"
++                    alt_style = None
++                    try:
++                        alt_style = assess_plate_style(alt_rect)
++                    except Exception:
++                        alt_style = None
+                     try:
+-                        alt_rec, alt_branch = self._recognize_best(alt_cropped, alt_rect, hint_used)
++                        alt_rec, alt_branch = self._recognize_best(
++                            alt_cropped, alt_rect, hint_used, plate_style=alt_style)
+                     except Exception:
+                         alt_rec = None
+                     if alt_rec is not None:
+@@ -1412,6 +1465,7 @@ class PlateRecognitionPipeline:
+                             dual_info["chosen"] = "rectprior"
+                             rectified = alt_rect
+                             plate_quality = alt_pq
++                            plate_style = alt_style
+                             cropped, enhanced, enh_info = alt_cropped, alt_enhanced, alt_enh_info
+                             rec = alt_rec
+                             rec_branch = alt_branch
+@@ -1449,23 +1503,26 @@ class PlateRecognitionPipeline:
+         result["raw_char_confidences"] = list(char_confs)
+         result["confidence_source"] = "recognizer_char_mean"
+         result["postprocess"] = None
+-        plate_style = None
+-        try:
+-            plate_style = assess_plate_style(rectified)
+-        except Exception:
+-            plate_style = None
+         result["plate_style"] = plate_style
+         hint_auto_or_mainland = hint_used in (None, "mainland")
+         # 注意：此处 norm_text / text_cls 是「修复前」文本，仅用于 7.6 修复准入判断；
+         # 地区判定与 region_decision 一律由 validate_plate 对最终 plate_text（修复后）
+         # 执行，pipeline 不再自行用修复前文本重算地区决策（避免 v240/v279 类不一致）。
+         norm_text = normalize_text(plate_text)
+-        text_cls = classify_region(norm_text, hint=None) if norm_text else None
+-        text_is_mainland_regular = bool(
+-            text_cls is not None
+-            and text_cls.get("region") == "mainland"
+-            and text_cls.get("plate_type") != "特殊车牌"
+-        )
++        text_is_mainland_regular = False
++        if (
++            hint_auto_or_mainland
++            and plate_style
++            and plate_style.get("mainland_style") is True
++            and plate_style.get("reliable") is True
++            and len(norm_text) == 8
++        ):
++            text_cls = classify_region(norm_text, hint=None) if norm_text else None
++            text_is_mainland_regular = bool(
++                text_cls is not None
++                and text_cls.get("region") == "mainland"
++                and text_cls.get("plate_type") != "特殊车牌"
++            )
+         if (
+             hint_auto_or_mainland
+             and plate_style
+diff --git a/src/plate_region.py b/src/plate_region.py
+index f5b7964..e33258c 100644
+--- a/src/plate_region.py
++++ b/src/plate_region.py
+@@ -462,19 +462,24 @@ def classify_plate_color(plate_bgr: np.ndarray | None) -> dict:
+     if roi.size == 0:
+         roi = plate_bgr
+     hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
+-    hh, ss, vv = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
+-    total = float(hh.size)
++    total = float(hsv.shape[0] * hsv.shape[1])
+ 
++    # 用 OpenCV inRange（SIMD 单遍阈値判断）替代多份 NumPy 布尔掩码，阈值语义保持一致：
++    # 色度色 h∈[lo,hi] & s>=s_min & v>=v_min；白 s<=s_max & v>=v_min；黑 v<=v_max。
+     ratios: dict[str, float] = {}
+     for color, rng in _COLOR_HSV_RANGES.items():
+         if color == "black":
+-            mask = vv <= rng["v_max"]
++            mask = cv2.inRange(hsv, (0, 0, 0), (255, 255, int(rng["v_max"])))
+         elif color == "white":
+-            mask = (ss <= rng["s_max"]) & (vv >= rng["v_min"])
++            mask = cv2.inRange(hsv, (0, 0, int(rng["v_min"])), (255, int(rng["s_max"]), 255))
+         else:
+             lo, hi = rng["h"]
+-            mask = (hh >= lo) & (hh <= hi) & (ss >= rng["s_min"]) & (vv >= rng["v_min"])
+-        ratios[color] = float(np.count_nonzero(mask)) / total
++            mask = cv2.inRange(
++                hsv,
++                (int(lo), int(rng["s_min"]), int(rng["v_min"])),
++                (int(hi), 255, 255),
++            )
++        ratios[color] = float(cv2.countNonZero(mask)) / total
+ 
+     chromatic = {c: ratios[c] for c in ("blue", "green", "yellow")}
+     best_chroma = max(chromatic, key=lambda c: chromatic[c])
+@@ -535,6 +540,21 @@ _STYLE_UNKNOWN_MIN_V = 40.0       # 「样式未知」需非极暗时才可用
+ _STYLE_METHOD = "hsv_ratio_v2"
+ 
+ 
++def _uint8_median(values: np.ndarray) -> float:
++    """uint8 数组的精确中位数（与 ``float(np.median(values))`` 数值一致）。
++
++    用 256 桶直方图 + 前缀和定位中位下标，避免对 ~5 万像素做分区排序。
++    """
++    flat = np.ascontiguousarray(values).ravel()
++    n = int(flat.size)
++    if n == 0:
++        return float("nan")
++    cs = np.cumsum(np.bincount(flat, minlength=256))
++    lo = int(np.searchsorted(cs, (n - 1) // 2, side="right"))
++    hi = int(np.searchsorted(cs, n // 2, side="right"))
++    return (lo + hi) * 0.5
++
++
+ def assess_plate_style(plate_bgr: np.ndarray | None) -> dict:
+     """基于矫正车牌的底版样式（底色占比 + 亮度 + 高光溢出）给出分级证据。
+ 
+@@ -577,19 +597,17 @@ def assess_plate_style(plate_bgr: np.ndarray | None) -> dict:
+     if roi.size == 0:
+         roi = plate_bgr
+     hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
+-    hh = hsv[:, :, 0].astype(np.int16)
+-    ss = hsv[:, :, 1].astype(np.int16)
+-    vv = hsv[:, :, 2].astype(np.int16)
+-    total = float(hh.size)
+-
+-    green = float(np.count_nonzero((hh >= 35) & (hh < 90) & (ss >= 50) & (vv >= 25))) / total
+-    blue = float(np.count_nonzero((hh >= 90) & (hh <= 135) & (ss >= 50) & (vv >= 25))) / total
+-    yellow = float(np.count_nonzero((hh >= 12) & (hh < 38) & (ss >= 55) & (vv >= 40))) / total
+-    white = float(np.count_nonzero((ss <= 50) & (vv >= 150))) / total
+-    black = float(np.count_nonzero((vv <= 70) & (ss <= 70))) / total
+-    highlight = float(np.count_nonzero((vv >= 250) & (ss <= 20))) / total
+-    brightness = float(np.median(vv))
+-    saturation = float(np.median(ss))
++    total = float(hsv.shape[0] * hsv.shape[1])
++
++    # inRange 单遍 SIMD 阈值统计（与原布尔掩码逐像素等价；阈值边界保持闭区间语义）。
++    green = float(cv2.countNonZero(cv2.inRange(hsv, (35, 50, 25), (89, 255, 255)))) / total
++    blue = float(cv2.countNonZero(cv2.inRange(hsv, (90, 50, 25), (135, 255, 255)))) / total
++    yellow = float(cv2.countNonZero(cv2.inRange(hsv, (12, 55, 40), (37, 255, 255)))) / total
++    white = float(cv2.countNonZero(cv2.inRange(hsv, (0, 0, 150), (255, 50, 255)))) / total
++    black = float(cv2.countNonZero(cv2.inRange(hsv, (0, 0, 0), (255, 70, 70)))) / total
++    highlight = float(cv2.countNonZero(cv2.inRange(hsv, (0, 0, 250), (255, 20, 255)))) / total
++    brightness = _uint8_median(hsv[:, :, 2])
++    saturation = _uint8_median(hsv[:, :, 1])
+     ratios = {"blue": blue, "green": green, "yellow": yellow, "white": white, "black": black}
+     common = {
+         "brightness": round(brightness, 1),
+@@ -916,6 +934,8 @@ def classify_region(
+     hint: str | None = None,
+     plate_bgr: np.ndarray | None = None,
+     intl_supported: bool = False,
++    *,
++    plate_color_info: dict | None = None,
+ ) -> dict:
+     """判定车牌地区、是否受支持与展示类别。
+ 
+@@ -963,8 +983,11 @@ def classify_region(
+ 
+     def _finish_mainland(matched_rule: str, special: bool, reason: str) -> dict:
+         color = None
+-        if plate_bgr is not None and not special:
+-            color = classify_plate_color(plate_bgr).get("color")
++        if not special:
++            if isinstance(plate_color_info, dict):
++                color = plate_color_info.get("color")
++            elif plate_bgr is not None:
++                color = classify_plate_color(plate_bgr).get("color")
+         return _region_result(
+             region="mainland",
+             norm=norm,
+diff --git a/src/plate_validator.py b/src/plate_validator.py
+index 7fe2951..ffa0734 100644
+--- a/src/plate_validator.py
++++ b/src/plate_validator.py
+@@ -537,9 +537,12 @@ def validate_plate(
+     else:
+         effective_hint = None  # 自动判定
+ 
++    # 车牌底色只计算一次：classify_region 推断类别与下方 8 位新能源颜色证据共用，
++    # 避免同一张矫正车牌重复做 HSV 统计（实测约省 0.4 ms/张）。
++    _plate_color_info = classify_plate_color(plate_bgr) if plate_bgr is not None else None
+     cls = classify_region(
+         norm if not is_empty else "", hint=effective_hint, plate_bgr=plate_bgr,
+-        intl_supported=bool(intl_supported),
++        intl_supported=bool(intl_supported), plate_color_info=_plate_color_info,
+     )
+     # 地区判定来源追踪（M6，内部结构化记录，不新增返回键）：text_region 为未经视觉改判的
+     # 文本规则地区；final_region 与实际返回的 region 同源，保证二者恒等。
+@@ -642,7 +645,10 @@ def validate_plate(
+     # （蓝/黄/白/黑/未知，或未提供车牌图）按格式不符处理（C7 假通过教训，见模块 docstring）。
+     plate_color = "unknown"
+     plate_color_cn = "未提供车牌图"
+-    if plate_bgr is not None:
++    if plate_bgr is not None and isinstance(_plate_color_info, dict):
++        plate_color = _plate_color_info["color"]
++        plate_color_cn = _plate_color_info["plate_type"]
++    elif plate_bgr is not None:  # 极端防御：保持原行为
+         color_info = classify_plate_color(plate_bgr)
+         plate_color = color_info["color"]
+         plate_color_cn = color_info["plate_type"]
+diff --git a/src/recognizer.py b/src/recognizer.py
+index d41d9de..edf7d6a 100644
+--- a/src/recognizer.py
++++ b/src/recognizer.py
+@@ -140,8 +140,14 @@ def preprocess_for_lprnet(plate_bgr: np.ndarray, input_size=LPR_INPUT_SIZE,
+     order = str(channel_order or RECOGNIZER_CHANNEL_ORDER).strip().lower()
+     if order not in ("bgr", "rgb"):
+         raise ValueError(f"channel_order 必须是 'bgr' 或 'rgb'，实际 {channel_order!r}")
+-    src = cv2.cvtColor(plate_bgr, cv2.COLOR_BGR2RGB) if order == "rgb" else plate_bgr
+-    img = cv2.resize(src, input_size).astype(np.float32) / 255.0
++    # 先缩放到 94×24 再做 RGB 通道置换：BGR→RGB 是逐像素通道重排，与 resize 线性可交换，
++# 结果逐像素等价，但只需对极小图做颜色转换（省去 440×140 全尺寸转换）。
++    if order == "rgb":
++        img = cv2.resize(plate_bgr, input_size)
++        img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB).astype(np.float32)
++    else:
++        img = cv2.resize(plate_bgr, input_size).astype(np.float32)
++    img /= 255.0
+     return torch.from_numpy(np.ascontiguousarray(img.transpose(2, 0, 1))).unsqueeze(0)
+ 
+ 
+@@ -380,11 +386,15 @@ class LPRRecognizer:
+             self.load()
+         if not plate_images:
+             raise ValueError("输入列表为空")
+-        tensor = torch.cat([preprocess_for_lprnet(p, channel_order=self.channel_order)
+-                            for p in plate_images], dim=0).to(self.device)
+-        _sync(self.device)
++        tensor = preprocess_for_lprnet(plate_images[0], channel_order=self.channel_order)
++        if len(plate_images) > 1:
++            tensor = torch.cat(
++                [tensor] + [preprocess_for_lprnet(p, channel_order=self.channel_order)
++                            for p in plate_images[1:]],
++                dim=0,
++            )
++        tensor = tensor.to(self.device)
+         logits = self._forward_logits(tensor)
+-        _sync(self.device)
+         return logits.detach().float().cpu().numpy()
+ 
+     def infer(self, plate_bgr: np.ndarray) -> np.ndarray:
+@@ -415,11 +425,15 @@ class LPRRecognizer:
+         candidates = [plate_bgr]
+         if _tta_usable(raw_bgr, plate_bgr):
+             candidates.append(gamma_correct(raw_bgr, TTA_GAMMA))
+-        tensor = torch.cat([preprocess_for_lprnet(p, channel_order=self.channel_order)
+-                            for p in candidates], dim=0).to(self.device)
+-        _sync(self.device)
++        tensor = preprocess_for_lprnet(candidates[0], channel_order=self.channel_order)
++        if len(candidates) > 1:
++            tensor = torch.cat(
++                [tensor] + [preprocess_for_lprnet(p, channel_order=self.channel_order)
++                            for p in candidates[1:]],
++                dim=0,
++            )
++        tensor = tensor.to(self.device)
+         logits = self._forward_logits(tensor)
+-        _sync(self.device)
+         arrs = logits.detach().float().cpu().numpy()
+         decoded = [greedy_decode(arr, chars=self.chars, blank_idx=self.blank_idx) for arr in arrs]
+         cand = [
+diff --git a/src/visualize.py b/src/visualize.py
+index e7e0f3f..a81624c 100644
+--- a/src/visualize.py
++++ b/src/visualize.py
+@@ -41,9 +41,10 @@ def imread_bgr(path) -> np.ndarray:
+     p = Path(path)
+     if not p.is_file():
+         raise FileNotFoundError(f"图片文件不存在：{p}")
+-    data = np.fromfile(str(p), dtype=np.uint8)
+-    if data.size == 0:
++    raw = p.read_bytes()
++    if not raw:
+         raise ValueError(f"图片文件为空：{p}")
++    data = np.frombuffer(raw, dtype=np.uint8)
+     img = cv2.imdecode(data, cv2.IMREAD_COLOR)
+     if img is None:
+         raise ValueError(f"无法解码图片（格式损坏或不受支持）：{p}")

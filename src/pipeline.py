@@ -771,11 +771,15 @@ class PlateRecognitionPipeline:
         return detections, stats["elapsed_ms"], stats
 
     # ── 多地区识别分派 ─────────────────────────────────────
-    def _recognize_best(self, cropped: np.ndarray, raw_bgr: np.ndarray, hint_used):
+    def _recognize_best(self, cropped: np.ndarray, raw_bgr: np.ndarray, hint_used,
+                        *, plate_style: dict | None = None):
         """在自动/显式地区提示下选择大陆或非大陆识别分支。
 
         大陆路径完全复用原 ``LPRRecognizer``；非大陆权重缺失时严格退回大陆单模型。
         返回 ``(rec, branch)``，branch 为 ``"mainland"`` 或 ``"intl"``。
+
+        ``plate_style`` 可由调用方预先计算一次后透传（同一张矫正车牌的底版样式
+        在后续 7.6 后处理与 validate_plate 中还要使用，避免重复 HSV 统计）。
         """
         mainland = self.recognizer.recognize(cropped, raw_bgr=raw_bgr)
         m_branch = "mainland"
@@ -792,28 +796,39 @@ class PlateRecognitionPipeline:
             return mainland, m_branch
 
         # auto：先保证大陆结果，再与境外模型比较；仅在证据明显偏向境外时切换
+        # 提前计算底版样式（后续后处理也要用），并复用原「大陆可信蓝/绿样式」的
+        # 强保护结论：此时无需再跑境外模型，结果与原先跑后丢弃完全一致。
+        style = plate_style if isinstance(plate_style, dict) else None
+        if style is None:
+            try:
+                style = assess_plate_style(raw_bgr)
+            except Exception:
+                style = {}
+        mainland_style = style.get("reliable") is True and style.get("mainland_style") is True
+        non_mainland_style = style.get("reliable") is True and style.get("mainland_style") is False
+        style_name = str(style.get("style") or "")
+        m_text = str(mainland.get("plate_text", ""))
+        if mainland_style and m_text:
+            try:
+                m_region_early = classify_region(m_text, hint="auto")
+            except Exception:
+                m_region_early = None
+            if m_region_early is not None and m_region_early.get("region") == "mainland":
+                return mainland, m_branch
         intl = intl_recognizer.recognize(cropped, raw_bgr=raw_bgr)
         total_ms = float(mainland.get("recognition_time_ms", 0.0)) + float(
             intl.get("recognition_time_ms", 0.0))
         mainland["recognition_time_ms"] = total_ms
         intl["recognition_time_ms"] = total_ms
-        m_text = str(mainland.get("plate_text", ""))
         i_text = str(intl.get("plate_text", ""))
         m_conf = float(mainland.get("confidence", 0.0))
         i_conf = float(intl.get("confidence", 0.0))
         try:
-            m_region = classify_region(m_text, hint="auto", plate_bgr=raw_bgr)
+            m_region = classify_region(m_text, hint="auto")
             m_fmt = validate_region_format(m_text, "mainland")
             m_ok = bool(m_text) and m_region.get("region") == "mainland" and bool(m_fmt.get("format_valid"))
         except Exception:
             m_ok = False
-        try:
-            style = assess_plate_style(raw_bgr)
-        except Exception:
-            style = {}
-        mainland_style = style.get("reliable") is True and style.get("mainland_style") is True
-        non_mainland_style = style.get("reliable") is True and style.get("mainland_style") is False
-        style_name = str(style.get("style") or "")
 
         if not i_text or len(i_text) < 3 or i_conf < 0.40:
             return mainland, m_branch
@@ -1293,7 +1308,7 @@ class PlateRecognitionPipeline:
                 corner_check = validate_corners(keypoints, img.shape[:2])
                 if not corner_check.get("ok", True):
                     det_val.setdefault("warnings", []).extend(corner_check.get("warnings") or [])
-                rectified, rect_info = rectify_with_fallback(img, keypoints, bbox)
+                rectified, rect_info = rectify_with_fallback(img, keypoints, bbox, corner_check=corner_check)
             except Exception as exc:
                 rect_info = {"method": "failed", "warnings": [], "error": str(exc)}
             perspective_time = (time.perf_counter() - t0) * 1000.0
@@ -1326,6 +1341,28 @@ class PlateRecognitionPipeline:
         # 6) 质量感知自适应增强 / 固定增强 / 不增强
         mode = self._resolve_mode(enable_enhancement, enhancement_mode)
         result["enhancement_mode"] = mode
+        # 底版样式与增强互不依赖；仅在增强真正耗时（自适应触发算子或固定增强）时
+        # 放到后台线程与增强/增强后质量分析重叠，正常图（增强为空操作）同步计算，
+        # 避免线程调度开销反而拖慢轻量路径。
+        will_enhance = mode == "legacy_fixed" or (
+            mode == "adaptive" and isinstance(plate_quality, dict) and any(
+                plate_quality.get(k) for k in ("is_dark", "is_low_contrast", "is_blurry", "is_noisy")
+            )
+        )
+        style_state: dict = {"style": None, "error": None}
+
+        def _run_plate_style() -> None:
+            try:
+                style_state["style"] = assess_plate_style(rectified)
+            except Exception as exc:  # pragma: no cover - 防御
+                style_state["error"] = f"{type(exc).__name__}: {exc}"
+
+        style_thread = None
+        if will_enhance:
+            style_thread = threading.Thread(
+                target=_run_plate_style, name="plate-style-analysis", daemon=True
+            )
+            style_thread.start()
         cropped, enhanced, enh_info, enh_ms, enh_warning = self._enhance(rectified, plate_quality, mode)
         result["cropped_plate"] = cropped
         result["enhanced_image"] = enhanced
@@ -1335,8 +1372,18 @@ class PlateRecognitionPipeline:
             result["warnings"].append(enh_warning)
 
         # 7) 多地区字符识别（自动/显式地区提示；权重缺失时严格退回大陆单模型）
+        # 底版样式只对当前矫正车牌算一次，供识别分支挑选与后续后处理/校验复用。
+        if style_thread is not None:
+            style_thread.join()
+            plate_style = style_state["style"]
+        else:
+            try:
+                plate_style = assess_plate_style(rectified)
+            except Exception:
+                plate_style = None
+        result["plate_style"] = plate_style
         try:
-            rec, rec_branch = self._recognize_best(cropped, rectified, hint_used)
+            rec, rec_branch = self._recognize_best(cropped, rectified, hint_used, plate_style=plate_style)
             result["recognizer_branch"] = rec_branch
         except Exception as exc:
             result["recognition_time_ms"] = 0.0
@@ -1394,8 +1441,14 @@ class PlateRecognitionPipeline:
                         alt_rect, alt_pq, mode)
                     alt_rec = None
                     alt_branch = "mainland"
+                    alt_style = None
                     try:
-                        alt_rec, alt_branch = self._recognize_best(alt_cropped, alt_rect, hint_used)
+                        alt_style = assess_plate_style(alt_rect)
+                    except Exception:
+                        alt_style = None
+                    try:
+                        alt_rec, alt_branch = self._recognize_best(
+                            alt_cropped, alt_rect, hint_used, plate_style=alt_style)
                     except Exception:
                         alt_rec = None
                     if alt_rec is not None:
@@ -1412,6 +1465,7 @@ class PlateRecognitionPipeline:
                             dual_info["chosen"] = "rectprior"
                             rectified = alt_rect
                             plate_quality = alt_pq
+                            plate_style = alt_style
                             cropped, enhanced, enh_info = alt_cropped, alt_enhanced, alt_enh_info
                             rec = alt_rec
                             rec_branch = alt_branch
@@ -1449,23 +1503,26 @@ class PlateRecognitionPipeline:
         result["raw_char_confidences"] = list(char_confs)
         result["confidence_source"] = "recognizer_char_mean"
         result["postprocess"] = None
-        plate_style = None
-        try:
-            plate_style = assess_plate_style(rectified)
-        except Exception:
-            plate_style = None
         result["plate_style"] = plate_style
         hint_auto_or_mainland = hint_used in (None, "mainland")
         # 注意：此处 norm_text / text_cls 是「修复前」文本，仅用于 7.6 修复准入判断；
         # 地区判定与 region_decision 一律由 validate_plate 对最终 plate_text（修复后）
         # 执行，pipeline 不再自行用修复前文本重算地区决策（避免 v240/v279 类不一致）。
         norm_text = normalize_text(plate_text)
-        text_cls = classify_region(norm_text, hint=None) if norm_text else None
-        text_is_mainland_regular = bool(
-            text_cls is not None
-            and text_cls.get("region") == "mainland"
-            and text_cls.get("plate_type") != "特殊车牌"
-        )
+        text_is_mainland_regular = False
+        if (
+            hint_auto_or_mainland
+            and plate_style
+            and plate_style.get("mainland_style") is True
+            and plate_style.get("reliable") is True
+            and len(norm_text) == 8
+        ):
+            text_cls = classify_region(norm_text, hint=None) if norm_text else None
+            text_is_mainland_regular = bool(
+                text_cls is not None
+                and text_cls.get("region") == "mainland"
+                and text_cls.get("plate_type") != "特殊车牌"
+            )
         if (
             hint_auto_or_mainland
             and plate_style

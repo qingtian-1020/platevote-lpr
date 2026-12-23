@@ -1,0 +1,29 @@
+{
+  "phase": "E2-E",
+  "goal": "识别耗时优化到 10ms 以内",
+  "target_commit_base": "56912ee",
+  "profile": {
+    "source": "tools/tmp/perf10_profile.json",
+    "baseline": "tools/tmp/perf10_profile_before.json",
+    "all": {"n": 280, "before_median_ms": 13.21, "before_mean_ms": 166.29, "median_ms": 10.43, "mean_ms": 164.2, "p95_ms": 1279.31},
+    "fast_vehicle": {"n": 161, "before_median_ms": 13.29, "before_mean_ms": 15.31, "median_ms": 10.15, "mean_ms": 12.15, "p95_ms": 15.86, "p99_ms": 60.53,
+      "stage_median_ms": {"detection": 3.16, "perspective": 1.31, "quality": 1.59, "enhancement": 0.69, "recognition": 0.96, "total_inference": 6.41}},
+    "crop_passthrough": {"n": 63, "before_median_ms": 8.07, "median_ms": 9.79, "note": "全量 profile 末段 GC/系统停顿影响，独立微基准约 5ms"},
+    "scan_fallback": {"n": 56, "before_median_ms": 791.38, "median_ms": 777.04}
+  },
+  "validation": {
+    "semantic_diffs_280": 0,
+    "accuracy": {"reliable_n": 195, "whole_correct": 162, "whole_acc": 0.830769, "char_correct": 1294, "char_total": 1357, "char_acc": 0.953574,
+      "mainland_n": 175, "mainland_whole_correct": 146, "mainland_whole_acc": 0.834286, "mainland_char_acc": 0.961259},
+    "pytest": "533 passed, 11 warnings in 70.15s",
+    "config_changed": false
+  },
+  "conclusion": "stable<10ms not reached for all fast-vehicle images without semantic/accuracy regression; retained zero-diff optimizations (fast median ~10.15ms)",
+  "rejected_experiments": [
+    "half-resolution decode + background full decode overlap (median ~9.81ms, 21/161 semantic diffs)",
+    "GPU JPEG decode (1/40 status diff; conversion overhead)",
+    "conditional TTA skip at 0.97 (no speedup / worse median)",
+    "detector 448x256 (33/161 semantic diffs)",
+    "deferred after-quality background analysis (no net speedup)"
+  ]
+}

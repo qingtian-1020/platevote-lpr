@@ -537,9 +537,12 @@ def validate_plate(
     else:
         effective_hint = None  # 自动判定
 
+    # 车牌底色只计算一次：classify_region 推断类别与下方 8 位新能源颜色证据共用，
+    # 避免同一张矫正车牌重复做 HSV 统计（实测约省 0.4 ms/张）。
+    _plate_color_info = classify_plate_color(plate_bgr) if plate_bgr is not None else None
     cls = classify_region(
         norm if not is_empty else "", hint=effective_hint, plate_bgr=plate_bgr,
-        intl_supported=bool(intl_supported),
+        intl_supported=bool(intl_supported), plate_color_info=_plate_color_info,
     )
     # 地区判定来源追踪（M6，内部结构化记录，不新增返回键）：text_region 为未经视觉改判的
     # 文本规则地区；final_region 与实际返回的 region 同源，保证二者恒等。
@@ -642,7 +645,10 @@ def validate_plate(
     # （蓝/黄/白/黑/未知，或未提供车牌图）按格式不符处理（C7 假通过教训，见模块 docstring）。
     plate_color = "unknown"
     plate_color_cn = "未提供车牌图"
-    if plate_bgr is not None:
+    if plate_bgr is not None and isinstance(_plate_color_info, dict):
+        plate_color = _plate_color_info["color"]
+        plate_color_cn = _plate_color_info["plate_type"]
+    elif plate_bgr is not None:  # 极端防御：保持原行为
         color_info = classify_plate_color(plate_bgr)
         plate_color = color_info["color"]
         plate_color_cn = color_info["plate_type"]
