@@ -268,7 +268,9 @@ class PlateRecognitionPipeline:
                  det_conf: float = DET_CONF, det_iou: float = DET_IOU,
                  imgsz: int = DET_IMGSZ, auto_warmup: bool = True,
                  channel_order: str = RECOGNIZER_CHANNEL_ORDER,
-                 intl_lpr_path=None):
+                 intl_lpr_path=None,
+                 skip_quality: bool = False,
+                 tilt_dual_geometry: bool | None = None):
         if enhancement_mode not in ENHANCEMENT_MODES:
             raise ValueError(f"enhancement_mode 必须是 {ENHANCEMENT_MODES} 之一，实际 {enhancement_mode!r}")
         self.yolo_path = Path(yolo_path) if yolo_path is not None else Path(YOLO_WEIGHTS)
@@ -277,6 +279,11 @@ class PlateRecognitionPipeline:
         self.device = device
         self.enable_enhancement = bool(enable_enhancement)
         self.enhancement_mode = enhancement_mode
+        # 阶段六可插拔性能配置：C 版默认 False/True，行为与原流水线完全一致。
+        self.skip_quality = bool(skip_quality)
+        self.tilt_dual_geometry = (
+            bool(TILT_DUAL_GEOMETRY) if tilt_dual_geometry is None else bool(tilt_dual_geometry)
+        )
         self.detector = PlateDetector(model_path=self.yolo_path, device=device,
                                       conf=det_conf, iou=det_iou, imgsz=imgsz)
         self.recognizer = LPRRecognizer(model_path=self.lpr_path, device=device,
@@ -402,6 +409,13 @@ class PlateRecognitionPipeline:
         if mode not in ENHANCEMENT_MODES:
             mode = "adaptive"
         return mode
+
+    # ── 几何矫正钩子（阶段六 A 版可覆写为轻量 upscale=1；C 版保持原参数）──
+    def _rectify_with_fallback(self, image, keypoints, bbox, corner_check=None):
+        return rectify_with_fallback(image, keypoints, bbox, corner_check=corner_check)
+
+    def _rectify_plate(self, image, keypoints):
+        return rectify_plate(image, keypoints)
 
     # ── 非大陆候选定位（YOLO 失败的兜底）──────────────────────
     def _scan_plate_with_intl_legacy(self, image: np.ndarray):
@@ -1096,6 +1110,7 @@ class PlateRecognitionPipeline:
         # 2) 原图质量分析（创新一；不参与 total_inference_time_ms，单独计时）
         #    放到后台线程与检测/矫正/增强/识别重叠执行，隐藏端到端耗时；结果在车牌校验前汇合。
         q_state: dict = {"quality": None, "ms": 0.0, "error": None}
+        q_thread = None
 
         def _run_quality() -> None:
             t0 = time.perf_counter()
@@ -1106,8 +1121,9 @@ class PlateRecognitionPipeline:
             finally:
                 q_state["ms"] = (time.perf_counter() - t0) * 1000.0
 
-        q_thread = threading.Thread(target=_run_quality, name="quality-analysis", daemon=True)
-        q_thread.start()
+        if not getattr(self, "skip_quality", False):
+            q_thread = threading.Thread(target=_run_quality, name="quality-analysis", daemon=True)
+            q_thread.start()
         quality = None
         quality_time = 0.0
         q_joined = False
@@ -1116,6 +1132,12 @@ class PlateRecognitionPipeline:
         def _join_quality() -> None:
             nonlocal quality, quality_time, q_joined
             if q_joined:
+                return
+            if q_thread is None:
+                q_joined = True
+                quality = None
+                result["quality"] = None
+                result["quality_time_ms"] = float(quality_time)
                 return
             q_thread.join()
             q_joined = True
@@ -1308,7 +1330,9 @@ class PlateRecognitionPipeline:
                 corner_check = validate_corners(keypoints, img.shape[:2])
                 if not corner_check.get("ok", True):
                     det_val.setdefault("warnings", []).extend(corner_check.get("warnings") or [])
-                rectified, rect_info = rectify_with_fallback(img, keypoints, bbox, corner_check=corner_check)
+                rectified, rect_info = self._rectify_with_fallback(
+                    img, keypoints, bbox, corner_check=corner_check
+                )
             except Exception as exc:
                 rect_info = {"method": "failed", "warnings": [], "error": str(exc)}
             perspective_time = (time.perf_counter() - t0) * 1000.0
@@ -1330,12 +1354,13 @@ class PlateRecognitionPipeline:
 
         # 5) 矫正后车牌质量分析（增强前）
         plate_quality = None
-        try:
-            t0 = time.perf_counter()
-            plate_quality = analyze_quality(rectified)
-            quality_time += (time.perf_counter() - t0) * 1000.0
-        except Exception as exc:
-            result["warnings"].append(f"车牌质量分析失败：{exc}")
+        if not getattr(self, "skip_quality", False):
+            try:
+                t0 = time.perf_counter()
+                plate_quality = analyze_quality(rectified)
+                quality_time += (time.perf_counter() - t0) * 1000.0
+            except Exception as exc:
+                result["warnings"].append(f"车牌质量分析失败：{exc}")
         result["plate_quality"] = plate_quality
 
         # 6) 质量感知自适应增强 / 固定增强 / 不增强
@@ -1413,7 +1438,7 @@ class PlateRecognitionPipeline:
         #   perspective/enhancement/recognition 字段，total_inference_time_ms 同步重算。
         dual_info = {"triggered": False, "trigger": None, "chosen": "base",
                      "base_confidence": round(confidence, 4), "alt_confidence": None}
-        if TILT_DUAL_GEOMETRY and not passthrough and keypoints is not None:
+        if getattr(self, "tilt_dual_geometry", TILT_DUAL_GEOMETRY) and not passthrough and keypoints is not None:
             trigger = tilt_rect_trigger(keypoints)
             if trigger:
                 dual_info["triggered"] = True
@@ -1424,7 +1449,7 @@ class PlateRecognitionPipeline:
                 if alt_quad is not None:
                     t0 = time.perf_counter()
                     try:
-                        alt_rect = rectify_plate(img, alt_quad)
+                        alt_rect = self._rectify_plate(img, alt_quad)
                     except Exception:
                         alt_rect = None
                     alt_persp_ms = (time.perf_counter() - t0) * 1000.0
@@ -1432,9 +1457,10 @@ class PlateRecognitionPipeline:
                     alt_pq = None
                     alt_q_ms = 0.0
                     try:
-                        t0 = time.perf_counter()
-                        alt_pq = analyze_quality(alt_rect)
-                        alt_q_ms = (time.perf_counter() - t0) * 1000.0
+                        if not getattr(self, "skip_quality", False):
+                            t0 = time.perf_counter()
+                            alt_pq = analyze_quality(alt_rect)
+                            alt_q_ms = (time.perf_counter() - t0) * 1000.0
                     except Exception:
                         alt_pq = None
                     alt_cropped, alt_enhanced, alt_enh_info, alt_enh_ms, alt_enh_warning = self._enhance(

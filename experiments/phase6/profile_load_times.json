@@ -1,0 +1,17 @@
+{
+  "A": {
+    "load_ms": 20691.43,
+    "warmup_ms": 212.01,
+    "cuda_peak_mb_after_warmup": 254.78
+  },
+  "B": {
+    "load_ms": 4819.1,
+    "warmup_ms": 86.31,
+    "cuda_peak_mb_after_warmup": 325.02
+  },
+  "C": {
+    "load_ms": 4875.74,
+    "warmup_ms": 363.13,
+    "cuda_peak_mb_after_warmup": 437.91
+  }
+}

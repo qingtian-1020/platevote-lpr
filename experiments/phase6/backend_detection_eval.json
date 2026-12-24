@@ -1,0 +1,108 @@
+{
+  "sample": "v074_c2_tilt.jpg",
+  "n_images": 400,
+  "backends": [
+    {
+      "name": "current_fp32_graph",
+      "kind": "current",
+      "params": 9715447,
+      "flops_gflops_at_640": 0.0,
+      "model_file_bytes": 19752904,
+      "forward_mean_ms": 2.4955,
+      "forward_p50_ms": 2.4693,
+      "forward_p95_ms": 2.8074,
+      "runs": 30,
+      "detect_400_mean_ms": 21.1605,
+      "detect_400_p50_ms": 3.1112,
+      "detect_400_p95_ms": 93.8781,
+      "detected_images": 327,
+      "detection_rate": 0.8175,
+      "fallback_counts": {
+        "none": 362,
+        "high_res_960": 23,
+        "low_conf": 10,
+        "rotate_+30": 1,
+        "rotate_+15": 2,
+        "rotate_-15": 2
+      },
+      "relative_recall_vs_current": 1.0,
+      "missing_vs_current": 0,
+      "mean_iou_vs_current": 1.0,
+      "min_iou_vs_current": 1.0
+    },
+    {
+      "name": "torch_fp16_graph",
+      "kind": "torch_fp16",
+      "params": 9715447,
+      "flops_gflops_at_640": 0.0,
+      "model_file_bytes": 19752904,
+      "forward_mean_ms": 1.7431,
+      "forward_p50_ms": 1.7151,
+      "forward_p95_ms": 2.0534,
+      "runs": 30,
+      "detect_400_mean_ms": 2.635,
+      "detect_400_p50_ms": 2.5188,
+      "detect_400_p95_ms": 3.5448,
+      "detected_images": 299,
+      "detection_rate": 0.7475,
+      "fallback_counts": {
+        "none": 390,
+        "low_conf": 10
+      },
+      "relative_recall_vs_current": 0.9144,
+      "missing_vs_current": 28,
+      "mean_iou_vs_current": 0.997,
+      "min_iou_vs_current": 0.9534
+    },
+    {
+      "name": "onnx_fp32",
+      "kind": "onnx_fp32",
+      "params": 9715447,
+      "flops_gflops_at_640": null,
+      "model_file_bytes": 38974966,
+      "forward_mean_ms": 8.7956,
+      "forward_p50_ms": 5.9663,
+      "forward_p95_ms": 12.5707,
+      "runs": 30,
+      "detect_400_mean_ms": 8.3646,
+      "detect_400_p50_ms": 8.3142,
+      "detect_400_p95_ms": 9.3931,
+      "detected_images": 299,
+      "detection_rate": 0.7475,
+      "fallback_counts": {
+        "none": 390,
+        "low_conf": 10
+      },
+      "relative_recall_vs_current": 0.9144,
+      "missing_vs_current": 28,
+      "mean_iou_vs_current": 1.0,
+      "min_iou_vs_current": 0.9998
+    },
+    {
+      "name": "onnx_fp16",
+      "kind": "onnx_fp16",
+      "params": 9715447,
+      "flops_gflops_at_640": null,
+      "model_file_bytes": 19529022,
+      "forward_mean_ms": 6.1509,
+      "forward_p50_ms": 6.1467,
+      "forward_p95_ms": 6.5872,
+      "runs": 30,
+      "detect_400_mean_ms": 10.7262,
+      "detect_400_p50_ms": 10.2466,
+      "detect_400_p95_ms": 14.5708,
+      "detected_images": 299,
+      "detection_rate": 0.7475,
+      "fallback_counts": {
+        "none": 390,
+        "low_conf": 10
+      },
+      "relative_recall_vs_current": 0.9144,
+      "missing_vs_current": 28,
+      "mean_iou_vs_current": 0.9952,
+      "min_iou_vs_current": 0.9439
+    }
+  ],
+  "tensorrt_available": false,
+  "tensorrt_note": "onnxruntime 列有 TensorrtExecutionProvider，但缺少 cublas64_12.dll/TensorRT libraries，初始化回退 CPU；系统无 trtexec。"
+}

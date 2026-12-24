@@ -1,0 +1,15 @@
+{
+  "source": "D:\\项目\\数据结构-车牌识别\\experiments\\phase6\\models\\yolo11_pose_fp32.onnx",
+  "preprocess": {
+    "ok": false,
+    "error": "OSError: [WinError 145] 目录不是空的。: 'D:\\\\项目\\\\数据结构-车牌识别\\\\pre.quant.d816c7fd'"
+  },
+  "dynamic": {
+    "ok": false,
+    "error": "FileNotFoundError: [Errno 2] No such file or directory: 'D:/项目/数据结构-车牌识别/experiments/phase6/models/yolo11_pose_fp32-inferred.onnx'"
+  },
+  "static": {
+    "ok": false,
+    "error": "FileNotFoundError: [Errno 2] No such file or directory: 'D:/项目/数据结构-车牌识别/experiments/phase6/models/yolo11_pose_fp32-inferred.onnx'"
+  }
+}
