@@ -17,7 +17,9 @@ python scripts/prepare_dataset.py --src "D:/workbuddyhuancun/车牌识别/datase
 python scripts/prepare_dataset.py --src "D:/workbuddyhuancun/车牌识别/dataset" --dst dataset --copy skip
 ```
 
-本次生成记录：`ground_truth.csv` SHA-256 = `4f5c81900ee4bd9ba33145eb4334f7244e56fe445c782fdbd742e91cb5762d59`，400 行 × 33 列，40/40 校验项 PASS。
+本次生成记录：`ground_truth.csv` SHA-256 = `9a51e631987d281c06f355f6ab35a985fbb54acc0a4c70b0db3bd67dfaa57b34`，400 行 × 33 列，40/40 校验项 PASS。
+
+> **修订说明（2026-12-24 人工复核）**：① 逐张放大核对原图后更正 6 条车牌文本误读：`v251` `MH01AY8866→MH01AV8866`、`v256` `DL1N4266→DL1N4268`、`v260` `BAD0000→闽AD00008`、`v265` `KA02A6578→KA02A6579`、`p063` `GJ8335→GT8335`、`p087` `MNN4306→MMN306`（更正值在 `scripts/prepare_dataset.py` 的 `TEXT_CORRECTIONS`，`note` 列追加了更正记录）。② 67 条 `label_level=none`（看不清 / 无号牌 / 非目标车牌）的 `plate_text_raw`/`plate_text_norm`/`plate_text` 统一记为 **`无效`**（`INVALID_TEXT`）；其 `label_level`/`label_scope` 仍为 `none`，**不参与任何准确率分母**，下游按 `label_scope`/`label_level` 过滤即可。标签分层计数不变（reliable 282 / weak 51 / none 67）。
 
 ---
 
@@ -42,7 +44,7 @@ python scripts/prepare_dataset.py --src "D:/workbuddyhuancun/车牌识别/datase
 2. **港澳不报 LPRNet 准确率**：`label_scope == 'hk_macau_truth'`（32 行）只用于"待扩展标记率 / 地区判定 / 格式校验 / 输出样例 / 人工修正演示"；如坚持报字符比对，只能标"探索性，不计入准确率"。
 3. **外国/弱标签不报准确率**：`label_scope == 'foreign_reference'`（AMVD 51 行，`label_level=weak`）文本仅为"人工辨读约…"参考；其中 31 张车辆图 bbox 可用于检测召回/精确率（与文本无关），P4 20 张裁剪图不可做检测。
 
-> **标注噪声备注（2026-12-22 复核）**：`v260`（AMVD 外国车辆，C7）图中实为中国绿牌车「闽A·D00008」，参考文本 `BA-D0000` 为误读；按 `weak`/`foreign_reference` 保留、不计准确率分母，`gt_caveat` 记 `foreign_class_mislabeled_cn_green`。C7 自动模式若出现 success（如 `皖AD00008`），应按 GT 噪声解释，不能当作识别正确。
+> **标注噪声备注（2026-12-22 复核；2026-12-24 已更正文本）**：`v260`（AMVD 外国车辆，C7）图中实为中国绿牌车「闽A·D00008」，原参考文本 `BA-D0000` 为误读，现已更正为 `闽A·D00008` / `闽AD00008`；仍按 `weak`/`foreign_reference` 保留、不计准确率分母，`gt_caveat` 记 `foreign_class_mislabeled_cn_green`。C7 自动模式若出现 success（如 `皖AD00008`），应按 GT 噪声解释，不能当作识别正确。
 
 ---
 
@@ -63,8 +65,8 @@ python scripts/prepare_dataset.py --src "D:/workbuddyhuancun/车牌识别/datase
 | `source` | 来源数据集 | `CCPD` / `adverse` / `DAWN` / `HK` / `Macau` / `AMVD` |
 | `source_name` | 来源全称（含许可） | 与 manifest 一致 |
 | `group_id` | 来源组 ID（防泄漏） | 373 组；12 个澳门"车+牌"配对组（`rf:xx`，2 行）；1 个香港组（`hk`，16 行）；其余 360 组单条 |
-| `plate_text_raw` | 原始文本（保留连字符/空格） | CCPD 解码文本（如 `皖AM195A`）；港澳 `MP-26-22`、`GJ 8335`；`p062` 为 `MP-86-57 (ZM 6134)`；AMVD 为参考文本（如 `MH01AY8866`、`BA-D0000`）；无文本时为空 |
-| `plate_text_norm` | **规范化文本（评测用）** | 转大写、去空格与连字符；`p062` 只取主牌 `MP8657`；港澳如 `MP2622`、`GJ8335`；`GIBEON` 保持 6 字母；无文本为空 |
+| `plate_text_raw` | 原始文本（保留连字符/空格） | CCPD 解码文本（如 `皖AM195A`）；港澳 `MP-26-22`、`GT 8335`；`p062` 为 `MP-86-57 (ZM 6134)`；AMVD 为参考文本（如 `MH01AV8866`、`闽A·D00008`）；无有效车牌文本时记为 `无效` |
+| `plate_text_norm` | **规范化文本（评测用）** | 转大写、去空格与连字符；`p062` 只取主牌 `MP8657`；港澳如 `MP2622`、`GT8335`；`GIBEON` 保持 6 字母；无有效车牌文本（`label_level=none`，67 行）统一记为 `无效`（占位，不参与评测） |
 | `plate_text_alt` | 副牌（仅 `p062`） | `ZM6134`（双牌下方副牌；**不纳入主牌整牌比对**），其余为空 |
 | `label_level` | 标签可靠等级 | `reliable` / `weak` / `none`（判定规则见 §3） |
 | `label_basis` | 判定依据 | `ccpd_filename_decode`(250) / `manual_reading_macau`(20) / `manual_reading_macau_night`(4) / `manual_reading_hk`(7) / `manual_reading_hk_lowres`(1) / `reference_text_amvd`(51) / `no_text`(67) |
@@ -76,11 +78,11 @@ python scripts/prepare_dataset.py --src "D:/workbuddyhuancun/车牌识别/datase
 | `bbox_check` | 框校验结果 | `ok`(318) / `ok_edge_clipped`(3：`p071`、`p077`、`p079`，P4 外扩框贴到原图边界被截断) / `no_bbox`(79) |
 | `bbox_corners` | CCPD 四角点（原帧坐标） | 仅 CCPD 250 行非空；格式 `x,y;x,y;x,y;x,y`（通常依次为右下、左下、左上、右上；旋转样本视觉上下翻转，原样保留）；**车牌裁剪图的角点也是原帧坐标，不在裁剪图内**；非 CCPD 为空 |
 | `width`,`height` | 实测宽高（Pillow 全量解码） | 400/400 与 manifest 一致；GT 中为实测值 |
-| `note` | 原始备注（manifest 原值） | 含 AMVD 参考文本、人工辨读说明、原图尺寸/裁剪说明等 |
-| `plate_text` | **兼容别名** | 与 manifest `plate_text` 完全相同：AMVD 行**为空**（参考文本只在 `plate_text_raw`/`plate_text_norm`）；港澳/CCPD 同 `plate_text_raw` |
+| `note` | 备注（manifest 原值 + 修订追加） | 含 AMVD 参考文本、人工辨读说明、原图尺寸/裁剪说明等；经人工复核更正的行（6 条）和 `none` 行（67 条）在末尾追加了修订记录 |
+| `plate_text` | **兼容别名** | 与 manifest `plate_text` 一致（AMVD 行为空；港澳/CCPD 同 `plate_text_raw`）；例外：6 条人工更正行写更正后的 `plate_text_raw`，67 条 `none` 行写 `无效` |
 | `bbox` | **兼容别名** | 与 manifest `plate_bbox` 相同，格式 `x1,y1,x2,y2`（字符串）；无框为空 |
 
-> 说明：`plate_text_raw`/`plate_text_norm` 与 `plate_text` 的区别只在 AMVD 行（前者有参考文本、后者为空）。下游若按 `label_level` 过滤，用 `plate_text_raw` 或 `plate_text_norm` 都能拿到参考文本；若按 `manifest.plate_text` 旧逻辑，AMVD 为空是预期行为。
+> 说明：`plate_text_raw`/`plate_text_norm` 与 `plate_text` 的区别主要在 AMVD 行（前者有参考文本、后者为空；`v260` 经更正后 `plate_text` 也写更正文本）。下游若按 `label_level` 过滤，用 `plate_text_raw` 或 `plate_text_norm` 都能拿到参考文本；若按 `manifest.plate_text` 旧逻辑，AMVD 为空是预期行为。`label_level=none` 行的文本为占位符「无效」，**不是**可用于比对的真值。
 
 ---
 
@@ -92,16 +94,16 @@ python scripts/prepare_dataset.py --src "D:/workbuddyhuancun/车牌识别/datase
 |---|---|---|---|---|
 | `source == CCPD`（车辆 190 + 车牌 60） | `reliable` | `ccpd_filename_decode` | `mainland_truth` | 文件名解码文本（已与 manifest 250/250 核对一致） |
 | `source == Macau` 且 `plate_text` 非空（车辆 12 + 车牌 12） | `reliable` | 夜间 4 行为 `manual_reading_macau_night`，其余 `manual_reading_macau` | `hk_macau_truth` | manifest `plate_text` 原值（含连字符） |
-| `source == HK` 且为**车牌照片**且 `plate_text` 非空（8 行） | `reliable` | `manual_reading_hk`（`p068` 为 `manual_reading_hk_lowres`） | `hk_macau_truth` | manifest `plate_text` 原值（如 `GJ 8335`） |
-| `source == AMVD` 且备注可解析出"人工辨读车牌约 X"（51 行） | `weak` | `reference_text_amvd` | `foreign_reference` | 提取出的参考文本；manifest `plate_text` 仍为空 |
-| 其余（adverse 39、DAWN 18、HK 车辆 8、Macau 无文本 2） | `none` | `no_text` | `none` | 空 |
+| `source == HK` 且为**车牌照片**且 `plate_text` 非空（8 行） | `reliable` | `manual_reading_hk`（`p068` 为 `manual_reading_hk_lowres`） | `hk_macau_truth` | manifest `plate_text` 原值（如 `GT 8335`；`p063` 已更正） |
+| `source == AMVD` 且备注可解析出"人工辨读车牌约 X"（51 行） | `weak` | `reference_text_amvd` | `foreign_reference` | 提取出的参考文本（6 条人工更正行以 `TEXT_CORRECTIONS` 为准）；manifest `plate_text` 仍为空 |
+| 其余（adverse 39、DAWN 18、HK 车辆 8、Macau 无文本 2） | `none` | `no_text` | `none` | `无效`（占位，不参与评测） |
 
 **为什么这样分**：
 
 - **CCPD = 最可靠**：文本来自文件名字符索引解码，且与 `manifest.plate_text` 逐条一致（250/250）；8 位新能源 20 条同样可解码。
 - **港澳人工辨读 = 可靠但有 5 条 caveat**：`v138`/`v140`/`p061`/`p062` 来自夜间行车记录仪帧（模糊/叠字/水印，人工辨读置信度较低，且 `v138↔p061`、`v140↔p062` 是同一块牌的车/牌配对）；`p068`（`GIBEON`）仅 75×23 像素且为香港自订牌。主分析可排除这 5 行（用 `gt_caveat == ''` 得严格子集），但无论是否排除都**不进入大陆整牌/字符准确率**。
-- **AMVD = 弱标签**：备注是"人工辨读车牌约…"，文本非标注、含非标准格式（如 `MH01AY8866`、`BA-D0000`、`ACETOIL`、`CHIOOSE`、`ORINNIE`、`BSMART2`、`WIW123`、`S32H`），**不能作为准确率真值**；但 bbox 是 VOC 标注框，可作检测真值（与文本无关）。**已知噪声（2026-12-22 复核）：`v260` 实为中国绿牌车「闽A·D00008」，参考文本 `BA-D0000` 为误读**；仍按 `weak`/`foreign_reference` 保留、不计准确率，`gt_caveat` 记 `foreign_class_mislabeled_cn_green`。
-- **无文本 = 仅流程/异常/耗时**：adverse 39、DAWN 18、HK 车辆 8、Macau `v139`/`v285`。其中 `v138`/`v140`（C3）、`v139` 三张澳门夜间有文本/无文本混合，见 `docs/dataset_analysis.md` §4/§6。
+- **AMVD = 弱标签**：备注是"人工辨读车牌约…"，文本非标注、含非标准格式（如 `MH01AV8866`、`闽AD00008`、`ACETOIL`、`CHIOOSE`、`ORINNIE`、`BSMART2`、`WIW123`、`S32H`），**不能作为准确率真值**；但 bbox 是 VOC 标注框，可作检测真值（与文本无关）。**2026-12-24 人工放大复核已更正 5 条 AMVD 参考文本**（`v251`、`v256`、`v260`、`v265`、`p087`，见文首修订说明）；其中 `v260` 原为中国绿牌车误标为外国类，仍按 `weak`/`foreign_reference` 保留、不计准确率，`gt_caveat` 记 `foreign_class_mislabeled_cn_green`。
+- **无文本（文本记「无效」）= 仅流程/异常/耗时**：adverse 39、DAWN 18、HK 车辆 8、Macau `v139`/`v285`。其中 `v138`/`v140`（C3）、`v139` 三张澳门夜间有文本/无文本混合，见 `docs/dataset_analysis.md` §4/§6。这些行的 `plate_text_*` 统一为 `无效`，仅表示"看不清 / 无号牌 / 非目标车牌"，不进入任何准确率或参考一致率统计。
 
 **6 条 caveat 行（5 条 `reliable` + 1 条 `weak` 标注噪声）**：
 
@@ -112,7 +114,7 @@ python scripts/prepare_dataset.py --src "D:/workbuddyhuancun/车牌识别/datase
 | `p061` | 车牌 | P3 | Macau | `MP-26-22` → `MP2622` | `night_blur_overlay;low_confidence_manual;paired_vehicle=v138` |
 | `p062` | 车牌 | P3 | Macau | `MP-86-57 (ZM 6134)` → `MP8657`（副牌 `ZM6134`） | `night_dashcam;low_confidence_manual;dual_plate_secondary=ZM6134;paired_vehicle=v140` |
 | `p068` | 车牌 | P3 | HK | `GIBEON` → `GIBEON` | `low_res_75x23;self_defined_plate` |
-| `v260` | 车辆 | C7 | AMVD | `BA-D0000` → `BAD0000`（实为 `闽A·D00008`，参考文本误读） | `foreign_class_mislabeled_cn_green;true_text=闽AD00008;manual_recheck` |
+| `v260` | 车辆 | C7 | AMVD | `闽A·D00008` → `闽AD00008`（实为中国绿牌车，原参考文本 `BA-D0000` 已更正） | `foreign_class_mislabeled_cn_green;true_text=闽AD00008;manual_recheck` |
 
 ---
 

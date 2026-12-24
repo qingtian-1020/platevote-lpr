@@ -507,7 +507,7 @@ python scripts/prepare_dataset.py --src "D:/workbuddyhuancun/车牌识别/datase
 | 文件 | 内容 |
 |---|---|
 | `dataset/`（副本） | 源 407 文件完整复制（保留目录结构；`vehicles/{dev,test}`、`plates/{dev,blind}`、README/manifest/splits/xlsx/预览图） |
-| `dataset/annotations/ground_truth.csv` | **400 行 × 33 列**（UTF-8 无 BOM；列定义与规则见 `dataset/annotations/README.md`）；SHA-256 = `4f5c81900ee4bd9ba33145eb4334f7244e56fe445c782fdbd742e91cb5762d59`（2026-12-22 二次更新：仅 `v260` 的 `gt_caveat` 变化；计数与 40 项检查不变） |
+| `dataset/annotations/ground_truth.csv` | **400 行 × 33 列**（UTF-8 无 BOM；列定义与规则见 `dataset/annotations/README.md`）；SHA-256 = `9a51e631987d281c06f355f6ab35a985fbb54acc0a4c70b0db3bd67dfaa57b34`（2026-12-24 三次更新：6 条文本误读更正 + none 行文本记「无效」；计数与 40 项检查不变，详见 §7.3） |
 | `dataset/annotations/dataset_stats.json` | 全量统计与校验底稿：`copy`、`images`、`manifest`、`splits`、`groups`、`ccpd`、`bbox`、`labels`、`text`、`dims`、`previews`、`xlsx`、`checks`(40)、`subsets`、`summary`、`outputs` |
 | `dataset/annotations/README.md` | 字段字典、标签规则、bbox 语义、筛选片段（随本任务交付） |
 | `docs/dataset_analysis.md` | 本报告 |
@@ -522,6 +522,11 @@ python scripts/prepare_dataset.py --src "D:/workbuddyhuancun/车牌识别/datase
 - GT：400 行 / 33 列、0 异常、内部一致；xlsx `readable=True`、6 表、`ok=True`；**40 项检查 PASS=40 / WARN=0 / FAIL=0**。
 - 二次更新（20:17，`--copy skip`）：为 `v260` 增加 `gt_caveat=foreign_class_mislabeled_cn_green;true_text=闽AD00008;manual_recheck`（人工复核：AMVD 外国车辆实为中国绿牌「闽A·D00008」，参考文本 `BA-D0000` 误读）；其余行与所有计数不变，GT sha256 更新为 `4f5c8190…2d59`；40/40 PASS。（`tools/tmp/prepare_run_v260.txt`）
 - 备注：`scripts/__pycache__` 为调试 import 产生的临时缓存，已清理；`tools/tmp/` 为分析临时目录，不属交付物。
+- **三次更新（2026-12-24，`--copy skip`，人工逐张放大复核）**：
+  - 更正 6 条车牌文本误读（写回 `ground_truth.csv`，并在 `note` 列留痕；生成脚本对应 `TEXT_CORRECTIONS`）：`v251` `MH01AY8866→MH01AV8866`、`v256` `DL1N4266→DL1N4268`、`v260` `BAD0000→闽AD00008`、`v265` `KA02A6578→KA02A6579`、`p063` `GJ8335→GT8335`、`p087` `MNN4306→MMN306`。
+  - 67 条 `label_level=none`（看不清 / 无号牌 / 非目标车牌）的文本字段统一记为 `无效`（占位，不参与任何准确率/参考一致率统计）。
+  - 标签分层计数不变（reliable 282 / weak 51 / none 67；mainland_truth 250 / hk_macau_truth 32 / foreign_reference 51 / none 67），40/40 检查 PASS；GT sha256 更新为 `9a51e631…7b34`。核对用拼图见 `experiments/dataset_verify_sheets/`。
+  - 全量人工目检：大陆可靠真值 250 条（车辆 190 张见 `verify_veh_1..10.jpg`，车牌 60 张见 `verify_plate_1..3.jpg`）逐张对照车牌号，全部一致；港澳 32 条、AMVD 弱参考 51 条已在前一轮逐张放大核对。特别确认：`v089`（C2 倾斜）原车牌为 **川B·PA709**（`plate_text_norm=川BPA709`，与文件名解码一致，GUI 自动识别成 `皖AE6` 属识别漏字，非真值错误）；`v156`（C4 雨雾）原图车牌被雨雾完全遮挡，已记 `无效`。
 
 ### 7.4 需要下游知晓的两个"命名/边界"修正（相对任务初稿/常见假设）
 

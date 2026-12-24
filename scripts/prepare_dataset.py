@@ -101,6 +101,20 @@ CAVEATS = {
     "v260": "foreign_class_mislabeled_cn_green;true_text=闽AD00008;manual_recheck",
 }
 
+# 2026-12-24 人工复核：逐张放大对照原图后更正的参考文本（原值均为字符级误读）。
+# 键 = id，值 = (plate_text_raw 更正后, plate_text_norm 更正后)。
+TEXT_CORRECTIONS = {
+    "v251": ("MH01AV8866", "MH01AV8866"),   # 原 MH01AY8866：第 6 位为 V
+    "v256": ("DL1N4268", "DL1N4268"),       # 原 DL1N4266：末位为 8
+    "v260": ("闽A·D00008", "闽AD00008"),     # 原 BA-D0000：实为中国绿牌 闽A·D00008
+    "v265": ("KA02A6579", "KA02A6579"),     # 原 KA02A6578：末位为 9
+    "p063": ("GT 8335", "GT8335"),          # 原 GJ 8335：第 2 位为 T
+    "p087": ("MMN 306", "MMN306"),          # 原 MNN4306：实为 MMN 306（小字 03/16 为附加标贴）
+}
+
+# 无有效车牌文本（看不清 / 无号牌 / 非目标车牌）统一记为「无效」。
+INVALID_TEXT = "无效"
+
 GENERATED_DIR = "annotations"  # dst 下由本脚本生成的目录，不计入“副本额外文件”
 XLSX_SHEETS = ["总览", "车辆照片清单", "车牌照片清单", "配额与划分", "来源与分组", "说明与局限"]
 
@@ -721,6 +735,17 @@ def build_ground_truth(rows, meta, dims_by_id):
         ref_text = extract_ref_text(r["note"]) if r["source"] == "AMVD" else None
         level, basis, scope, raw = label_of(r, ref_text)
         norm, alt = normalize_text(raw)
+        note = r["note"]
+        plate_text = r["plate_text"]
+        if sid in TEXT_CORRECTIONS:
+            old_raw = raw
+            raw, norm = TEXT_CORRECTIONS[sid]
+            plate_text = raw
+            note = (note + "；" if note else "") + "2026-12-24 人工放大复核更正：原参考文本「%s」→「%s」" % (old_raw, norm)
+        if level == "none":
+            raw = norm = INVALID_TEXT
+            plate_text = INVALID_TEXT
+            note = (note + "；" if note else "") + "无可读有效车牌文本，标注「%s」" % INVALID_TEXT
         if level == "reliable" and not norm:
             issues.append({"id": sid, "issue": "reliable 但 norm 为空"})
         if sid == "p062":
@@ -745,9 +770,9 @@ def build_ground_truth(rows, meta, dims_by_id):
             "bbox_x1": b[0] if b else "", "bbox_y1": b[1] if b else "",
             "bbox_x2": b[2] if b else "", "bbox_y2": b[3] if b else "",
             "bbox_space": m["space"], "bbox_check": m["check"], "bbox_corners": m["corners"],
-            "width": r["width"], "height": r["height"], "note": r["note"],
-            # 兼容别名：与 manifest 完全一致（AMVD 的 plate_text 为空，参考文本只在 plate_text_raw / norm）
-            "plate_text": r["plate_text"], "bbox": r["plate_bbox"],
+            "width": r["width"], "height": r["height"], "note": note,
+            # 兼容别名：与 manifest 一致；经人工更正的行写更正后文本，无文本行写「无效」
+            "plate_text": plate_text, "bbox": r["plate_bbox"],
         }
         gt_rows.append(row)
     return gt_rows, issues
@@ -1401,11 +1426,17 @@ def main(argv=None):
             gt_bad.append((g["id"], "has_bbox=0 但 bbox 坐标非空"))
         if g["label_level"] != "reliable" and g["label_scope"] == "mainland_truth":
             gt_bad.append((g["id"], "scope/level 不一致"))
-        if g["label_level"] == "none" and (g["plate_text_norm"] or g["plate_text_raw"]):
-            gt_bad.append((g["id"], "none 却有文本"))
-        # 与 manifest 一致（GT 的 plate_text / bbox 是 manifest 同名列 plate_text / plate_bbox 的兼容别名）
+        if g["label_level"] == "none" and not (
+            g["plate_text_norm"] == INVALID_TEXT and g["plate_text_raw"] == INVALID_TEXT and g["plate_text"] == INVALID_TEXT
+        ):
+            gt_bad.append((g["id"], "none 行的文本应为「%s」" % INVALID_TEXT))
+        # 与 manifest 一致（GT 的 plate_text / bbox 是 manifest 同名列 plate_text / plate_bbox 的兼容别名；
+        # 人工复核更正的 6 行与无文本记「无效」的 none 行除外）
         mr = by_id[g["id"]]
+        overridden = g["id"] in TEXT_CORRECTIONS or g["label_level"] == "none"
         for k in ("filename", "rel_path", "split", "side", "cat_code", "source", "plate_text", "note"):
+            if overridden and k in ("plate_text", "note"):
+                continue
             if g[k] != mr[k]:
                 gt_bad.append((g["id"], "GT 字段 %s 与 manifest 不一致" % k))
         if g["bbox"] != mr["plate_bbox"]:
