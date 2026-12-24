@@ -1,0 +1,287 @@
+{
+  "phase": "phase5_pure_performance_optimization",
+  "baseline_json": "results/reports/phase5_performance_baseline.json",
+  "optimized_json": "results/reports/phase5_performance_optimized.json",
+  "dataset": {
+    "images": 400,
+    "reliable_gt": 282,
+    "rounds": 2,
+    "warmup_rounds": 1
+  },
+  "metrics": [
+    {
+      "metric": "mean_ms",
+      "baseline": 172.8985,
+      "optimized": 145.9649,
+      "delta": -26.9336,
+      "delta_pct": -15.58,
+      "unit": "ms"
+    },
+    {
+      "metric": "p50_ms",
+      "baseline": 7.0962,
+      "optimized": 7.1837,
+      "delta": 0.0875,
+      "delta_pct": 1.23,
+      "unit": "ms"
+    },
+    {
+      "metric": "p95_ms",
+      "baseline": 1379.0999,
+      "optimized": 1150.3882,
+      "delta": -228.7117,
+      "delta_pct": -16.58,
+      "unit": "ms"
+    },
+    {
+      "metric": "p99_ms",
+      "baseline": 2029.982,
+      "optimized": 1751.2559,
+      "delta": -278.7261,
+      "delta_pct": -13.73,
+      "unit": "ms"
+    },
+    {
+      "metric": "max_ms",
+      "baseline": 2204.4518,
+      "optimized": 1871.4008,
+      "delta": -333.051,
+      "delta_pct": -15.11,
+      "unit": "ms"
+    },
+    {
+      "metric": "detection_mean_ms",
+      "baseline": 169.086,
+      "optimized": 141.9212,
+      "delta": -27.1648,
+      "delta_pct": -16.07,
+      "unit": "ms"
+    },
+    {
+      "metric": "wall_mean_ms",
+      "baseline": 180.4107,
+      "optimized": 153.733,
+      "delta": -26.6777,
+      "delta_pct": -14.79,
+      "unit": "ms"
+    },
+    {
+      "metric": "scan_mean_ms",
+      "baseline": 1307.6501,
+      "optimized": 1085.0203,
+      "delta": -222.6298,
+      "delta_pct": -17.03,
+      "unit": "ms"
+    },
+    {
+      "metric": "scan_p95_ms",
+      "baseline": 2091.5249,
+      "optimized": 1814.4945,
+      "delta": -277.0304,
+      "delta_pct": -13.25,
+      "unit": "ms"
+    },
+    {
+      "metric": "scan_max_ms",
+      "baseline": 2204.4518,
+      "optimized": 1871.4008,
+      "delta": -333.0511,
+      "delta_pct": -15.11,
+      "unit": "ms"
+    },
+    {
+      "metric": "legacy_mean_detection_ms",
+      "baseline": 1435.1566,
+      "optimized": 1189.3851,
+      "delta": -245.7715,
+      "delta_pct": -17.13,
+      "unit": "ms"
+    },
+    {
+      "metric": "fast_mean_ms",
+      "baseline": 14.4858,
+      "optimized": 14.8717,
+      "delta": 0.3859,
+      "delta_pct": 2.66,
+      "unit": "ms"
+    },
+    {
+      "metric": "recognition_mean_ms",
+      "baseline": 1.4913,
+      "optimized": 1.687,
+      "delta": 0.1957,
+      "delta_pct": 13.12,
+      "unit": "ms"
+    },
+    {
+      "metric": "perspective_mean_ms",
+      "baseline": 1.4624,
+      "optimized": 1.4949,
+      "delta": 0.0325,
+      "delta_pct": 2.22,
+      "unit": "ms"
+    },
+    {
+      "metric": "enhancement_mean_ms",
+      "baseline": 0.8587,
+      "optimized": 0.8619,
+      "delta": 0.0031,
+      "delta_pct": 0.37,
+      "unit": "ms"
+    }
+  ],
+  "aggregate_std": {
+    "baseline": {
+      "mean_ms": 0.5701,
+      "p50_ms": 0.0478,
+      "p95_ms": 4.9997,
+      "p99_ms": 17.7027,
+      "max_ms": 11.9527,
+      "detection_mean_ms": 0.5608,
+      "wall_mean_ms": 0.3916
+    },
+    "optimized": {
+      "mean_ms": 0.4302,
+      "p50_ms": 0.0351,
+      "p95_ms": 29.6657,
+      "p99_ms": 36.8184,
+      "max_ms": 0.0083,
+      "detection_mean_ms": 0.2822,
+      "wall_mean_ms": 0.3575
+    }
+  },
+  "scan_round_means": {
+    "baseline_scan_mean_ms": [
+      1309.5437,
+      1305.7566
+    ],
+    "optimized_scan_mean_ms": [
+      1085.56,
+      1084.4806
+    ],
+    "baseline_scan_p95_ms": [
+      2075.2875,
+      2107.7624
+    ],
+    "optimized_scan_p95_ms": [
+      1830.7395,
+      1798.2496
+    ]
+  },
+  "targets_from_user_old_baseline": {
+    "old_audit_baseline_ms": {
+      "mean": 107.06,
+      "p95": 640.26,
+      "p99": 1649.23
+    },
+    "target_ms": {
+      "mean": 70.0,
+      "p95": 350.0,
+      "p99": "尽可能明显下降"
+    },
+    "fresh_baseline_note": "旧审计基线来自历史混合缓存预测，当前 HEAD 代码对同一 400 张新鲜运行实为 172.90ms；本阶段全部收益均相对新鲜基线计算，未通过改计时口径制造收益。",
+    "target_met": false,
+    "why_not_met": "400 张中仍有 49 张走 recognition_scan，单张平均需约 3000-7500 个 94x24 patch；LPRNet intl GPU 纯前向已占扫描耗时约 80-90%，在不改窗口/不删功能/不改模型/不改 E1 的约束下，安全 Python 侧优化与 CUDA Graph 只能降低约 15-17% 总耗时，无法把平均压到 70ms。"
+  },
+  "accuracy": {
+    "baseline_plate_accuracy": 0.801418,
+    "optimized_plate_accuracy": 0.801418,
+    "baseline_char_accuracy": 0.905612,
+    "optimized_char_accuracy": 0.905612,
+    "changed": false
+  },
+  "signature_regression": [
+    {
+      "round": 1,
+      "compared": 400,
+      "diff_count": 0,
+      "diff_ids": []
+    },
+    {
+      "round": 2,
+      "compared": 400,
+      "diff_count": 0,
+      "diff_ids": []
+    }
+  ],
+  "key_samples": [
+    {
+      "id": "v262",
+      "filename": "v262_c7_hkmacao_foreign.jpg",
+      "baseline_plate_text": "MMH02CB4545",
+      "optimized_plate_text": "MMH02CB4545",
+      "baseline_status": "warning",
+      "optimized_status": "warning",
+      "signature_equal": true,
+      "baseline_total_ms": 1545.1155,
+      "optimized_total_ms": 1264.989,
+      "delta_pct": -18.13
+    },
+    {
+      "id": "v272",
+      "filename": "v272_c7_hkmacao_foreign.jpg",
+      "baseline_plate_text": "TN21BC6225",
+      "optimized_plate_text": "TN21BC6225",
+      "baseline_status": "warning",
+      "optimized_status": "warning",
+      "signature_equal": true,
+      "baseline_total_ms": 1290.5917,
+      "optimized_total_ms": 1063.558,
+      "delta_pct": -17.59
+    },
+    {
+      "id": "v275",
+      "filename": "v275_c7_hkmacao_foreign.jpg",
+      "baseline_plate_text": "MH12MR0613",
+      "optimized_plate_text": "MH12MR0613",
+      "baseline_status": "warning",
+      "optimized_status": "warning",
+      "signature_equal": true,
+      "baseline_total_ms": 2008.9956,
+      "optimized_total_ms": 1627.5958,
+      "delta_pct": -18.98
+    },
+    {
+      "id": "v138",
+      "filename": "v138_c3_night.jpg",
+      "baseline_plate_text": "MP2622",
+      "optimized_plate_text": "MP2622",
+      "baseline_status": "warning",
+      "optimized_status": "warning",
+      "signature_equal": true,
+      "baseline_total_ms": 794.6611,
+      "optimized_total_ms": 676.8097,
+      "delta_pct": -14.83
+    },
+    {
+      "id": "v295",
+      "filename": "v295_c7_hkmacao_foreign.jpg",
+      "baseline_plate_text": "SB4650",
+      "optimized_plate_text": "SB4650",
+      "baseline_status": "warning",
+      "optimized_status": "warning",
+      "signature_equal": true,
+      "baseline_total_ms": 821.7968,
+      "optimized_total_ms": 666.1001,
+      "delta_pct": -18.95
+    }
+  ],
+  "adopted_optimizations": [
+    "E5-06 infer_batch 预分配 numpy batch buffer（消除逐 patch Tensor + torch.cat）",
+    "E5-07 compute_text_support 按唯一文本聚合 boxes（U*N -> U^2）",
+    "E5-08 SCAN_BATCH_SIZE/SCAN_LEGACY_BATCH_SIZE 32 -> 16",
+    "E5-10 CUDA Graph 扩展至 batch=16（扫描 OCR 批）"
+  ],
+  "rejected_or_not_adopted": [
+    "E5-02 LPRNet ONNX/ORT CUDA（ORT 更慢且 logits argmax 有差异）",
+    "E5-03 CUDA Graph batch32/64/128（收益 0-3%，大 batch 更慢）",
+    "E5-04 channels_last（纯前向更慢）",
+    "E5-05 cudnn.benchmark（无稳定收益）",
+    "E5-08b batch=8（改变 v138/v275 签名）；batch=24/48/64 更慢",
+    "E5-11 greedy_decode 稀疏 softmax/批量解码（微基准更慢）",
+    "E5-12 重复 patch 缓存（重复率仅 0.1%）",
+    "E5-13 LPRNet FP16 autocast（E2-D 已证实改变 7 个样本结果/E1，未重复）",
+    "E5-14 禁用 legacy（禁止且 E2-E 已证实小图退化）"
+  ],
+  "accuracy_evidence": "两轮 400 张逐图 signature（plate_text/status/region/plate_type/bbox/scan_selected/legacy_candidate）对比均为 0 差异；282 张 reliable GT 整牌准确率 80.14%、字符准确率 90.56% 完全不变；status 计数 success=104/warning=280/failed=16 完全不变。"
+}

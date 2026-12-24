@@ -325,10 +325,14 @@ class LPRRecognizer:
 
     # ── CUDA Graph（推理加速，仅 CUDA）──────────────────
     def _ensure_graph(self, batch: int) -> tuple | None:
-        """按 batch∈{1,2} 惰性构建 CUDA Graph；失败则记录原因并回退 eager。"""
+        """按 batch∈{1,2,16} 惰性构建 CUDA Graph；失败则记录原因并回退 eager。
+
+        batch=1/2 用于单张/TTA 前向；batch=16 与扫描 OCR batch 对齐，复用固定
+        shape 的 CUDA Graph 降低扫描阶段内核发射开销（输出数值与 eager 一致）。
+        """
         if self.device.type != "cuda" or not LPR_USE_CUDA_GRAPH:
             return None
-        if batch not in (1, 2):
+        if batch not in (1, 2, 16):
             return None
         if self.model is None:
             self.load()
@@ -381,19 +385,33 @@ class LPRRecognizer:
     # ── 推理 ─────────────────────────────────────────
     @torch.inference_mode()
     def infer_batch(self, plate_images: list[np.ndarray]) -> np.ndarray:
-        """批量前向，返回 (B, T, C) numpy logits。"""
+        """批量前向，返回 (B, T, C) numpy logits。
+
+        预处理直接写入预分配的 NCHW float32 batch buffer，避免逐 patch 创建
+        Tensor 后再 ``torch.cat`` 的额外分配与拷贝；resize/cvtColor/``/255``
+        的逐像素运算顺序与原 ``preprocess_for_lprnet`` 保持一致，输出逐位一致。
+        """
         if self.model is None:
             self.load()
         if not plate_images:
             raise ValueError("输入列表为空")
-        tensor = preprocess_for_lprnet(plate_images[0], channel_order=self.channel_order)
-        if len(plate_images) > 1:
-            tensor = torch.cat(
-                [tensor] + [preprocess_for_lprnet(p, channel_order=self.channel_order)
-                            for p in plate_images[1:]],
-                dim=0,
-            )
-        tensor = tensor.to(self.device)
+        width, height = LPR_INPUT_SIZE
+        batch = len(plate_images)
+        buf = np.empty((batch, 3, height, width), dtype=np.float32)
+        order = self.channel_order
+        for i, plate_bgr in enumerate(plate_images):
+            if plate_bgr is None or not isinstance(plate_bgr, np.ndarray) or plate_bgr.size == 0:
+                raise ValueError("车牌图像为空或类型非法")
+            if plate_bgr.ndim != 3 or plate_bgr.shape[2] != 3:
+                raise ValueError(f"车牌图像应为 BGR 三通道，实际 shape={plate_bgr.shape}")
+            if order == "rgb":
+                img = cv2.resize(plate_bgr, (width, height))
+                img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+            else:
+                img = cv2.resize(plate_bgr, (width, height))
+            buf[i] = img.transpose(2, 0, 1)
+        np.divide(buf, 255.0, out=buf)
+        tensor = torch.from_numpy(buf).to(self.device)
         logits = self._forward_logits(tensor)
         return logits.detach().float().cpu().numpy()
 
@@ -468,6 +486,13 @@ class LPRRecognizer:
         # cuDNN 执行计划构建（实测约 0.3s，仅一次），这里一并预热，避免首张增强图出现长尾。
         alt = np.full((140, 440, 3), 96, dtype=np.uint8)
         self.recognize(dummy, raw_bgr=alt)
+        # 扫描 OCR batch=16 预热（含 CUDA Graph 捕获与 cuDNN batch16 执行计划），
+        # 避免应用启动后首张扫描图承担一次性 graph capture 开销。
+        if self.device.type == "cuda":
+            try:
+                self.infer_batch([dummy] * 16)
+            except Exception:  # pragma: no cover - 预热失败不影响后续 eager 回退
+                pass
 
 
 if __name__ == "__main__":  # 简易自检：加载权重并跑一张合成图

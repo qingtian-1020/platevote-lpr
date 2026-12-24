@@ -1,0 +1,166 @@
+{
+  "phase": "phase5_accuracy_regression",
+  "dataset": "400 张同源图片（282 张 reliable GT）",
+  "baseline": {
+    "reliable_gt": 282,
+    "plate_correct": 226,
+    "char_correct": 1775,
+    "char_total": 1960,
+    "status_counts": {
+      "success": 104,
+      "warning": 280,
+      "failed": 16
+    },
+    "by_split": {
+      "开发测试": {
+        "images": 280,
+        "reliable_gt": 195,
+        "plate_correct": 161,
+        "char_correct": 1269,
+        "char_total": 1357,
+        "plate_accuracy": 0.825641,
+        "char_accuracy": 0.935151
+      },
+      "独立测试": {
+        "images": 90,
+        "reliable_gt": 63,
+        "plate_correct": 50,
+        "char_correct": 382,
+        "char_total": 435,
+        "plate_accuracy": 0.793651,
+        "char_accuracy": 0.878161
+      },
+      "最终盲测": {
+        "images": 30,
+        "reliable_gt": 24,
+        "plate_correct": 15,
+        "char_correct": 124,
+        "char_total": 168,
+        "plate_accuracy": 0.625,
+        "char_accuracy": 0.738095
+      }
+    }
+  },
+  "optimized": {
+    "reliable_gt": 282,
+    "plate_correct": 226,
+    "char_correct": 1775,
+    "char_total": 1960,
+    "status_counts": {
+      "success": 104,
+      "warning": 280,
+      "failed": 16
+    },
+    "by_split": {
+      "开发测试": {
+        "images": 280,
+        "reliable_gt": 195,
+        "plate_correct": 161,
+        "char_correct": 1269,
+        "char_total": 1357,
+        "plate_accuracy": 0.825641,
+        "char_accuracy": 0.935151
+      },
+      "独立测试": {
+        "images": 90,
+        "reliable_gt": 63,
+        "plate_correct": 50,
+        "char_correct": 382,
+        "char_total": 435,
+        "plate_accuracy": 0.793651,
+        "char_accuracy": 0.878161
+      },
+      "最终盲测": {
+        "images": 30,
+        "reliable_gt": 24,
+        "plate_correct": 15,
+        "char_correct": 124,
+        "char_total": 168,
+        "plate_accuracy": 0.625,
+        "char_accuracy": 0.738095
+      }
+    }
+  },
+  "plate_accuracy_baseline": 0.801418,
+  "plate_accuracy_optimized": 0.801418,
+  "char_accuracy_baseline": 0.905612,
+  "char_accuracy_optimized": 0.905612,
+  "signature_diff_rounds": [
+    {
+      "round": 1,
+      "compared": 400,
+      "diff_count": 0,
+      "diff_ids": []
+    },
+    {
+      "round": 2,
+      "compared": 400,
+      "diff_count": 0,
+      "diff_ids": []
+    }
+  ],
+  "changed_images": [],
+  "key_samples": [
+    {
+      "id": "v262",
+      "filename": "v262_c7_hkmacao_foreign.jpg",
+      "baseline_plate_text": "MMH02CB4545",
+      "optimized_plate_text": "MMH02CB4545",
+      "baseline_status": "warning",
+      "optimized_status": "warning",
+      "signature_equal": true,
+      "baseline_total_ms": 1545.1155,
+      "optimized_total_ms": 1264.989,
+      "delta_pct": -18.13
+    },
+    {
+      "id": "v272",
+      "filename": "v272_c7_hkmacao_foreign.jpg",
+      "baseline_plate_text": "TN21BC6225",
+      "optimized_plate_text": "TN21BC6225",
+      "baseline_status": "warning",
+      "optimized_status": "warning",
+      "signature_equal": true,
+      "baseline_total_ms": 1290.5917,
+      "optimized_total_ms": 1063.558,
+      "delta_pct": -17.59
+    },
+    {
+      "id": "v275",
+      "filename": "v275_c7_hkmacao_foreign.jpg",
+      "baseline_plate_text": "MH12MR0613",
+      "optimized_plate_text": "MH12MR0613",
+      "baseline_status": "warning",
+      "optimized_status": "warning",
+      "signature_equal": true,
+      "baseline_total_ms": 2008.9956,
+      "optimized_total_ms": 1627.5958,
+      "delta_pct": -18.98
+    },
+    {
+      "id": "v138",
+      "filename": "v138_c3_night.jpg",
+      "baseline_plate_text": "MP2622",
+      "optimized_plate_text": "MP2622",
+      "baseline_status": "warning",
+      "optimized_status": "warning",
+      "signature_equal": true,
+      "baseline_total_ms": 794.6611,
+      "optimized_total_ms": 676.8097,
+      "delta_pct": -14.83
+    },
+    {
+      "id": "v295",
+      "filename": "v295_c7_hkmacao_foreign.jpg",
+      "baseline_plate_text": "SB4650",
+      "optimized_plate_text": "SB4650",
+      "baseline_status": "warning",
+      "optimized_status": "warning",
+      "signature_equal": true,
+      "baseline_total_ms": 821.7968,
+      "optimized_total_ms": 666.1001,
+      "delta_pct": -18.95
+    }
+  ],
+  "conclusion": "识别结果逐图签名 0 变化，可靠 GT 整牌/字符准确率 0 变化，关键样本 v262/v272/v275/v138/v295 全部保持；未修改权重/E1/CTC/阈值/区域规则。"
+}

@@ -135,9 +135,10 @@ SCAN_STRATEGY = (_os.environ.get("PLATE_SCAN_STRATEGY", "adaptive_v1") or "adapt
 # （虽然最终 E1/输出不变，但不满足“v262 保留原有有效候选”的保护要求）。
 SCAN_ADAPTIVE_COARSE_WIDTH_FRACTIONS = (0.075, 0.10, 0.16, 0.27)
 SCAN_ADAPTIVE_COARSE_ASPECTS = (2.6, 3.4, 4.3, 5.2)
-# scanned OCR batch：实测 32 比 384/192 更快且输出逐样本一致；baseline 回退仍用 384/192。
-SCAN_BATCH_SIZE = 32
-SCAN_LEGACY_BATCH_SIZE = 32
+# scanned OCR batch：阶段五 Shadow 实测 16 比 32 更快（纯前向 0.184 vs 0.247 ms/patch，
+# 完整扫描 6 个代表样本 -10.7% 且签名逐项一致）；baseline 回退仍用 384/192。
+SCAN_BATCH_SIZE = 16
+SCAN_LEGACY_BATCH_SIZE = 16
 SCAN_BASELINE_BATCH_SIZE = 384
 SCAN_BASELINE_LEGACY_BATCH_SIZE = 192
 

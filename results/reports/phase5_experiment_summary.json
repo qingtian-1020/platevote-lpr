@@ -1,0 +1,180 @@
+{
+  "phase": "phase5_pure_performance_optimization",
+  "methodology": "同一 400 张、同一 282 张 reliable GT、同机 RTX 5060 Laptop；每项先独立 shadow 对拍，再组合；正式对比两轮并带 warmup；不改变计时口径（total_inference_time_ms 仍为核心阶段和）。",
+  "experiments": [
+    {
+      "id": "E5-01",
+      "variable": "基线口径审计（只读）",
+      "files": [
+        "experiments/phase5/benchmark_phase5.py"
+      ],
+      "baseline_ms": null,
+      "after_ms": null,
+      "result": "clean HEAD 单轮 fresh：均值 175.12ms / P95 1394.86 / P99 2064.71；49 张扫描样本、42 张 legacy；与旧审计 107.06ms 口径不同（旧缓存仅 15 张扫描样本且状态过期）",
+      "decision": "recorded"
+    },
+    {
+      "id": "E5-06",
+      "variable": "infer_batch 预分配 numpy batch buffer",
+      "files": [
+        "src/recognizer.py"
+      ],
+      "baseline_ms": 1455.3,
+      "after_ms": 1387.5,
+      "sample_set": "6 个代表扫描样本（v138/v262/v275/v295/v161/v122），2 轮中位",
+      "result": "6 样本均值 -4.7%，签名 0 差异；400 张纳入组合后逐位一致",
+      "decision": "adopted"
+    },
+    {
+      "id": "E5-07",
+      "variable": "compute_text_support 按唯一文本聚合 boxes",
+      "files": [
+        "src/scan_candidates.py"
+      ],
+      "baseline_ms": 1455.3,
+      "after_ms": 1343.1,
+      "sample_set": "同上 6 样本",
+      "result": "6 样本均值 -7.7%，签名 0 差异；语义等价（兼容文本的 distinct boxes 并集）",
+      "decision": "adopted"
+    },
+    {
+      "id": "E5-08",
+      "variable": "SCAN_BATCH_SIZE / SCAN_LEGACY_BATCH_SIZE 32->16",
+      "files": [
+        "src/config.py"
+      ],
+      "baseline_ms": 1455.3,
+      "after_ms": 1299.9,
+      "sample_set": "同上 6 样本；另测 batch 8/16/24/32/48/64",
+      "result": "batch16 最快且签名一致；batch8 改变 v138/v275 签名（拒绝）；batch24/48/64 更慢；batch16 全 400 两轮签名 0 差异",
+      "decision": "adopted"
+    },
+    {
+      "id": "E5-09",
+      "variable": "E5-06 + E5-07 + E5-08 组合",
+      "files": [
+        "src/recognizer.py",
+        "src/scan_candidates.py",
+        "src/config.py"
+      ],
+      "baseline_ms": 1455.3,
+      "after_ms": 1150.4,
+      "sample_set": "同上 6 样本",
+      "result": "6 样本均值 -20.9%，签名 0 差异",
+      "decision": "adopted_pending_full400"
+    },
+    {
+      "id": "E5-10",
+      "variable": "CUDA Graph batch=16（已有 graph 机制扩展）",
+      "files": [
+        "src/recognizer.py"
+      ],
+      "baseline_ms": 1149.4,
+      "after_ms": 1089.1,
+      "sample_set": "6 样本 eager bs16_all vs bs16_all+graph16",
+      "result": "额外约 -5.2%，与 eager 签名 0 差异；微基准 graph16 2.768ms/batch vs eager16 3.075ms/batch",
+      "decision": "adopted"
+    },
+    {
+      "id": "E5-02",
+      "variable": "LPRNet ONNX 导出 + ORT CUDA",
+      "files": [
+        "experiments/phase5/models/"
+      ],
+      "baseline_ms": 3.093,
+      "after_ms": 5.729,
+      "sample_set": "纯前向 bs16",
+      "result": "legacy export 因 adaptive_avg_pool2d 非整除失败；等价池化 wrapper 导出成功，但 ORT CUDA 5.729ms/batch vs torch 3.093ms，logits maxdiff≈0.024，bs16 argmax_eq=False",
+      "decision": "rejected"
+    },
+    {
+      "id": "E5-03",
+      "variable": "CUDA Graph batch=32/64/128",
+      "files": [
+        "experiments/phase5/shadow_optimizations.py"
+      ],
+      "baseline_ms": null,
+      "after_ms": null,
+      "sample_set": "v138/v295/v275/v161/v122",
+      "result": "graph32 相对 eager32 仅约 0-3%（v138 746.2 vs 743.4、v161 2066.5 vs 2115.7），graph64/128 更慢",
+      "decision": "rejected_for_32_plus"
+    },
+    {
+      "id": "E5-04",
+      "variable": "LPRNet channels_last",
+      "files": [],
+      "baseline_ms": 2.948,
+      "after_ms": 3.163,
+      "sample_set": "纯前向 bs16",
+      "result": "logits 完全一致但更慢",
+      "decision": "rejected"
+    },
+    {
+      "id": "E5-05",
+      "variable": "cudnn.benchmark",
+      "files": [],
+      "baseline_ms": 2.948,
+      "after_ms": 2.936,
+      "sample_set": "纯前向 bs16",
+      "result": "差异在噪声内，无稳定收益",
+      "decision": "rejected"
+    },
+    {
+      "id": "E5-11",
+      "variable": "greedy_decode 稀疏 softmax / 批量解码",
+      "files": [],
+      "baseline_ms": 1.6,
+      "after_ms": 2.16,
+      "sample_set": "100 条随机 logits 微基准",
+      "result": "单条/批量快速实现均更慢（原 numpy 实现已足够快）",
+      "decision": "rejected"
+    },
+    {
+      "id": "E5-12",
+      "variable": "重复 patch 缓存",
+      "files": [],
+      "baseline_ms": null,
+      "after_ms": null,
+      "result": "v161 重复 8/7525、v275 7/5196、v138 3/2409（约 0.1%），无收益空间",
+      "decision": "rejected"
+    },
+    {
+      "id": "E5-13",
+      "variable": "LPRNet FP16 autocast",
+      "files": [],
+      "baseline_ms": null,
+      "after_ms": null,
+      "result": "E2-D 已验证 logit max abs diff≈0.059 并改变 7 个样本结果/E1；禁止为速度牺牲结果",
+      "decision": "rejected_prior"
+    },
+    {
+      "id": "E5-14",
+      "variable": "禁用 legacy 扫描",
+      "files": [],
+      "baseline_ms": null,
+      "after_ms": null,
+      "result": "E2-E 已证实小图 v262/v272/v275 退化；本阶段明确禁止",
+      "decision": "rejected_prior"
+    },
+    {
+      "id": "E5-15",
+      "variable": "最终 400 张两轮新鲜对比",
+      "files": [
+        "src/config.py",
+        "src/recognizer.py",
+        "src/scan_candidates.py"
+      ],
+      "baseline_ms": 172.8985,
+      "after_ms": 145.9649,
+      "sample_set": "400 张同源图片（282 reliable GT），2 轮，warmup=1",
+      "result": "均值 -15.5%（172.90->145.96ms）、P95 -16.6%（1379.10->1150.39）、P99 -13.7%（2029.98->1751.26）、扫描均值 -17.0%（1307.65->1085.02）；准确率/状态/两轮 400 张签名全部一致",
+      "decision": "accepted"
+    }
+  ],
+  "adopted_files": [
+    "src/config.py",
+    "src/recognizer.py",
+    "src/scan_candidates.py"
+  ],
+  "rollback": "git revert <phase5 commit>；或仅回退三个文件到 8b425a3，并设置环境变量 PLATE_SCAN_STRATEGY=baseline 可临时回退旧扫描策略（注意 baseline 会恢复旧 batch 384/192，不是性能优化口径）。"
+}

@@ -41,8 +41,9 @@ def test_baseline_strategy_restores_original_coarse_grid(monkeypatch):
 
 def test_scan_batch_size_follows_strategy_and_is_fallback_safe(monkeypatch):
     monkeypatch.setattr(pm, "SCAN_STRATEGY", "adaptive_v1")
-    assert pm._scan_ocr_batch_size(legacy=False) == 32
-    assert pm._scan_ocr_batch_size(legacy=True) == 32
+    # 阶段五 Shadow 实测 batch=16 最优且全 400 张签名一致（原 32 见 phase5 审计）。
+    assert pm._scan_ocr_batch_size(legacy=False) == 16
+    assert pm._scan_ocr_batch_size(legacy=True) == 16
     monkeypatch.setattr(pm, "SCAN_STRATEGY", "baseline")
     assert pm._scan_ocr_batch_size(legacy=False) == 384
     assert pm._scan_ocr_batch_size(legacy=True) == 192

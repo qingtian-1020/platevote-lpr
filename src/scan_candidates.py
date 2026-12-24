@@ -369,8 +369,14 @@ def text_compatible(a: Any, b: Any) -> bool:
 
 
 def compute_text_support(scored: Iterable[dict[str, Any]]) -> dict[str, int]:
-    """统计每个文本在多少个不同窗口框上获得兼容文本支持。"""
-    entries: list[tuple[str, tuple[float, float, float, float]]] = []
+    """统计每个文本在多少个不同窗口框上获得兼容文本支持。
+
+    等价实现：先按唯一文本聚合 boxes，再在唯一文本集合上判断兼容并求并集。
+    原实现是“唯一文本 × 全部 entries”，当同一文本出现很多窗口时重复调用
+    ``text_compatible`` 造成明显 Python 开销；新实现保持 ``supports[text]``
+    的集合语义完全一致（只统计文本兼容的不同窗口框）。
+    """
+    boxes_by_text: dict[str, set[tuple[float, float, float, float]]] = {}
     for cand in scored or []:
         if not isinstance(cand, dict) or cand.get("bbox") is None:
             continue
@@ -378,15 +384,14 @@ def compute_text_support(scored: Iterable[dict[str, Any]]) -> dict[str, int]:
         if not text:
             continue
         box = tuple(float(v) for v in cand.get("bbox", (0, 0, 0, 0))[:4])
-        entries.append((text, box))
-    unique_texts = sorted({text for text, _ in entries})
+        boxes_by_text.setdefault(text, set()).add(box)
+    unique_texts = sorted(boxes_by_text)
     supports: dict[str, int] = {}
     for text in unique_texts:
-        boxes = {
-            box
-            for other_text, box in entries
-            if text_compatible(text, other_text)
-        }
+        boxes = set(boxes_by_text[text])
+        for other_text in unique_texts:
+            if other_text != text and text_compatible(text, other_text):
+                boxes.update(boxes_by_text[other_text])
         supports[text] = len(boxes)
     return supports
 
