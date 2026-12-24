@@ -488,7 +488,7 @@ def test_load_ground_truth_and_compute_accuracy():
     assert stats.final_accuracy == pytest.approx(0.5)
 
 
-def test_gui_status_filter_buttons_and_accuracy_label():
+def test_gui_status_filter_buttons_and_accuracy_stats():
     PySide6 = pytest.importorskip("PySide6")
     from PySide6.QtWidgets import QApplication
 
@@ -526,9 +526,13 @@ def test_gui_status_filter_buttons_and_accuracy_label():
         assert window.count_labels["warning"].text() == "待复核 1"
         assert window.count_labels["failed"].text() == "失败 1"
         assert window.count_labels["reviewed"].text() == "已复核 1"
-        assert "整牌准确率 25.0%（1/4）" in window.accuracy_label.text()
-        assert "自动覆盖 25.0%（1/4）" in window.accuracy_label.text()
-        assert "自动成功准确率 100.0%" in window.accuracy_label.text()
+        stats = window._accuracy_stats
+        assert stats.total == 4
+        assert stats.known == 4
+        assert stats.auto_correct == 1
+        assert stats.auto_success_total == 1
+        assert stats.auto_success_known == 1
+        assert stats.auto_success_correct == 1
 
         # 点击「待复核」→ 只显示对应集合，并选中该集合第一条；统计范围仍是当前批次全部
         window.count_labels["warning"].click()
@@ -536,15 +540,15 @@ def test_gui_status_filter_buttons_and_accuracy_label():
         assert window.history_table.rowCount() == 1
         assert window.current_record is warning
         assert window.count_labels["warning"].isChecked()
-        assert "整牌准确率 25.0%（1/4）" in window.accuracy_label.text()
-        assert "字符准确率" in window.accuracy_label.toolTip()
+        assert window._accuracy_stats.auto_correct == 1
+        assert window._accuracy_stats.char_total > 0
 
         # 再次点击当前状态 → 取消筛选回到全部
         window.count_labels["warning"].click()
         assert window._history_filter == "all"
         assert window.history_table.rowCount() == 4
         assert window._history_batch == ""
-        assert "整牌准确率 25.0%（1/4）" in window.accuracy_label.text()
+        assert window._accuracy_stats.auto_correct == 1
 
         # 点击「失败」→ 跳到失败集合
         window.count_labels["failed"].click()
@@ -557,9 +561,10 @@ def test_gui_status_filter_buttons_and_accuracy_label():
         window.count_labels["reviewed"].click()
         assert window.history_table.rowCount() == 1
         assert window.current_record is reviewed
-        assert "整牌准确率 25.0%（1/4）" in window.accuracy_label.text()
-        assert "人工复核后正确率：50.0%（2/4" in window.accuracy_label.toolTip()
-        assert "自动覆盖率：25.0%" in window.accuracy_label.toolTip()
+        assert window._accuracy_stats.auto_correct == 1
+        assert window._accuracy_stats.final_correct == 2
+        assert window._accuracy_stats.reviewed == 1
+        assert window._accuracy_stats.auto_success_total == 1
 
         # 再次点击「失败」/当前状态可回到全部
         window.count_labels["failed"].click()
@@ -608,7 +613,8 @@ def test_gui_history_batch_dropdown_filters_history_and_stats():
         assert window.count_labels["success"].text() == "成功 1"
         assert window.count_labels["failed"].text() == "失败 1"
         assert window.count_labels["warning"].text() == "待复核 0"
-        assert "整牌准确率 100.0%（1/1）" in window.accuracy_label.text()
+        assert window._accuracy_stats.known == 1
+        assert window._accuracy_stats.auto_correct == 1
 
         # 批次筛选与状态筛选叠加：批量批次内点「失败」
         window.count_labels["failed"].click()
@@ -767,15 +773,17 @@ def test_gui_stats_two_runs_same_90_images_dedup_versions_and_scope():
         assert "待复核 28" == window.count_labels["warning"].text()
         assert "失败 2" == window.count_labels["failed"].text()
         assert "已复核 0" == window.count_labels["reviewed"].text()
-        stats1_label = window.accuracy_label.text()
-        assert "整牌准确率 68.9%（62/90）" in stats1_label  # 50+12
-        assert "自动覆盖 66.7%（60/90）" in stats1_label
-        assert "自动成功准确率 83.3%（50/60）" in stats1_label
-        assert "整牌准确率 68.9%（62/90）" in stats1_label
-        tooltip = window.accuracy_label.toolTip()
-        assert "字符准确率" in tooltip and "错误自动成功率：16.7%（10/60）" in tooltip
-        assert "待复核率：33.3%（30/90 张）" in tooltip
-        assert "均值" in tooltip and "P95" in tooltip and "P99" in tooltip
+        stats1 = window._accuracy_stats
+        assert stats1.total == 90
+        assert stats1.known == 90
+        assert stats1.auto_correct == 62  # 50+12
+        assert stats1.auto_success_total == 60
+        assert stats1.auto_success_known == 60
+        assert stats1.auto_success_correct == 50
+        assert stats1.pending == 30
+        assert stats1.timing_mean_ms is not None
+        assert stats1.timing_p95_ms is not None
+        assert stats1.timing_p99_ms is not None
 
         # 第二次对同样 90 张重新识别（新批次）→ 保留历史，不重复计入图片数
         second = _batch_90_results(90)
@@ -793,7 +801,7 @@ def test_gui_stats_two_runs_same_90_images_dedup_versions_and_scope():
         assert window.count_labels["success"].text() == "成功 60"
         assert window.count_labels["warning"].text() == "待复核 28"
         assert window.count_labels["failed"].text() == "失败 2"
-        assert window.accuracy_label.text() == stats1_label
+        assert window._accuracy_stats == stats1
         assert "记录 180 条" in window.footer_info_label.text()
         assert "唯一图片 90 张（历史版本 90 条）" in window.footer_info_label.text()
         assert window.batch_combo.itemText(0) == "全部 · 最新 90 张（共 180 条）"
@@ -806,7 +814,7 @@ def test_gui_stats_two_runs_same_90_images_dedup_versions_and_scope():
         assert window._history_batch == ALL_VERSIONS_KEY
         assert len(window._history_row_to_record) == 180
         assert window.count_labels["success"].text() == "成功 60"
-        assert window.accuracy_label.text() == stats1_label
+        assert window._accuracy_stats == stats1
         # 表中存在「历史」与「最新」两种版本标记，且历史行保留可追溯
         version_texts = {
             window.history_table.item(row, 10).text()
@@ -818,7 +826,7 @@ def test_gui_stats_two_runs_same_90_images_dedup_versions_and_scope():
         window.batch_combo.setCurrentIndex(2)
         assert window._history_batch == "batch_run1"
         assert len(window._history_row_to_record) == 90
-        assert window.accuracy_label.text() == stats1_label
+        assert window._accuracy_stats == stats1
         assert "run1" in window.batch_combo.toolTip() or "run1" in window._batch_filter_labels["batch_run1"]
 
         # 切到第二批：统计仍是 90 张，不把第一批重复算进去
@@ -826,7 +834,7 @@ def test_gui_stats_two_runs_same_90_images_dedup_versions_and_scope():
         assert window._history_batch == "batch_run2"
         assert len(window._history_row_to_record) == 90
         assert window.count_labels["success"].text() == "成功 60"
-        assert window.accuracy_label.text() == stats1_label
+        assert window._accuracy_stats == stats1
     finally:
         window.close()
         window.deleteLater()

@@ -372,15 +372,6 @@ QLabel#errorBox {{
     padding: 6px 10px;
     font-size: 12px;
 }}
-QLabel#accuracyLabel {{
-    color: {c['text_dim']};
-    background-color: {c['card_alt']};
-    border: 1px solid {c['card_border']};
-    border-radius: 4px;
-    padding: 3px 9px;
-    font-size: 11px;
-    font-weight: 600;
-}}
 
 /* ---------- 状态筛选按钮（原计数徽章） ---------- */
 QPushButton#filterChipAll,

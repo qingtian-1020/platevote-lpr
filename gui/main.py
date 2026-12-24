@@ -699,11 +699,6 @@ class MainWindow(QMainWindow):
             self._filter_buttons[key] = btn
             card.add_header_widget(btn)
 
-        self.accuracy_label = QLabel("正确率 —")
-        self.accuracy_label.setObjectName("accuracyLabel")
-        self.accuracy_label.setToolTip("仅统计有可靠已知真值的记录")
-        card.add_header_widget(self.accuracy_label)
-
         hint = QLabel("下拉选择处理批次 · 点击状态筛选 · 点击任意行回看结果")
         hint.setObjectName("hint")
         card.add_header_widget(hint)
@@ -1947,52 +1942,7 @@ class MainWindow(QMainWindow):
             )
             label.setChecked(self._history_filter == key)
 
-        stats = compute_accuracy(scope, self._ground_truth)
-        self._accuracy_stats = stats
-
-        def pct(num: int, den: int) -> str:
-            return f"{(num / den * 100.0):.1f}%" if den else "—"
-
-        def frac(num: int, den: int) -> str:
-            return f"{num}/{den}"
-
-        if stats.known:
-            auto_pct = (stats.auto_accuracy or 0.0) * 100.0
-            self.accuracy_label.setText(
-                f"整牌准确率 {pct(stats.auto_correct, stats.known)}（{frac(stats.auto_correct, stats.known)}）"
-                f" · 自动覆盖 {pct(stats.auto_success_total, stats.total)}（{frac(stats.auto_success_total, stats.total)}）"
-                f" · 自动成功准确率 {pct(stats.auto_success_correct, stats.auto_success_known)}"
-                f"（{frac(stats.auto_success_correct, stats.auto_success_known)}）"
-            )
-            self.accuracy_label.setToolTip(
-                f"统计范围：{scope_label} · 唯一图片 {stats.total} 张（历史版本保留但不重复计入）。\n"
-                f"整牌准确率（自动识别）：{auto_pct:.1f}%（{stats.auto_correct}/{stats.known}，可靠真值图片）。\n"
-                f"字符准确率：{pct(stats.char_correct, stats.char_total)}（{stats.char_correct}/{stats.char_total} 个字符）。\n"
-                f"自动覆盖率：{pct(stats.auto_success_total, stats.total)}（自动成功 {stats.auto_success_total}/{stats.total} 张）。\n"
-                f"自动成功准确率：{pct(stats.auto_success_correct, stats.auto_success_known)}"
-                f"（{stats.auto_success_correct}/{stats.auto_success_known} 张有可靠真值的自动成功图片）。\n"
-                f"错误自动成功率：{pct(stats.auto_success_known - stats.auto_success_correct, stats.auto_success_known)}"
-                f"（{stats.auto_success_known - stats.auto_success_correct}/{stats.auto_success_known}）。\n"
-                f"待复核率：{pct(stats.pending, stats.total)}（{stats.pending}/{stats.total} 张）。\n"
-                f"人工复核后正确率：{pct(stats.final_correct, stats.known)}"
-                f"（{stats.final_correct}/{stats.known}，已复核 {stats.reviewed} 张）。\n"
-                f"推理耗时：均值 {self._fmt_ms(stats.timing_mean_ms)} · P95 {self._fmt_ms(stats.timing_p95_ms)}"
-                f" · P99 {self._fmt_ms(stats.timing_p99_ms)}。\n"
-                "口径：自动结果取规则处理后的 auto_plate；真值只取 ground_truth.csv 中 label_level=reliable 的样本，"
-                "无可靠真值/无效样本不计入整牌与字符准确率分母，但计入覆盖率与待复核率的总图片数；"
-                "同一张图片（SHA-256 或规范化路径相同）只取最新版本，不重复计入。"
-            )
-        else:
-            self.accuracy_label.setText(
-                f"整牌准确率 —（无可靠真值） · 自动覆盖 {pct(stats.auto_success_total, stats.total)}"
-                f"（{frac(stats.auto_success_total, stats.total)}）"
-            )
-            self.accuracy_label.setToolTip(
-                f"统计范围：{scope_label} · 唯一图片 {stats.total} 张。\n"
-                f"当前范围内没有匹配到 ground_truth.csv 的可靠真值；自动覆盖率 {pct(stats.auto_success_total, stats.total)}、"
-                f"待复核率 {pct(stats.pending, stats.total)}。\n"
-                "导入 dataset 中的标注图片并完成识别后即可计算整牌/字符/自动成功准确率。"
-            )
+        self._accuracy_stats = compute_accuracy(scope, self._ground_truth)
 
     def _on_table_selection_changed(self) -> None:
         if self._history_refreshing:
