@@ -1,0 +1,26 @@
+{
+ "stats": {
+  "val": {
+   "ccpd": 150,
+   "region:mainland": 150,
+   "boxes": 554,
+   "roboflow": 388,
+   "region:foreign": 388
+  },
+  "train": {
+   "ccpd": 850,
+   "region:mainland": 850,
+   "boxes": 2286,
+   "roboflow": 1377,
+   "region:foreign": 1377
+  }
+ },
+ "issues_count": 0,
+ "issues": [],
+ "total_train": 2227,
+ "total_val": 538,
+ "license": {
+  "ccpd": "Apache-2.0 (zenitsu09/ccpd-100k-yolo, HuggingFace)",
+  "roboflow": "CC BY 4.0 (keremberke/license-plate-object-detection, Roboflow Vehicle Registration Plates)"
+ }
+}

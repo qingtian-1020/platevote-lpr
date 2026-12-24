@@ -1,0 +1,197 @@
+﻿split,id,cat,source,sub_name,n_gt,n_pred,best_iou,best_conf,matched_gt,extra_boxes,label
+dev210_bbox,v001,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.89,0.838,1,0,ok
+dev210_bbox,v003,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.906,0.852,1,0,ok
+dev210_bbox,v004,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.945,0.859,1,0,ok
+dev210_bbox,v007,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.941,0.854,1,0,ok
+dev210_bbox,v008,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.882,0.826,1,0,ok
+dev210_bbox,v009,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.817,0.858,1,0,ok
+dev210_bbox,v010,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.846,0.836,1,0,ok
+dev210_bbox,v011,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.964,0.831,1,0,ok
+dev210_bbox,v015,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.91,0.822,1,0,ok
+dev210_bbox,v016,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.885,0.839,1,0,ok
+dev210_bbox,v017,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.868,0.826,1,0,ok
+dev210_bbox,v019,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.922,0.808,1,0,ok
+dev210_bbox,v021,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.951,0.845,1,0,ok
+dev210_bbox,v022,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.849,0.833,1,0,ok
+dev210_bbox,v023,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.78,0.798,1,0,ok
+dev210_bbox,v024,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.934,0.834,1,0,ok
+dev210_bbox,v025,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.959,0.847,1,0,ok
+dev210_bbox,v026,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.874,0.821,1,0,ok
+dev210_bbox,v030,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.938,0.832,1,0,ok
+dev210_bbox,v031,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.889,0.816,1,0,ok
+dev210_bbox,v033,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.899,0.843,1,0,ok
+dev210_bbox,v035,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.954,0.831,1,0,ok
+dev210_bbox,v036,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.91,0.824,1,0,ok
+dev210_bbox,v037,C1,CCPD,CCPD-Base 正常光照正面,1,2,0.875,0.819,1,1,extra_boxes
+dev210_bbox,v038,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.897,0.832,1,0,ok
+dev210_bbox,v040,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.921,0.81,1,0,ok
+dev210_bbox,v042,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.968,0.846,1,0,ok
+dev210_bbox,v043,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.858,0.827,1,0,ok
+dev210_bbox,v044,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.915,0.851,1,0,ok
+dev210_bbox,v045,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.888,0.834,1,0,ok
+dev210_bbox,v046,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.882,0.854,1,0,ok
+dev210_bbox,v047,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.917,0.837,1,0,ok
+dev210_bbox,v048,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.881,0.838,1,0,ok
+dev210_bbox,v049,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.866,0.841,1,0,ok
+dev210_bbox,v050,C1,CCPD,CCPD-Base 正常光照正面,1,1,0.865,0.821,1,0,ok
+dev210_bbox,v051,C2,CCPD,CCPD-Rotate 旋转,1,1,0.827,0.87,1,0,ok
+dev210_bbox,v052,C2,CCPD,CCPD-Rotate 旋转,1,1,0.985,0.844,1,0,ok
+dev210_bbox,v053,C2,CCPD,CCPD-Rotate 旋转,1,2,0.703,0.818,1,1,extra_boxes
+dev210_bbox,v054,C2,CCPD,CCPD-Rotate 旋转,1,1,0.96,0.845,1,0,ok
+dev210_bbox,v055,C2,CCPD,CCPD-Rotate 旋转,1,1,0.895,0.876,1,0,ok
+dev210_bbox,v056,C2,CCPD,CCPD-Rotate 旋转,1,1,0.944,0.849,1,0,ok
+dev210_bbox,v057,C2,CCPD,CCPD-Rotate 旋转,1,1,0.965,0.854,1,0,ok
+dev210_bbox,v058,C2,CCPD,CCPD-Rotate 旋转,1,1,0.951,0.87,1,0,ok
+dev210_bbox,v060,C2,CCPD,CCPD-Rotate 旋转,1,1,0.94,0.857,1,0,ok
+dev210_bbox,v061,C2,CCPD,CCPD-Rotate 旋转,1,1,0.666,0.85,1,0,ok
+dev210_bbox,v062,C2,CCPD,CCPD-Rotate 旋转,1,1,0.967,0.864,1,0,ok
+dev210_bbox,v063,C2,CCPD,CCPD-Rotate 旋转,1,1,0.941,0.86,1,0,ok
+dev210_bbox,v064,C2,CCPD,CCPD-Rotate 旋转,1,1,0.93,0.856,1,0,ok
+dev210_bbox,v065,C2,CCPD,CCPD-Rotate 旋转,1,1,0.858,0.857,1,0,ok
+dev210_bbox,v066,C2,CCPD,CCPD-Rotate 旋转,1,1,0.91,0.861,1,0,ok
+dev210_bbox,v068,C2,CCPD,CCPD-Rotate 旋转,1,1,0.897,0.835,1,0,ok
+dev210_bbox,v070,C2,CCPD,CCPD-Rotate 旋转,1,1,0.903,0.821,1,0,ok
+dev210_bbox,v071,C2,CCPD,CCPD-Rotate 旋转,1,1,0.941,0.837,1,0,ok
+dev210_bbox,v073,C2,CCPD,CCPD-Rotate 旋转,1,1,0.921,0.835,1,0,ok
+dev210_bbox,v074,C2,CCPD,CCPD-Rotate 旋转,1,1,0.88,0.857,1,0,ok
+dev210_bbox,v075,C2,CCPD,CCPD-Rotate 旋转,1,1,0.638,0.634,1,0,ok
+dev210_bbox,v078,C2,CCPD,CCPD-Tilt 倾斜,1,1,0.922,0.854,1,0,ok
+dev210_bbox,v079,C2,CCPD,CCPD-Tilt 倾斜,1,1,0.907,0.855,1,0,ok
+dev210_bbox,v080,C2,CCPD,CCPD-Tilt 倾斜,1,1,0.889,0.868,1,0,ok
+dev210_bbox,v081,C2,CCPD,CCPD-Tilt 倾斜,1,1,0.92,0.842,1,0,ok
+dev210_bbox,v082,C2,CCPD,CCPD-Tilt 倾斜,1,1,0.903,0.828,1,0,ok
+dev210_bbox,v083,C2,CCPD,CCPD-Tilt 倾斜,1,1,0.949,0.845,1,0,ok
+dev210_bbox,v084,C2,CCPD,CCPD-Tilt 倾斜,1,1,0.905,0.86,1,0,ok
+dev210_bbox,v085,C2,CCPD,CCPD-Tilt 倾斜,1,1,0.939,0.825,1,0,ok
+dev210_bbox,v087,C2,CCPD,CCPD-Tilt 倾斜,1,1,0.899,0.836,1,0,ok
+dev210_bbox,v088,C2,CCPD,CCPD-Tilt 倾斜,1,1,0.859,0.827,1,0,ok
+dev210_bbox,v093,C2,CCPD,CCPD-Tilt 倾斜,1,1,0.92,0.84,1,0,ok
+dev210_bbox,v094,C2,CCPD,CCPD-Tilt 倾斜,1,1,0.944,0.849,1,0,ok
+dev210_bbox,v095,C2,CCPD,CCPD-Tilt 倾斜,1,1,0.881,0.838,1,0,ok
+dev210_bbox,v099,C2,CCPD,CCPD-Tilt 倾斜,1,1,0.932,0.8,1,0,ok
+dev210_bbox,v101,C3,CCPD,CCPD-DB 极暗光,1,1,0.907,0.805,1,0,ok
+dev210_bbox,v102,C3,CCPD,CCPD-DB 极暗光,1,1,0.894,0.79,1,0,ok
+dev210_bbox,v104,C3,CCPD,CCPD-DB 极暗光,1,1,0.882,0.814,1,0,ok
+dev210_bbox,v105,C3,CCPD,CCPD-DB 极暗光,1,1,0.866,0.793,1,0,ok
+dev210_bbox,v107,C3,CCPD,CCPD-DB 极暗光,1,1,0.88,0.812,1,0,ok
+dev210_bbox,v108,C3,CCPD,CCPD-DB 极暗光,1,1,0.89,0.842,1,0,ok
+dev210_bbox,v110,C3,CCPD,CCPD-DB 极暗光,1,1,0.907,0.817,1,0,ok
+dev210_bbox,v111,C3,CCPD,CCPD-DB 极暗光,1,1,0.948,0.821,1,0,ok
+dev210_bbox,v112,C3,CCPD,CCPD-DB 极暗光,1,1,0.914,0.832,1,0,ok
+dev210_bbox,v113,C3,CCPD,CCPD-DB 极暗光,1,1,0.903,0.81,1,0,ok
+dev210_bbox,v116,C3,CCPD,CCPD-DB 极暗光,1,1,0.913,0.805,1,0,ok
+dev210_bbox,v117,C3,CCPD,CCPD-DB 极暗光,1,1,0.888,0.802,1,0,ok
+dev210_bbox,v119,C3,CCPD,CCPD-DB 极暗光,1,1,0.64,0.676,1,0,ok
+dev210_bbox,v120,C3,CCPD,CCPD-DB 极暗光,1,1,0.863,0.765,1,0,ok
+dev210_bbox,v138,C3,Macau,澳门夜间雨街（行车记录仪）,1,4,0.48,0.113,0,4,low_iou
+dev210_bbox,v182,C5,CCPD,CCPD-Blur 模糊,1,1,0.886,0.812,1,0,ok
+dev210_bbox,v183,C5,CCPD,CCPD-Blur 模糊,1,1,0.906,0.791,1,0,ok
+dev210_bbox,v184,C5,CCPD,CCPD-Blur 模糊,1,1,0.737,0.785,1,0,ok
+dev210_bbox,v185,C5,CCPD,CCPD-Blur 模糊,1,1,0.923,0.832,1,0,ok
+dev210_bbox,v186,C5,CCPD,CCPD-Blur 模糊,1,1,0.806,0.684,1,0,ok
+dev210_bbox,v187,C5,CCPD,CCPD-Blur 模糊,1,1,0.888,0.807,1,0,ok
+dev210_bbox,v188,C5,CCPD,CCPD-Blur 模糊,1,1,0.931,0.83,1,0,ok
+dev210_bbox,v190,C5,CCPD,CCPD-Blur 模糊,1,1,0.933,0.833,1,0,ok
+dev210_bbox,v191,C5,CCPD,CCPD-Blur 模糊,1,1,0.934,0.861,1,0,ok
+dev210_bbox,v193,C5,CCPD,CCPD-Blur 模糊,1,1,0.885,0.831,1,0,ok
+dev210_bbox,v195,C5,CCPD,CCPD-Blur 模糊,1,1,0.873,0.84,1,0,ok
+dev210_bbox,v196,C5,CCPD,CCPD-Blur 模糊,1,1,0.896,0.81,1,0,ok
+dev210_bbox,v197,C5,CCPD,CCPD-Blur 模糊,1,1,0.892,0.794,1,0,ok
+dev210_bbox,v200,C5,CCPD,CCPD-Blur 模糊,1,1,0.591,0.777,1,0,ok
+dev210_bbox,v203,C5,CCPD,CCPD-FN 远距离小牌,1,1,0.898,0.762,1,0,ok
+dev210_bbox,v204,C5,CCPD,CCPD-FN 远距离小牌,1,1,0.898,0.79,1,0,ok
+dev210_bbox,v206,C5,CCPD,CCPD-FN 远距离小牌,1,1,0.878,0.789,1,0,ok
+dev210_bbox,v208,C5,CCPD,CCPD-FN 远距离小牌,1,1,0.882,0.797,1,0,ok
+dev210_bbox,v210,C5,CCPD,CCPD-FN 远距离小牌,1,1,0.931,0.78,1,0,ok
+dev210_bbox,v211,C5,CCPD,CCPD-FN 远距离小牌,1,1,0.935,0.772,1,0,ok
+dev210_bbox,v212,C5,CCPD,CCPD-FN 远距离小牌,1,1,0.876,0.818,1,0,ok
+dev210_bbox,v213,C5,CCPD,CCPD-FN 远距离小牌,1,2,0.883,0.807,1,1,extra_boxes
+dev210_bbox,v214,C5,CCPD,CCPD-FN 远距离小牌,1,1,0.892,0.834,1,0,ok
+dev210_bbox,v215,C5,CCPD,CCPD-FN 远距离小牌,1,1,0.941,0.822,1,0,ok
+dev210_bbox,v216,C5,CCPD,CCPD-FN 远距离小牌,1,1,0.898,0.805,1,0,ok
+dev210_bbox,v217,C5,CCPD,CCPD-FN 远距离小牌,1,2,0.839,0.822,1,1,extra_boxes
+dev210_bbox,v219,C5,CCPD,CCPD-FN 远距离小牌,1,1,0.95,0.802,1,0,ok
+dev210_bbox,v220,C5,CCPD,CCPD-FN 远距离小牌,1,1,0.87,0.837,1,0,ok
+dev210_bbox,v221,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.501,0.771,1,0,ok
+dev210_bbox,v222,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.763,0.78,1,0,ok
+dev210_bbox,v223,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.936,0.801,1,0,ok
+dev210_bbox,v224,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.854,0.831,1,0,ok
+dev210_bbox,v226,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.825,0.819,1,0,ok
+dev210_bbox,v228,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.91,0.858,1,0,ok
+dev210_bbox,v229,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.216,0.751,0,1,low_iou
+dev210_bbox,v230,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.908,0.83,1,0,ok
+dev210_bbox,v231,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.903,0.841,1,0,ok
+dev210_bbox,v232,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.89,0.852,1,0,ok
+dev210_bbox,v236,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.953,0.878,1,0,ok
+dev210_bbox,v238,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,2,0.92,0.878,1,1,extra_boxes
+dev210_bbox,v240,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.757,0.833,1,0,ok
+dev210_bbox,v242,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.93,0.87,1,0,ok
+dev210_bbox,v243,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.941,0.873,1,0,ok
+dev210_bbox,v244,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.915,0.86,1,0,ok
+dev210_bbox,v245,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.852,0.842,1,0,ok
+dev210_bbox,v246,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.811,0.832,1,0,ok
+dev210_bbox,v248,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.854,0.845,1,0,ok
+dev210_bbox,v249,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.902,0.855,1,0,ok
+dev210_bbox,v250,C6,CCPD,CCPD-Challenge 遮挡/反光/复杂场景,1,1,0.923,0.847,1,0,ok
+dev210_bbox,v251,C7,AMVD,外国车辆照片,1,1,0.81,0.779,1,0,ok
+dev210_bbox,v253,C7,AMVD,外国车辆照片,1,2,0.453,0.368,0,2,low_iou
+dev210_bbox,v254,C7,AMVD,外国车辆照片,1,1,0.796,0.764,1,0,ok
+dev210_bbox,v255,C7,AMVD,外国车辆照片,1,1,0.827,0.724,1,0,ok
+dev210_bbox,v256,C7,AMVD,外国车辆照片,1,1,0.711,0.671,1,0,ok
+dev210_bbox,v257,C7,AMVD,外国车辆照片,1,1,0.651,0.766,1,0,ok
+dev210_bbox,v258,C7,AMVD,外国车辆照片,1,1,0.833,0.75,1,0,ok
+dev210_bbox,v260,C7,AMVD,外国车辆照片,1,1,0.777,0.827,1,0,ok
+dev210_bbox,v262,C7,AMVD,外国车辆照片,1,1,0.868,0.716,1,0,ok
+dev210_bbox,v263,C7,AMVD,外国车辆照片,1,1,0.872,0.784,1,0,ok
+dev210_bbox,v264,C7,AMVD,外国车辆照片,1,1,0.854,0.692,1,0,ok
+dev210_bbox,v265,C7,AMVD,外国车辆照片,1,2,0.352,0.667,0,2,low_iou
+dev210_bbox,v266,C7,AMVD,外国车辆照片,1,1,0.783,0.744,1,0,ok
+dev210_bbox,v267,C7,AMVD,外国车辆照片,1,2,0.908,0.825,1,1,extra_boxes
+dev210_bbox,v269,C7,AMVD,外国车辆照片,1,2,0.771,0.79,1,1,extra_boxes
+dev210_bbox,v271,C7,AMVD,外国车辆照片,1,1,0.874,0.82,1,0,ok
+dev210_bbox,v272,C7,AMVD,外国车辆照片,1,1,0.918,0.762,1,0,ok
+dev210_bbox,v273,C7,AMVD,外国车辆照片,1,1,0.823,0.788,1,0,ok
+dev210_bbox,v274,C7,AMVD,外国车辆照片,1,1,0.909,0.81,1,0,ok
+dev210_bbox,v275,C7,AMVD,外国车辆照片,1,0,0.0,0.0,0,0,miss
+dev210_bbox,v280,C7,AMVD,外国车辆照片,1,1,0.854,0.805,1,0,ok
+dev210_bbox,v282,C7,Macau,澳门车辆照片,1,1,0.776,0.794,1,0,ok
+dev210_bbox,v286,C7,Macau,澳门车辆照片,1,1,0.798,0.722,1,0,ok
+dev210_bbox,v288,C7,Macau,澳门车辆照片,1,1,0.625,0.652,1,0,ok
+dev210_bbox,v291,C7,Macau,澳门车辆照片,1,1,0.756,0.544,1,0,ok
+dev210_bbox,v292,C7,Macau,澳门车辆照片,1,1,0.847,0.74,1,0,ok
+dev210_bbox,v293,C7,HK,香港街景视频帧,1,3,0.96,0.587,1,2,extra_boxes
+dev210_bbox,v294,C7,HK,香港街景视频帧,2,2,0.911,0.257,2,0,low_conf
+dev210_bbox,v296,C7,HK,香港街景视频帧,1,3,0.546,0.445,1,2,extra_boxes
+dev210_bbox,v297,C7,HK,香港街景视频帧,2,2,0.931,0.471,1,1,extra_boxes
+dev210_bbox,v300,C7,HK,香港街景视频帧,2,1,0.93,0.74,1,0,ok
+dev_c7,v251,C7,AMVD,外国车辆照片,1,1,0.81,0.779,1,0,ok
+dev_c7,v253,C7,AMVD,外国车辆照片,1,2,0.453,0.368,0,2,low_iou
+dev_c7,v254,C7,AMVD,外国车辆照片,1,1,0.796,0.764,1,0,ok
+dev_c7,v255,C7,AMVD,外国车辆照片,1,1,0.827,0.724,1,0,ok
+dev_c7,v256,C7,AMVD,外国车辆照片,1,1,0.711,0.671,1,0,ok
+dev_c7,v257,C7,AMVD,外国车辆照片,1,1,0.651,0.766,1,0,ok
+dev_c7,v258,C7,AMVD,外国车辆照片,1,1,0.833,0.75,1,0,ok
+dev_c7,v260,C7,AMVD,外国车辆照片,1,1,0.777,0.827,1,0,ok
+dev_c7,v262,C7,AMVD,外国车辆照片,1,1,0.868,0.716,1,0,ok
+dev_c7,v263,C7,AMVD,外国车辆照片,1,1,0.872,0.784,1,0,ok
+dev_c7,v264,C7,AMVD,外国车辆照片,1,1,0.854,0.692,1,0,ok
+dev_c7,v265,C7,AMVD,外国车辆照片,1,2,0.352,0.667,0,2,low_iou
+dev_c7,v266,C7,AMVD,外国车辆照片,1,1,0.783,0.744,1,0,ok
+dev_c7,v267,C7,AMVD,外国车辆照片,1,2,0.908,0.825,1,1,extra_boxes
+dev_c7,v269,C7,AMVD,外国车辆照片,1,2,0.771,0.79,1,1,extra_boxes
+dev_c7,v271,C7,AMVD,外国车辆照片,1,1,0.874,0.82,1,0,ok
+dev_c7,v272,C7,AMVD,外国车辆照片,1,1,0.918,0.762,1,0,ok
+dev_c7,v273,C7,AMVD,外国车辆照片,1,1,0.823,0.788,1,0,ok
+dev_c7,v274,C7,AMVD,外国车辆照片,1,1,0.909,0.81,1,0,ok
+dev_c7,v275,C7,AMVD,外国车辆照片,1,0,0.0,0.0,0,0,miss
+dev_c7,v280,C7,AMVD,外国车辆照片,1,1,0.854,0.805,1,0,ok
+dev_c7,v282,C7,Macau,澳门车辆照片,1,1,0.776,0.794,1,0,ok
+dev_c7,v286,C7,Macau,澳门车辆照片,1,1,0.798,0.722,1,0,ok
+dev_c7,v288,C7,Macau,澳门车辆照片,1,1,0.625,0.652,1,0,ok
+dev_c7,v291,C7,Macau,澳门车辆照片,1,1,0.756,0.544,1,0,ok
+dev_c7,v292,C7,Macau,澳门车辆照片,1,1,0.847,0.74,1,0,ok
+dev_c7,v293,C7,HK,香港街景视频帧,1,3,0.96,0.587,1,2,extra_boxes
+dev_c7,v294,C7,HK,香港街景视频帧,2,2,0.911,0.257,2,0,low_conf
+dev_c7,v296,C7,HK,香港街景视频帧,1,3,0.546,0.445,1,2,extra_boxes
+dev_c7,v297,C7,HK,香港街景视频帧,2,2,0.931,0.471,1,1,extra_boxes
+dev_c7,v300,C7,HK,香港街景视频帧,2,1,0.93,0.74,1,0,ok

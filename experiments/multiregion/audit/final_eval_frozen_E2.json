@@ -1,0 +1,267 @@
+{
+ "tag": "frozen_E2",
+ "detect_model": "models\\multiregion\\yolo11n_multiregion_best.pt",
+ "ultralytics_val": {
+  "dev210_bbox": {
+   "baseline_pose_conf0.25": {
+    "error": "ValueError: 'kpt_shape' in data.yaml missing or incorrect. Should be a list with [number of keypoints, number of dims (2 for x,y or 3 for x,y,visible)], i.e. 'kpt_shape: [17, 3]'"
+   },
+   "baseline_pose_conf0.10": {
+    "error": "ValueError: 'kpt_shape' in data.yaml missing or incorrect. Should be a list with [number of keypoints, number of dims (2 for x,y or 3 for x,y,visible)], i.e. 'kpt_shape: [17, 3]'"
+   },
+   "new_detect_conf0.25": {
+    "precision": 0.9664,
+    "recall": 0.9345,
+    "mAP50": 0.9469,
+    "mAP50-95": 0.7308
+   },
+   "new_detect_conf0.10": {
+    "precision": 0.9664,
+    "recall": 0.9345,
+    "mAP50": 0.9469,
+    "mAP50-95": 0.7308
+   }
+  },
+  "dev_c7": {
+   "baseline_pose_conf0.25": {
+    "error": "ValueError: 'kpt_shape' in data.yaml missing or incorrect. Should be a list with [number of keypoints, number of dims (2 for x,y or 3 for x,y,visible)], i.e. 'kpt_shape: [17, 3]'"
+   },
+   "baseline_pose_conf0.10": {
+    "error": "ValueError: 'kpt_shape' in data.yaml missing or incorrect. Should be a list with [number of keypoints, number of dims (2 for x,y or 3 for x,y,visible)], i.e. 'kpt_shape: [17, 3]'"
+   },
+   "new_detect_conf0.25": {
+    "precision": 0.9174,
+    "recall": 0.7353,
+    "mAP50": 0.8094,
+    "mAP50-95": 0.5102
+   },
+   "new_detect_conf0.10": {
+    "precision": 0.9174,
+    "recall": 0.7353,
+    "mAP50": 0.8094,
+    "mAP50-95": 0.5102
+   }
+  },
+  "test90_bbox_SEALED": {
+   "baseline_pose_conf0.25": {
+    "error": "ValueError: 'kpt_shape' in data.yaml missing or incorrect. Should be a list with [number of keypoints, number of dims (2 for x,y or 3 for x,y,visible)], i.e. 'kpt_shape: [17, 3]'"
+   },
+   "baseline_pose_conf0.10": {
+    "error": "ValueError: 'kpt_shape' in data.yaml missing or incorrect. Should be a list with [number of keypoints, number of dims (2 for x,y or 3 for x,y,visible)], i.e. 'kpt_shape: [17, 3]'"
+   },
+   "new_detect_conf0.25": {
+    "precision": 0.9819,
+    "recall": 0.9452,
+    "mAP50": 0.9495,
+    "mAP50-95": 0.6886
+   },
+   "new_detect_conf0.10": {
+    "precision": 0.9819,
+    "recall": 0.9452,
+    "mAP50": 0.9671,
+    "mAP50-95": 0.6921
+   }
+  }
+ },
+ "adaptive": {
+  "dev210_bbox": {
+   "n": 165,
+   "recall@0.5": 0.9697,
+   "hit": 160,
+   "by_cat": {
+    "C1": {
+     "n": 35,
+     "recall": 1.0
+    },
+    "C2": {
+     "n": 35,
+     "recall": 1.0
+    },
+    "C3": {
+     "n": 15,
+     "recall": 0.9333
+    },
+    "C5": {
+     "n": 28,
+     "recall": 1.0
+    },
+    "C6": {
+     "n": 21,
+     "recall": 0.9524
+    },
+    "C7": {
+     "n": 31,
+     "recall": 0.9032
+    }
+   },
+   "latency_ms": {
+    "p50": 8.63,
+    "p95": 25.17,
+    "mean": 9.98
+   },
+   "tier_counts": {
+    "fast_640": 164,
+    "high_res_960": 1
+   },
+   "misses": [
+    "v138",
+    "v229",
+    "v253",
+    "v265",
+    "v275"
+   ]
+  },
+  "dev_c7": {
+   "n": 31,
+   "recall@0.5": 0.9032,
+   "hit": 28,
+   "by_cat": {
+    "C7": {
+     "n": 31,
+     "recall": 0.9032
+    }
+   },
+   "latency_ms": {
+    "p50": 9.23,
+    "p95": 9.97,
+    "mean": 9.41
+   },
+   "tier_counts": {
+    "fast_640": 30,
+    "high_res_960": 1
+   },
+   "misses": [
+    "v253",
+    "v265",
+    "v275"
+   ]
+  },
+  "test90_bbox_SEALED": {
+   "n": 73,
+   "recall@0.5": 0.9589,
+   "hit": 70,
+   "by_cat": {
+    "C1": {
+     "n": 15,
+     "recall": 1.0
+    },
+    "C2": {
+     "n": 15,
+     "recall": 1.0
+    },
+    "C3": {
+     "n": 7,
+     "recall": 0.8571
+    },
+    "C5": {
+     "n": 12,
+     "recall": 1.0
+    },
+    "C6": {
+     "n": 9,
+     "recall": 1.0
+    },
+    "C7": {
+     "n": 15,
+     "recall": 0.8667
+    }
+   },
+   "latency_ms": {
+    "p50": 8.81,
+    "p95": 9.66,
+    "mean": 9.24
+   },
+   "tier_counts": {
+    "fast_640": 72,
+    "high_res_960": 1
+   },
+   "misses": [
+    "v140",
+    "v289",
+    "v290"
+   ]
+  }
+ },
+ "special_five": [
+  {
+   "id": "v276",
+   "gt_text": "MH20EE7596",
+   "detected": true,
+   "iou": 0.657,
+   "conf": 0.7583,
+   "bbox": [
+    165.1,
+    113.8,
+    286.7,
+    192.0
+   ],
+   "tier": "fast_640",
+   "elapsed_ms": 10.07,
+   "n_candidates": 1
+  },
+  {
+   "id": "v278",
+   "gt_text": "CHIOOSE",
+   "detected": true,
+   "iou": 0.947,
+   "conf": 0.7819,
+   "bbox": [
+    148.0,
+    186.8,
+    259.4,
+    213.6
+   ],
+   "tier": "fast_640",
+   "elapsed_ms": 9.79,
+   "n_candidates": 1
+  },
+  {
+   "id": "v281",
+   "gt_text": "MH14DX9937",
+   "detected": true,
+   "iou": 0.652,
+   "conf": 0.7893,
+   "bbox": [
+    338.2,
+    167.4,
+    439.9,
+    206.7
+   ],
+   "tier": "fast_640",
+   "elapsed_ms": 9.42,
+   "n_candidates": 1
+  },
+  {
+   "id": "v287",
+   "gt_text": "MT-22-10",
+   "detected": true,
+   "iou": 0.666,
+   "conf": 0.6675,
+   "bbox": [
+    284.6,
+    435.7,
+    356.5,
+    473.3
+   ],
+   "tier": "fast_640",
+   "elapsed_ms": 9.19,
+   "n_candidates": 1
+  },
+  {
+   "id": "v289",
+   "gt_text": "MQ-79-17",
+   "detected": true,
+   "iou": 0.0,
+   "conf": 0.3982,
+   "bbox": [
+    531.3,
+    130.5,
+    548.2,
+    141.5
+   ],
+   "tier": "high_res_960",
+   "elapsed_ms": 18.6,
+   "n_candidates": 1
+  }
+ ]
+}

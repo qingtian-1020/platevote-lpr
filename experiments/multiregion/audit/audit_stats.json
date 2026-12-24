@@ -1,0 +1,1008 @@
+{
+ "versions": {
+  "python": "3.13.14",
+  "torch": "2.9.1+cu128",
+  "cuda_build": "12.8",
+  "cuda_available": true,
+  "ultralytics": "8.4.253",
+  "cv2": "5.1.0",
+  "platform": "Windows-11-10.0.26300-SP0"
+ },
+ "gpu": {
+  "name": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "total_mem_mib": 8123.4,
+  "free_mib": 7043.0,
+  "used_mib": 1080.4,
+  "cc": "12.0"
+ },
+ "model": {
+  "task": "pose",
+  "type": "PoseModel",
+  "head": "Pose",
+  "names": {
+   "0": "license_plate"
+  },
+  "kpt_shape": [
+   4,
+   3
+  ],
+  "stride": 32,
+  "params": 9715447,
+  "yaml_file": "D:\\项目\\数据结构-车牌识别\\models\\yolov11-pose.pt"
+ },
+ "sha256": {
+  "yolov11-pose.pt": "a56057239f0c294190c2d5abe83b488a251a65b35ae83f979ea9f25ed1822ba9",
+  "LPRnet.pt": "6fa7461ecf297d48fd12db3a4c3a108ca7d6b7177a9d4bac81d884887f95ddca",
+  "LPRnet_intl.pt": "60e461957138b44ea48fd3baa8df3ce30a858f2d8cc86781883f78ec24772840"
+ },
+ "dataset_total": 400,
+ "vehicles": 300,
+ "plates": 100,
+ "vehicles_with_bbox": 221,
+ "by_cat": {
+  "C1": {
+   "n": 50,
+   "bbox": 50,
+   "label_levels": {
+    "reliable": 50
+   },
+   "sources": {
+    "CCPD": 50
+   },
+   "dev": 35,
+   "test": 15
+  },
+  "C2": {
+   "n": 50,
+   "bbox": 50,
+   "label_levels": {
+    "reliable": 50
+   },
+   "sources": {
+    "CCPD": 50
+   },
+   "dev": 35,
+   "test": 15
+  },
+  "C3": {
+   "n": 40,
+   "bbox": 20,
+   "label_levels": {
+    "reliable": 22,
+    "none": 18
+   },
+   "sources": {
+    "CCPD": 20,
+    "adverse": 17,
+    "Macau": 3
+   },
+   "dev": 28,
+   "test": 12
+  },
+  "C4": {
+   "n": 40,
+   "bbox": 0,
+   "label_levels": {
+    "none": 40
+   },
+   "sources": {
+    "DAWN": 18,
+    "adverse": 22
+   },
+   "dev": 28,
+   "test": 12
+  },
+  "C5": {
+   "n": 40,
+   "bbox": 40,
+   "label_levels": {
+    "reliable": 40
+   },
+   "sources": {
+    "CCPD": 40
+   },
+   "dev": 28,
+   "test": 12
+  },
+  "C6": {
+   "n": 30,
+   "bbox": 30,
+   "label_levels": {
+    "reliable": 30
+   },
+   "sources": {
+    "CCPD": 30
+   },
+   "dev": 21,
+   "test": 9
+  },
+  "C7": {
+   "n": 50,
+   "bbox": 31,
+   "label_levels": {
+    "weak": 31,
+    "reliable": 10,
+    "none": 9
+   },
+   "sources": {
+    "AMVD": 31,
+    "Macau": 11,
+    "HK": 8
+   },
+   "dev": 35,
+   "test": 15
+  },
+  "P1": {
+   "n": 30,
+   "bbox": 30,
+   "label_levels": {
+    "reliable": 30
+   },
+   "sources": {
+    "CCPD": 30
+   },
+   "dev": 21,
+   "test": 9
+  },
+  "P2": {
+   "n": 20,
+   "bbox": 20,
+   "label_levels": {
+    "reliable": 20
+   },
+   "sources": {
+    "CCPD": 20
+   },
+   "dev": 14,
+   "test": 6
+  },
+  "P3": {
+   "n": 20,
+   "bbox": 20,
+   "label_levels": {
+    "reliable": 20
+   },
+   "sources": {
+    "Macau": 12,
+    "HK": 8
+   },
+   "dev": 14,
+   "test": 6
+  },
+  "P4": {
+   "n": 20,
+   "bbox": 20,
+   "label_levels": {
+    "weak": 20
+   },
+   "sources": {
+    "AMVD": 20
+   },
+   "dev": 14,
+   "test": 6
+  },
+  "P5": {
+   "n": 10,
+   "bbox": 10,
+   "label_levels": {
+    "reliable": 10
+   },
+   "sources": {
+    "CCPD": 10
+   },
+   "dev": 7,
+   "test": 3
+  }
+ },
+ "c7": [
+  {
+   "id": "v251",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "158",
+    "216",
+    "277",
+    "248"
+   ],
+   "w": "442",
+   "h": "333",
+   "text": "MH01AV8866"
+  },
+  {
+   "id": "v252",
+   "split": "test",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "319",
+    "165",
+    "478",
+    "204"
+   ],
+   "w": "600",
+   "h": "338",
+   "text": ""
+  },
+  {
+   "id": "v253",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "153",
+    "141",
+    "254",
+    "185"
+   ],
+   "w": "400",
+   "h": "301",
+   "text": ""
+  },
+  {
+   "id": "v254",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "92",
+    "258",
+    "199",
+    "284"
+   ],
+   "w": "467",
+   "h": "300",
+   "text": ""
+  },
+  {
+   "id": "v255",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "220",
+    "173",
+    "360",
+    "200"
+   ],
+   "w": "590",
+   "h": "350",
+   "text": ""
+  },
+  {
+   "id": "v256",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "295",
+    "237",
+    "456",
+    "367"
+   ],
+   "w": "600",
+   "h": "450",
+   "text": "DL1N4268"
+  },
+  {
+   "id": "v257",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "97",
+    "138",
+    "234",
+    "170"
+   ],
+   "w": "590",
+   "h": "350",
+   "text": ""
+  },
+  {
+   "id": "v258",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "95",
+    "189",
+    "195",
+    "217"
+   ],
+   "w": "400",
+   "h": "246",
+   "text": ""
+  },
+  {
+   "id": "v259",
+   "split": "test",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "152",
+    "145",
+    "247",
+    "167"
+   ],
+   "w": "400",
+   "h": "225",
+   "text": ""
+  },
+  {
+   "id": "v260",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "276",
+    "186",
+    "396",
+    "273"
+   ],
+   "w": "600",
+   "h": "400",
+   "text": "闽A·D00008"
+  },
+  {
+   "id": "v261",
+   "split": "test",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "286",
+    "175",
+    "400",
+    "212"
+   ],
+   "w": "400",
+   "h": "245",
+   "text": ""
+  },
+  {
+   "id": "v262",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "129",
+    "260",
+    "232",
+    "290"
+   ],
+   "w": "400",
+   "h": "292",
+   "text": ""
+  },
+  {
+   "id": "v263",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "148",
+    "180",
+    "262",
+    "213"
+   ],
+   "w": "400",
+   "h": "332",
+   "text": ""
+  },
+  {
+   "id": "v264",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "163",
+    "140",
+    "271",
+    "173"
+   ],
+   "w": "400",
+   "h": "307",
+   "text": ""
+  },
+  {
+   "id": "v265",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "71",
+    "205",
+    "215",
+    "246"
+   ],
+   "w": "517",
+   "h": "303",
+   "text": "KA02A6579"
+  },
+  {
+   "id": "v266",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "152",
+    "122",
+    "252",
+    "207"
+   ],
+   "w": "400",
+   "h": "225",
+   "text": ""
+  },
+  {
+   "id": "v267",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "241",
+    "369",
+    "348",
+    "417"
+   ],
+   "w": "600",
+   "h": "531",
+   "text": ""
+  },
+  {
+   "id": "v268",
+   "split": "test",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "141",
+    "198",
+    "252",
+    "230"
+   ],
+   "w": "400",
+   "h": "300",
+   "text": ""
+  },
+  {
+   "id": "v269",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "38",
+    "225",
+    "146",
+    "249"
+   ],
+   "w": "400",
+   "h": "267",
+   "text": ""
+  },
+  {
+   "id": "v270",
+   "split": "test",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "241",
+    "216",
+    "364",
+    "275"
+   ],
+   "w": "550",
+   "h": "367",
+   "text": ""
+  },
+  {
+   "id": "v271",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "153",
+    "169",
+    "254",
+    "204"
+   ],
+   "w": "400",
+   "h": "265",
+   "text": ""
+  },
+  {
+   "id": "v272",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "161",
+    "132",
+    "264",
+    "157"
+   ],
+   "w": "400",
+   "h": "225",
+   "text": ""
+  },
+  {
+   "id": "v273",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "159",
+    "178",
+    "252",
+    "203"
+   ],
+   "w": "400",
+   "h": "265",
+   "text": ""
+  },
+  {
+   "id": "v274",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "77",
+    "305",
+    "222",
+    "370"
+   ],
+   "w": "600",
+   "h": "450",
+   "text": ""
+  },
+  {
+   "id": "v275",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "291",
+    "167",
+    "410",
+    "190"
+   ],
+   "w": "555",
+   "h": "416",
+   "text": ""
+  },
+  {
+   "id": "v276",
+   "split": "test",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "159",
+    "126",
+    "296",
+    "182"
+   ],
+   "w": "600",
+   "h": "338",
+   "text": ""
+  },
+  {
+   "id": "v277",
+   "split": "test",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "236",
+    "193",
+    "375",
+    "228"
+   ],
+   "w": "600",
+   "h": "450",
+   "text": ""
+  },
+  {
+   "id": "v278",
+   "split": "test",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "146",
+    "187",
+    "260",
+    "213"
+   ],
+   "w": "400",
+   "h": "288",
+   "text": ""
+  },
+  {
+   "id": "v279",
+   "split": "test",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "207",
+    "200",
+    "300",
+    "260"
+   ],
+   "w": "520",
+   "h": "424",
+   "text": ""
+  },
+  {
+   "id": "v280",
+   "split": "dev",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "204",
+    "104",
+    "304",
+    "134"
+   ],
+   "w": "500",
+   "h": "232",
+   "text": ""
+  },
+  {
+   "id": "v281",
+   "split": "test",
+   "source": "AMVD",
+   "sub_name": "外国车辆照片",
+   "has_bbox": "1",
+   "label_level": "weak",
+   "bbox": [
+    "332",
+    "176",
+    "447",
+    "204"
+   ],
+   "w": "586",
+   "h": "331",
+   "text": ""
+  },
+  {
+   "id": "v282",
+   "split": "dev",
+   "source": "Macau",
+   "sub_name": "澳门车辆照片",
+   "has_bbox": "0",
+   "label_level": "reliable",
+   "bbox": null,
+   "w": "640",
+   "h": "640",
+   "text": "AA-55-48"
+  },
+  {
+   "id": "v283",
+   "split": "test",
+   "source": "Macau",
+   "sub_name": "澳门车辆照片",
+   "has_bbox": "0",
+   "label_level": "reliable",
+   "bbox": null,
+   "w": "640",
+   "h": "640",
+   "text": "MH-57-38"
+  },
+  {
+   "id": "v284",
+   "split": "test",
+   "source": "Macau",
+   "sub_name": "澳门车辆照片",
+   "has_bbox": "0",
+   "label_level": "reliable",
+   "bbox": null,
+   "w": "640",
+   "h": "640",
+   "text": "ME-22-98"
+  },
+  {
+   "id": "v285",
+   "split": "dev",
+   "source": "Macau",
+   "sub_name": "澳门车辆照片",
+   "has_bbox": "0",
+   "label_level": "none",
+   "bbox": null,
+   "w": "640",
+   "h": "640",
+   "text": "无效"
+  },
+  {
+   "id": "v286",
+   "split": "dev",
+   "source": "Macau",
+   "sub_name": "澳门车辆照片",
+   "has_bbox": "0",
+   "label_level": "reliable",
+   "bbox": null,
+   "w": "640",
+   "h": "640",
+   "text": "MY-36-31"
+  },
+  {
+   "id": "v287",
+   "split": "test",
+   "source": "Macau",
+   "sub_name": "澳门车辆照片",
+   "has_bbox": "0",
+   "label_level": "reliable",
+   "bbox": null,
+   "w": "640",
+   "h": "640",
+   "text": "MT-22-10"
+  },
+  {
+   "id": "v288",
+   "split": "dev",
+   "source": "Macau",
+   "sub_name": "澳门车辆照片",
+   "has_bbox": "0",
+   "label_level": "reliable",
+   "bbox": null,
+   "w": "640",
+   "h": "640",
+   "text": "MR-16-97"
+  },
+  {
+   "id": "v289",
+   "split": "test",
+   "source": "Macau",
+   "sub_name": "澳门车辆照片",
+   "has_bbox": "0",
+   "label_level": "reliable",
+   "bbox": null,
+   "w": "640",
+   "h": "640",
+   "text": "MQ-79-17"
+  },
+  {
+   "id": "v290",
+   "split": "test",
+   "source": "Macau",
+   "sub_name": "澳门车辆照片",
+   "has_bbox": "0",
+   "label_level": "reliable",
+   "bbox": null,
+   "w": "1920",
+   "h": "1440",
+   "text": "MR-77-11"
+  },
+  {
+   "id": "v291",
+   "split": "dev",
+   "source": "Macau",
+   "sub_name": "澳门车辆照片",
+   "has_bbox": "0",
+   "label_level": "reliable",
+   "bbox": null,
+   "w": "1080",
+   "h": "1440",
+   "text": "MP-57-84"
+  },
+  {
+   "id": "v292",
+   "split": "dev",
+   "source": "Macau",
+   "sub_name": "澳门车辆照片",
+   "has_bbox": "0",
+   "label_level": "reliable",
+   "bbox": null,
+   "w": "1080",
+   "h": "1440",
+   "text": "MX-30-55"
+  },
+  {
+   "id": "v293",
+   "split": "dev",
+   "source": "HK",
+   "sub_name": "香港街景视频帧",
+   "has_bbox": "0",
+   "label_level": "none",
+   "bbox": null,
+   "w": "1920",
+   "h": "1080",
+   "text": "无效"
+  },
+  {
+   "id": "v294",
+   "split": "dev",
+   "source": "HK",
+   "sub_name": "香港街景视频帧",
+   "has_bbox": "0",
+   "label_level": "none",
+   "bbox": null,
+   "w": "1920",
+   "h": "1080",
+   "text": "无效"
+  },
+  {
+   "id": "v295",
+   "split": "dev",
+   "source": "HK",
+   "sub_name": "香港街景视频帧",
+   "has_bbox": "0",
+   "label_level": "none",
+   "bbox": null,
+   "w": "1920",
+   "h": "1080",
+   "text": "无效"
+  },
+  {
+   "id": "v296",
+   "split": "dev",
+   "source": "HK",
+   "sub_name": "香港街景视频帧",
+   "has_bbox": "0",
+   "label_level": "none",
+   "bbox": null,
+   "w": "1920",
+   "h": "1080",
+   "text": "无效"
+  },
+  {
+   "id": "v297",
+   "split": "dev",
+   "source": "HK",
+   "sub_name": "香港街景视频帧",
+   "has_bbox": "0",
+   "label_level": "none",
+   "bbox": null,
+   "w": "1920",
+   "h": "1080",
+   "text": "无效"
+  },
+  {
+   "id": "v298",
+   "split": "dev",
+   "source": "HK",
+   "sub_name": "香港街景视频帧",
+   "has_bbox": "0",
+   "label_level": "none",
+   "bbox": null,
+   "w": "1920",
+   "h": "1080",
+   "text": "无效"
+  },
+  {
+   "id": "v299",
+   "split": "dev",
+   "source": "HK",
+   "sub_name": "香港街景视频帧",
+   "has_bbox": "0",
+   "label_level": "none",
+   "bbox": null,
+   "w": "1920",
+   "h": "1080",
+   "text": "无效"
+  },
+  {
+   "id": "v300",
+   "split": "dev",
+   "source": "HK",
+   "sub_name": "香港街景视频帧",
+   "has_bbox": "0",
+   "label_level": "none",
+   "bbox": null,
+   "w": "1920",
+   "h": "1080",
+   "text": "无效"
+  }
+ ],
+ "c7_summary": {
+  "n": 50,
+  "bbox": 31,
+  "with_bbox_by_source": {
+   "AMVD": 31
+  },
+  "no_bbox_by_source": {
+   "Macau": 11,
+   "HK": 8
+  },
+  "label_levels": {
+   "weak": 31,
+   "reliable": 10,
+   "none": 9
+  },
+  "dev_test": {
+   "dev": 35,
+   "test": 15
+  }
+ },
+ "ccpd_vehicle_bbox_by_cat": {
+  "C1": 50,
+  "C2": 50,
+  "C3": 20,
+  "C5": 40,
+  "C6": 30
+ },
+ "amvd_bbox": 31,
+ "test90": {
+  "n": 90,
+  "bbox": 67,
+  "by_cat": {
+   "C1": 15,
+   "C2": 15,
+   "C3": 12,
+   "C4": 12,
+   "C5": 12,
+   "C6": 9,
+   "C7": 15
+  }
+ },
+ "dev210": {
+  "n": 210,
+  "bbox": 154,
+  "by_cat": {
+   "C1": 35,
+   "C2": 35,
+   "C3": 28,
+   "C4": 28,
+   "C5": 28,
+   "C6": 21,
+   "C7": 35
+  }
+ }
+}
