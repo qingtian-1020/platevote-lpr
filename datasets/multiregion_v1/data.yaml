@@ -1,4 +1,4 @@
-path: D:/项目/数据结构-车牌识别/datasets/multiregion_v1
+path: datasets/multiregion_v1
 train: images/train
 val: images/val
 names:

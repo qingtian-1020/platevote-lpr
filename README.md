@@ -3,13 +3,15 @@
 > 数据结构课程设计 · 技术报告与交付仓库
 > YOLOv11-Pose 检测 + 透视矫正 + 质量感知自适应增强 + LPRNet 识别 + 可解释校验 + PySide6 桌面端
 
-**一句话（当前默认 B 平衡版）**：同一 400 张图片 / 282 张 reliable GT 上，阶段六 B 平衡版整牌 **225/282（79.79%）**、字符 **90.10%**；单张真实推理 core E2E 均值 **6.02ms**、P50 **6.09ms**、P95 **10.05ms**、P99 **12.70ms**（已解码图像进入 pipeline，不含磁盘读图；P95 处于 10ms 边界、未稳定≤10ms）。A 版 P95 **7.76ms**、整牌 **221/282（78.37%）**；C 版完整功能整牌 **226/282（80.14%）**、P95 **1063.98ms**（扫描长尾）。完整逐图与消融证据见 `docs/phase6_final_report.md`、`experiments/phase6/`。
+**最新默认（2026-12-24 晚起）：M 多地区自适应检测版**——检测权重换为 `models/multiregion/yolo11n_multiregion_best.pt`（YOLO11n Detect，2.6M 参数，公开多地区数据训练）+ `AdaptivePlateDetector` 分级重试（640 → 960 → ±15° 旋转 → 3 个裁剪，仅无检出时升级）；外部 val 538 张 P 0.9908 / R 0.9758 / mAP50 0.9883，test90 检测召回 0.9589（70/73），快速路径 P50 8.8ms / P95 9.7ms；未达标项见 `docs/final_acceptance_report.md`、`docs/experiment_log.md`。A/B/C 三套配置仍可用 `PLATE_PROFILE` 切换，下面的阶段六结论保留作对照。
+
+**一句话（阶段六默认 B 平衡版）**：同一 400 张图片 / 282 张 reliable GT 上，阶段六 B 平衡版整牌 **225/282（79.79%）**、字符 **90.10%**；单张真实推理 core E2E 均值 **6.02ms**、P50 **6.09ms**、P95 **10.05ms**、P99 **12.70ms**（已解码图像进入 pipeline，不含磁盘读图；P95 处于 10ms 边界、未稳定≤10ms）。A 版 P95 **7.76ms**、整牌 **221/282（78.37%）**；C 版完整功能整牌 **226/282（80.14%）**、P95 **1063.98ms**（扫描长尾）。完整逐图与消融证据见 `docs/phase6_final_report.md`、`experiments/phase6/`。
 
 ---
 
 ## 0. 当前默认版本与答辩速查（阶段六）
 
-> 2026-12-24 起项目默认使用 **B 平衡版**（`src/phase6_profiles.py` 的 `DEFAULT_PROFILE="B"`）。下文 §1 起的阶段一至五实验记录保留作历史过程，其中旧版 72.4% 等数字是早期口径；当前性能/准确率结论以本节和 `docs/phase6_final_report.md` 为准。
+> 2026-12-24 晚起项目默认使用 **M 多地区自适应检测版**（`src/phase6_profiles.py` 的 `DEFAULT_PROFILE="M"`，实现见 `src/phase7_multiregion.py`）；A/B/C 保留，用 `PLATE_PROFILE` 切换。同日早些时候的 **B 平衡版**说明与阶段一至五实验记录保留为历史过程，其中旧版 72.4% 等数字是早期口径；阶段六性能/准确率结论以本节和 `docs/phase6_final_report.md` 为准。
 
 ### 0.1 A/B/C 三套配置
 
@@ -24,19 +26,19 @@
 ### 0.2 入口、切换与回滚
 
 ```bash
-# GUI/默认启动：自动使用 B 平衡版
+# GUI/默认启动：自动使用 M 多地区自适应检测版
 .venv/Scripts/python.exe run.py
 
-# 答辩现场对照 A/C：用环境变量切换，无需改代码
+# 答辩现场对照 A/B/C：用环境变量切换，无需改代码
 $env:PLATE_PROFILE = "A"; .venv/Scripts/python.exe run.py      # PowerShell：极限速度
 $env:PLATE_PROFILE = "C"; .venv/Scripts/python.exe run.py      # PowerShell：完整功能/回滚基准
 PLATE_PROFILE=C .venv/Scripts/python.exe run.py                # Git Bash 写法
 
-# 命令行单张（--profile 省略时默认 B）
-.venv/Scripts/python.exe -m src.phase6_profiles --profile B --image dataset/vehicles/dev/v001_c1_normal.jpg
+# 命令行单张（--profile 省略时默认 M）
+.venv/Scripts/python.exe -m src.phase6_profiles --profile M --image dataset/images/vehicles/dev/v001_c1_normal.jpg
 ```
 
-- 代码入口：`src/phase6_profiles.py` 中 `DEFAULT_PROFILE="B"`、`create_pipeline(profile)`、`get_profile_pipeline(profile)`、`get_default_pipeline()`、`recognize_vehicle_default(image)`；A/B/C 是独立子类，不是大量运行时条件分支。
+- 代码入口：`src/phase6_profiles.py` 中 `DEFAULT_PROFILE="M"`、`create_pipeline(profile)`、`get_profile_pipeline(profile)`、`get_default_pipeline()`、`recognize_vehicle_default(image)`；A/B/C/M 是独立子类（M = `src/phase7_multiregion.py` 的 `AdaptiveProfilePipeline`），不是大量运行时条件分支。
 - GUI 预热与识别线程统一走 `get_default_pipeline()` / `recognize_vehicle_default()`，保证预热与识别使用同一 profile；结果附带 `profile` 字段供追溯。
 - `src.pipeline.get_pipeline()` / `recognize_vehicle()` 保留完整 C 版行为，不破坏旧脚本、实验复现和逐图对照；回滚到 C 版可用 `PLATE_PROFILE=C` 或 `create_pipeline("C")`，原始权重/GT/C 代码均未改。
 
@@ -117,7 +119,7 @@ PLATE_PROFILE=C .venv/Scripts/python.exe run.py                # Git Bash 写法
 | CPU | 本机 AMD Ryzen 9 7845HX（PyTorch 默认 8 线程）；未做线程/批处理/ONNX 调优 |
 | 内存 | ≥ 4 GB 可用（批量 400 张工作集约 1.4 GB、峰值约 2.1 GB） |
 | 其他 | 首次模型加载/预热约 19 s（冷启动）；构建 DOCX 用 python-docx；更新目录域需本机 Word（可选，未成功也可交付，见 §6.6） |
-| 数据集 | 已随仓库提供 `dataset/`（图像 + 标注 + `manifest.csv`）；来源/配额/标注限制见 `docs/dataset_analysis.md` |
+| 数据集 | 已随仓库提供 `dataset/`（400 图 + 标注 + `manifest.csv`）与 `datasets/multiregion_v1/`（2765 图 + YOLO 标签，train 2227 / val 538）；来源/配额/标注限制见 `docs/dataset_analysis.md`、`docs/dataset_audit.md` |
 
 ---
 
@@ -144,7 +146,7 @@ PowerShell 等价命令把 `.venv/Scripts/python.exe` 换成 `.venv\Scripts\pyth
 
 **模型权重**：`models/yolov11-pose.pt`（19,752,904 字节）与 `models/LPRnet.pt`（4,106,181 字节）**已随仓库提供**，来自原仓库 `yolov11-lprnet-ccpd/inference/weights/`（来源/校验和/许可见 `docs/repository_analysis.md §3`、`THIRD_PARTY_LICENSES.md`）。不需要另行下载，也**不需要重新训练**。
 
-**数据**：`dataset/` 已包含 400 张图像、标注与 `manifest.csv`；`scripts/prepare_dataset.py` 用于从原始来源重建（来源清单见 `docs/dataset_analysis.md`），日常运行/测试/实验**不需要**重新准备。
+**数据**：`dataset/` 已包含 400 张图像、标注与 `manifest.csv`；`datasets/multiregion_v1/` 已包含多地区检测训练集（2765 图 + YOLO 标签：train 2227 / val 538，来自 CCPD 1k（Apache-2.0）与 Roboflow Vehicle Registration Plates（CC BY 4.0），见 `docs/dataset_audit.md`）。`scripts/prepare_dataset.py`、`experiments/multiregion/scripts/build_dataset.py` 用于从原始来源重建（需另行下载原始压缩包），日常运行/测试/实验**不需要**重新准备。
 
 ---
 
@@ -155,7 +157,7 @@ PowerShell 等价命令把 `.venv/Scripts/python.exe` 换成 `.venv\Scripts\pyth
 ### 6.1 GUI（最终启动方式）
 
 ```bash
-.venv/Scripts/python.exe run.py                          # 启动桌面端（默认 B 平衡版；模型就绪约数秒，切 A/C 见 §0.2）
+.venv/Scripts/python.exe run.py                          # 启动桌面端（默认 M 多地区自适应版；切 A/B/C 见 §0.2）
 .venv/Scripts/python.exe run.py --image dataset/images/vehicles/dev/v001_c1.jpg --image dataset/images/vehicles/dev/v051_c2.jpg   # 预载图片
 .venv/Scripts/python.exe run.py --offscreen-smoke        # 离屏冒烟（自动设置 QT_QPA_PLATFORM=offscreen；321 断言 + 截图 + CSV）
 ```
@@ -235,6 +237,31 @@ for img in sorted(Path("dataset/images/vehicles/dev").glob("*.jpg")):
 
 调用 `yolov11-lprnet-ccpd/inference/` 的原演示流程，输出到 `results/repo_repro/`，仅作「原仓库能力基线」对照，不参与本项目指标。
 
+### 6.8 多地区检测（阶段七 · 默认 M 版）复现
+
+所需数据与权重均已随仓库提供：`datasets/multiregion_v1/`（训练/验证集）、`models/multiregion/yolo11n.pt`（官方 Detect 预训练）、`models/multiregion/yolo11n_multiregion_best.pt`（E2 微调权重）、`dataset/`（域内验收集来源）。
+
+```bash
+# 默认即 M：命令行单张 / 桌面端直接验证（无需训练）
+.venv/Scripts/python.exe -m src.phase6_profiles --profile M --image dataset/images/vehicles/dev/v001_c1.jpg
+.venv/Scripts/python.exe run.py
+
+# 重新训练 E2（YOLO11n Detect，20 epoch @640 batch32，RTX 5060 实测约 395 s；产物在 experiments/multiregion/runs/）
+.venv/Scripts/python.exe experiments/multiregion/scripts/train_runner.py --name E2_yolo11n_640 --epochs 20 --imgsz 640 --batch 32 --lr0 0.001 --optimizer AdamW
+
+# 从 dataset/ 重建域内验收集（dev210_bbox / dev_c7 / test90_bbox_SEALED，写入 experiments/multiregion/eval/，不会污染训练集）
+.venv/Scripts/python.exe experiments/multiregion/scripts/build_eval_sets.py
+
+# 检测评估：dev210_bbox + dev_c7（Ultralytics val 口径 + P50/P95 延迟）
+.venv/Scripts/python.exe experiments/multiregion/scripts/eval_models.py --model models/multiregion/yolo11n_multiregion_best.pt --tag e2
+
+# 冻结后最终验收（含 test90 封存集，只应评估一次；输出 experiments/multiregion/audit/final_eval_<tag>.json）
+.venv/Scripts/python.exe experiments/multiregion/scripts/final_eval.py --detect-model models/multiregion/yolo11n_multiregion_best.pt --tag final
+```
+
+- `datasets/multiregion_v1/data.yaml` 的 `path` 写的是仓库根相对路径；`train_runner.py` 运行时会自动解析成本机绝对路径再交给 Ultralytics，换目录/换机器无需改文件。
+- 已有结果底稿：`experiments/multiregion/audit/`（数据集统计、基线、E2、冻结终评 JSON 与困难样本 CSV）、`experiments/multiregion/runs/`（E2/E3 的 `args.yaml`、`results.csv`、`train_meta.json` 与训练日志）；文档见 `docs/multiregion_audit.md`、`docs/dataset_audit.md`、`docs/experiment_log.md`、`docs/model_comparison.md`、`docs/hard_example_mining.md`、`docs/final_acceptance_report.md`。
+
 ---
 
 ## 7. 目录结构
@@ -255,6 +282,8 @@ for img in sorted(Path("dataset/images/vehicles/dev").glob("*.jpg")):
 │   ├── recognizer.py            # LPRNet 前向 + CTC 贪心解码 + 字符/识别评分
 │   ├── plate_region.py          # 创新二：地区/格式/颜色/特殊车牌规则
 │   ├── plate_validator.py       # 创新二：检测/可信度/三态状态机/建议/人工修正比较
+│   ├── adaptive_detector.py     # 阶段七：AdaptivePlateDetector 分级自适应检测（640→960→旋转→裁剪）
+│   ├── phase7_multiregion.py    # 阶段七：AdaptiveProfilePipeline（默认 M 版）
 │   └── visualize.py             # 中文路径读写、检测叠加、增强对比图
 ├── gui/                         # 团队自主开发：PySide6 桌面端
 │   ├── main.py                  # 主窗口、交互、槽函数
@@ -274,7 +303,9 @@ for img in sorted(Path("dataset/images/vehicles/dev").glob("*.jpg")):
 │   └── word_update_toc.ps1      # Word COM 更新目录域（本机未成功，可选）
 ├── tests/                       # 417 项：test_core(27) + test_innovation(368) + test_experiments(22)
 ├── dataset/                     # 400 张图像 + 标注 + manifest.csv（见 dataset/README.md）
-├── models/                      # yolov11-pose.pt、LPRnet.pt（原仓库权重，未重训）
+├── datasets/multiregion_v1/     # 多地区检测训练集：images/{train,val} + labels/{train,val} + data.yaml（2765 图）
+├── models/                      # yolov11-pose.pt、LPRnet.pt（原仓库权重，未重训）与 multiregion/（yolo11n.pt、yolo11n_multiregion_best.pt）
+├── experiments/multiregion/     # 阶段七：scripts/（建集/训练/评估）、audit/（统计与终评 JSON）、runs/（E2/E3 训练记录）、eval/eval_manifest.json
 ├── results/                     # 实验产物（experiments/、reports/、gui_smoke/、predictions/ 运行后生成）
 ├── docs/                        # 契约、分析、设计、实验、报告（见 §13）
 │   ├── figures/                 # report_*.png、exp*.png、perf_*.png、gui_*.png（23 张）

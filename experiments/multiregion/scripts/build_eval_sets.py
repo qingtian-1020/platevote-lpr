@@ -29,8 +29,9 @@ for split in ("train", "val"):
             bad += 1
 print("removed undecodable:", bad)
 print("train:", len(list((DS / "images/train").glob("*"))), "val:", len(list((DS / "images/val").glob("*"))))
+# data.yaml 保存仓库根相对路径（跨机器可复现）；train_runner.py 会在运行期解析为绝对路径
 (DS / "data.yaml").write_text(
-    f"path: {DS.as_posix()}\ntrain: images/train\nval: images/val\nnames:\n  0: license_plate\n", encoding="utf-8")
+    "path: datasets/multiregion_v1\ntrain: images/train\nval: images/val\nnames:\n  0: license_plate\n", encoding="utf-8")
 
 # 2) 构建验收集
 rows = list(csv.DictReader(open(ROOT / "dataset/annotations/ground_truth.csv", encoding="utf-8-sig")))

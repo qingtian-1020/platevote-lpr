@@ -54,3 +54,22 @@ results/review_audit/
 # 保留 results 下的关键运行日志（供报告/文档引用）
 !results/*.log
 !results/**/*.log
+
+# ── 阶段七：多地区实验（训练权重与域内验收集可由脚本再生成，不入库）──
+datasets/_downloads/
+datasets/multiregion_v1/**/*.cache
+experiments/multiregion/runs/*/weights/
+experiments/multiregion/audit/bbox_checks/
+experiments/multiregion/eval/dev210_bbox/
+experiments/multiregion/eval/dev_c7/
+experiments/multiregion/eval/test90_bbox_SEALED/
+experiments/multiregion/runs/_data_*.yaml
+# E2/E3 训练记录（args.yaml / results.csv / train_meta.json / 训练日志）已入库，其余 runs 子目录忽略
+experiments/multiregion/runs/**/weights/
+experiments/multiregion/runs/**/plots/
+experiments/multiregion/runs/**/*.cache
+
+# ── 本地工作文件（报告构建草稿、智能体工作目录、临时截图/PDF）──
+.workbuddy/
+docs/report_build/
+tmp_*

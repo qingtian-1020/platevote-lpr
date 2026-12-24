@@ -12,6 +12,29 @@ sys.path.insert(0, str(ROOT))
 from ultralytics import YOLO
 
 
+def resolve_data_yaml(path: Path) -> Path:
+    """把 data.yaml 里相对仓库根目录的 path 解析成绝对路径，写一份临时副本给 Ultralytics。
+
+    Ultralytics 会把 data.yaml 的相对 path 解析到它自己的全局 datasets_dir（与本仓库无关），
+    换机器/换目录后会找不到数据集；仓库内 datasets/multiregion_v1/data.yaml 因此保存相对路径，
+    训练时由本函数在运行期解析，保证别人 clone 后可直接复现。
+    """
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    out = []
+    for ln in lines:
+        if ln.strip().startswith("path:"):
+            raw = ln.split(":", 1)[1].strip().strip('"\'')
+            root = Path(raw)
+            if not root.is_absolute():
+                root = (ROOT / root).resolve()
+            ln = f"path: {root.as_posix()}"
+        out.append(ln)
+    out_dir = ROOT / "experiments/multiregion/runs"
+    tmp = out_dir / f"_data_{Path(path).parent.name}.yaml"
+    tmp.write_text("\n".join(out) + "\n", encoding="utf-8")
+    return tmp
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", required=True)
@@ -38,10 +61,11 @@ def main():
     out = ROOT / "experiments/multiregion/runs"
     meta = vars(args).copy()
     meta.update({"started_at": datetime.now().isoformat(timespec="seconds"), "data": str(Path(args.data).relative_to(ROOT))})
+    data_yaml = resolve_data_yaml(Path(args.data))
     t0 = time.time()
     model = YOLO(args.weights)
     kw = dict(
-        data=args.data, epochs=args.epochs, imgsz=args.imgsz, batch=args.batch, device=0,
+        data=str(data_yaml), epochs=args.epochs, imgsz=args.imgsz, batch=args.batch, device=0,
         optimizer=args.optimizer, lr0=args.lr0, lrf=args.lrf, cos_lr=True, warmup_epochs=1.0,
         freeze=args.freeze if args.freeze > 0 else None, workers=args.workers, cache=False,
         amp=True, seed=args.seed, deterministic=False, patience=100, plots=False, val=True,
