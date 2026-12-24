@@ -220,9 +220,9 @@ def test_review_center_offscreen_submit_jump_and_filter(tmp_path, monkeypatch):
         lambda event: append_review_audit(event, audit_path),
     )
 
-    rec1 = record_from_result(_warning_result(plate_text="G626"), 1)
+    rec1 = record_from_result(_warning_result(plate_text="G626", image_path="demo/first.jpg"), 1)
     rec1.filename = "first.jpg"
-    rec2 = record_from_result(_warning_result(plate_text="G627"), 2)
+    rec2 = record_from_result(_warning_result(plate_text="G627", image_path="demo/second.jpg"), 2)
     rec2.filename = "second.jpg"
     records = [rec1, rec2]
     window = ReviewCenterWindow(records)
@@ -272,8 +272,8 @@ def test_review_center_persistence_failure_does_not_jump(monkeypatch):
         raise OSError("disk full")
 
     monkeypatch.setattr(review_center_module, "append_review_audit", boom)
-    rec1 = record_from_result(_warning_result(plate_text="G626"), 1)
-    rec2 = record_from_result(_warning_result(plate_text="G627"), 2)
+    rec1 = record_from_result(_warning_result(plate_text="G626", image_path="demo/a.jpg"), 1)
+    rec2 = record_from_result(_warning_result(plate_text="G627", image_path="demo/b.jpg"), 2)
     records = [rec1, rec2]
     window = ReviewCenterWindow(records)
     try:
@@ -285,6 +285,44 @@ def test_review_center_persistence_failure_does_not_jump(monkeypatch):
         assert rec1.review_state == "in_progress"
         assert rec1.effective_status == "pending"
         assert rec1.review_history == []
+    finally:
+        window.close()
+        window.deleteLater()
+        app.processEvents()
+
+
+def test_review_center_initial_record_and_focus_record_switch_filter():
+    pytest.importorskip("PySide6")
+    from PySide6.QtWidgets import QApplication
+
+    from gui.review_center import ReviewCenterWindow
+
+    app = QApplication.instance() or QApplication([])
+    rec1 = record_from_result(_warning_result(plate_text="G626", image_path="demo/r1.jpg"), 1)
+    rec1.filename = "first.jpg"
+    rec2 = record_from_result(_warning_result(plate_text="G627", image_path="demo/r2.jpg"), 2)
+    rec2.filename = "second.jpg"
+    rec3 = record_from_result(_warning_result(plate_text="G628", image_path="demo/r3.jpg"), 3)
+    rec3.filename = "third.jpg"
+    records = [rec1, rec2, rec3]
+    window = ReviewCenterWindow(records, initial_record=rec3)
+    try:
+        # 打开即定位到指定记录（即使它不在队列首条）
+        assert window._current is rec3
+        selected = window.queue_table.selectionModel().selectedRows()
+        assert selected and window._queue_records_cache[selected[0].row()] is rec3
+        assert window.plate_edit.text() == "G628"
+        # 指定记录不在当前「待复核」筛选里（已复核）时自动切到能看见它的队列
+        rec1.submit_review("confirm", reviewer_id="alice", reason_note="号码正确")
+        assert window.focus_record(rec1) is True
+        assert window._current is rec1
+        assert window._filter_key == "completed"
+        selected = window.queue_table.selectionModel().selectedRows()
+        assert selected and window._queue_records_cache[selected[0].row()] is rec1
+        assert window.plate_edit.text() == "G626"
+        # 聚焦后仍可切回待复核队列
+        window._set_filter("pending")
+        assert len(window._queue_records_cache) == 2
     finally:
         window.close()
         window.deleteLater()

@@ -54,7 +54,10 @@ from .records import (
     append_review_audit,
     export_records_csv,
     export_review_json,
+    image_identity_of,
+    latest_versions,
     load_ground_truth,
+    load_ground_truth_details,
     normalize_review_state,
     review_statistics,
 )
@@ -144,9 +147,13 @@ class ReviewCenterWindow(QMainWindow):
         parent: QWidget | None = None,
         *,
         on_record_changed: Callable[[HistoryRecord | None], None] | None = None,
+        initial_record: HistoryRecord | None = None,
     ) -> None:
         super().__init__(parent)
-        self._records: list[HistoryRecord] = list(records)  # 复制列表引用；对象本身共享
+        self._all_records: list[HistoryRecord] = list(records)  # 完整历史（含旧识别版本），仅作定位参考
+        # 复核队列与统计只使用每张图片的最新识别版本，避免同一识别结果重复生成任务
+        self._records: list[HistoryRecord] = latest_versions(self._all_records)
+        self._ground_truth_details = load_ground_truth_details()
         self._on_record_changed = on_record_changed
         self._current: HistoryRecord | None = None
         self._filter_key = "pending"
@@ -163,7 +170,10 @@ class ReviewCenterWindow(QMainWindow):
         self.resize(1540, 940)
         self.setMinimumSize(1180, 760)
         self._build_ui()
-        self.refresh_all()
+        if initial_record is not None and any(r is initial_record for r in self._records):
+            self.focus_record(initial_record)
+        else:
+            self.refresh_all()
 
     # ------------------------------------------------------------------
     # 界面搭建
@@ -613,8 +623,23 @@ class ReviewCenterWindow(QMainWindow):
     # 数据刷新
     # ------------------------------------------------------------------
     def set_records(self, records: Sequence[HistoryRecord]) -> None:
-        self._records = list(records)
+        self._all_records = list(records)
+        self._records = latest_versions(self._all_records)
+        if self._current is not None and self._current not in self._records:
+            self._current = self._latest_for(self._current)
         self.refresh_all()
+
+    def _latest_for(self, record: HistoryRecord | None) -> HistoryRecord | None:
+        """给定记录若为历史版本，返回同图片的最新版本记录（用于队列定位）。"""
+        if record is None:
+            return None
+        if any(r is record for r in self._records):
+            return record
+        ident = image_identity_of(record)
+        for candidate in self._records:
+            if image_identity_of(candidate) == ident:
+                return candidate
+        return None
 
     def refresh_all(self) -> None:
         if self._current is not None and self._current not in self._records:
@@ -626,6 +651,22 @@ class ReviewCenterWindow(QMainWindow):
         self._refresh_queue()
         self._present_current()
         self._refresh_stats()
+
+    def focus_record(self, record: HistoryRecord | None) -> bool:
+        """定位到指定记录：切到能显示它的队列筛选，选中该行并滚动到可见，展示其详情。"""
+        record = self._latest_for(record)
+        if record is None or not any(r is record for r in self._records):
+            self.refresh_all()
+            return False
+        self._current = record
+        # 当前筛选不含该记录时，按 待复核 → 已完成 → 未解决 → 全部 的顺序切换
+        if not any(r is record for r in self._filtered_records()):
+            for key in ("pending", "completed", "unresolved", "all"):
+                self._filter_key = key
+                if any(r is record for r in self._filtered_records()):
+                    break
+        self.refresh_all()
+        return True
 
     def _filtered_records(self) -> list[HistoryRecord]:
         key = self._filter_key
@@ -714,6 +755,9 @@ class ReviewCenterWindow(QMainWindow):
         self.queue_table.blockSignals(False)
         if selected_row >= 0:
             self.queue_table.selectRow(selected_row)
+            item = self.queue_table.item(selected_row, 0)
+            if item is not None:
+                self.queue_table.scrollToItem(item, QAbstractItemView.ScrollHint.PositionAtCenter)
 
     def _refresh_stats(self) -> None:
         stats = review_statistics(self._records, load_ground_truth())
@@ -738,7 +782,19 @@ class ReviewCenterWindow(QMainWindow):
 
     def _present_current(self) -> None:
         record = self._current
-        self.auto_plate_label.setText(f"自动识别：{record.auto_plate or '（空）'}" if record else "自动识别：—")
+        if record is None:
+            self.auto_plate_label.setText("自动识别：—")
+        else:
+            detail = self._ground_truth_details.get(Path(str(record.filename or "")).name, {})
+            gt_text = str(detail.get("text") or "—")
+            gt_note = str(detail.get("note") or "该图片不在 ground_truth.csv 中")
+            self.auto_plate_label.setText(
+                f"自动识别：{record.auto_plate or '（空）'}  ·  真值(GT)：{gt_text}"
+            )
+            self.auto_plate_label.setToolTip(
+                "自动识别结果只读，人工修改不会覆盖该字段\n"
+                f"真值(GT)：{gt_text}（{gt_note}）"
+            )
         self.plate_edit.blockSignals(True)
         self.plate_edit.setText(record.final_plate if record else "")
         self.plate_edit.setModified(False)

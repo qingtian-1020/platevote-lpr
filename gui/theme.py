@@ -405,6 +405,28 @@ QPushButton#filterChipAll:checked {{
     background-color: #374151;
     border: 1px solid #374151;
 }}
+/* 处理批次下拉框（替代原「全部」筛选按钮） */
+QComboBox#batchFilterCombo {{
+    color: {c['text_dim']};
+    background-color: #ffffff;
+    border: 1px solid {c['card_border']};
+    border-radius: 5px;
+    padding: 3px 22px 3px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    min-height: 16px;
+}}
+QComboBox#batchFilterCombo:hover {{
+    background-color: #f9fafb;
+    border-color: #6b7280;
+}}
+QComboBox#batchFilterCombo:focus {{ border-color: #6b7280; }}
+QComboBox#batchFilterCombo QAbstractItemView {{
+    font-size: 12px;
+    font-weight: 500;
+    min-height: 22px;
+    padding: 4px;
+}}
 QPushButton#countChipOk {{
     color: #166534;
     background-color: #f0fdf4;

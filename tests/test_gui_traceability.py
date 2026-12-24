@@ -33,6 +33,7 @@ from gui.records import (  # noqa: E402
     format_trace_summary,
     group_records_by_batch,
     load_ground_truth,
+    load_ground_truth_details,
     normalize_plate_for_compare,
     read_records_csv,
     record_from_result,
@@ -387,10 +388,10 @@ def test_gui_history_grouped_by_batch_and_child_selection():
     window = MainWindow(auto_warmup=False)
     try:
         window._records.extend([
-            record_from_result(_v240_result(), 1, batch_id="batch_20261223_153910_01"),
-            record_from_result(_v240_result(), 2, batch_id="batch_20261223_153910_01"),
-            record_from_result(_v240_result(), 3, batch_id="batch_20261223_153910_02"),
-            record_from_result(_v240_result(), 4, batch_id="single_20261223_154102_01"),
+            record_from_result(dict(_v240_result(), image_path="demo/v240_a.jpg"), 1, batch_id="batch_20261223_153910_01"),
+            record_from_result(dict(_v240_result(), image_path="demo/v240_b.jpg"), 2, batch_id="batch_20261223_153910_01"),
+            record_from_result(dict(_v240_result(), image_path="demo/v240_c.jpg"), 3, batch_id="batch_20261223_153910_02"),
+            record_from_result(dict(_v240_result(), image_path="demo/v240_d.jpg"), 4, batch_id="single_20261223_154102_01"),
         ])
         window._refresh_history()
         table = window.history_table
@@ -409,13 +410,21 @@ def test_gui_history_grouped_by_batch_and_child_selection():
         app.processEvents()
 
 
-def test_confirm_pending_jumps_to_next_pending_and_skips_success():
+def test_confirm_pending_jumps_to_next_pending_and_skips_success(tmp_path, monkeypatch):
     PySide6 = pytest.importorskip("PySide6")
     from PySide6.QtWidgets import QApplication
 
+    import gui.main as main_module
     from gui.main import MainWindow
+    from gui.records import append_review_audit
 
     app = QApplication.instance() or QApplication([])
+    # 隔离审计日志到临时目录，避免依赖真实 results 目录的写入状态
+    monkeypatch.setattr(
+        main_module,
+        "append_review_audit",
+        lambda event: append_review_audit(event, tmp_path / "audit.jsonl"),
+    )
     window = MainWindow(auto_warmup=False)
     try:
         warn0 = record_from_result(_v240_result(), 1)
@@ -488,13 +497,13 @@ def test_gui_status_filter_buttons_and_accuracy_label():
     app = QApplication.instance() or QApplication([])
     window = MainWindow(auto_warmup=False)
     try:
-        success = record_from_result(dict(_v240_result(), status="success", warnings=[]), 1, batch_id="batch_x")
+        success = record_from_result(dict(_v240_result(), status="success", warnings=[], image_path="demo/ok.jpg"), 1, batch_id="batch_x")
         success.filename = "ok.jpg"
-        warning = record_from_result(_v240_result(), 2, batch_id="batch_x")
+        warning = record_from_result(dict(_v240_result(), image_path="demo/wrong.jpg"), 2, batch_id="batch_x")
         warning.filename = "wrong.jpg"
-        failed = record_from_result(_failed_result_dict(), 3, batch_id="batch_x")
+        failed = record_from_result(dict(_failed_result_dict(), image_path="demo/fail.jpg"), 3, batch_id="batch_x")
         failed.filename = "fail.jpg"
-        reviewed = record_from_result(_v240_result(), 4, batch_id="batch_x")
+        reviewed = record_from_result(dict(_v240_result(), image_path="demo/fixed.jpg"), 4, batch_id="batch_x")
         reviewed.filename = "fixed.jpg"
         reviewed.apply_correction("皖A12345", record_time=False)
         window._records.extend([success, warning, failed, reviewed])
@@ -507,27 +516,35 @@ def test_gui_status_filter_buttons_and_accuracy_label():
         window._refresh_history()
 
         assert window.history_table.rowCount() == 4
-        assert window.count_labels["all"].text() == "全部 4"
+        # 「全部」已改为处理批次下拉框：第一项为全部历史（每图最新版本）
+        assert window.batch_combo.itemText(0) == "全部 · 最新 4 张（共 4 条）"
+        assert window.batch_combo.currentData() == ""
+        assert window.batch_combo.count() == 2  # 全部 + batch_x
+        assert "批量识别" in window.batch_combo.itemText(1)
+        assert "4 张" in window.batch_combo.itemText(1)
         assert window.count_labels["success"].text() == "成功 1"
         assert window.count_labels["warning"].text() == "待复核 1"
         assert window.count_labels["failed"].text() == "失败 1"
         assert window.count_labels["reviewed"].text() == "已复核 1"
-        assert "正确率 25.0%（1/4）" in window.accuracy_label.text()
+        assert "整牌准确率 25.0%（1/4）" in window.accuracy_label.text()
+        assert "自动覆盖 25.0%（1/4）" in window.accuracy_label.text()
+        assert "自动成功准确率 100.0%" in window.accuracy_label.text()
 
-        # 点击「待复核」→ 只显示对应集合，并选中该集合第一条
+        # 点击「待复核」→ 只显示对应集合，并选中该集合第一条；统计范围仍是当前批次全部
         window.count_labels["warning"].click()
         assert window._history_filter == "warning"
         assert window.history_table.rowCount() == 1
         assert window.current_record is warning
         assert window.count_labels["warning"].isChecked()
-        assert "正确率 0.0%（0/1）" in window.accuracy_label.text()
+        assert "整牌准确率 25.0%（1/4）" in window.accuracy_label.text()
+        assert "字符准确率" in window.accuracy_label.toolTip()
 
         # 再次点击当前状态 → 取消筛选回到全部
         window.count_labels["warning"].click()
         assert window._history_filter == "all"
         assert window.history_table.rowCount() == 4
-        assert window.count_labels["all"].isChecked()
-        assert "正确率 25.0%（1/4）" in window.accuracy_label.text()
+        assert window._history_batch == ""
+        assert "整牌准确率 25.0%（1/4）" in window.accuracy_label.text()
 
         # 点击「失败」→ 跳到失败集合
         window.count_labels["failed"].click()
@@ -540,14 +557,129 @@ def test_gui_status_filter_buttons_and_accuracy_label():
         window.count_labels["reviewed"].click()
         assert window.history_table.rowCount() == 1
         assert window.current_record is reviewed
-        assert "正确率 0.0%（0/1）" in window.accuracy_label.text()
-        assert "人工复核后正确率：100.0%（1/1" in window.accuracy_label.toolTip()
+        assert "整牌准确率 25.0%（1/4）" in window.accuracy_label.text()
+        assert "人工复核后正确率：50.0%（2/4" in window.accuracy_label.toolTip()
+        assert "自动覆盖率：25.0%" in window.accuracy_label.toolTip()
 
-        # 点「全部」按钮恢复完整列表
-        window.count_labels["all"].click()
+        # 再次点击「失败」/当前状态可回到全部
+        window.count_labels["failed"].click()
+        window.count_labels["failed"].click()
         assert window._history_filter == "all"
         assert window.history_table.rowCount() == 4
     finally:
+        window.close()
+        window.deleteLater()
+        app.processEvents()
+
+
+def test_gui_history_batch_dropdown_filters_history_and_stats():
+    PySide6 = pytest.importorskip("PySide6")
+    from PySide6.QtWidgets import QApplication
+
+    from gui.main import MainWindow
+
+    app = QApplication.instance() or QApplication([])
+    window = MainWindow(auto_warmup=False)
+    try:
+        batch_a1 = record_from_result(dict(_v240_result(), status="success", warnings=[], image_path="demo/a1.jpg"), 1, batch_id="batch_20261224_000001_01")
+        batch_a1.filename = "a1.jpg"
+        batch_a2 = record_from_result(dict(_failed_result_dict(), image_path="demo/a2.jpg"), 2, batch_id="batch_20261224_000001_01")
+        batch_a2.filename = "a2.jpg"
+        batch_b = record_from_result(dict(_v240_result(), status="success", warnings=[], image_path="demo/b1.jpg"), 3, batch_id="single_20261224_000002_01_car.jpg")
+        batch_b.filename = "b1.jpg"
+        window._records.extend([batch_a1, batch_a2, batch_b])
+        window._ground_truth = {"a1.jpg": "浙JNC535", "b1.jpg": "浙JNC535"}
+        window._refresh_history()
+
+        # 下拉框条目：全部 + 两个批次（按首次出现顺序）
+        assert window.batch_combo.count() == 3
+        assert window.batch_combo.itemText(0) == "全部 · 最新 3 张（共 3 条）"
+        assert "批量识别" in window.batch_combo.itemText(1)
+        assert "2 张" in window.batch_combo.itemText(1)
+        assert "单张识别" in window.batch_combo.itemText(2)
+        # 多个批次同屏时会插入 2 行批次标题：2 标题 + 3 记录 = 5 行
+        assert window.history_table.rowCount() == 5
+        assert len(window._history_row_to_record) == 3
+
+        # 选择批量批次 → 只显示该批次 2 条，计数与正确率按该批次范围统计
+        window.batch_combo.setCurrentIndex(1)
+        assert window._history_batch == "batch_20261224_000001_01"
+        assert window.history_table.rowCount() == 2
+        assert window.count_labels["success"].text() == "成功 1"
+        assert window.count_labels["failed"].text() == "失败 1"
+        assert window.count_labels["warning"].text() == "待复核 0"
+        assert "整牌准确率 100.0%（1/1）" in window.accuracy_label.text()
+
+        # 批次筛选与状态筛选叠加：批量批次内点「失败」
+        window.count_labels["failed"].click()
+        assert window._history_filter == "failed"
+        assert window.history_table.rowCount() == 1
+        assert window.current_record is batch_a2
+
+        # 切换到单张批次（保留状态筛选「失败」→ 该批次没有失败记录）
+        window.batch_combo.setCurrentIndex(2)
+        assert window._history_batch == "single_20261224_000002_01_car.jpg"
+        assert window.history_table.rowCount() == 0
+        assert window.count_labels["success"].text() == "成功 1"
+
+        # 取消状态筛选后单张批次 1 条
+        window.count_labels["failed"].click()
+        assert window._history_filter == "all"
+        assert window.history_table.rowCount() == 1
+        assert window.current_record is batch_b
+
+        # 只有一个批次命中时不插入批次标题行：2 条记录 = 2 行
+        window.batch_combo.setCurrentIndex(0)
+        assert window._history_batch == ""
+        assert len(window._history_row_to_record) == 3
+        assert window.history_table.rowCount() == 5
+        assert window.batch_combo.currentText() == "全部 · 最新 3 张（共 3 条）"
+    finally:
+        window.close()
+        window.deleteLater()
+        app.processEvents()
+
+
+def test_review_center_opens_on_selected_history_record():
+    PySide6 = pytest.importorskip("PySide6")
+    from PySide6.QtWidgets import QApplication
+
+    from gui.main import MainWindow
+
+    app = QApplication.instance() or QApplication([])
+    window = MainWindow(auto_warmup=False)
+    review_window = None
+    try:
+        rec1 = record_from_result(_v240_result(), 1, batch_id="batch_x")
+        rec1.filename = "first.jpg"
+        rec2 = record_from_result(_v279_result(), 2, batch_id="batch_x")
+        rec2.filename = "second.jpg"
+        window._records.extend([rec1, rec2])
+        window._refresh_history()
+        # 在主窗口选中第 2 条，再点「人工复核中心」→ 直接显示这条，而不是队列首条
+        window.select_record(1)
+        assert window.current_record is rec2
+        window.open_review_center()
+        app.processEvents()
+        review_window = window._review_window
+        assert review_window is not None
+        assert review_window._current is rec2
+        assert review_window.plate_edit.text() == rec2.final_plate
+        selected = review_window.queue_table.selectionModel().selectedRows()
+        assert selected and review_window._queue_records_cache[selected[0].row()] is rec2
+
+        # 复核中心已打开时，主窗口改选第 1 条再点按钮 → 复核中心跟随定位
+        window.select_record(0)
+        assert window.current_record is rec1
+        window.open_review_center()
+        app.processEvents()
+        assert window._review_window is review_window
+        assert review_window._current is rec1
+        assert review_window.plate_edit.text() == rec1.final_plate
+    finally:
+        if review_window is not None:
+            review_window.close()
+            review_window.deleteLater()
         window.close()
         window.deleteLater()
         app.processEvents()
@@ -579,3 +711,311 @@ def test_sigint_handler_gracefully_closes_window():
         window.close()
         window.deleteLater()
         app.processEvents()
+
+
+def _batch_90_results(base_index: int = 0) -> list[tuple[dict, int, str]]:
+    """构造 90 张（同一组 90 个图片路径）的识别结果，用于重复批量/统计口径回归测试。"""
+    gt_map = load_ground_truth()
+    gt_names = list(gt_map.keys())[:90]
+    out: list[tuple[dict, int, str]] = []
+    for i, filename in enumerate(gt_names):
+        gt = gt_map[filename]
+        image_path = f"demo/regression_batch_{i:03d}.jpg"
+        if i < 60:
+            plate = gt if i < 50 else "皖A00000"  # 50 正确自动成功 + 10 错误自动成功
+            result = dict(
+                _v240_result(), image_path=image_path, status="success", warnings=[],
+                plate_text=plate, raw_plate_text=plate,
+                total_inference_time_ms=100.0 + i, wall_time_ms=150.0 + i,
+            )
+        elif i < 88:
+            plate = gt if i < 72 else "皖A11111"  # 12 待复核正确 + 16 待复核错误
+            result = dict(
+                _v240_result(), image_path=image_path, status="warning",
+                warnings=["低置信度"], plate_text=plate, raw_plate_text=plate,
+                total_inference_time_ms=200.0 + i, wall_time_ms=250.0 + i,
+            )
+        else:
+            result = dict(_failed_result_dict(), image_path=image_path, plate_text="", raw_plate_text="")
+        # 用真实 GT 文件名参与正确率统计；图片身份仍由 image_path/SHA-256 决定
+        out.append((result, base_index + i + 1, filename))
+    return out
+
+
+def test_gui_stats_two_runs_same_90_images_dedup_versions_and_scope():
+    PySide6 = pytest.importorskip("PySide6")
+    from PySide6.QtWidgets import QApplication
+
+    from gui.main import ALL_VERSIONS_KEY, MainWindow
+    from gui.records import latest_versions
+
+    app = QApplication.instance() or QApplication([])
+    window = MainWindow(auto_warmup=False)
+    try:
+        # 第一次批量 90 张
+        first = _batch_90_results(0)
+        for result, idx, filename in first:
+            record = record_from_result(result, idx, batch_id="batch_run1")
+            record.filename = filename
+            if result.get("status") == "success":
+                record.review_state = "not_required"
+            window._records.append(record)
+        window._refresh_history()
+        assert len(window._records) == 90
+        assert window.unique_image_count == 90
+        assert "成功 60" == window.count_labels["success"].text()
+        assert "待复核 28" == window.count_labels["warning"].text()
+        assert "失败 2" == window.count_labels["failed"].text()
+        assert "已复核 0" == window.count_labels["reviewed"].text()
+        stats1_label = window.accuracy_label.text()
+        assert "整牌准确率 68.9%（62/90）" in stats1_label  # 50+12
+        assert "自动覆盖 66.7%（60/90）" in stats1_label
+        assert "自动成功准确率 83.3%（50/60）" in stats1_label
+        assert "整牌准确率 68.9%（62/90）" in stats1_label
+        tooltip = window.accuracy_label.toolTip()
+        assert "字符准确率" in tooltip and "错误自动成功率：16.7%（10/60）" in tooltip
+        assert "待复核率：33.3%（30/90 张）" in tooltip
+        assert "均值" in tooltip and "P95" in tooltip and "P99" in tooltip
+
+        # 第二次对同样 90 张重新识别（新批次）→ 保留历史，不重复计入图片数
+        second = _batch_90_results(90)
+        for result, idx, filename in second:
+            record = record_from_result(result, idx, batch_id="batch_run2")
+            record.filename = filename
+            if result.get("status") == "success":
+                record.review_state = "not_required"
+            window._records.append(record)
+        window._refresh_history()
+        assert len(window._records) == 180
+        assert window.unique_image_count == 90
+        assert len(latest_versions(window._records)) == 90
+        # 默认「全部」= 每张图最新版本（即第二批），统计与单批一致、不翻倍
+        assert window.count_labels["success"].text() == "成功 60"
+        assert window.count_labels["warning"].text() == "待复核 28"
+        assert window.count_labels["failed"].text() == "失败 2"
+        assert window.accuracy_label.text() == stats1_label
+        assert "记录 180 条" in window.footer_info_label.text()
+        assert "唯一图片 90 张（历史版本 90 条）" in window.footer_info_label.text()
+        assert window.batch_combo.itemText(0) == "全部 · 最新 90 张（共 180 条）"
+        assert window.batch_combo.itemText(1) == "全部记录（含历史版本）· 180 条（90 张）"
+        assert "run1" in window.batch_combo.itemText(2)
+        assert "run2" in window.batch_combo.itemText(3)
+
+        # 追溯视图：显示全部 180 条（含历史版本），但统计仍按最新 90 张
+        window.batch_combo.setCurrentIndex(1)
+        assert window._history_batch == ALL_VERSIONS_KEY
+        assert len(window._history_row_to_record) == 180
+        assert window.count_labels["success"].text() == "成功 60"
+        assert window.accuracy_label.text() == stats1_label
+        # 表中存在「历史」与「最新」两种版本标记，且历史行保留可追溯
+        version_texts = {
+            window.history_table.item(row, 10).text()
+            for row in window._history_row_to_record
+        }
+        assert version_texts == {"最新", "历史"}
+
+        # 切换到第一批：只统计该批次 90 张；第二批记录保留但不在该批次范围
+        window.batch_combo.setCurrentIndex(2)
+        assert window._history_batch == "batch_run1"
+        assert len(window._history_row_to_record) == 90
+        assert window.accuracy_label.text() == stats1_label
+        assert "run1" in window.batch_combo.toolTip() or "run1" in window._batch_filter_labels["batch_run1"]
+
+        # 切到第二批：统计仍是 90 张，不把第一批重复算进去
+        window.batch_combo.setCurrentIndex(3)
+        assert window._history_batch == "batch_run2"
+        assert len(window._history_row_to_record) == 90
+        assert window.count_labels["success"].text() == "成功 60"
+        assert window.accuracy_label.text() == stats1_label
+    finally:
+        window.close()
+        window.deleteLater()
+        app.processEvents()
+
+
+def test_gui_mixed_single_batch_and_rerecognize_after_review():
+    PySide6 = pytest.importorskip("PySide6")
+    from PySide6.QtWidgets import QApplication
+
+    from gui.main import MainWindow
+    from gui.review_center import ReviewCenterWindow
+
+    app = QApplication.instance() or QApplication([])
+    window = MainWindow(auto_warmup=False)
+    review_window = None
+    try:
+        # 同一张图：单张识别 → 批量再次识别 → 人工复核后再次单张识别
+        r_single = record_from_result(
+            dict(_v240_result(), image_path="demo/same_img.jpg"), 1,
+            batch_id="single_20261224_000001_01",
+        )
+        r_single.filename = "v240_c6_challenge.jpg"
+        r_batch = record_from_result(
+            dict(_v240_result(), image_path="demo/same_img.jpg"), 2, batch_id="batch_x",
+        )
+        r_batch.filename = "v240_c6_challenge.jpg"
+        window._records.extend([r_single, r_batch])
+        window._refresh_history()
+        assert window.unique_image_count == 1
+        assert window.count_labels["warning"].text() == "待复核 1"
+
+        # 复核第一个（历史版本）后再次识别：复核结果保留在旧记录上，不丢失
+        r_batch.submit_review("confirm", reviewer_id="alice", reason_note="号码正确")
+        r_latest = record_from_result(
+            dict(_v240_result(), image_path="demo/same_img.jpg"), 3, batch_id="batch_y",
+        )
+        r_latest.filename = "v240_c6_challenge.jpg"
+        window._records.append(r_latest)
+        window._refresh_history()
+        assert len(window._records) == 3  # 历史全部保留
+        assert window.unique_image_count == 1
+        # 最新版本是 r_latest（待复核），旧版本的 approved 不污染最新统计
+        assert window.count_labels["warning"].text() == "待复核 1"
+        assert window.count_labels["reviewed"].text() == "已复核 0"
+        assert r_batch.review_state == "approved"  # 旧版本复核痕迹保留
+
+        # 复核队列只包含最新版本，不重复生成任务
+        review_window = ReviewCenterWindow(window._records)
+        assert len(review_window._records) == 1
+        assert review_window._records[0] is r_latest
+        assert len(review_window._queue_records_cache) == 1
+        # 即使主窗口当前选中的是历史版本，复核中心也定位到同图片的最新版本
+        assert review_window.focus_record(r_single) is True
+        assert review_window._current is r_latest
+    finally:
+        if review_window is not None:
+            review_window.close()
+            review_window.deleteLater()
+        window.close()
+        window.deleteLater()
+        app.processEvents()
+
+
+def test_gui_same_content_different_path_hashes_same_image_and_gt_display(tmp_path):
+    PySide6 = pytest.importorskip("PySide6")
+    from PySide6.QtWidgets import QApplication
+
+    from gui.main import MainWindow
+    from gui.records import image_identity_of, load_ground_truth_details
+
+    app = QApplication.instance() or QApplication([])
+    # 两个不同路径、内容完全相同的图片文件 → SHA-256 相同 → 同一张图片
+    img_a = tmp_path / "copy_a.jpg"
+    img_b = tmp_path / "copy_b.jpg"
+    img_a.write_bytes(b"identical-image-bytes")
+    img_b.write_bytes(b"identical-image-bytes")
+
+    window = MainWindow(auto_warmup=False)
+    try:
+        rec_a = record_from_result(dict(_v240_result(), image_path=str(img_a)), 1, batch_id="batch_a")
+        rec_b = record_from_result(dict(_v240_result(), image_path=str(img_b)), 2, batch_id="batch_b")
+        assert rec_a.image_sha256 and rec_a.image_sha256 == rec_b.image_sha256
+        assert image_identity_of(rec_a) == image_identity_of(rec_b)
+        window._records.extend([rec_a, rec_b])
+        window._refresh_history()
+        assert window.unique_image_count == 1
+        assert window.count_labels["warning"].text() == "待复核 1"
+        assert "唯一图片 1 张（历史版本 1 条）" in window.footer_info_label.text()
+
+        # GUI 直接展示真实号码（真值）：可靠 / 无效 / 参考三种标注都能显示
+        details = load_ground_truth_details()
+        assert details["v247_c6_challenge.jpg"]["text"] == "皖AF076A"
+        assert details["v121_c3_night.jpg"]["text"] == "无效"
+        assert details["v251_c7_hkmacao_foreign.jpg"]["text"] == "MH01AV8866（参考）"
+        rec_ok = record_from_result(dict(_v240_result(), image_path="demo/v247.jpg"), 3, batch_id="batch_a")
+        rec_ok.filename = "v247_c6_challenge.jpg"
+        rec_invalid = record_from_result(dict(_v240_result(), image_path="demo/v121.jpg"), 4, batch_id="batch_a")
+        rec_invalid.filename = "v121_c3_night.jpg"
+        window._records.extend([rec_ok, rec_invalid])
+        window._refresh_history()
+        table = window.history_table
+        rows_by_name = {
+            table.item(row, 1).text(): table.item(row, 11).text()
+            for row in window._history_row_to_record
+        }
+        assert rows_by_name["v247_c6_challenge.jpg"] == "皖AF076A"
+        assert rows_by_name["v121_c3_night.jpg"] == "无效"
+        # 自动识别结果不被真值覆盖（不冒充模型输出）
+        assert rec_ok.auto_plate == "浙JNC535"
+    finally:
+        window.close()
+        window.deleteLater()
+        app.processEvents()
+
+
+def test_gui_clear_display_vs_clear_history():
+    PySide6 = pytest.importorskip("PySide6")
+    from PySide6.QtWidgets import QApplication
+
+    from gui.main import MainWindow
+
+    app = QApplication.instance() or QApplication([])
+    window = MainWindow(auto_warmup=False)
+    try:
+        rec = record_from_result(_v240_result(), 1, batch_id="batch_x")
+        window._records.append(rec)
+        window._present_record(rec)
+        window._refresh_history()
+        assert len(window._records) == 1
+        assert window.history_table.rowCount() == 1
+
+        # 仅清空当前结果显示（不触碰历史数据）
+        window._reset_result_widgets()
+        window._current_record = None
+        window._selected_record_index = None
+        window._refresh_footer()
+        window._sync_controls()
+        assert len(window._records) == 1
+        assert window.unique_image_count == 1
+        assert window.history_table.rowCount() == 1
+
+        # 显式「清空记录」才清除内存历史（磁盘结果与 GT 不受影响）
+        window.clear_history()
+        assert window._records == []
+        assert window.unique_image_count == 0
+        assert len(window._history_row_to_record) == 0
+        assert window.batch_combo.currentText() == "全部 · 最新 0 张（共 0 条）"
+        assert window.count_labels["success"].text() == "成功 0"
+    finally:
+        window.close()
+        window.deleteLater()
+        app.processEvents()
+
+
+def test_compute_accuracy_metrics_and_duplicate_versions_do_not_pollute_denominator():
+    gt = {
+        "a.jpg": "皖A12345",
+        "b.jpg": "皖A00008",
+        "c.jpg": "皖A99999",
+    }
+    rec_a_v1 = HistoryRecord(1, "a.jpg", "demo/a.jpg", auto_plate="皖A12345", final_plate="皖A12345",
+                             raw_status="success", review_state="not_required", total_ms=100.0)
+    rec_a_v2 = HistoryRecord(2, "a.jpg", "demo/a.jpg", auto_plate="皖A1234U", final_plate="皖A1234U",
+                             raw_status="success", review_state="not_required", total_ms=300.0)
+    rec_b = HistoryRecord(3, "b.jpg", "demo/b.jpg", auto_plate="皖A0000B", final_plate="皖A0000B",
+                          raw_status="warning", review_state="pending", total_ms=200.0)
+    rec_c = HistoryRecord(4, "c.jpg", "demo/c.jpg", auto_plate="皖A99999", final_plate="皖A99999",
+                          raw_status="success", review_state="not_required", total_ms=400.0)
+    rec_unknown = HistoryRecord(5, "unknown.jpg", "demo/unknown.jpg", auto_plate="皖A12345",
+                                final_plate="皖A12345", raw_status="success", review_state="not_required")
+    stats = compute_accuracy([rec_a_v1, rec_a_v2, rec_b, rec_c, rec_unknown], gt)
+    # 5 条记录但 a 有两个版本 → 唯一图片 4 张，统计只用最新版本 a_v2
+    assert stats.total == 4
+    assert stats.known == 3
+    assert stats.auto_correct == 1  # 仅 c 正确；a_v2/b 错
+    assert stats.char_correct == 19  # c 7 + a_v2 6 + b 6
+    assert stats.char_total == 21
+    assert stats.char_accuracy == pytest.approx(19 / 21)
+    assert stats.auto_success_total == 3  # a_v2 / c / unknown
+    assert stats.auto_success_known == 2  # a_v2 / c
+    assert stats.auto_success_correct == 1
+    assert stats.auto_success_accuracy == pytest.approx(0.5)
+    assert stats.false_auto_success_rate == pytest.approx(0.5)
+    assert stats.auto_coverage == pytest.approx(3 / 4)
+    assert stats.pending == 1
+    assert stats.pending_rate == pytest.approx(0.25)
+    assert stats.timing_mean_ms == pytest.approx((300 + 200 + 400) / 3)
+    assert stats.timing_p95_ms is not None and stats.timing_p99_ms is not None
+    data = stats.to_dict()
+    assert data["plate_accuracy"] == pytest.approx(1 / 3)
+    assert data["char_accuracy"] == pytest.approx(19 / 21)

@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import math
 import os
@@ -627,6 +628,87 @@ def group_records_by_batch(records: Sequence["HistoryRecord"]) -> list[BatchGrou
     return groups
 
 
+# ---------------------------------------------------------------------------
+# 图片身份与识别版本
+# ---------------------------------------------------------------------------
+_SHA256_CACHE: dict[tuple[str, int, int], str] = {}
+
+
+def normalize_image_identity_path(path: Any) -> str:
+    """规范化图片路径（绝对路径 + 平台大小写归一），作为图片身份的一部分。"""
+    text = str(path or "").strip()
+    if not text:
+        return ""
+    try:
+        resolved = Path(text).expanduser().resolve(strict=False)
+    except (OSError, RuntimeError):
+        resolved = Path(text)
+    return os.path.normcase(str(resolved))
+
+
+def compute_image_sha256(path: Any) -> str:
+    """计算图片文件 SHA-256（按路径+mtime+size 缓存）；文件不可读返回空串。"""
+    text = str(path or "").strip()
+    if not text:
+        return ""
+    p = Path(text)
+    try:
+        stat = p.stat()
+    except OSError:
+        return ""
+    key = (normalize_image_identity_path(text), int(stat.st_mtime_ns), int(stat.st_size))
+    cached = _SHA256_CACHE.get(key)
+    if cached:
+        return cached
+    digest = hashlib.sha256()
+    try:
+        with open(p, "rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+    except OSError:
+        return ""
+    value = digest.hexdigest()
+    _SHA256_CACHE[key] = value
+    return value
+
+
+def image_identity_of(record: "HistoryRecord") -> str:
+    """图片身份：优先内容 SHA-256（同内容不同路径视为同一张图），否则规范化路径。"""
+    sha = str(getattr(record, "image_sha256", "") or "").strip().lower()
+    if sha:
+        return f"sha256:{sha}"
+    path_key = normalize_image_identity_path(getattr(record, "image_path", ""))
+    if path_key:
+        return f"path:{path_key}"
+    name = Path(str(getattr(record, "filename", "") or "")).name
+    return f"name:{name}" if name else ""
+
+
+def latest_version_map(records: Iterable["HistoryRecord"]) -> dict[str, "HistoryRecord"]:
+    """图片身份 → 该图片在列表中的最新识别版本（按出现顺序最后一条）。"""
+    latest: dict[str, HistoryRecord] = {}
+    for record in records:
+        latest[image_identity_of(record)] = record
+    return latest
+
+
+def latest_versions(records: Iterable["HistoryRecord"]) -> list["HistoryRecord"]:
+    """只保留每张图片的最新识别版本，保持其出现顺序；旧版本不删除、仅不计入默认统计。"""
+    items = list(records)
+    latest = latest_version_map(items)
+    return [record for record in items if latest.get(image_identity_of(record)) is record]
+
+
+def version_role_map(records: Iterable["HistoryRecord"]) -> dict[int, str]:
+    """``id(record) -> "latest" / "historical"``，用于界面区分最新与历史版本。"""
+    items = list(records)
+    latest = latest_version_map(items)
+    return {
+        id(record): ("latest" if latest.get(image_identity_of(record)) is record else "historical")
+        for record in items
+    }
+
+
 @dataclass(eq=False)
 class HistoryRecord:
     """一条识别记录（同时对应历史表中的一行与 CSV 中的一行）。
@@ -638,6 +720,7 @@ class HistoryRecord:
     index: int
     filename: str
     image_path: str
+    image_sha256: str = ""  # 图片内容 SHA-256（可读文件时计算；与规范化路径共同构成图片身份）
     auto_plate: str = ""
     final_plate: str = ""
     corrected: bool = False
@@ -1361,6 +1444,7 @@ def record_from_result(
         index=int(index),
         filename=filename,
         image_path=path_text,
+        image_sha256=compute_image_sha256(path_text),
         plate_type=str(res.get("plate_type") or "未知"),
         region=str(res.get("region") or "unknown"),
         raw_status=raw_status,
@@ -1413,6 +1497,7 @@ def record_from_dict(data: dict[str, Any], index: int, *, result: dict[str, Any]
         index=int(index),
         filename=str(data.get("filename") or Path(str(data.get("image_path") or "")).name or "（未知图片）"),
         image_path=str(data.get("image_path") or ""),
+        image_sha256=compute_image_sha256(data.get("image_path")),
         plate_type=str(data.get("plate_type") or "未知"),
         region=str(data.get("region") or "unknown"),
         raw_status=raw_status,
@@ -1563,7 +1648,14 @@ def review_statistics(records: Sequence[HistoryRecord], ground_truth: dict[str, 
         "priority_counts": priority_counts,
         "auto_accuracy": accuracy.auto_accuracy,
         "final_accuracy": accuracy.final_accuracy,
+        "plate_accuracy": accuracy.plate_accuracy,
+        "char_accuracy": accuracy.char_accuracy,
+        "auto_coverage": accuracy.auto_coverage,
+        "auto_success_accuracy": accuracy.auto_success_accuracy,
+        "false_auto_success_rate": accuracy.false_auto_success_rate,
+        "pending_rate": accuracy.pending_rate,
         "accuracy": accuracy,
+        "metrics": accuracy.to_dict(),
     }
 
 
@@ -1579,6 +1671,8 @@ def export_review_json(path: str | Path, records: Sequence[HistoryRecord]) -> Pa
         payload[rid] = {
             "image_name": record.filename,
             "image_path": record.image_path,
+            "image_sha256": record.image_sha256,
+            "batch_id": record.batch_id,
             "auto_result": {
                 "auto_plate": record.auto_plate,
                 "raw_status": record.raw_status,
@@ -1660,52 +1754,237 @@ def load_ground_truth(path: str | Path | None = None) -> dict[str, str]:
     return mapping
 
 
+def load_ground_truth_details(path: str | Path | None = None) -> dict[str, dict[str, str]]:
+    """读取 ground_truth.csv 全部行，供 GUI 直接显示“真实号码（真值）”。
+
+    返回 ``filename -> {"text": 显示号码, "level": reliable/none/weak, "note": 说明}``。
+    ``none`` 行显示「无效」；``weak`` 行标注为参考（不参与准确率）；
+    该函数只用于界面展示与追溯，不改变统计口径（准确率只认 reliable）。
+    """
+    target = Path(path) if path is not None else DEFAULT_GROUND_TRUTH_PATH
+    if not target.is_file():
+        return {}
+    details: dict[str, dict[str, str]] = {}
+    try:
+        with open(target, "r", encoding="utf-8-sig", newline="") as handle:
+            for row in csv.DictReader(handle):
+                filename = str(row.get("filename") or "").strip()
+                if not filename:
+                    continue
+                level = str(row.get("label_level") or "").strip().lower() or "none"
+                raw = str(
+                    row.get("plate_text_norm")
+                    or row.get("plate_text_raw")
+                    or row.get("plate_text")
+                    or ""
+                ).strip()
+                if level == "none":
+                    text = raw or "无效"
+                    if text != "无效":
+                        text = "无效"
+                    note = "真值标注：无有效车牌号码（不参与正确率）"
+                elif level == "weak":
+                    norm = normalize_plate_for_compare(
+                        row.get("plate_text_norm") or row.get("plate_text_raw") or row.get("plate_text")
+                    )
+                    text = (norm or raw or "—") + "（参考）"
+                    note = "真值标注：弱真值/外国车牌参考文本（不参与正确率）"
+                else:
+                    norm = normalize_plate_for_compare(
+                        row.get("plate_text_norm") or row.get("plate_text") or row.get("plate_text_raw")
+                    )
+                    text = norm or raw or "—"
+                    note = "真值标注：可靠（参与正确率）"
+                details[filename] = {"text": text, "level": level, "note": note}
+    except OSError:
+        return {}
+    return details
+
+
+def _percentile(sorted_values: Sequence[float], pct: float) -> float | None:
+    if not sorted_values:
+        return None
+    if len(sorted_values) == 1:
+        return float(sorted_values[0])
+    rank = (len(sorted_values) - 1) * (pct / 100.0)
+    low = int(math.floor(rank))
+    high = min(low + 1, len(sorted_values) - 1)
+    return float(sorted_values[low] + (sorted_values[high] - sorted_values[low]) * (rank - low))
+
+
 @dataclass(frozen=True)
 class AccuracyStats:
-    """基于已知真值的识别正确率（自动结果主口径，另附人工复核后结果）。"""
+    """识别质量指标（统一口径：先按图片身份去重，每张图只取最新版本）。
 
+    * 整牌准确率：自动号码与可靠真值完全一致的图片数 / 有可靠真值的唯一图片数；
+    * 字符准确率：逐位对齐命中字符数 / 可靠真值字符总数；
+    * 自动覆盖率：自动成功（raw_status=success）图片数 / 当前范围唯一图片总数；
+    * 自动成功准确率：自动成功且整牌正确 / 有可靠真值的自动成功图片数；
+    * 错误自动成功率：自动成功但整牌错误 / 有可靠真值的自动成功图片数；
+    * 待复核率：待复核图片数 / 当前范围唯一图片总数；
+    * 耗时：推理耗时 ``total_ms`` 的均值 / P95 / P99。
+    """
+
+    total: int = 0
     known: int = 0
     auto_correct: int = 0
     final_correct: int = 0
     reviewed: int = 0
+    char_correct: int = 0
+    char_total: int = 0
+    auto_success_total: int = 0
+    auto_success_known: int = 0
+    auto_success_correct: int = 0
+    pending: int = 0
+    failed: int = 0
+    timing_mean_ms: float | None = None
+    timing_p95_ms: float | None = None
+    timing_p99_ms: float | None = None
+    wall_mean_ms: float | None = None
+    wall_p95_ms: float | None = None
+    wall_p99_ms: float | None = None
 
     @property
     def auto_accuracy(self) -> float | None:
         return (self.auto_correct / self.known) if self.known else None
 
+    # 语义更明确的别名
+    @property
+    def plate_accuracy(self) -> float | None:
+        return self.auto_accuracy
+
     @property
     def final_accuracy(self) -> float | None:
         return (self.final_correct / self.known) if self.known else None
+
+    @property
+    def char_accuracy(self) -> float | None:
+        return (self.char_correct / self.char_total) if self.char_total else None
+
+    @property
+    def auto_coverage(self) -> float | None:
+        return (self.auto_success_total / self.total) if self.total else None
+
+    @property
+    def auto_success_accuracy(self) -> float | None:
+        return (self.auto_success_correct / self.auto_success_known) if self.auto_success_known else None
+
+    @property
+    def false_auto_success_rate(self) -> float | None:
+        if not self.auto_success_known:
+            return None
+        return (self.auto_success_known - self.auto_success_correct) / self.auto_success_known
+
+    @property
+    def pending_rate(self) -> float | None:
+        return (self.pending / self.total) if self.total else None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "total_images": self.total,
+            "known_gt": self.known,
+            "plate_accuracy": self.plate_accuracy,
+            "auto_correct": self.auto_correct,
+            "char_accuracy": self.char_accuracy,
+            "char_correct": self.char_correct,
+            "char_total": self.char_total,
+            "auto_success_total": self.auto_success_total,
+            "auto_success_known": self.auto_success_known,
+            "auto_success_correct": self.auto_success_correct,
+            "auto_success_accuracy": self.auto_success_accuracy,
+            "auto_coverage": self.auto_coverage,
+            "false_auto_success_rate": self.false_auto_success_rate,
+            "pending": self.pending,
+            "pending_rate": self.pending_rate,
+            "failed": self.failed,
+            "final_accuracy": self.final_accuracy,
+            "reviewed": self.reviewed,
+            "timing_mean_ms": self.timing_mean_ms,
+            "timing_p95_ms": self.timing_p95_ms,
+            "timing_p99_ms": self.timing_p99_ms,
+            "wall_mean_ms": self.wall_mean_ms,
+            "wall_p95_ms": self.wall_p95_ms,
+            "wall_p99_ms": self.wall_p99_ms,
+        }
 
 
 def compute_accuracy(
     records: Iterable[HistoryRecord],
     ground_truth: dict[str, str] | None = None,
 ) -> AccuracyStats:
-    """用已知真值核对记录，统计自动识别与人工复核后的整牌正确率。
+    """用可靠真值核对记录，统计整牌/字符/自动覆盖/自动成功/待复核与耗时指标。
 
-    * 只统计在真值表里有可靠号码的记录；不在真值表里的图片不计入分母。
-    * 自动结果取规则处理后的 ``auto_plate``，失败（空号码）按错误计。
-    * 人工复核后结果取 ``final_plate``，仅用于附加口径，不覆盖自动结果。
+    统计前按图片身份（SHA-256 或规范化路径）去重，只取每张图片的最新版本，
+    因此同一张图片的多个历史版本不会重复计入分母；无可靠真值的图片不计入
+    整牌/字符/自动成功准确率，但计入自动覆盖率与待复核率的图片总数。
     """
     gt_map = ground_truth if ground_truth is not None else load_ground_truth()
+    unique_records = latest_versions(records)
+    total = len(unique_records)
     known = auto_correct = final_correct = reviewed = 0
-    for record in records:
+    char_correct = char_total = 0
+    auto_success_total = auto_success_known = auto_success_correct = 0
+    pending = failed = 0
+    infer_ms: list[float] = []
+    wall_ms: list[float] = []
+    for record in unique_records:
+        if record.effective_status == "pending":
+            pending += 1
+        if record.raw_status == "failed":
+            failed += 1
+        is_auto_success = record.raw_status == "success"
+        if is_auto_success:
+            auto_success_total += 1
+        if record.total_ms is not None:
+            try:
+                infer_ms.append(float(record.total_ms))
+            except (TypeError, ValueError):
+                pass
+        if record.wall_ms is not None:
+            try:
+                wall_ms.append(float(record.wall_ms))
+            except (TypeError, ValueError):
+                pass
         gt = gt_map.get(Path(str(record.filename or "")).name)
         if not gt:
             continue
         known += 1
-        if normalize_plate_for_compare(record.auto_plate) == gt:
+        auto_norm = normalize_plate_for_compare(record.auto_plate)
+        final_norm = normalize_plate_for_compare(record.final_plate)
+        if auto_norm == gt:
             auto_correct += 1
-        if normalize_plate_for_compare(record.final_plate) == gt:
+        if final_norm == gt:
             final_correct += 1
         if record.is_reviewed:
             reviewed += 1
+        # 字符级对齐（按位比较，预测缺位/空号码计错；GT 有效字符总数为分母）
+        char_total += len(gt)
+        char_correct += sum(1 for a, b in zip(auto_norm, gt) if a == b)
+        if is_auto_success:
+            auto_success_known += 1
+            if auto_norm == gt:
+                auto_success_correct += 1
+    infer_ms.sort()
+    wall_ms.sort()
     return AccuracyStats(
+        total=total,
         known=known,
         auto_correct=auto_correct,
         final_correct=final_correct,
         reviewed=reviewed,
+        char_correct=char_correct,
+        char_total=char_total,
+        auto_success_total=auto_success_total,
+        auto_success_known=auto_success_known,
+        auto_success_correct=auto_success_correct,
+        pending=pending,
+        failed=failed,
+        timing_mean_ms=(statistics.mean(infer_ms) if infer_ms else None),
+        timing_p95_ms=_percentile(infer_ms, 95.0),
+        timing_p99_ms=_percentile(infer_ms, 99.0),
+        wall_mean_ms=(statistics.mean(wall_ms) if wall_ms else None),
+        wall_p95_ms=_percentile(wall_ms, 95.0),
+        wall_p99_ms=_percentile(wall_ms, 99.0),
     )
 
 

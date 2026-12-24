@@ -31,6 +31,7 @@ from PySide6.QtGui import QColor, QImage, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
+    QComboBox,
     QFileDialog,
     QFrame,
     QHBoxLayout,
@@ -58,6 +59,7 @@ from .records import (  # noqa: E402
     STATUS_FULL_LABELS,
     HistoryRecord,
     append_review_audit,
+    batch_display_label,
     compare_record_result,
     compute_accuracy,
     count_records,
@@ -65,11 +67,16 @@ from .records import (  # noqa: E402
     export_records_csv as write_records_csv,
     format_trace_summary,
     group_records_by_batch,
+    image_identity_of,
+    latest_version_map,
+    latest_versions,
     load_ground_truth,
+    load_ground_truth_details,
     now_iso,
     record_from_result,
     summarize_timings,
     timestamp_tag,
+    version_role_map,
 )
 from .theme import (  # noqa: E402
     COLORS,
@@ -111,8 +118,15 @@ IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 IMAGE_FILTER = "图片文件 (*.jpg *.jpeg *.png *.bmp *.webp);;所有文件 (*)"
 
 # 历史表列：推理耗时（检测+透视+增强+识别）与端到端耗时（wall，含读图/原图质量/保存）分列展示
-TABLE_HEADERS = ["序号", "文件名", "车牌号码", "原始OCR", "状态", "类别", "评分", "推理耗时", "端到端耗时", "时间"]
-TABLE_COL_WIDTHS = {0: 52, 2: 118, 3: 118, 4: 86, 5: 104, 6: 76, 7: 92, 8: 104, 9: 136}
+# 末尾追加「版本」（最新/历史）与「真值(GT)」（来自 ground_truth.csv 的真实号码）列，保持旧列索引不变
+TABLE_HEADERS = [
+    "序号", "文件名", "车牌号码", "原始OCR", "状态", "类别", "评分",
+    "推理耗时", "端到端耗时", "时间", "版本", "真值(GT)",
+]
+TABLE_COL_WIDTHS = {
+    0: 52, 2: 118, 3: 118, 4: 86, 5: 104, 6: 76, 7: 92, 8: 104, 9: 136,
+    10: 58, 11: 108,
+}
 
 STATUS_COLORS = {
     "success": "#15803d",
@@ -120,6 +134,17 @@ STATUS_COLORS = {
     "failed": "#b91c1c",
     "reviewed": "#1d4ed8",
 }
+
+# 旧记录/夹具可能没有 batch_id：用哨兵值作为下拉框中的一个批次选项，
+# 与""（= 全部最新版本）区分开。
+UNMARKED_BATCH_KEY = "__unmarked__"
+# 下拉框中的“全部记录（含历史版本）”选项：仅用于追溯查看，统计仍按每张图最新版本。
+ALL_VERSIONS_KEY = "__all_versions__"
+
+
+def batch_key_of(record: HistoryRecord) -> str:
+    """记录的批次筛选键：batch_id，空批次归入「未标记批次」。"""
+    return str(record.batch_id or "").strip() or UNMARKED_BATCH_KEY
 
 
 class MainWindow(QMainWindow):
@@ -141,7 +166,11 @@ class MainWindow(QMainWindow):
         # ---- 运行状态（先于界面初始化） ---------------------------------
         self._records: list[HistoryRecord] = []
         self._ground_truth = load_ground_truth()
+        self._ground_truth_details = load_ground_truth_details()
         self._history_filter: str = "all"
+        self._history_batch: str = ""  # 处理批次筛选："" = 全部批次；其余为 batch_id（未标记批次用 UNMARKED_BATCH_KEY）
+        self._batch_filter_labels: dict[str, str] = {}
+        self._batch_combo_refreshing: bool = False
         self._filter_buttons: dict[str, QPushButton] = {}
         self._accuracy_stats: dict[str, Any] = {}
         self._next_index: int = 1
@@ -203,6 +232,11 @@ class MainWindow(QMainWindow):
     @property
     def history_count(self) -> int:
         return len(self._records)
+
+    @property
+    def unique_image_count(self) -> int:
+        """当前识别历史中按图片身份去重后的图片数量（每张图取最新版本计数）。"""
+        return len(latest_versions(self._records))
 
     @property
     def is_busy(self) -> bool:
@@ -632,16 +666,19 @@ class MainWindow(QMainWindow):
         self.count_labels: dict[str, QPushButton] = {}
         self._filter_buttons = {}
 
-        all_btn = QPushButton("全部 0")
-        all_btn.setObjectName("filterChipAll")
-        all_btn.setCheckable(True)
-        all_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        all_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        all_btn.setToolTip("显示全部识别记录")
-        all_btn.clicked.connect(lambda _checked=False: self._set_history_filter("all"))
-        self.count_labels["all"] = all_btn
-        self._filter_buttons["all"] = all_btn
-        card.add_header_widget(all_btn)
+        # 「全部」筛选改为处理批次下拉框：第一项为全部批次，其后为每个识别批次
+        self.batch_combo = QComboBox()
+        self.batch_combo.setObjectName("batchFilterCombo")
+        self.batch_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.batch_combo.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.batch_combo.setMinimumWidth(150)
+        self.batch_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.batch_combo.setMinimumContentsLength(16)
+        self.batch_combo.setMaxVisibleItems(18)
+        self.batch_combo.setToolTip("选择统计范围：默认显示全部历史里每张图片的最新版本；选择某个批次只显示该批次的记录")
+        self.batch_combo.addItem("全部 0", "")
+        self.batch_combo.currentIndexChanged.connect(self._on_batch_filter_changed)
+        card.add_header_widget(self.batch_combo)
 
         for key, name, obj in (
             ("success", "成功", "countChipOk"),
@@ -667,7 +704,7 @@ class MainWindow(QMainWindow):
         self.accuracy_label.setToolTip("仅统计有可靠已知真值的记录")
         card.add_header_widget(self.accuracy_label)
 
-        hint = QLabel("点击状态筛选 · 点击任意行回看结果")
+        hint = QLabel("下拉选择处理批次 · 点击状态筛选 · 点击任意行回看结果")
         hint.setObjectName("hint")
         card.add_header_widget(hint)
 
@@ -693,7 +730,7 @@ class MainWindow(QMainWindow):
         for col, width in TABLE_COL_WIDTHS.items():
             table.setColumnWidth(col, width)
         table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-        for col in (0, 2, 3, 4, 5, 6, 7, 8, 9):
+        for col in (0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11):
             table.horizontalHeader().setSectionResizeMode(col, QHeaderView.ResizeMode.Fixed)
         for col, tip in {
             0: "记录序号（按识别完成顺序递增）",
@@ -706,6 +743,8 @@ class MainWindow(QMainWindow):
             7: "推理耗时（ms）= 检测 + 透视 + 增强 + 识别；不含读图/原图质量分析/保存",
             8: "端到端耗时（ms）= 读图 → 结果返回的 wall（含原图质量分析、推理、校验与保存落盘；失败行仅含已执行阶段）",
             9: "识别时间（悬停查看完整时间与复核时间）",
+            10: "识别版本：最新（同图片当前有效版本）/ 历史（保留的旧识别版本，不计入默认统计）",
+            11: "真值(GT)：来自 ground_truth.csv 的真实号码；无效=无有效车牌；参考=弱真值不参与正确率",
         }.items():
             item = table.horizontalHeaderItem(col)
             if item is not None:
@@ -801,9 +840,13 @@ class MainWindow(QMainWindow):
 
     def _refresh_footer(self) -> None:
         enhance = "自适应" if self.enhance_check.isChecked() else "关闭"
-        self.footer_info_label.setText(
-            f"增强：{enhance} · 地区提示：{self._region_label()} · 记录 {len(self._records)} 条"
-        )
+        total = len(self._records)
+        unique = len(latest_versions(self._records))
+        historical = total - unique
+        text = f"增强：{enhance} · 地区提示：{self._region_label()} · 记录 {total} 条"
+        if historical > 0:
+            text += f" · 唯一图片 {unique} 张（历史版本 {historical} 条）"
+        self.footer_info_label.setText(text)
 
     def _set_alert(self, level: str, text: str) -> None:
         if not text:
@@ -1444,6 +1487,179 @@ class MainWindow(QMainWindow):
         else:
             self._set_history_filter(filter_key)
 
+    # ---- 处理批次下拉筛选 -------------------------------------------------
+    def _record_in_batch_scope(self, record: HistoryRecord, batch_key: str | None = None) -> bool:
+        """记录是否属于当前选中的处理批次（全部/全部含历史版本时全部属于）。"""
+        key = self._history_batch if batch_key is None else batch_key
+        if not key or key == ALL_VERSIONS_KEY:
+            return True
+        return batch_key_of(record) == key
+
+    def _stat_scope_records(self, batch_key: str | None = None) -> list[HistoryRecord]:
+        """统计范围的记录：选定批次取该批次，否则取全部历史；每张图片只保留最新版本。"""
+        key = self._history_batch if batch_key is None else batch_key
+        scoped = [r for r in self._records if self._record_in_batch_scope(r, batch_key=key)]
+        return latest_versions(scoped)
+
+    def _display_scope_indices(self, status: str | None = None, batch_key: str | None = None) -> list[int]:
+        """当前界面显示范围（批次 + 状态筛选）对应的记录下标。
+
+        默认“全部/批次”只显示每张图片的最新版本；选择「全部记录（含历史版本）」
+        时界面保留所有旧版本行用于追溯，但顶部统计仍按最新版本计算。
+        """
+        key = self._history_batch if batch_key is None else batch_key
+        status_key = self._history_filter if status is None else status
+        scoped = [
+            (i, record)
+            for i, record in enumerate(self._records)
+            if self._record_in_batch_scope(record, batch_key=key)
+        ]
+        if key != ALL_VERSIONS_KEY:
+            latest = latest_version_map(record for _, record in scoped)
+            scoped = [
+                (i, record)
+                for i, record in scoped
+                if latest.get(image_identity_of(record)) is record
+            ]
+        return [
+            i
+            for i, record in scoped
+            if status_key == "all" or record.display_state == status_key
+        ]
+
+    def _record_matches_history_scope(self, record: HistoryRecord, *, status: str | None = None) -> bool:
+        """兼容旧调用：判断记录是否在批次范围与状态筛选内（不负责去重版本）。"""
+        status_key = self._history_filter if status is None else status
+        if not self._record_in_batch_scope(record):
+            return False
+        return status_key == "all" or record.display_state == status_key
+
+    def _batch_option_text(self, group: Any) -> str:
+        """批次下拉项文案：批次类型 + 缩短的批次 ID + 唯一图片数（有重复时附总条数）。"""
+        total = len(group.records)
+        unique = len(latest_versions(group.records))
+        count_text = f"{unique} 张" if unique == total else f"{unique} 张 / 共 {total} 条"
+        bid = str(group.batch_id or "").strip()
+        if not bid:
+            return f"未标记批次（{count_text}）"
+        short = bid
+        for prefix in ("batch_dev_", "batch_", "single_"):
+            if short.startswith(prefix):
+                short = short[len(prefix):]
+                break
+        if len(short) > 30:
+            short = short[:29] + "…"
+        return f"{batch_display_label(bid)} · {short}（{count_text}）"
+
+    def _rebuild_batch_combo(self) -> None:
+        """重建处理批次下拉项（保持当前选中批次）；不触发筛选回调。"""
+        combo = self.batch_combo
+        total = len(self._records)
+        unique_all = len(latest_versions(self._records))
+        historical = total - unique_all
+        groups = group_records_by_batch(self._records)
+        all_text = f"全部 · 最新 {unique_all} 张（共 {total} 条）"
+        items: list[tuple[str, str, str]] = [
+            (
+                all_text,
+                "",
+                f"统计范围=全部历史，每张图片只取最新版本：{unique_all} 张（历史版本 {historical} 条保留可追溯，不重复计入）；"
+                f"共 {total} 条识别记录、{len(groups)} 个批次。选择某一项只统计该批次",
+            )
+        ]
+        labels: dict[str, str] = {"": all_text}
+        if historical > 0:
+            versions_text = f"全部记录（含历史版本）· {total} 条（{unique_all} 张）"
+            labels[ALL_VERSIONS_KEY] = versions_text
+            items.append(
+                (
+                    versions_text,
+                    ALL_VERSIONS_KEY,
+                    f"追溯视图：显示全部 {total} 条记录（含 {historical} 条历史版本）；"
+                    "顶部徽章与正确率仍按每张图片最新版本统计",
+                )
+            )
+        for group in groups:
+            key = group.batch_id or UNMARKED_BATCH_KEY
+            text = self._batch_option_text(group)
+            labels[key] = text
+            items.append(
+                (
+                    text,
+                    key,
+                    f"识别批次：{group.batch_id or '未标记批次'}\n{group.summary_text()}\n"
+                    "选择后只统计并显示该批次的记录（同批次同图片重复识别只计最新版本）",
+                )
+            )
+        if self._history_batch and self._history_batch not in labels:
+            self._history_batch = ""
+        self._batch_filter_labels = labels
+        self._batch_combo_refreshing = True
+        combo.blockSignals(True)
+        try:
+            combo.clear()
+            for text, key, tip in items:
+                combo.addItem(text, key)
+                combo.setItemData(combo.count() - 1, tip, Qt.ItemDataRole.ToolTipRole)
+            index = combo.findData(self._history_batch)
+            combo.setCurrentIndex(index if index >= 0 else 0)
+            combo.setToolTip(str(combo.itemData(combo.currentIndex(), Qt.ItemDataRole.ToolTipRole) or ""))
+            view = combo.view()
+            if view is not None:
+                metrics = combo.fontMetrics()
+                width = max((metrics.horizontalAdvance(text) for text, _, _ in items), default=160) + 56
+                view.setMinimumWidth(max(combo.width(), width))
+        finally:
+            combo.blockSignals(False)
+            self._batch_combo_refreshing = False
+
+    def _on_batch_filter_changed(self, index: int) -> None:
+        if self._batch_combo_refreshing or self._history_refreshing:
+            return
+        data = self.batch_combo.itemData(index)
+        batch_key = "" if data is None else str(data)
+        if batch_key == self._history_batch:
+            return
+        self._set_history_batch(batch_key)
+
+    def _set_history_batch(self, batch_key: str) -> None:
+        """切换处理批次筛选：更新历史表、状态计数与正确率统计。"""
+        batch_key = str(batch_key or "")
+        if batch_key not in self._batch_filter_labels:
+            batch_key = ""
+        previous = self._history_batch
+        self._history_batch = batch_key
+        matching = self._display_scope_indices()
+        self._refresh_history()
+        label = self._batch_filter_labels.get(batch_key, "全部")
+        if matching:
+            current_idx = (
+                self._records.index(self._current_record)
+                if self._current_record is not None and self._current_record in self._records
+                else None
+            )
+            target_idx = current_idx if current_idx in matching else matching[0]
+            if target_idx != current_idx or previous != batch_key:
+                self._select_record(target_idx)
+            row = self._history_record_to_row.get(target_idx)
+            if row is not None:
+                item = self.history_table.item(row, 0)
+                if item is not None:
+                    self.history_table.scrollToItem(item, QAbstractItemView.ScrollHint.EnsureVisible)
+            current = self._records[target_idx]
+            self._set_status(
+                f"已切换到「{label}」：当前显示 {len(matching)} 张 · 当前 {current.final_plate or current.filename}",
+                level={
+                    "success": "success",
+                    "warning": "warning",
+                    "failed": "error",
+                    "reviewed": "info",
+                    "all": "info",
+                }.get(self._history_filter, "info"),
+            )
+        else:
+            self._set_status(f"「{label}」中暂无记录。", level="info")
+
     def _set_history_filter(self, filter_key: str) -> None:
         names = {
             "all": "全部",
@@ -1456,11 +1672,7 @@ class MainWindow(QMainWindow):
             filter_key = "all"
         previous = self._history_filter
         self._history_filter = filter_key
-        matching = [
-            i
-            for i, record in enumerate(self._records)
-            if filter_key == "all" or record.display_state == filter_key
-        ]
+        matching = self._display_scope_indices()
         self._refresh_history()
         label = names[filter_key]
         if matching:
@@ -1479,7 +1691,7 @@ class MainWindow(QMainWindow):
                     self.history_table.scrollToItem(item, QAbstractItemView.ScrollHint.EnsureVisible)
             current = self._records[target_idx]
             self._set_status(
-                f"已切换到「{label}」集合：共 {len(matching)} 条 · 当前 {current.final_plate or current.filename}",
+                f"已切换到「{label}」集合：当前显示 {len(matching)} 张 · 当前 {current.final_plate or current.filename}",
                 level={
                     "success": "success",
                     "warning": "warning",
@@ -1491,25 +1703,35 @@ class MainWindow(QMainWindow):
         else:
             self._set_status(f"「{label}」集合中暂无记录。", level="info")
 
+    def _ground_truth_text_for(self, record: HistoryRecord) -> tuple[str, str]:
+        """返回该记录在界面显示的（真值文本，说明）。真值只读展示，不参与自动结果改写。"""
+        filename = Path(str(record.filename or "")).name
+        detail = self._ground_truth_details.get(filename)
+        if detail:
+            return str(detail.get("text") or "—"), str(detail.get("note") or "真值来自 ground_truth.csv")
+        if filename in self._ground_truth:
+            return self._ground_truth[filename], "真值标注：可靠（参与正确率）"
+        return "—", "该图片不在 ground_truth.csv 中（无真值，不计入准确率）"
+
     def _refresh_history(self) -> None:
         """根据当前筛选与 ``self._records`` 重建历史表并保持选中行。
 
-        状态筛选按钮选中后只显示对应集合；存在多个识别批次时在批次首行插入
-        跨列批次标题（批量识别 / 单张识别）；仅有一个批次时保持平铺。
+        未选择批次时显示全部历史中每张图片的最新版本（历史版本默认不重复显示，
+        可在下拉框切到「全部记录（含历史版本）」追溯）；存在多个识别批次时在
+        批次首行插入跨列批次标题（批量识别 / 单张识别）；仅有一个批次时保持平铺。
+        顶部徽章与正确率始终按当前批次范围内每张图片的最新版本统计。
         """
         table = self.history_table
         self._history_refreshing = True
+        self._rebuild_batch_combo()
         table.blockSignals(True)
         self._history_row_to_record = {}
         self._history_record_to_row = {}
         try:
-            filtered_indices = [
-                i
-                for i, record in enumerate(self._records)
-                if self._history_filter == "all"
-                or record.display_state == self._history_filter
-            ]
+            filtered_indices = self._display_scope_indices()
             filtered_records = [self._records[i] for i in filtered_indices]
+            roles = version_role_map(self._records)
+            latest_by_ident = latest_version_map(self._records)
             record_idx_by_identity = {id(record): i for i, record in zip(filtered_indices, filtered_records)}
             groups = group_records_by_batch(filtered_records)
             display: list[tuple[int | None, Any]] = []
@@ -1555,10 +1777,20 @@ class MainWindow(QMainWindow):
                 auto_text = record.auto_plate or "—"
                 raw_text = record.raw_plate_text or "—"
                 time_text = record.recognized_at[11:] if len(record.recognized_at) >= 19 else record.recognized_at
+                version_role = roles.get(id(record), "latest")
+                version_text = "最新" if version_role == "latest" else "历史"
+                gt_text, gt_note = self._ground_truth_text_for(record)
                 tip_lines = [
                     f"图片路径：{record.image_path}",
                     f"识别时间：{record.recognized_at}",
+                    f"真值(GT)：{gt_text}（{gt_note}）",
                 ]
+                if version_role == "historical":
+                    latest_rec = latest_by_ident.get(image_identity_of(record))
+                    if latest_rec is not None and latest_rec is not record:
+                        tip_lines.append(
+                            f"历史版本：同图片最新版本为 #{latest_rec.index}（{latest_rec.recognized_at}，批次 {latest_rec.batch_id or '未标记'}）"
+                        )
                 if record.batch_id:
                     tip_lines.append(f"识别批次：{record.batch_id}")
                 if record.is_reviewed:
@@ -1653,7 +1885,26 @@ class MainWindow(QMainWindow):
                         align=left,
                         tooltip=tip,
                     ),
+                    self._make_item(
+                        version_text,
+                        color=COLORS["success"] if version_role == "latest" else COLORS["muted"],
+                        align=center,
+                        tooltip=(
+                            "最新版本：该图片当前有效识别结果（计入默认统计与复核队列）"
+                            if version_role == "latest"
+                            else "历史版本：同图片再次识别后保留的旧结果（不计入默认统计与复核队列，仅追溯）"
+                        ),
+                    ),
+                    self._make_item(
+                        gt_text,
+                        color=COLORS["text_dim"] if gt_text != "—" else COLORS["muted"],
+                        align=left,
+                        tooltip=gt_note,
+                    ),
                 ]
+                if version_role == "historical":
+                    for item in items:
+                        item.setForeground(QColor(COLORS["muted"]))
                 for col, item in enumerate(items):
                     table.setItem(row, col, item)
                 table.setRowHeight(row, 28)
@@ -1661,7 +1912,8 @@ class MainWindow(QMainWindow):
             table.blockSignals(False)
             self._history_refreshing = False
 
-        self._update_counters(filtered_records)
+        self._update_counters(self._stat_scope_records())
+        self._refresh_footer()
 
         index = self._selected_record_index
         if index is not None and 0 <= index < len(self._records):
@@ -1677,46 +1929,69 @@ class MainWindow(QMainWindow):
                     table.blockSignals(False)
 
     def _update_counters(self, display_records: Sequence[HistoryRecord] | None = None) -> None:
-        counts = count_records(self._records)
+        """统一统计口径：范围为当前批次（或全部历史），每张图片只取最新版本。"""
+        scope = list(display_records) if display_records is not None else self._stat_scope_records()
+        counts = count_records(scope)
         names = {"success": "成功", "warning": "待复核", "failed": "失败", "reviewed": "已复核"}
+        batch_label = self._batch_filter_labels.get(self._history_batch, "全部")
+        scope_label = (
+            "全部历史（每图最新版本）"
+            if not self._history_batch
+            else ("全部历史（每图最新版本）" if self._history_batch == ALL_VERSIONS_KEY else f"当前批次「{batch_label}」")
+        )
         for key, label in self.count_labels.items():
-            if key == "all":
-                label.setText(f"全部 {counts['total']}")
-                label.setToolTip(f"显示全部识别记录（共 {counts['total']} 条）")
-            else:
-                label.setText(f"{names.get(key, key)} {counts.get(key, 0)}")
-                label.setToolTip(
-                    f"点击只显示「{names.get(key, key)}」集合（{counts.get(key, 0)} 条，共 {counts['total']} 条）；再次点击取消筛选"
-                )
+            label.setText(f"{names.get(key, key)} {counts.get(key, 0)}")
+            label.setToolTip(
+                f"统计范围：{scope_label}（{counts['total']} 张）；"
+                f"点击只显示「{names.get(key, key)}」集合（{counts.get(key, 0)} 张）；再次点击取消筛选"
+            )
             label.setChecked(self._history_filter == key)
 
-        scope = list(display_records) if display_records is not None else list(self._records)
         stats = compute_accuracy(scope, self._ground_truth)
         self._accuracy_stats = stats
-        filter_name = {
-            "all": "全部记录",
-            "success": "成功",
-            "warning": "待复核",
-            "failed": "失败",
-            "reviewed": "已复核",
-        }.get(self._history_filter, "全部记录")
+
+        def pct(num: int, den: int) -> str:
+            return f"{(num / den * 100.0):.1f}%" if den else "—"
+
+        def frac(num: int, den: int) -> str:
+            return f"{num}/{den}"
+
         if stats.known:
             auto_pct = (stats.auto_accuracy or 0.0) * 100.0
-            final_pct = (stats.final_accuracy or 0.0) * 100.0
             self.accuracy_label.setText(
-                f"正确率 {auto_pct:.1f}%（{stats.auto_correct}/{stats.known}）"
+                f"整牌准确率 {pct(stats.auto_correct, stats.known)}（{frac(stats.auto_correct, stats.known)}）"
+                f" · 自动覆盖 {pct(stats.auto_success_total, stats.total)}（{frac(stats.auto_success_total, stats.total)}）"
+                f" · 自动成功准确率 {pct(stats.auto_success_correct, stats.auto_success_known)}"
+                f"（{frac(stats.auto_success_correct, stats.auto_success_known)}）"
             )
             self.accuracy_label.setToolTip(
-                f"{filter_name}中匹配到可靠已知真值的记录 {stats.known} 条。\n"
-                "正确率口径：自动识别号码（规则处理后）与真值整牌一致记为正确；失败/空号码计错；\n"
-                "不在真值表中的图片不计入分母；真值只取 ground_truth.csv 中 label_level=reliable 的样本。\n"
-                f"人工复核后正确率：{final_pct:.1f}%（{stats.final_correct}/{stats.known}，已复核 {stats.reviewed} 条）。"
+                f"统计范围：{scope_label} · 唯一图片 {stats.total} 张（历史版本保留但不重复计入）。\n"
+                f"整牌准确率（自动识别）：{auto_pct:.1f}%（{stats.auto_correct}/{stats.known}，可靠真值图片）。\n"
+                f"字符准确率：{pct(stats.char_correct, stats.char_total)}（{stats.char_correct}/{stats.char_total} 个字符）。\n"
+                f"自动覆盖率：{pct(stats.auto_success_total, stats.total)}（自动成功 {stats.auto_success_total}/{stats.total} 张）。\n"
+                f"自动成功准确率：{pct(stats.auto_success_correct, stats.auto_success_known)}"
+                f"（{stats.auto_success_correct}/{stats.auto_success_known} 张有可靠真值的自动成功图片）。\n"
+                f"错误自动成功率：{pct(stats.auto_success_known - stats.auto_success_correct, stats.auto_success_known)}"
+                f"（{stats.auto_success_known - stats.auto_success_correct}/{stats.auto_success_known}）。\n"
+                f"待复核率：{pct(stats.pending, stats.total)}（{stats.pending}/{stats.total} 张）。\n"
+                f"人工复核后正确率：{pct(stats.final_correct, stats.known)}"
+                f"（{stats.final_correct}/{stats.known}，已复核 {stats.reviewed} 张）。\n"
+                f"推理耗时：均值 {self._fmt_ms(stats.timing_mean_ms)} · P95 {self._fmt_ms(stats.timing_p95_ms)}"
+                f" · P99 {self._fmt_ms(stats.timing_p99_ms)}。\n"
+                "口径：自动结果取规则处理后的 auto_plate；真值只取 ground_truth.csv 中 label_level=reliable 的样本，"
+                "无可靠真值/无效样本不计入整牌与字符准确率分母，但计入覆盖率与待复核率的总图片数；"
+                "同一张图片（SHA-256 或规范化路径相同）只取最新版本，不重复计入。"
             )
         else:
-            self.accuracy_label.setText("正确率 —（无已知真值）")
+            self.accuracy_label.setText(
+                f"整牌准确率 —（无可靠真值） · 自动覆盖 {pct(stats.auto_success_total, stats.total)}"
+                f"（{frac(stats.auto_success_total, stats.total)}）"
+            )
             self.accuracy_label.setToolTip(
-                f"{filter_name}中没有匹配到 ground_truth.csv 的可靠真值；\n"
-                "导入 dataset 中的标注图片并完成识别后即可计算正确率。"
+                f"统计范围：{scope_label} · 唯一图片 {stats.total} 张。\n"
+                f"当前范围内没有匹配到 ground_truth.csv 的可靠真值；自动覆盖率 {pct(stats.auto_success_total, stats.total)}、"
+                f"待复核率 {pct(stats.pending, stats.total)}。\n"
+                "导入 dataset 中的标注图片并完成识别后即可计算整牌/字符/自动成功准确率。"
             )
 
     def _on_table_selection_changed(self) -> None:
@@ -1757,6 +2032,8 @@ class MainWindow(QMainWindow):
         # 新记录不属于当前筛选集合时自动回到「全部」，避免刚识别结果在历史表中被隐藏
         if self._history_filter != "all" and record.display_state != self._history_filter:
             self._history_filter = "all"
+        if self._history_batch and batch_key_of(record) != self._history_batch:
+            self._history_batch = ""
         return record
 
     def _status_for_record(self, record: HistoryRecord) -> tuple[str, str]:
@@ -2154,7 +2431,8 @@ class MainWindow(QMainWindow):
         existing = getattr(self, "_review_window", None)
         if existing is not None:
             try:
-                existing.refresh_all()
+                existing.set_records(self._records)
+                existing.focus_record(self._current_record)
                 existing.show()
                 existing.raise_()
                 existing.activateWindow()
@@ -2166,6 +2444,7 @@ class MainWindow(QMainWindow):
                 self._records,
                 parent=self,
                 on_record_changed=self._on_review_record_changed,
+                initial_record=self._current_record,
             )
         except Exception as exc:  # noqa: BLE001
             traceback.print_exc()
@@ -2515,6 +2794,7 @@ class MainWindow(QMainWindow):
         self._records.clear()
         self._next_index = 1
         self._history_filter = "all"
+        self._history_batch = ""
         self._selected_record_index = None
         self._current_record = None
         self._tried_correction = False
