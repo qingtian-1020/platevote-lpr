@@ -63,6 +63,8 @@ RECOGNIZER_CHANNEL_ORDER = "rgb"
 # 一张图；与 eager 前向逐位一致（maxdiff=0），单次前向 ~0.5–0.8ms。失败时自动回退 eager。
 LPR_USE_CUDA_GRAPH = True
 RECTIFY_W, RECTIFY_H = 440, 140    # 透视矫正输出（宽, 高）
+# 透视前放大倍数：C/B 保留 3x 以保住倾斜/小牌几何细节；A 版在 phase6_profiles.py
+# 中覆写 upscale=1 以降低插值成本（阶段六 E6D 的 bbox 直裁准确率跌到 54.96%，未采用）。
 UPSCALE = 3                        # 矫正时先放大倍数
 
 # ── 裁剪图直通模式（plate_crop）─────────────────────────────
@@ -86,6 +88,8 @@ CROP_PASSTHROUGH_TRUST_WEIGHTS = {"recognition": 0.75, "format": 0.125, "quality
 # |v|/|u| < 0.28 或高度方向角 <72° / >108° 时，额外用「质心 + 水平边方向 + 先验长宽比」
 # 重建角点四边形（rectprior_quad）跑一遍 质量→增强→识别，两个候选取识别置信度高者。
 TILT_DUAL_GEOMETRY = True
+# 阶段六说明：C/B 保留倾斜双几何（B 相对 A 多保住 v074/v083/v090 三张倾斜车牌）；
+# A 版 ProfileAPipeline 构造时显式传 tilt_dual_geometry=False，不修改本默认值。
 TILT_RECT_RATIO_MIN = 0.28
 TILT_V_ANGLE_RANGE = (72.0, 108.0)
 TILT_RECT_PRIOR_RATIO = 2.5        # 先验长宽比（dev C2 的 |u|/|v| 中位数）
@@ -100,6 +104,8 @@ DET_FALLBACK_CONF = 0.10
 # 2) 原图旋转 ±15° / ±30° 后按 640 检测（找回大幅倾斜车牌，如倾斜的美国车牌）；
 #    命中后把框与四角点逆变换回原图坐标，后续透视/识别链路不变。
 # 仅在“无检出”失败路径付出耗时，正常图片不触发。
+# 阶段六：C 版保留这些重试；A/B 的 FastPlateDetector 覆写 _retry_for_missing_detection
+# 直接返回空，避免困难样本触发百毫秒级长尾（该取舍的逐图准确率损失见阶段六报告）。
 DET_RETRY_IMGSZ = 960
 DET_RETRY_CONF = 0.10
 DET_RETRY_ROTATE_IMGSZ = 640

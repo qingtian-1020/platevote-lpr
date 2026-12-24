@@ -17,6 +17,19 @@
       读图、画图与写盘；各分项耗时单独给出，质量分析耗时记入 `quality_time_ms`。
     - 路径读写统一走 `visualize.imread_bgr / imwrite_bgr`，兼容中文路径。
     - 单张失败不抛异常：返回 `status="failed"` 且 `error` 说明原因，便于批量任务继续。
+
+阶段六版本关系（代码审阅/答辩常问）：
+    - 本类 ``PlateRecognitionPipeline`` 保持阶段五**完整功能**（C 版）：扫描/legacy、
+      高分辨率/旋转重试、质量分析、自适应增强、完整几何全部保留；``get_pipeline()``
+      也保持该完整行为，避免破坏旧脚本、实验复现与逐图对照。
+    - 面向桌面端/日常演示的默认入口在 ``src/phase6_profiles.py``（默认 B 平衡版）：
+      关闭扫描/legacy、高分辨率/旋转重试、自适应增强与原图/车牌质量分析，保留完整
+      透视几何、倾斜双几何与 low_conf 回退；A 版仅进一步精简几何，C 版就是本类。
+    - 本文件只通过默认关闭的可插拔参数/钩子（``skip_quality``、``tilt_dual_geometry``、
+      ``_rectify_with_fallback``、``_rectify_plate``、``_scan_plate_with_intl``）支持
+      子类覆写，不在核心链路堆叠运行时 if，也不改变 C 版默认输出。
+    - 计时口径：``core E2E`` 从已解码图像进入 ``recognize_vehicle`` 到返回结果，
+      不含磁盘读图；质量分析即使放后台线程也在返回前 join，不把未完成任务算作 0ms。
 """
 
 from __future__ import annotations
@@ -271,6 +284,18 @@ class PlateRecognitionPipeline:
                  intl_lpr_path=None,
                  skip_quality: bool = False,
                  tilt_dual_geometry: bool | None = None):
+        """初始化完整功能流水线（C 版默认行为保持不变）。
+
+        阶段六新增的两个可插拔参数（默认值均保持 C 版行为）：
+        - ``skip_quality``：默认 False，会启动原图质量后台线程并分析矫正车牌质量；
+          A/B 传 True 时跳过 ``_quality_input_image`` 与 ``analyze_quality``，
+          结果中 ``quality`` / ``plate_quality`` 为 None、``quality_time_ms=0``。
+          这属于明确关闭的功能，不是识别失败；下游校验按 quality=None 兼容处理。
+        - ``tilt_dual_geometry``：默认 None 读取 ``config.TILT_DUAL_GEOMETRY``（True）；
+          C/B 保留倾斜车牌双几何候选，A 显式传 False 跳过备选几何与第二次识别。
+        增强开关 ``enable_enhancement`` / ``enhancement_mode`` 在 C 版默认开启
+        adaptive；A/B 子类在构造时显式关闭，避免把版本差异散落到运行时判断。
+        """
         if enhancement_mode not in ENHANCEMENT_MODES:
             raise ValueError(f"enhancement_mode 必须是 {ENHANCEMENT_MODES} 之一，实际 {enhancement_mode!r}")
         self.yolo_path = Path(yolo_path) if yolo_path is not None else Path(YOLO_WEIGHTS)
@@ -279,7 +304,9 @@ class PlateRecognitionPipeline:
         self.device = device
         self.enable_enhancement = bool(enable_enhancement)
         self.enhancement_mode = enhancement_mode
-        # 阶段六可插拔性能配置：C 版默认 False/True，行为与原流水线完全一致。
+        # 阶段六可插拔性能配置：默认值保持 C 版行为（False/True），A/B 的差异由
+        # src.phase6_profiles.py 的独立子类覆写；这样 C 版仍可逐图回滚对照，
+        # 旧脚本通过 get_pipeline() 拿到的结果也与阶段五一致。
         self.skip_quality = bool(skip_quality)
         self.tilt_dual_geometry = (
             bool(TILT_DUAL_GEOMETRY) if tilt_dual_geometry is None else bool(tilt_dual_geometry)
@@ -410,7 +437,11 @@ class PlateRecognitionPipeline:
             mode = "adaptive"
         return mode
 
-    # ── 几何矫正钩子（阶段六 A 版可覆写为轻量 upscale=1；C 版保持原参数）──
+    # ── 几何矫正钩子（阶段六）────────────────────────────────
+    # C/B 使用 perspective 默认参数（完整透视 + upscale=3）；A 子类覆写为 upscale=1。
+    # 保留两个钩子是为了让速度配置差异集中在 phase6_profiles 子类中，避免在透视/
+    # 裁剪调用点散落配置判断；透视变换本身在 A 版也保留（实验 E6D 的 bbox 直裁
+    # 整牌只有 54.96%，证明角点透视几何不可省）。
     def _rectify_with_fallback(self, image, keypoints, bbox, corner_check=None):
         return rectify_with_fallback(image, keypoints, bbox, corner_check=corner_check)
 
@@ -1108,7 +1139,9 @@ class PlateRecognitionPipeline:
         stem = Path(image_path).stem if image_path else "image"
 
         # 2) 原图质量分析（创新一；不参与 total_inference_time_ms，单独计时）
-        #    放到后台线程与检测/矫正/增强/识别重叠执行，隐藏端到端耗时；结果在车牌校验前汇合。
+        #    C 版放到后台线程与检测/矫正/增强/识别重叠执行，并在线程返回前 join，保证
+        #    core E2E 包含真实等待时间；A/B 版 skip_quality=True 时不创建线程、不调用
+        #    _quality_input_image/analyze_quality，quality=None 且 quality_time_ms=0。
         q_state: dict = {"quality": None, "ms": 0.0, "error": None}
         q_thread = None
 
@@ -1240,6 +1273,8 @@ class PlateRecognitionPipeline:
             if not raw_candidates and getattr(self, "intl_recognizer", None) is not None:
                 # YOLO 对低对比度/小尺寸港澳外国车牌可能漏检：用非大陆识别模型
                 # 做识别置信度驱动的滑窗定位兜底，只在此失败路径付出开销。
+                # 注意：A/B 子类覆写 _scan_plate_with_intl 返回 None，所以关闭扫描后
+                # 同样无候选会直接走 failed_fast；不会生成扫描文本，也不会伪装成功。
                 scan = self._scan_plate_with_intl(img)
                 if scan is not None:
                     scan_candidates, scan_ms, scan_stats = scan
@@ -1353,6 +1388,8 @@ class PlateRecognitionPipeline:
                     det_val.setdefault("warnings", []).append(w)
 
         # 5) 矫正后车牌质量分析（增强前）
+        #    A/B skip_quality=True 跳过；quality/plate_quality=None 是性能配置下明确
+        #    关闭的字段，不代表图片质量差或识别失败。
         plate_quality = None
         if not getattr(self, "skip_quality", False):
             try:
@@ -1436,6 +1473,8 @@ class PlateRecognitionPipeline:
         #   触发时用 rectprior_quad 按「质心 + 水平边方向 + 先验长宽比」重建四边形，独立跑
         #   质量→增强→识别，取识别置信度高者（相同时保留 base）。额外开销按实际发生计入
         #   perspective/enhancement/recognition 字段，total_inference_time_ms 同步重算。
+        #   C/B 保留此分支；A 版 tilt_dual_geometry=False 完全跳过（B 相对 A 多保住
+        #   v074/v083/v090 三张倾斜车牌，这是 B 准确率高于 A 的主要来源之一）。
         dual_info = {"triggered": False, "trigger": None, "chosen": "base",
                      "base_confidence": round(confidence, 4), "alt_confidence": None}
         if getattr(self, "tilt_dual_geometry", TILT_DUAL_GEOMETRY) and not passthrough and keypoints is not None:
@@ -1697,7 +1736,14 @@ def _cache_key(kwargs: dict) -> tuple:
 
 
 def get_pipeline(**kwargs) -> PlateRecognitionPipeline:
-    """获取进程级缓存的 Pipeline（相同构造参数只加载一次模型）。"""
+    """获取进程级缓存的完整功能 Pipeline（C 版语义；相同构造参数只加载一次模型）。
+
+    兼容性约定：旧脚本、实验复现与单测依赖本函数保持阶段五完整行为；因此不要把
+    这里改成默认 B/A。应用默认入口（GUI 工作线程）使用 ``src.phase6_profiles`` 的
+    ``get_default_pipeline()``，默认 B，并可通过 ``PLATE_PROFILE=A|B|C`` 切换。
+    若需在代码中显式选择版本，请用 ``create_pipeline("C")`` /
+    ``get_profile_pipeline("C")``，而不是改本函数的默认行为。
+    """
     key = _cache_key(kwargs)
     pipe = _PIPELINE_CACHE.get(key)
     if pipe is None:
@@ -1717,12 +1763,14 @@ def close_pipeline() -> None:
 
 
 def recognize_vehicle(image, *, pipeline: PlateRecognitionPipeline | None = None, **kwargs) -> dict:
-    """统一识别入口：`recognize_vehicle(image, ...)`。
+    """统一识别入口（完整功能 C 版语义）：`recognize_vehicle(image, ...)`。
 
-    - 未传 pipeline 时使用 `get_pipeline()` 单例（默认配置，自动预热一次）；
+    - 未传 pipeline 时使用 `get_pipeline()` 单例（完整功能 C 版，自动预热一次）；
     - 其余关键字参数透传给 `PlateRecognitionPipeline.recognize_vehicle`；
     - 车辆图与车牌裁剪图（P1–P5）都走此入口：裁剪图按尺寸自动判定走直通模式
       （跳过 YOLO），也可传 ``plate_crop=True/False`` 显式指定。
+    - 阶段六起 GUI/演示默认改用 ``src.phase6_profiles.recognize_vehicle_default``
+      （B 平衡版）；本函数保留给 C 版对照、复现实验与旧调用方，不代表项目默认版本。
     """
     if pipeline is None:
         pipeline = get_pipeline()
@@ -1730,7 +1778,7 @@ def recognize_vehicle(image, *, pipeline: PlateRecognitionPipeline | None = None
 
 
 def recognize_plate_crop(image, *, pipeline: PlateRecognitionPipeline | None = None, **kwargs) -> dict:
-    """车牌裁剪图便捷入口：强制直通模式（跳过 YOLO 检测），其余参数同 ``recognize_vehicle``。"""
+    """车牌裁剪图便捷入口（C 版完整功能）：强制直通模式（跳过 YOLO 检测），其余参数同 ``recognize_vehicle``。"""
     kwargs.setdefault("plate_crop", True)
     if pipeline is None:
         pipeline = get_pipeline()

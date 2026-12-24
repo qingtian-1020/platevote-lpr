@@ -52,7 +52,7 @@
 - 配置：`src/config.py`
 - 阶段五基线/优化结果：`results/reports/phase5_performance_baseline_runtime.json`、`results/reports/phase5_performance_optimized.json`
 - 历史 10ms 证据：`docs/e2_e_perf10_optimization.md`、`tools/tmp/perf10_profile.py`、`tools/tmp/perf10_profile.json`、`tools/tmp/perf10_bench161.py`、`docs/full_chain_defense_guide.md`（Q12）
-- 历史扫描/legacy 证据：`docs/e2_b1_fine_ablation.md`、`docs/e2_b2_legacy_dependency_audit.md`、`docs/e2_d_autonomous_optimization.md`
+- 历史扫描/legacy 证据：阶段五/二本地审计记录（相关审计文档不随公开仓库分发；关键结论已汇总于本文件与 `docs/phase6_final_report.md`）。
 - 现有环境：RTX 5060 Laptop、`.venv`、PyTorch `2.9.1+cu128`、CUDA 可用、OpenCV；`models/yolov11-pose.pt` 参数约 9,715,447（PoseModel），`LPRnet.pt` 约 4.1MB，`LPRnet_intl.pt` 约 3.9MB。
 
 ### 1.2 本次审计做了什么

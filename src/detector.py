@@ -23,6 +23,17 @@
 
 模型来源：`models/yolov11-pose.pt`（原仓库 `inference/weights/yolov11-pose.pt`）。
 注意：必须使用带关键点输出的 Pose 权重，不能替换为普通 YOLO 检测权重。
+
+阶段六配置与计时说明（A/B/C 共用同一检测器实现与权重）：
+    - C/B 保留快速路径 + low_conf=0.10 回退 + `_retry_for_missing_detection`
+      （高分辨率 960 与 ±15°/±30° 旋转失败重试）；A/B 的 `FastPlateDetector` 只覆写
+      `_retry_for_missing_detection` 返回空，禁用失败重试，正常路径前向/解码不变。
+    - CUDA Graph 只降低 kernel launch 固定开销，不改变计算图；`_fast_decode` 中
+      `pred[0].detach().cpu().numpy()` 是一次整体 D2H 拷贝，会等待 GPU 完成并同步，
+      因此 `elapsed_ms` 是包含同步等待的真实耗时，不是异步少计时。
+    - 快速路径固定 480×288 输入是为了降低常规车辆延迟；高分辨率/旋转/ONNX/FP16
+      等实验结论见 docs/phase6_final_report.md，当前正式流程只使用 PyTorch FP32 +
+      CUDA Graph（FP16/ONNX 均因掉点或更慢未采用）。
 """
 
 from __future__ import annotations
@@ -406,6 +417,8 @@ class PlateDetector:
             # 旧路径在 GPU 上 topk→两次 .cpu()→torch 索引→nms_boxes（内部又 D2H 一次并回传 GPU）
             # →再 .cpu()，多次设备同步使纯后处理耗时约 2.5–3 ms；预测张量仅 ~0.2 MB，
             # 一次整体拷贝后 CPU 处理可降到 ~0.2 ms，且数值语义保持不变。
+            # 下面的 .cpu() 会同步等待 graph.replay() 完成，故测得的 elapsed_ms 包含
+            # GPU 前向真实耗时；不要为追求数字把这步改成异步/延迟读取（会破坏计时口径）。
             p_np = pred[0].detach().cpu().numpy()
             scores = p_np[4]
             idx_np = np.flatnonzero(scores > conf)
@@ -564,6 +577,9 @@ class PlateDetector:
 
         返回 ``(detections, 命中模式使用的 conf, 模式名)``。只在无检出时调用，
         通过提高有效目标尺寸/把倾斜车牌转正来恢复漏检；所有框与角点都映射回原图坐标。
+        代价说明：高分辨率 960 前向与 4 个旋转角度（±15°/±30°）各做一次 predict，
+        一旦触发单张耗时可达百毫秒级，是阶段六 A/B 关闭的主要失败路径长尾；
+        C 版保留用于困难样本召回。
         """
         import cv2
 
@@ -601,6 +617,8 @@ class PlateDetector:
 
         常规阈值无检出时，复用同一预测张量以 ``fallback_conf`` 再解码一次（仅多一次 NMS，
         几乎不增加耗时），用于找回 C3/C4/C7 的弱检测；仍无检出再走高分辨率/旋转失败重试。
+        阶段六 A/B 保留 low_conf 回退（8 张样本、均值 15.7ms），但通过子类覆写
+        ``_retry_for_missing_detection`` 禁止后面的高耗时重试；C 版两者都保留。
         """
         t0 = time.perf_counter()
         x = self._prepare_input(image)

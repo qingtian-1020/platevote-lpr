@@ -5,13 +5,16 @@ import pytest
 
 from src.detector import PlateDetector
 from src.phase6_profiles import (
+    DEFAULT_PROFILE,
     PROFILES,
     FastPlateDetector,
     ProfileAPipeline,
     ProfileBPipeline,
     ProfileCPipeline,
     create_pipeline,
+    get_profile_pipeline,
     normalize_profile,
+    resolve_default_profile,
 )
 from src.pipeline import PlateRecognitionPipeline
 
@@ -30,9 +33,38 @@ def pipelines():
 def test_normalize_profile():
     assert normalize_profile("a") == "A"
     assert normalize_profile(" B ") == "B"
-    assert normalize_profile(None) == "C"
+    assert normalize_profile(None) == "B"
     with pytest.raises(ValueError):
         normalize_profile("Z")
+
+
+def test_default_profile_is_b(monkeypatch):
+    assert DEFAULT_PROFILE == "B"
+    monkeypatch.delenv("PLATE_PROFILE", raising=False)
+    assert resolve_default_profile() == "B"
+    b = create_pipeline(auto_warmup=False)
+    try:
+        assert isinstance(b, ProfileBPipeline)
+        assert b.PROFILE == "B"
+    finally:
+        b.close()
+    monkeypatch.setenv("PLATE_PROFILE", "a")
+    assert resolve_default_profile() == "A"
+    monkeypatch.setenv("PLATE_PROFILE", "C")
+    assert resolve_default_profile() == "C"
+
+
+def test_default_get_profile_pipeline_is_b(monkeypatch):
+    from src.phase6_profiles import close_profile_pipelines
+
+    monkeypatch.delenv("PLATE_PROFILE", raising=False)
+    close_profile_pipelines()
+    p = get_profile_pipeline(auto_warmup=False)
+    try:
+        assert isinstance(p, ProfileBPipeline)
+        assert p.PROFILE == "B"
+    finally:
+        close_profile_pipelines()
 
 
 def test_factory_creates_distinct_profile_classes(pipelines):

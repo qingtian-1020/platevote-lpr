@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""车牌识别工具 —— 统一启动入口。
+r"""车牌识别工具 —— 统一启动入口。
 
 用法（在任意工作目录下均可执行）::
 
@@ -12,7 +12,17 @@
 说明
 ----
 * 项目根目录会被加入 ``sys.path``，因此不依赖当前工作目录，也不要求先 ``pip install -e .``。
-* 本文件只做参数解析与转发，不直接接触推理逻辑；推理统一走 ``src.pipeline``。
+* 本文件只做参数解析与转发，不直接接触推理逻辑；推理经 ``src.phase6_profiles`` 的
+  应用默认入口执行。阶段六（2026-12-24）起默认使用 **B 平衡版**：关闭扫描/legacy、
+  高分辨率/旋转重试、增强与质量分析，保留完整透视几何、倾斜双几何与 low_conf 回退。
+* 答辩现场如需对照 A/C 版，无需改代码，启动前设置环境变量 ``PLATE_PROFILE``：
+
+      # PowerShell：极限速度版 A（P95 7.76ms，整牌 221/282）
+      $env:PLATE_PROFILE = "A"; .venv\Scripts\python.exe run.py
+      # PowerShell：完整功能/回滚基准 C
+      $env:PLATE_PROFILE = "C"; .venv\Scripts\python.exe run.py
+
+  未设置或设为 B 时使用默认平衡版（整牌 225/282，接近 C 且移除扫描长尾）。
 * 真实推理依赖 ``.venv`` 中的 torch / opencv / PySide6 等；请使用项目虚拟环境运行::
 
       .venv/Scripts/python.exe run.py
@@ -51,7 +61,12 @@ def _resolve_image_args(images: list[str]) -> list[str]:
 
 
 def _run_smoke(args: argparse.Namespace) -> int:
-    """以 offscreen 平台运行 scripts/gui_smoke.py，透传超时 / 保留产物选项。"""
+    """以 offscreen 平台运行 scripts/gui_smoke.py，透传超时 / 保留产物选项。
+
+    冒烟脚本覆盖质量分析/自适应增强等完整功能 UI，默认以 C 完整版运行（由
+    scripts/gui_smoke.py 设置 ``PLATE_PROFILE=C``）；应用默认 B 不受影响，
+    外部显式设置 ``PLATE_PROFILE`` 时尊重外部值。
+    """
     script = ROOT / "scripts" / "gui_smoke.py"
     if not script.is_file():
         print(f"[error] 未找到冒烟脚本：{script}", file=sys.stderr)
@@ -96,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--offscreen-smoke",
         action="store_true",
-        help="在 QT_QPA_PLATFORM=offscreen 下运行 GUI 冒烟测试脚本并返回其退出码（等价于 scripts/gui_smoke.py）",
+        help="在 QT_QPA_PLATFORM=offscreen 下运行 GUI 冒烟测试脚本并返回其退出码（等价于 scripts/gui_smoke.py；完整功能 UI 断言默认 PLATE_PROFILE=C）",
     )
     parser.add_argument(
         "--smoke-timeout",

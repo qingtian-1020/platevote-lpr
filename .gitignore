@@ -32,6 +32,8 @@ Thumbs.db
 
 # 大体积可再生产物（可由 GUI/评测/导出脚本重新生成；保留早期小批量预测样本）
 models/export/
+results/predictions/batch_*/
+results/predictions/single_*/
 results/predictions/batch_dev210_*/
 results/predictions/batch_20261222_17*/
 results/predictions/batch_20261222_19*/

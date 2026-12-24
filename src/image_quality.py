@@ -6,6 +6,12 @@
 2. ``plate_validator.validate_plate``：取 ``quality_score`` 参与可信度评分；
 3. GUI / 实验报告：展示原车图与矫正后车牌的质量指标。
 
+阶段六说明：A/B 平衡/极速版在 pipeline 中关闭质量分析（``skip_quality=True``），
+不会调用本模块，因此结果中 ``quality=None`` / ``plate_quality=None``、
+``quality_time_ms=0``；C 版保留本模块作为质量感知增强与可信评分输入。关闭质量分析
+能省掉原图缩放/四指标计算及后台线程 join 的等待，但会让自动放行率上升（见
+``docs/phase6_final_report.md``），必须在报告中如实说明该取舍。
+
 指标定义
 --------
 - ``brightness``：灰度均值（0–255）。灰度 = OpenCV ``BGR2GRAY``（0.114B+0.587G+0.299R）。

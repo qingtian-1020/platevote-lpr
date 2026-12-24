@@ -49,6 +49,9 @@ if str(ROOT) not in sys.path:
 
 # offscreen 平台必须在导入 PySide6 之前设置；允许外部环境变量覆盖。
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# 本脚本断言质量分析/自适应增强等完整功能控件，默认用 C 完整版做 GUI 回归；
+# 应用默认 B 平衡版不受影响。外部显式设置 PLATE_PROFILE 时以外部设置为准。
+os.environ.setdefault("PLATE_PROFILE", "C")
 
 from PySide6.QtCore import QEventLoop, QTimer  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402

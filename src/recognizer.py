@@ -17,6 +17,19 @@
 注意：原仓库 `LPRnet/src/model.py` 中 `container` 是 `nn.Conv2d`，而预训练权重键名为
 `container.0.weight`（原 demo 用 `nn.Sequential(nn.Conv2d(...))` 包裹）。因此本模块使用与
 demo 一致的 `Sequential` 结构，保证权重全量加载。
+
+阶段六执行过程优化与版本说明（不改识别逻辑/不换权重）：
+    - 预处理直接写入预分配 NCHW float32 buffer，避免逐张创建 Tensor 与 torch.cat；
+      resize/通道转换/除 255 顺序与原预处理一致，logits 数值可逐位对照。
+    - CUDA Graph 仅缓存 batch=1/2/16 的固定计算图（单候选/TTA/扫描批处理），
+      前向本身仍逐张真实执行；``static_out.cpu().numpy()`` 会同步等待 GPU，
+      不能用只包 graph.replay() 的异步数字冒充真实前向耗时。
+    - 输入通道顺序默认 ``rgb``（与训练 data_loader 一致）；阶段二消融证明改 bgr
+      会大幅掉点，不能为了省一次 cvtColor 改通道顺序。
+    - 阶段六 A/B 关闭增强后，送入 ``recognize`` 的 raw_bgr 与 plate_bgr 内容一致，
+      TTA 双候选路径不触发；A/B 仍使用原大陆/国际双 LPRNet 权重与 CTC 贪心解码，
+      未替换轻量模型、未修改解码或后处理规则。LPRNet 实测 P50 约 0.62ms，不是
+      10ms 目标的首要瓶颈（首要瓶颈为检测前向+同步和后处理）。
 """
 
 from __future__ import annotations
@@ -373,7 +386,13 @@ class LPRRecognizer:
             return None
 
     def _forward_logits(self, tensor: torch.Tensor) -> torch.Tensor:
-        """前向计算 logits（调用方负责前后同步）：batch 1/2 优先走 CUDA Graph。"""
+        """前向计算 logits（调用方负责前后同步）：batch 1/2/16 优先走 CUDA Graph。
+
+        注意：``graph.replay()`` 只是入队、本身几乎不耗时；真正的 GPU 执行在
+        ``infer_batch``/``recognize`` 末尾调用 ``logits.detach().float().cpu().numpy()``
+        时才被同步等待。因此分段计时必须包含这次 D2H，不能把 replay 附近的小数字
+        当作真实前向耗时；CUDA Graph 输出与 eager 前向逐位一致（捕获时对拍）。
+        """
         entry = self._ensure_graph(int(tensor.shape[0]))
         if entry is None:
             return self.model(tensor)
@@ -390,6 +409,9 @@ class LPRRecognizer:
         预处理直接写入预分配的 NCHW float32 batch buffer，避免逐 patch 创建
         Tensor 后再 ``torch.cat`` 的额外分配与拷贝；resize/cvtColor/``/255``
         的逐像素运算顺序与原 ``preprocess_for_lprnet`` 保持一致，输出逐位一致。
+        末尾 ``to(device)`` 与 ``cpu().numpy()`` 是一次真实 H2D/D2H（后者含 CUDA 同步），
+        返回的是本次推理新结果，不复用历史缓存；批量接口仅用于扫描/TTA 等实验路径，
+        core E2E 单张指标始终按单次调用真实耗时统计，不折算批量吞吐。
         """
         if self.model is None:
             self.load()
@@ -436,6 +458,8 @@ class LPRRecognizer:
 
         返回键保持不变：plate_text / confidence / char_confidences /
         frame_indices / recognition_time_ms（含全部候选）/ logits（采用候选）。
+        计时包含预处理、H2D、前向 replay、D2H 同步与 CTC 解码，不包含模型加载；
+        ``raw_bgr`` 仅在确实增强（与 plate_bgr 内容不同）时触发第二个候选。
         """
         if self.model is None:
             self.load()

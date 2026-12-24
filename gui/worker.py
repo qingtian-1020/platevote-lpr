@@ -6,8 +6,16 @@
   由主线程（MainWindow）更新界面。
 * 任何异常都在 ``run()`` 内捕获：识别失败时发出带 ``error`` 的 failed 结果字典
   （字段与 ``src.pipeline.recognize_vehicle`` 返回结构一致），不让未处理异常逃出线程。
-* 仅通过 ``src.pipeline`` 调用推理（``get_pipeline`` / ``recognize_vehicle``），
-  不直接引用 YOLO / LPRNet 或模型权重。
+* 推理统一经 ``src.phase6_profiles`` 的应用默认入口（``get_default_pipeline`` /
+  ``recognize_vehicle_default``），不直接引用 YOLO / LPRNet 或模型权重。
+* 阶段六默认版本：**B 平衡版**（关闭扫描/legacy、高分辨率/旋转重试、增强与质量分析；
+  保留完整透视几何、倾斜双几何与 low_conf 回退）。答辩现场需要对照时，可在启动前设置
+  环境变量 ``PLATE_PROFILE=A``（极限速度）或 ``PLATE_PROFILE=C``（完整功能/回滚基准），
+  无需改代码；未设置时始终使用 B。
+* 计时口径（避免答辩混淆）：
+  - ``total_inference_time_ms``：pipeline 核心链路（检测 + 透视 + 增强 + 识别）之和；
+  - ``wall_ms``：本 worker 从读图前到结果返回的端到端耗时（含磁盘读图、质量分析、
+    推理与可选落盘），与阶段六报告的 core E2E（已解码图像进入 pipeline 到返回）不同。
 * ``run.py`` 已把项目根加入 ``sys.path``；这里仍做一次兜底，保证单独导入本模块也可用。
 """
 
@@ -137,8 +145,13 @@ def recognize_with_pipeline(
     save_dir: str | None = None,
     save_prediction: bool = False,
 ) -> dict[str, Any]:
-    """调用 ``src.pipeline.recognize_vehicle``；保证返回 dict 且含 ``image_path``。"""
-    from src.pipeline import recognize_vehicle  # 延迟导入：避免界面启动即加载 torch
+    """调用应用默认推理入口（阶段六默认 B 平衡版），保证返回 dict 含 ``image_path``。
+
+    * 默认 profile 由 ``PLATE_PROFILE``（A/B/C）解析，未设置时为 B；
+    * ``enhance`` 保留 GUI 原有参数契约：B/A 版内部固定不增强，C 版按原逻辑生效；
+    * 返回结果附带 ``profile`` 字段，历史记录/导出能追溯该次识别使用的版本。
+    """
+    from src.phase6_profiles import recognize_vehicle_default  # 延迟导入：避免界面启动即加载 torch
 
     kwargs: dict[str, Any] = {
         "enable_enhancement": bool(enhance),
@@ -147,9 +160,9 @@ def recognize_with_pipeline(
         "save_prediction": bool(save_prediction or save_dir),
         "return_images": True,
     }
-    result = recognize_vehicle(image, **kwargs)
+    result = recognize_vehicle_default(image, **kwargs)
     if not isinstance(result, dict):
-        raise TypeError(f"src.pipeline.recognize_vehicle 返回了意外类型：{type(result).__name__}")
+        raise TypeError(f"src.phase6_profiles.recognize_vehicle_default 返回了意外类型：{type(result).__name__}")
     return result
 
 
@@ -176,9 +189,11 @@ class WarmupWorker(QThread):
     def run(self) -> None:  # noqa: D401 - Qt 线程入口
         started = time.perf_counter()
         try:
-            from src.pipeline import get_pipeline
+            # 与识别线程共用 get_default_pipeline() 的进程级缓存，确保预热与正式识别
+            # 使用同一个 profile（默认 B）；PLATE_PROFILE 可切换 A/C。
+            from src.phase6_profiles import get_default_pipeline
 
-            pipeline = get_pipeline()
+            pipeline = get_default_pipeline()
             load = getattr(pipeline, "load", None)
             if callable(load):
                 load()
@@ -261,6 +276,7 @@ class RecognitionWorker(QThread):
         # 端到端 wall：从读图前开始到结果返回（含原图质量分析、推理、校验与保存落盘）。
         # 若 pipeline 也返回 wall 字段，另存 pipeline_wall_ms 供诊断；统一口径由
         # gui.records.derive_timings 选取 wall_ms（worker 实测）作为「端到端耗时」。
+        # 注意：阶段六报告的 core E2E 不包含读图与落盘，不应拿本字段直接对比 10ms。
         result["pipeline_wall_ms"] = result.get("wall_time_ms", result.get("e2e_time_ms"))
         result["wall_ms"] = round((time.perf_counter() - started) * 1000.0, 3)
         result["wall_source"] = "gui_worker"

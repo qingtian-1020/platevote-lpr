@@ -1,7 +1,7 @@
 """自动地区判定（底版样式证据）+ 8 位多识修复 的第二轮（H1/H2/H3/M1–M7）单元测试。
 
 说明：本文件为纯单元测试，使用合成纯色/拼色图验证规则边界；真实样本回归见
-dev210 与独立测试集 test90 的运行报告（docs/round2_optimization_report.md）。
+dev210 与独立测试集 test90 的历史运行记录（阶段五/六汇总见 docs/phase6_final_report.md）。
 """
 
 from __future__ import annotations

@@ -34,9 +34,10 @@ A 版各轮 P95：8.17ms / 8.10ms / 7.00ms；各轮 ≤10ms 张数：395 / 395 /
 
 - `ProfileAPipeline` / `ProfileBPipeline` / `ProfileCPipeline`
 - `create_pipeline("A"|"B"|"C")`
-- `get_profile_pipeline(profile)`
-- `recognize_vehicle_profile(image, profile="A")`
-- CLI：`python -m src.phase6_profiles --profile A --image <path>`
+- `get_profile_pipeline(profile)`（默认 B；`PLATE_PROFILE` 环境变量可覆盖）
+- `get_default_pipeline()` / `recognize_vehicle_default(image)`（GUI/应用默认入口）
+- `recognize_vehicle_profile(image, profile=None)`（默认 B）
+- CLI：`python -m src.phase6_profiles --profile B --image <path>`（省略 `--profile` 也是 B）
 
 C 版保留原 `PlateRecognitionPipeline` 全部默认行为；A/B 的差异通过独立子类和少量默认关闭的钩子实现，不把三套配置混入大量条件分支。
 
@@ -251,6 +252,10 @@ B 改善 7 张：p054、p060、v064 闽AB3635、v099 鲁R689A5、v194、v232 皖
 - **B 版选 E4Q（formal_B）**：整牌 225/282（79.79%），仅比 C 少 1 张；均值 6.02ms、P95 10.05ms，P95 未稳定≤10ms（三轮 9.65/9.64/10.86ms），是准确率/速度 Pareto 折中。
 - **C 版保持 formal_C**：与阶段五正式行为逐图签名 0 差异，用于对照与回滚。
 
+### 答辩采用决定（2026-12-24）
+
+用户最终选择 **B 平衡版** 作为项目默认配置：`src/phase6_profiles.py` 的 `DEFAULT_PROFILE="B"`，GUI 预热/识别线程与 `run.py` 默认走 `get_default_pipeline()` / `recognize_vehicle_default()`；A/C 保留独立类与显式入口，可通过环境变量 `PLATE_PROFILE=A|C` 或 `create_pipeline("A"|"C")` 切换，无需改代码。`src/pipeline.py` 的 `get_pipeline()` 仍保持完整 C 版行为，保证旧脚本与实验可复现；B 默认化只改应用入口与文档口径，不改变权重、GT 或 C 版代码。
+
 ### 剩余瓶颈
 
 1. **检测 forward + 解码同步**：A 版检测总 P50 2.98ms（同步前向 2.50ms + 解码含 GPU 同步/NMS 2.69–2.81ms 有部分重合）；是剩余最大项。
@@ -262,7 +267,7 @@ B 改善 7 张：p054、p060、v064 闽AB3635、v099 鲁R689A5、v194、v232 皖
 
 - 若继续压 A 版 P99/均值：**优先补足轻量车牌检测器训练数据与可用权重**（当前 CCPD 本地 train/val 各 1 张，无法训练），再用本机实测整牌/召回/IoU；其次完善 TensorRT/INT8 环境（当前 NT 不可用、量化预处理失败）。
 - 不建议继续对扫描算法或现有 YOLOv11-Pose 做 Python 层微优化。
-- 若业务更重视准确率：默认使用 C；若需低延迟且接受 1 张损失：用 B；若硬性 P95≤10ms：用 A 并接受 5 张整牌损失与自动放行率上升。
+- 项目默认已采用 B；C 保留为完整功能对照/回滚基准（需要时 `PLATE_PROFILE=C`）；若业务把硬性 P95≤10ms 放在准确率之前，可切 A 并接受 5 张整牌损失与自动放行率上升。
 
 ---
 
@@ -270,9 +275,10 @@ B 改善 7 张：p054、p060、v064 闽AB3635、v099 鲁R689A5、v194、v232 皖
 
 ### 回滚说明
 
-- C 版代码/权重/GT 未改动；A/B 仅新增 `src/phase6_profiles.py` 与 `src/pipeline.py` 中默认关闭的钩子（默认值保持 C 原行为）。
-- 回滚阶段六：使用 Git 找到本阶段独立提交后 `git revert <phase6_commit>`；或运行时直接调用 `PlateRecognitionPipeline` / `create_pipeline("C")`，不启用 A/B 配置。
-- 未修改原始数据/GT/权重；ONNX 导出文件仅位于 `experiments/phase6/models/`（独立输出，不覆盖原始 `.pt`）。
+- C 版代码/权重/GT 未改动；A/B 仅新增 `src/phase6_profiles.py` 与 `src/pipeline.py` 中默认保持 C 行为的钩子。项目默认入口已切换为 B，`src.pipeline.get_pipeline()` 仍返回完整 C 版。
+- 运行时回滚完整版：设置环境变量 `PLATE_PROFILE=C` 后启动 GUI/`run.py`，或代码中 `create_pipeline("C")` / `get_profile_pipeline("C")`；无需回退提交即可恢复全功能识别。
+- 回滚阶段六代码：使用 Git 找到本阶段独立提交后 `git revert <phase6_commit>`；或直接调用 `PlateRecognitionPipeline`（C 版）。
+- 未修改原始权重/数据；阶段六期间 GT 未改（最新人工复核标注的 282 reliable 分层不变，详见 `dataset/annotations/README.md`）。ONNX 导出与量化实验文件只写入 `experiments/phase6/models/`（独立输出，可再生产物，不随公开仓库分发，不覆盖原始 `.pt`）。
 - 回滚后验证：`pytest -q` 全量通过、C 版 400 张签名与阶段五一致。
 
 ### 阶段六交付物
@@ -287,9 +293,9 @@ B 改善 7 张：p054、p060、v064 闽AB3635、v099 鲁R689A5、v194、v232 皖
 - `results/reports/phase6_accuracy_comparison.json`
 - `results/reports/phase6_ablation_summary.json`
 - `results/reports/phase6_latency_distribution.json`
-- 正式入口：`src/phase6_profiles.py`（A/B/C 独立类、工厂、`recognize_vehicle_profile`、CLI）；`tests/test_phase6_profiles.py`
+- 正式入口：`src/phase6_profiles.py`（A/B/C 独立类、工厂、`get_default_pipeline`、`recognize_vehicle_default`、`recognize_vehicle_profile`、CLI）；`tests/test_phase6_profiles.py`
 - 实验脚本：`experiments/phase6/shadow_variants.py`、`benchmark_phase6.py`、`benchmark_formal.py`、`detector_backends.py`、`benchmark_backends.py`、`backend_detection_eval.py`、`export_yolo_onnx.py`、`quantize_yolo_onnx.py`、`measure_load_times.py`、`aggregate_phase6.py`
-- 原始结果：`experiments/phase6/raw_E0.json` ~ `raw_E6.json`、`raw_E4Q.json`、`raw_E6D.json`、`formal_A/B/C.json`、`backend_*.json`、`backend_detection_eval.json`、`profile_load_times.json`、`int8_quantization_report.json`
+- 聚合结果：`experiments/phase6/benchmark.csv`、`per_image_results.csv`、`ablation_comparison.csv`、`accuracy_comparison.csv`、`backend_detection_eval.json`、`int8_quantization_report.json`、`profile_load_times.json`；汇总 JSON 见 `results/reports/phase6_*.json`。中间逐轮原始 JSON（`raw_*.json` / `formal_*.json`）与 ONNX/量化模型体积大、可由脚本重新生成，不作为公开仓库交付物。
 
 ### 回归验证
 

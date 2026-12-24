@@ -46,6 +46,11 @@ CLAHE 用 ``extractChannel/insertChannel`` 原地替换 L 通道（像素与 spl
 
 输入约定：图像必须为 ``np.ndarray``、uint8、H×W×3 的 BGR 图且尺寸非空；否则抛 ``ValueError``。
 输出与输入同尺寸、同 dtype、BGR 三通道。
+
+阶段六取舍说明：E4 消融显示关闭图像增强后整牌准确率不降反升且延迟更低（自适应增强
+会调用两次质量分析并增加 CLAHE/非锐化/Gamma 成本），因此 A/B 版在 pipeline 构造时
+显式 ``enable_enhancement=False, enhancement_mode="none"``，也不会触发 LPRNet 的 TTA
+双候选；C 版保留本模块完整能力。原始 ``legacy_fixed_enhance`` 仅用于对照实验。
 """
 
 from __future__ import annotations

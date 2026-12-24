@@ -3,7 +3,51 @@
 > 数据结构课程设计 · 技术报告与交付仓库
 > YOLOv11-Pose 检测 + 透视矫正 + 质量感知自适应增强 + LPRNet 识别 + 可解释校验 + PySide6 桌面端
 
-**一句话**：把开源检测/识别模型接成一条可复现、可解释、可人工复核的多场景车牌识别流水线——在 250 张可靠大陆真值上整牌完全正确 **181/250（72.4%）**、字符准确率 **1555/1770（87.8%）**；同时如实报告倾斜/绿牌/港澳外国等场景的失败与能力边界。
+**一句话（当前默认 B 平衡版）**：同一 400 张图片 / 282 张 reliable GT 上，阶段六 B 平衡版整牌 **225/282（79.79%）**、字符 **90.10%**；单张真实推理 core E2E 均值 **6.02ms**、P50 **6.09ms**、P95 **10.05ms**、P99 **12.70ms**（已解码图像进入 pipeline，不含磁盘读图；P95 处于 10ms 边界、未稳定≤10ms）。A 版 P95 **7.76ms**、整牌 **221/282（78.37%）**；C 版完整功能整牌 **226/282（80.14%）**、P95 **1063.98ms**（扫描长尾）。完整逐图与消融证据见 `docs/phase6_final_report.md`、`experiments/phase6/`。
+
+---
+
+## 0. 当前默认版本与答辩速查（阶段六）
+
+> 2026-12-24 起项目默认使用 **B 平衡版**（`src/phase6_profiles.py` 的 `DEFAULT_PROFILE="B"`）。下文 §1 起的阶段一至五实验记录保留作历史过程，其中旧版 72.4% 等数字是早期口径；当前性能/准确率结论以本节和 `docs/phase6_final_report.md` 为准。
+
+### 0.1 A/B/C 三套配置
+
+| 版本 | 等价实验 | 核心开关 | core E2E 均值 / P50 / P95 / P99 | 整牌（282 reliable GT） | 字符 | 定位 |
+|---|---|---|---:|---:|---:|---|
+| **A 极限速度版** | E6 | 关闭扫描/legacy、高分辨率重试、旋转重试、增强、质量分析、倾斜双几何；透视 upscale=1 | 4.94 / 4.92 / **7.76** / 10.01 ms | 221/282（78.37%） | 88.57% | 硬性低延迟优先 |
+| **B 平衡版（默认）** | E4Q | 关闭扫描/legacy、高分辨率重试、旋转重试、增强、质量分析；保留完整透视几何、倾斜双几何、low_conf 回退 | 6.02 / 6.09 / **10.05** / 12.70 ms | **225/282（79.79%）** | **90.10%** | 准确率—延迟折中 |
+| **C 完整功能版** | E0 | 阶段五全部功能（扫描/legacy、重试、质量、自适应增强、完整几何） | 139.29 / 8.50 / **1063.98** / 1581.30 ms | **226/282（80.14%）** | **90.56%** | 对照与回滚基准 |
+
+> 口径：**core E2E** = 已解码图像进入 `recognize_vehicle(...)` 到返回结果，单张真实推理、不缓存预测、不跳过 CUDA 同步；不含磁盘读图、模型加载与落盘。C 版 P50 只有 8.50ms，但 49 张扫描样本（均值约 1317ms）把均值/P95 拉成 139.29/1063.98ms，这正是 A/B 移除的长尾。
+
+### 0.2 入口、切换与回滚
+
+```bash
+# GUI/默认启动：自动使用 B 平衡版
+.venv/Scripts/python.exe run.py
+
+# 答辩现场对照 A/C：用环境变量切换，无需改代码
+$env:PLATE_PROFILE = "A"; .venv/Scripts/python.exe run.py      # PowerShell：极限速度
+$env:PLATE_PROFILE = "C"; .venv/Scripts/python.exe run.py      # PowerShell：完整功能/回滚基准
+PLATE_PROFILE=C .venv/Scripts/python.exe run.py                # Git Bash 写法
+
+# 命令行单张（--profile 省略时默认 B）
+.venv/Scripts/python.exe -m src.phase6_profiles --profile B --image dataset/vehicles/dev/v001_c1_normal.jpg
+```
+
+- 代码入口：`src/phase6_profiles.py` 中 `DEFAULT_PROFILE="B"`、`create_pipeline(profile)`、`get_profile_pipeline(profile)`、`get_default_pipeline()`、`recognize_vehicle_default(image)`；A/B/C 是独立子类，不是大量运行时条件分支。
+- GUI 预热与识别线程统一走 `get_default_pipeline()` / `recognize_vehicle_default()`，保证预热与识别使用同一 profile；结果附带 `profile` 字段供追溯。
+- `src.pipeline.get_pipeline()` / `recognize_vehicle()` 保留完整 C 版行为，不破坏旧脚本、实验复现和逐图对照；回滚到 C 版可用 `PLATE_PROFILE=C` 或 `create_pipeline("C")`，原始权重/GT/C 代码均未改。
+
+### 0.3 答辩常见问题提示
+
+1. **之前的 10ms 到底对应哪条路径？** 来自阶段二 `docs/e2_e_perf10_optimization.md` 的 E2-E `FAST_VEH` 常规车辆路径**中位数**：wall 中位 10.15ms、`total_inference_time_ms` 中位 6.41ms；同一轮全量 280 张 wall 均值 164.20ms、P95 1279.31ms，扫描/兜底 56 张均值 774.92ms。它不是全量端到端 10ms，也不是 P95≤10ms，且不是缓存或计时错误。
+2. **当前是否真正实现 P95≤10ms？** 在 core E2E 口径下：A 版三轮均值 P95=**7.76ms**（均值 4.94ms、P50 4.92ms，P99 10.01ms 边界），达到均值/P50/P95≤10ms；B 版 P95=**10.05ms**（三轮 9.65/9.64/10.86ms），未稳定≤10ms。含磁盘读图口径更严格：A 版 wall 均值 9.13ms、P95 为 16.07ms，因此 10ms 结论只适用于已解码图像进入 pipeline 的 core E2E，不能拿读图/落盘后的 GUI wall 冒充。
+3. **为什么最终默认选 B 而不是 A 或 C？** B 比 A 多 4 张整牌正确（225 vs 221，+1.42pt 整牌、+1.53pt 字符），主要多保住 v074/v083/v090 等倾斜车牌，代价是 P95 增加约 2.3ms；B 相对 C 只净少 1 张整牌（8 张退化、7 张改善），却把均值 139.29ms→6.02ms、P95 1063.98ms→10.05ms。C 作为完整功能对照与回滚基准保留。
+4. **删除了哪些功能、损失多少准确率？** B 关闭：`recognition_scan` 全图滑窗 + `legacy` 扫描、高分辨率 960 重试、±15°/±30° 旋转重试、自适应图像增强、原图/车牌质量分析；保留完整透视几何（3x）、倾斜双几何、low_conf=0.10 回退、YOLO/LPRNet/CTC/格式校验。相对 C：整牌 -1 张（225/226），字符 90.10% vs 90.56%。A 额外关闭倾斜双几何并把透视改为 upscale=1：相对 C 整牌 -5 张（221/226），字符 88.57%。**注意**：A/B 跳过质量分析后 `quality=None`，success 自动覆盖从 26.0% 升到 66.75%（B）/67.0%（A），错误自动放行率从 6.45% 升到 8.71%（B）/9.54%（A），success 不能直接当作原质量门的可信绿标；逐图退化/改善清单见 `results/reports/phase6_accuracy_comparison.json`。
+5. **怎么证明没有缓存预测、没有少算 CUDA？** 400 张每张都执行真实前向；CUDA Graph 只减少 kernel launch 固定开销，`detector._fast_decode` 的 `.cpu()` 与 `recognizer` 的 D2H 都会同步等待 GPU；`core E2E` 包含各阶段真实耗时与后台质量线程 join，不含模型加载。B/C/A 的正式实现与 Shadow E6/E4Q/E0 逐图签名 0 差异（详见 `docs/phase6_final_report.md` §2/§6）。
+6. **剩余瓶颈与下一步？** A/B 首要瓶颈是检测前向 + 解码同步（同步前向约 2.50ms、解码含同步/NMS 约 2.69–2.81ms，部分重合），其次是少量 low_conf/大图预处理抖动；LPRNet P50 0.62ms、透视 0.36ms、校验+样式约 0.65ms，不是首要项。下一步优先补足轻量车牌检测器训练数据与可用权重（本地 CCPD train/val 各仅 1 张），其次完善 TensorRT/INT8 环境（本机 TensorRT 不可用、INT8 预处理失败）；不建议继续对扫描或现有 YOLO 做 Python 层微优化。
 
 ---
 
@@ -111,7 +155,7 @@ PowerShell 等价命令把 `.venv/Scripts/python.exe` 换成 `.venv\Scripts\pyth
 ### 6.1 GUI（最终启动方式）
 
 ```bash
-.venv/Scripts/python.exe run.py                          # 启动桌面端（模型就绪约 19 s）
+.venv/Scripts/python.exe run.py                          # 启动桌面端（默认 B 平衡版；模型就绪约数秒，切 A/C 见 §0.2）
 .venv/Scripts/python.exe run.py --image dataset/images/vehicles/dev/v001_c1.jpg --image dataset/images/vehicles/dev/v051_c2.jpg   # 预载图片
 .venv/Scripts/python.exe run.py --offscreen-smoke        # 离屏冒烟（自动设置 QT_QPA_PLATFORM=offscreen；321 断言 + 截图 + CSV）
 ```
