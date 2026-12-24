@@ -20,7 +20,7 @@ DEFAULT_ADAPTIVE_WEIGHTS = ROOT / "models" / "multiregion" / "yolo11n_multiregio
 class AdaptiveProfilePipeline(ProfileBPipeline):
     """B 版功能保持 + 分级自适应检测器（仅在快速检测无结果时才升级重试）。"""
 
-    PROFILE = "B+adaptive"
+    PROFILE = "M"
 
     def __init__(self, detector_weights=None, auto_warmup: bool = False, **kwargs):
         weights = Path(detector_weights) if detector_weights else DEFAULT_ADAPTIVE_WEIGHTS

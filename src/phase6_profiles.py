@@ -60,9 +60,9 @@ from src.detector import PlateDetector
 from src.perspective import rectify_plate, rectify_with_fallback
 from src.pipeline import PlateRecognitionPipeline, _summary
 
-# 项目/答辩默认版本：B 平衡版（准确率优先于极致速度，同时消除扫描长尾）。
-# 注意：此常量只决定“应用默认”；C 版完整流水线与显式 profile="C" 入口始终保留。
-DEFAULT_PROFILE = "B"
+# 项目当前默认版本：M 多地区自适应检测版（2026-12-24 起切换；YOLO11n 多地区 Detect + 分级自适应检测）。
+# A/B/C 三套原有配置完整保留：PLATE_PROFILE=B/C/A 可一键回滚/对照。
+DEFAULT_PROFILE = "M"
 
 
 class FastPlateDetector(PlateDetector):
@@ -225,8 +225,8 @@ PROFILES: dict[str, dict[str, Any]] = {
         "name": "平衡版",
         "class": ProfileBPipeline,
         "experiment_equivalent": "E4Q",
-        "is_default": True,
-        "description": "默认配置。关闭 recognition_scan/legacy/高分辨率重试/旋转重试/增强/质量分析；保留完整透视几何、倾斜双几何与低置信度回退。",
+        "is_default": False,
+        "description": "原默认平衡版（可回滚）。关闭 recognition_scan/legacy/高分辨率重试/旋转重试/增强/质量分析；保留完整透视几何、倾斜双几何与低置信度回退。",
         "disabled": ["recognition_scan", "legacy_scan", "high_res_retry", "rotate_retry",
                      "enhancement", "image_quality_analysis"],
     },
@@ -236,6 +236,15 @@ PROFILES: dict[str, dict[str, Any]] = {
         "experiment_equivalent": "E0",
         "description": "保留阶段五全部识别功能，作为准确率/性能对照与回滚基准。",
         "disabled": [],
+    },
+    "M": {
+        "name": "多地区自适应检测版",
+        "class": None,  # 延迟导入 AdaptiveProfilePipeline（见 create_pipeline）
+        "experiment_equivalent": "E2+Adaptive",
+        "is_default": True,
+        "weights": "models/multiregion/yolo11n_multiregion_best.pt",
+        "description": "当前默认。YOLO11n 多地区 Detect 权重 + AdaptivePlateDetector 分级检测（640 快速→960→±15° 旋转→3 个有限放大裁剪，仅无检出时升级）；保留完整透视几何、倾斜双几何、LPRNet（大陆+国际）与全部校验/地区判定。",
+        "disabled": ["recognition_scan", "legacy_scan", "enhancement", "image_quality_analysis"],
     },
 }
 
@@ -269,6 +278,9 @@ def create_pipeline(profile: str | None = None, *, auto_warmup: bool = False, **
     权重路径默认指向 ``models/`` 原始权重，不覆盖也不修改原始文件。
     """
     key = resolve_default_profile() if profile is None else normalize_profile(profile)
+    if key == "M":
+        from src.phase7_multiregion import AdaptiveProfilePipeline
+        return AdaptiveProfilePipeline(auto_warmup=auto_warmup, **kwargs)
     cls = PROFILES[key]["class"]
     return cls(auto_warmup=auto_warmup, **kwargs)
 

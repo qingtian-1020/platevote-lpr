@@ -76,6 +76,8 @@ class AdaptivePlateDetector:
         self.load_info = {
             "weights": str(self.weights), "device": self.device, "task": self.model.task,
             "tiers": ["fast_640", "high_res_960", "rotate_pm15", "hard_crops_3"], "conf": self.conf,
+            "names": dict(getattr(self.model, "names", {}) or {}),
+            "fast_mode": "adaptive_predict", "fast_hw": [640, 640], "half": False,
         }
         return self.model
 
